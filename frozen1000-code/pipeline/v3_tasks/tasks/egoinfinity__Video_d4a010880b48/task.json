@@ -1,0 +1,260 @@
+{
+ "scene_id": "egoinfinity__Video_d4a010880b48",
+ "clip_id": "egoinfinity:Video_d4a010880b48",
+ "instruction": "Lift off the white tray, unscrew the support ring and crossing leg frames with the Allen key, and place the separated parts on the desk with the bolts in the tray.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.0,
+   "action": "remove",
+   "description": "Lift the tray top off the frame and set it to the right."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 21.0,
+   "action": "unscrew",
+   "description": "Undo the near support-ring bolt with the Allen key."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 37.0,
+   "action": "unscrew",
+   "description": "Undo the opposite support-ring bolt."
+  },
+  {
+   "t_start": 37.0,
+   "t_end": 40.0,
+   "action": "remove",
+   "description": "Lift the support ring clear and place it with the tray."
+  },
+  {
+   "t_start": 40.0,
+   "t_end": 55.0,
+   "action": "unscrew",
+   "description": "Loosen the upper crossing bolt and remove the lower crossing bolt."
+  },
+  {
+   "t_start": 55.0,
+   "t_end": 76.0,
+   "action": "unscrew",
+   "description": "Finish removing the upper crossing bolt, collecting hardware on the tray."
+  },
+  {
+   "t_start": 76.0,
+   "t_end": 90.0,
+   "action": "place",
+   "description": "Separate the two rectangular leg frames and lay them flat on the desk."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray_top",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_front_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_rear_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_cross_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lower_cross_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Tray rests on the assembled upright table on the desk.",
+  "Four bolts are seated in frame_a; their heads retain the ring and frame_b through contact.",
+  "Allen key rests on the tray in place of the unmodelled human hand."
+ ],
+ "final_state": [
+  "All four bolts are loose and collected in the tray.",
+  "Tray and support ring rest on the right side of the desk.",
+  "Both leg frames are separated and laid flat on the desk."
+ ],
+ "success": {
+  "description": "All four screws have left their threads, and the tray, ring and frame components have been lowered onto the desk.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_front_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_rear_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "upper_cross_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lower_cross_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "tray_top"
+    },
+    "op": "<",
+    "value": 0.8,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "support_ring",
+     "b": "frame_a"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_b",
+     "b": "frame_a"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tray_top"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "ring_front_bolt",
+      "ring_rear_bolt",
+      "upper_cross_bolt",
+      "lower_cross_bolt"
+     ]
+    },
+    "op": ">=",
+    "value": 4,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "frame_a",
+      "frame_b",
+      "lower_cross_bolt",
+      "ring_front_bolt",
+      "ring_rear_bolt",
+      "support_ring",
+      "upper_cross_bolt"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Void-cell coordinates are world coordinates; desk top z=0.75 m. Four M6-like screws: 1 mm pitch, 8 mm engagement, 0.3 N m crack torque. Their heads physically retain clearanced holes in the support ring and frame_b. All four mechanisms measured seated at reset; tray origin height=1.205800 m; support_ring/frame_a origin distance=0 m, so every listed success check is false as built. A torque-only diagnostic verified seated -> threaded -> loose for lower_cross_thread, then reset. The robot has no routine. Exact final flat stacking of the frames and collection of all bolts inside the tray additionally require visual evaluation; the listed checks are necessary conditions. Human hands, keyboard legends and incidental cables are omitted; Allen key begins supported on the tray.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

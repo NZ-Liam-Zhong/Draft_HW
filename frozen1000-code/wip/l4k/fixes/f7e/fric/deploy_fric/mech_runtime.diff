@@ -1,0 +1,580 @@
+--- /home/test/rss/isaac_doab/level2/mech_runtime.py	2026-11-14 08:54:27.497922576 +0000
++++ deploy_fric/mech_runtime.py	2026-11-14 19:49:22.398446780 +0000
+@@ -670,6 +670,567 @@
+                 "break_force_n": self.brk, "events": self.events[-50:], **self.last}
+ 
+ 
++
++
++class _FrictionStick:
++    """An rss friction stick (``params.mode == "friction"``, soft_friction.py in the exporter): the static friction
++    PhysX's deformable contact lacks, for a volume deformable resting on another one or on its support.
++
++    Rows: the upper body's contact vertices, bonded by one compliant attachment (``OmniPhysicsVtxTetAttachment`` to
++    the lower deformable's tets, or ``OmniPhysicsVtxXformAttachment`` to a rigid / static body) of stiffness ``k``.
++    Per step and row: the bond's stretch d = vertex - anchor is split along the contact normal n (carried with the
++    lower body: its tet's deformation, or the body's rotation) into a normal part dn and a tangential part dt.
++    * a row SLIPS (its bond is dropped) when k |dt| > mu_s N_i (``row_break_n``: Coulomb, N_i the vertex's share of
++      the as-built normal load), or when it is pulled off, dn > ``floor/2`` (no adhesion);
++    * a slipped row RE-STICKS only after it has slipped and come back to rest: its vertex moves less than
++      ``rest_speed`` relative to the lower body for ``rest_time``, and lies within ``pos_tol`` of the lower
++      surface; it is bonded where it lies (new anchor), with its as-built N_i.
++    State: ``stuck`` while any row holds, else ``slipping``.
++    """
++
++    def __init__(self, stage, d):
++        import numpy as np
++        from pxr import Gf, UsdGeom
++        self.np, self.Gf, self.UsdGeom = np, Gf, UsdGeom
++        self.stage, self.name = stage, d.get("name")
++        p = d.get("params") or {}
++        self.joined_state, self.free_state = "stuck", "slipping"
++        br = d.get("break") or {}
++        self.joined_state = br.get("from_state") or self.joined_state
++        self.free_state = br.get("to_state") or self.free_state
++        self.upper, self.lower = (d.get("bodies") or [None, None])[:2]
++        self.att_path = (p.get("attachments") or [None])[0]
++        self.att = stage.GetPrimAtPath(self.att_path)
++        self.k = float(p.get("stiffness_n_per_m") or 0.0)
++        self.floor = float(p.get("floor_m") or 0.0005)
++        self.rest_speed = float(p.get("rest_speed_mps") or 0.002)
++        self.rest_time = float(p.get("rest_time_s") or 0.1)
++        self.pos_tol = float(p.get("pos_tol_m") or 0.001)
++        self.restick = bool(p.get("restick", True))
++        self.soft = p.get("attach") == "vtx_tet"
++        self.Fb = np.asarray(p.get("row_break_n") or [], float)
++        self.N = np.asarray(p.get("normal_n") or [], float)
++        self.n0 = np.asarray(p.get("normals") or [], float).reshape(-1, 3)
++        # every row (bonded as built, or a candidate that bonds when it comes to rest on the lower surface):
++        # rss:row* on the attachment; the omniphysics arrays hold the bonded rows only
++        def _arr(name, fallback, dtype, shape=None):
++            at = self.att.GetAttribute(name)
++            v = at.Get() if at and at.IsValid() else None
++            if v is None:
++                at = self.att.GetAttribute(fallback)
++                v = at.Get() if at and at.IsValid() else None
++            a = np.asarray(v if v is not None else [], dtype)
++            return a.reshape(shape) if shape else a
++        self._arr = _arr
++        self.vtx = _arr("rss:rowVtxIndicesSrc0", "omniphysics:vtxIndicesSrc0", int)
++        bon = self.att.GetAttribute("rss:rowBonded")
++        on = self.att.GetAttribute("omniphysics:attachmentEnabled").Get()
++        if bon and bon.IsValid() and bon.Get() is not None:
++            self.alive = np.asarray(bon.Get(), bool) & (True if on is None else bool(on))
++        else:
++            self.alive = np.full(len(self.vtx), True if on is None else bool(on))
++        self._up = stage.GetPrimAtPath(self.upper)
++        self._lo = stage.GetPrimAtPath(self.lower)
++        if self.soft:
++            self.tet = _arr("rss:rowTetIndicesSrc1", "omniphysics:tetIndicesSrc1", int)
++            self.uvw = _arr("rss:rowTetCoordsSrc1", "omniphysics:tetCoordsSrc1", float, (-1, 3))
++            self.T = np.asarray(self._lo.GetAttribute("tetVertexIndices").Get(), int).reshape(-1, 4)
++            self.F = np.asarray(self._lo.GetAttribute("surfaceFaceVertexIndices").Get(), int).reshape(-1, 3)
++            XB = self._points(self._lo)
++            self.Dm_inv = np.linalg.inv(self._Ds(XB, self.tet))  # per row: its tet as exported
++            self._face_tet = None
++        else:
++            self.local = _arr("rss:rowLocalPositionsSrc1", "omniphysics:localPositionsSrc1", float, (-1, 3))
++            m = UsdGeom.Xformable(self._lo).ComputeLocalToWorldTransform(0)
++            M = np.array([[m[i][j] for j in range(4)] for i in range(4)])
++            self.scale = np.linalg.norm(M[:3, :3], axis=1)  # the src1 frame's scale (a static Cube's)
++            # a static support's frame, rotation taken AFTER removing its scale (a non-uniformly scaled Cube's
++            # matrix is not a rotation; MechanismRuntime._pose reads it with scale, which turns the anchors)
++            from pxr import UsdPhysics
++            self._static_lower = None
++            if not self._lo.HasAPI(UsdPhysics.RigidBodyAPI):
++                tr, q = m.ExtractTranslation(), m.RemoveScaleShear().ExtractRotationQuat()
++                self._static_lower = ((tr[0], tr[1], tr[2]), (*q.GetImaginary(), q.GetReal()))
++        if self.k > 0:
++            self.att.GetAttribute("omniphysics:stiffness").Set(float(self.k))
++        self.as_built = int(self.alive.sum())
++        self.rows = len(self.vtx)
++        # Coulomb capacity: the pair's as-built normal load (equilibrium of the stack, exact) shared over the rows
++        # that hold, in proportion to their as-built shares; mu_s * N_pair in all
++        self.mu = float(p.get("mu_s") or 0.0)
++        self.N_pair = float(self.N.sum())
++        # N_i follows the gravity direction: the as-built loads are gravity loads (export: g along
++        # gravity_dir_built), so a row's normal load scales with (g_now . n_i) / (g_built . n_i) (a tilt test, or a
++        # scene whose gravity is changed, sees mu_s W cos(theta), not mu_s W)
++        self.N_built = self.N.copy()
++        self.g_built = np.asarray(p.get("gravity_dir_built") or (0.0, 0.0, -1.0), float)
++        self._scene, self._g_seen, self._g_next, self.g_vec = None, None, 0.0, None
++        self._gravity_factor(stage)
++        self._refresh_fb()
++        # a vertex-xform bond is rigid in PhysX too (its stiffness is ignored: the stretch does not change when the
++        # stiffness doubles), so a support bond's load is read like a soft row's, from the body's elastic forces on
++        # the bonded vertices, plus the change of their own weight; summed over the bond (Coulomb on the pair:
++        # the whole bond slips when the tangential total exceeds mu_s * N), low-passed (tau 0.05 s)
++        self.pool = (not self.soft) and p.get("load", "elastic_pool") == "elastic_pool"
++        # momentum load (2026-11-14, replaces the elastic reading for support rows: PhysX's FEM strains are not its
++        # forces -- that reading was 15-48x the true load, rising with the load): the support force on the pair's
++        # column is Newton on the bodies whose weight reaches the support through it, F = sum share_j M_j (a_j - g),
++        # each body's centre-of-mass acceleration from its vertices (low-passed, tau 0.05 s). N = -F.n follows
++        # the current load (a body that leaves the column drops out), F_t its tangential part; the whole pair
++        # slips when F_t > mu_s N, and lets go at N <= 0 (no adhesion)
++        self.mom = (not self.soft) and p.get("load") == "momentum"
++        if self.mom:
++            self.pool = False
++            self._col_init(p.get("column") or [{"body": self.upper, "share": 1.0, "rests_on": []}])
++        if self.soft or self.pool:
++            self._elastic_init(d)
++        self._lp, self.g_form = 0.0, None
++        self.prev_d, self.prev_t = None, None
++        self.calm = np.zeros(len(self.vtx))
++        # rows never bonded yet (as-built contacts the body had not settled onto at export): bond on touch-down
++        # (within pos_tol of the lower surface, whatever the speed) during the settle window, then by the rest rule
++        self.never = ~self.alive.copy()
++        self.settle_window = float(p.get("settle_window_s") or 0.5)
++        self.events, self.last = [], {}
++
++    def _gravity_factor(self, stage=None):
++        """Re-read the physics scene's gravity direction; rescale N_i when it changed. True if it changed."""
++        np = self.np
++        if self._scene is None:
++            from pxr import UsdPhysics
++            st = stage if stage is not None else self.att.GetStage()
++            self._scene = next((q for q in st.Traverse() if q.IsA(UsdPhysics.Scene)), False)
++        if not self._scene:
++            return False
++        g = self._scene.GetAttribute("physics:gravityDirection").Get()
++        g = np.asarray(g if g is not None and np.linalg.norm(g) > 0 else (0.0, 0.0, -1.0), float)
++        g = g / np.linalg.norm(g)
++        gm = self._scene.GetAttribute("physics:gravityMagnitude").Get()
++        self.g_vec = g * (float(gm) if gm is not None and gm > 0 else 9.81)
++        if self._g_seen is not None and np.allclose(g, self._g_seen, atol=1e-7):
++            return False
++        self._g_seen = g
++        gb = self.g_built / max(np.linalg.norm(self.g_built), 1e-30)
++        n = self.n0 if len(self.n0) == len(self.N_built) else np.tile(-gb, (len(self.N_built), 1))
++        den = n @ gb
++        f = np.where(den > 1e-6, np.maximum(n @ g, 0.0) / np.maximum(den, 1e-6), 1.0)
++        self.N = self.N_built * f
++        self.N_pair = float(self.N.sum())
++        return True
++
++    def _refresh_fb(self):
++        np = self.np
++        w = np.where(self.alive, self.N, 0.0)
++        tot = float(w.sum())
++        # a slipped row keeps its as-built share as its capacity for when it re-sticks
++        self.Fb = self.mu * np.where(self.alive, self.N_pair * w / max(tot, 1e-30), self.N)
++        self.Nnow = np.where(self.alive, self.N_pair * w / max(tot, 1e-30), self.N)
++
++    def _elastic_init(self, d):
++        """A deformable-deformable attachment is rigid in PhysX (its stiffness is ignored: < 1 um stretch under
++        load), so a soft row's load is read from the body that owns the bonded vertex: the elastic force its tets
++        put on it (co-rotated linear elasticity, the material's E and nu, the body's rest shape), measured from
++        the moment the bond formed. At rest, bond force = -(change of that elastic force) (gravity is constant)."""
++        np = self.np
++        from pxr import UsdShade
++        prim = self._up
++        T = np.asarray(prim.GetAttribute("omniphysics:restTetVtxIndices").Get() or prim.GetAttribute("tetVertexIndices").Get(), int).reshape(-1, 4)
++        R0 = np.asarray(prim.GetAttribute("omniphysics:restShapePoints").Get() or prim.GetAttribute("points").Get(), float).reshape(-1, 3)
++        E, nu = 1e6, 0.3
++        try:
++            mat, _ = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial("physics")
++            if mat:
++                E = float(mat.GetPrim().GetAttribute("omniphysics:youngsModulus").Get() or E)
++                nu = float(mat.GetPrim().GetAttribute("omniphysics:poissonsRatio").Get() or nu)
++        except Exception:  # noqa: BLE001
++            pass
++        self.lam_mu = (E * nu / ((1 + nu) * (1 - 2 * nu)), E / (2 * (1 + nu)))
++        rows_v = set(int(v) for v in self.vtx)
++        adj = np.flatnonzero(np.isin(T, list(rows_v)).any(1))
++        self.eT = T[adj]
++        Dm = np.stack([R0[self.eT[:, 1]] - R0[self.eT[:, 0]], R0[self.eT[:, 2]] - R0[self.eT[:, 0]], R0[self.eT[:, 3]] - R0[self.eT[:, 0]]], -1)
++        self.eDmi = np.linalg.inv(Dm)
++        self.eV = np.abs(np.linalg.det(Dm)) / 6
++        self.f_form = np.zeros((len(self.vtx), 3))
++        self._form_pending = self.alive.copy()  # as-built rows: their reference is taken at the first step
++        self.E_nu = (E, nu)
++        rho = 1000.0
++        try:
++            if mat:
++                rho = float(mat.GetPrim().GetAttribute("omniphysics:density").Get() or rho)
++        except Exception:  # noqa: BLE001
++            pass
++        Tall = np.asarray(prim.GetAttribute("tetVertexIndices").Get(), int).reshape(-1, 4)
++        Xa = np.asarray(prim.GetAttribute("points").Get(), float).reshape(-1, 3)
++        Va = Xa[Tall]
++        vol = np.abs(np.einsum("ij,ij->i", np.cross(Va[:, 1] - Va[:, 0], Va[:, 2] - Va[:, 0]), Va[:, 3] - Va[:, 0])) / 6
++        mv = np.zeros(len(Xa))
++        for j in range(4):
++            np.add.at(mv, Tall[:, j], rho * vol / 4)
++        self.mv = mv[self.vtx]  # lumped mass of each row's vertex
++
++    def _lumped(self, prim):
++        """Lumped vertex masses of a tet mesh (its bound physics material's density)."""
++        np = self.np
++        from pxr import UsdShade
++        rho = 1000.0
++        try:
++            mat, _ = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial("physics")
++            if mat:
++                rho = float(mat.GetPrim().GetAttribute("omniphysics:density").Get() or rho)
++        except Exception:  # noqa: BLE001
++            pass
++        T = np.asarray(prim.GetAttribute("tetVertexIndices").Get(), int).reshape(-1, 4)
++        X = self._points(prim)
++        V = X[T]
++        vol = np.abs(np.einsum("ij,ij->i", np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]), V[:, 3] - V[:, 0])) / 6
++        mv = np.zeros(len(X))
++        for j in range(4):
++            np.add.at(mv, T[:, j], rho * vol / 4)
++        return mv
++
++    def _col_init(self, column):
++        np = self.np
++        self.col = []
++        for e in column:
++            prim = self.stage.GetPrimAtPath(e.get("body"))
++            if not prim or not prim.GetAttribute("tetVertexIndices"):
++                continue
++            mv = self._lumped(prim)
++            rests = []
++            for r in e.get("rests_on") or []:
++                lp = self.stage.GetPrimAtPath(r.get("lower"))
++                if lp and lp.GetAttribute("tetVertexIndices") and r.get("vtx"):
++                    rests.append({"prim": lp, "path": r.get("lower"), "vtx": np.asarray(r["vtx"], int), "tol": None})
++            self.col.append({"path": e["body"], "prim": prim, "mv": mv, "M": float(mv.sum()), "share": float(e.get("share", 1.0)),
++                             "rests": rests, "x": None, "v": None, "a": np.zeros(3), "on": True})
++        self._col_next = 0.0
++        self.F_col = np.zeros(3)
++
++    def _col_step(self, t, h):
++        """Support force on the column now (world, on the upper bodies), from Newton on its bodies."""
++        np = self.np
++        check = t >= self._col_next
++        if check:
++            self._col_next = t + 0.05
++        pts = {}
++        for b in self.col:
++            X = self._points(b["prim"])
++            pts[b["path"]] = X
++            x = b["mv"] @ X / max(b["M"], 1e-30)
++            if b["x"] is not None and h > 0:
++                v = (x - b["x"]) / h
++                if b["v"] is not None:
++                    al = min(1.0, h / 0.05)
++                    b["a"] = (1 - al) * b["a"] + al * (v - b["v"]) / h
++                b["v"] = v
++            b["x"] = x
++        if check:  # still resting on the column? (its own as-built contact vertices near its lower body)
++            on = {self.upper: True}
++            for _ in range(2):
++                for b in self.col:
++                    if b["path"] == self.upper or not b["rests"]:
++                        continue
++                    ok = False
++                    for r in b["rests"]:
++                        XL = pts.get(r["path"])
++                        if XL is None:
++                            XL = self._points(r["prim"])
++                        P = pts[b["path"]][r["vtx"]]
++                        dmin = np.sqrt(((P[:, None, :] - XL[None, :, :]) ** 2).sum(-1).min(1))
++                        if r["tol"] is None:  # as built: the vertex spacing sets the scale
++                            r["tol"] = float(np.median(dmin)) * 1.5 + 0.002
++                        ok = ok or (on.get(r["path"], True) and float((dmin < r["tol"]).mean()) >= 0.1)
++                    b["on"] = ok
++                    on[b["path"]] = ok
++        g = self.g_vec if self.g_vec is not None else np.array([0.0, 0.0, -9.81])
++        F = np.zeros(3)
++        for b in self.col:
++            if b["on"]:
++                F += b["share"] * b["M"] * (b["a"] - g)
++        self.F_col = F
++        return F
++
++    def _fint(self, X):
++        """Elastic force of the adjacent tets on every row's vertex (n_rows, 3)."""
++        np = self.np
++        lam, mu = self.lam_mu
++        T = self.eT
++        Ds = np.stack([X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]], X[T[:, 3]] - X[T[:, 0]]], -1)
++        F = Ds @ self.eDmi
++        U, S, Vt = np.linalg.svd(F)
++        D = np.ones((len(F), 3)); D[:, 2] = np.sign(np.linalg.det(U @ Vt))
++        R = (U * D[:, None, :]) @ Vt
++        RtF = np.einsum("nji,njk->nik", R, F)
++        tr = np.trace(RtF, axis1=1, axis2=2) - 3.0
++        P = 2 * mu * (F - R) + lam * tr[:, None, None] * R
++        H = -self.eV[:, None, None] * P @ np.transpose(self.eDmi, (0, 2, 1))
++        f = np.zeros((len(X), 3))
++        np.add.at(f, T[:, 1], H[:, :, 0]); np.add.at(f, T[:, 2], H[:, :, 1]); np.add.at(f, T[:, 3], H[:, :, 2])
++        np.add.at(f, T[:, 0], -H.sum(2))
++        return f[self.vtx]
++
++    @property
++    def state(self):
++        return self.joined_state if bool(self.alive.any()) else self.free_state
++
++    def _points(self, prim):
++        np = self.np
++        a = np.asarray(prim.GetAttribute("points").Get(), float).reshape(-1, 3)
++        m = self.UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0)
++        M = np.array([[m[i][j] for j in range(4)] for i in range(4)])
++        return a @ M[:3, :3] + M[3, :3]
++
++    def _Ds(self, X, tet):
++        np = self.np
++        V = X[self.T[tet]]
++        return np.stack([V[:, 1] - V[:, 0], V[:, 2] - V[:, 0], V[:, 3] - V[:, 0]], -1)
++
++    def _anchors(self, pose):
++        """World anchor of every row and the contact normal carried by the lower body."""
++        np = self.np
++        if self.soft:
++            XB = self._points(self._lo)
++            V = XB[self.T[self.tet]]
++            u = self.uvw
++            a = V[:, 0] * u[:, :1] + V[:, 1] * u[:, 1:2] + V[:, 2] * u[:, 2:3] + V[:, 3] * (1 - u.sum(1))[:, None]
++            Fd = np.einsum("nij,njk->nik", self._Ds(XB, self.tet), self.Dm_inv)  # deformation gradient
++            n = np.einsum("nji,nj->ni", np.linalg.inv(Fd), self.n0)  # F^-T n
++            return a, n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-30), XB
++        pb, qb = self._lower_pose(pose)
++        R = np.array(_rot_mat(qb))
++        a = np.asarray(pb) + (self.local * self.scale) @ R.T
++        return a, self.n0 @ R.T, None
++
++    def _reanchor(self, rows, X, XB, pose):
++        """Bond rows where their vertices lie now (re-stick). Returns the rows actually in contact."""
++        np = self.np
++        if self.soft:
++            from_tris = XB[self.F]
++            if self._face_tet is None:
++                key = {}
++                for t, tt in enumerate(self.T):
++                    for f in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)):
++                        key.setdefault(tuple(sorted(int(tt[i]) for i in f)), t)
++                self._face_tet = np.array([key.get(tuple(sorted(map(int, f))), 0) for f in self.F], int)
++            P = X[self.vtx[rows]]
++            q, dist, k = _closest_on_tris(np, P, from_tris[:, 0], from_tris[:, 1], from_tris[:, 2])
++            ok = dist < self.pos_tol
++            rows, P, k = rows[ok], P[ok], k[ok]
++            if not len(rows):
++                return rows
++            tet = self._face_tet[k]
++            Ds = self._Ds(XB, tet)
++            V = XB[self.T[tet]]
++            M3 = np.stack([V[:, 0] - V[:, 3], V[:, 1] - V[:, 3], V[:, 2] - V[:, 3]], -1)
++            self.uvw[rows] = np.einsum("nij,nj->ni", np.linalg.inv(M3), P - V[:, 3])  # p = V0 u + V1 v + V2 w + V3 (1-u-v-w)
++            self.tet[rows] = tet
++            # the normal at the new place, in the exported frame of its new tet: keep it as a world normal now and
++            # make this the tet's reference shape
++            tri = from_tris[k]
++            nn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
++            nn /= np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-30)
++            sg = np.sign((nn * (tri.mean(1) - XB[self.T[tet]].mean(1))).sum(1))
++            nn *= np.where(sg == 0, 1.0, sg)[:, None]
++            self.n0[rows] = nn
++            self.Dm_inv[rows] = np.linalg.inv(Ds)
++            return rows
++        pb, qb = self._lower_pose(pose)
++        R = np.array(_rot_mat(qb))
++        loc = ((X[self.vtx[rows]] - np.asarray(pb)) @ R) / self.scale
++        # in contact: the old normal distance from the bond plane is small (a slipped row of a resting body)
++        self.local[rows] = loc
++        return rows
++
++    def _write(self):
++        np = self.np
++        rows = np.flatnonzero(self.alive)
++        a = self.att
++        a.GetAttribute("omniphysics:vtxIndicesSrc0").Set([int(self.vtx[k]) for k in rows])
++        if self.soft:
++            a.GetAttribute("omniphysics:tetIndicesSrc1").Set([int(self.tet[k]) for k in rows])
++            a.GetAttribute("omniphysics:tetCoordsSrc1").Set([self.Gf.Vec3f(*map(float, self.uvw[k])) for k in rows])
++        else:
++            a.GetAttribute("omniphysics:localPositionsSrc1").Set([self.Gf.Vec3f(*map(float, self.local[k])) for k in rows])
++        a.GetAttribute("omniphysics:attachmentEnabled").Set(bool(len(rows)))
++
++    def step(self, pose, t):
++        if t >= self._g_next:  # the gravity direction (cheap attribute read, every 50 ms)
++            self._g_next = t + 0.05
++            if self._gravity_factor():
++                self._refresh_fb()
++        np = self.np
++        if not len(self.vtx):
++            return False
++        try:
++            X = self._points(self._up)
++            anc, n, XB = self._anchors(pose)
++        except Exception as exc:  # noqa: BLE001
++            self.last = {"error": f"{type(exc).__name__}: {exc}"}
++            return False
++        d = X[self.vtx] - anc
++        dn = (d * n).sum(1)
++        dt = np.linalg.norm(d - dn[:, None] * n, axis=1)
++        changed = False
++        if self.soft:
++            # rigid PhysX bond: its force from the elastic force on the vertex, change since the bond formed
++            fi = self._fint(X)
++            if self._form_pending.any():
++                self.f_form[self._form_pending] = fi[self._form_pending]
++                self._form_pending[:] = False
++            df = fi - self.f_form
++            bn = -(df * n).sum(1)                          # bond force along n (> 0 pushes the vertex off)
++            ft = np.linalg.norm(-df + bn[:, None] * n, axis=1)  # tangential bond force
++            load_t = ft
++            pull = self.alive & (-bn > self.Nnow)        # the pull exceeds the row's normal load: net tension
++        elif self.mom:
++            h = (t - self.prev_t) if self.prev_t is not None else 0.0
++            F = self._col_step(t, h)
++            nb = n[self.alive].mean(0) if self.alive.any() else n.mean(0)
++            nb = nb / max(float(np.linalg.norm(nb)), 1e-30)       # the support's outward normal (dn > 0: lifted)
++            Nl = float(F @ nb)                                     # the support's push, current load
++            Ftv = F - Nl * nb
++            tot = float(np.linalg.norm(Ftv))
++            self._lp, self.N_pair = tot, max(Nl, 0.0)
++            load_t = np.zeros(len(self.vtx))
++            pull = self.alive & (dn > 0.5 * self.floor)
++            if t > self.settle_window and self.alive.any() and (tot > self.mu * Nl or Nl <= 0.0):
++                pull = pull | self.alive  # the pair slips as a whole (Coulomb on the column's support force)
++        elif self.pool:
++            fi = self._fint(X)
++            if self.g_form is None:
++                self.g_form = np.tile(self.g_vec if self.g_vec is not None else np.array([0.0, 0.0, -9.81]), (len(self.vtx), 1))
++            if t <= self.settle_window:  # the start-up settle (bodies landing on their export pose): the
++                self._form_pending |= self.alive  # as-built reference is the settled state, no slip test yet
++            if self._form_pending.any():
++                self.f_form[self._form_pending] = fi[self._form_pending]
++                self.g_form[self._form_pending] = self.g_vec if self.g_vec is not None else self.g_form[self._form_pending]
++                self._form_pending[:] = False
++            gnow = self.g_vec if self.g_vec is not None else self.g_form
++            df = (fi - self.f_form) + self.mv[:, None] * (gnow - self.g_form)  # = -(change of the support force)
++            # plus the support force already there when the bond formed: the row's as-built (weight) load along
++            # the gravity direction of that moment (0 tangential on a level support)
++            gu = self.g_form / np.maximum(np.linalg.norm(self.g_form, axis=1, keepdims=True), 1e-30)
++            df = df + self.N_built[:, None] * gu
++            bn = -(df * n).sum(1)
++            ftv = -df + bn[:, None] * n
++            load_t = np.linalg.norm(ftv, axis=1)
++            tot = float(np.linalg.norm(ftv[self.alive].sum(0))) if self.alive.any() else 0.0
++            h = (t - self.prev_t) if self.prev_t is not None else 0.0
++            a_lp = min(1.0, h / 0.05) if h > 0 else 1.0
++            self._lp = (1 - a_lp) * self._lp + a_lp * tot
++            cap = float(self.Fb[self.alive].sum()) if self.alive.any() else 0.0
++            pull = self.alive & (dn > 0.5 * self.floor)
++            if t <= self.settle_window:
++                self._lp = 0.0
++            elif self.alive.any() and self._lp > cap:
++                pull = pull | self.alive  # the pair slips as a whole (Coulomb on the summed load)
++                self._lp = 0.0
++        else:
++            load_t = self.k * dt
++            pull = self.alive & (dn > 0.5 * self.floor)
++        slip = self.alive & ((load_t > self.Fb) | pull) if not (self.pool or self.mom) else pull
++        if slip.any():
++            self.alive &= ~slip
++            self.calm[slip] = 0.0
++            changed = True
++            self.events.append({"t": round(t, 4), "event": "slip", "rows": int(slip.sum()), "left": int(self.alive.sum()),
++                                "pull_off": int((slip & pull).sum())})
++        if t <= self.settle_window and (self.never & ~self.alive).any():
++            cand = self.never & ~self.alive
++            if not self.soft:
++                cand &= np.abs(dn) < self.pos_tol
++            got = self._reanchor(np.flatnonzero(cand), X, XB, pose) if cand.any() else np.zeros(0, int)
++            if len(got):
++                self.alive[got] = True
++                self.never[got] = False
++                if self.soft or self.pool:
++                    self._form_pending[got] = True
++                changed = True
++                self.events.append({"t": round(t, 4), "event": "touch_down", "rows": int(len(got)), "now": int(self.alive.sum())})
++                anc, n, XB = self._anchors(pose)
++                d = X[self.vtx] - anc
++                dn = (d * n).sum(1)
++                dt = np.linalg.norm(d - dn[:, None] * n, axis=1)
++        if self.restick and self.prev_d is not None and (~self.alive).any():
++            h = max(t - self.prev_t, 1e-9)
++            v = np.linalg.norm(d - self.prev_d, axis=1) / h  # vertex speed relative to the lower body (its anchor)
++            free = ~self.alive
++            self.calm = np.where(free & (v < self.rest_speed), self.calm + h, 0.0)
++            ready = free & (self.calm >= self.rest_time)
++            if not self.soft:  # in contact with the rigid surface: on the bond plane of its face (within pos_tol)
++                ready &= np.abs(dn) < self.pos_tol
++            ready = np.flatnonzero(ready)
++            if len(ready):
++                got = self._reanchor(ready, X, XB, pose)
++                if len(got):
++                    self.alive[got] = True
++                    self.calm[got] = 0.0
++                    if self.soft or self.pool:
++                        self._form_pending[got] = True
++                    changed = True
++                    self.events.append({"t": round(t, 4), "event": "restick", "rows": int(len(got)), "now": int(self.alive.sum())})
++                    anc, n, XB = self._anchors(pose)
++                    d = X[self.vtx] - anc
++        self.prev_d, self.prev_t = d, t
++        if changed:
++            self._refresh_fb()
++        al = self.alive
++        self.last = {"bonds": int(al.sum()), "as_built": self.as_built,
++                     "max_load_ratio": round(float((load_t[al] / np.maximum(self.Fb[al], 1e-30)).max()), 3) if al.any() else None,
++                     "sum_load_t_n": round(float(load_t[al].sum()), 4) if not (self.pool or self.mom) else round(self._lp, 4), "capacity_n": round(self.mu * self.N_pair, 4),
++                     "max_dn_m": round(float(dn[al].max()), 6) if al.any() else None}
++        if self.mom:
++            self.last["load_n_now"] = round(self.N_pair, 4)
++            self.last["column_off"] = [b["path"].rsplit("/", 1)[-1] for b in self.col if not b["on"]]
++        if changed:
++            self._write()
++        return changed
++
++    def report(self):
++        return {"type": "stick", "mode": "friction", "state": self.state, "bonds": int(self.alive.sum()),
++                "as_built": self.as_built, "rows": self.rows, "stiffness_n_per_m": self.k, "attach": "vtx_tet" if self.soft else "vtx_xform",
++                "events": self.events[-50:], **self.last}
++
++    def _lower_pose(self, pose):
++        """Pose (position, xyzw) of the rigid support: a body's from the runtime, a static prim's from USD."""
++        if getattr(self, "_static_lower", None) is not None:
++            return self._static_lower
++        return pose(self.lower)
++
++
++def _closest_on_tris(np, X, A, B, C, chunk=128):
++    """Closest point of each X on the triangles (A, B, C): (q, dist, triangle index)."""
++    nX = len(X)
++    oq, od, ok = np.zeros((nX, 3)), np.full(nX, np.inf), np.zeros(nX, int)
++    ab, ac = B - A, C - A
++    for s in range(0, nX, chunk):
++        P = X[s:s + chunk, None, :]
++        ap = P - A
++        d1, d2 = (ab * ap).sum(-1), (ac * ap).sum(-1)
++        bp = P - B; d3, d4 = (ab * bp).sum(-1), (ac * bp).sum(-1)
++        cp = P - C; d5, d6 = (ab * cp).sum(-1), (ac * cp).sum(-1)
++        va, vb, vc = d3 * d6 - d5 * d4, d5 * d2 - d1 * d6, d1 * d4 - d3 * d2
++        den = va + vb + vc
++        den = np.where(np.abs(den) < 1e-30, 1e-30, den)
++        Q = A + ab * (vb / den)[..., None] + ac * (vc / den)[..., None]
++        out = (va < 0) | (vb < 0) | (vc < 0)
++        if out.any():
++            def seg(P0, P1):
++                dd = P1 - P0
++                tt = np.clip(((P - P0) * dd).sum(-1) / np.maximum((dd * dd).sum(-1), 1e-30), 0, 1)
++                return P0 + dd * tt[..., None]
++            cands = np.stack([seg(A, B), seg(B, C), seg(A, C)], 0)
++            j = np.linalg.norm(P[None] - cands, axis=-1).argmin(0)
++            Qe = np.take_along_axis(cands, j[None, ..., None].repeat(3, -1), 0)[0]
++            Q = np.where(out[..., None], Qe, Q)
++        D = np.linalg.norm(P - Q, axis=-1)
++        k = D.argmin(1)
++        r = np.arange(len(k))
++        oq[s:s + chunk], od[s:s + chunk], ok[s:s + chunk] = Q[r, k], D[r, k], k
++    return oq, od, ok
++
++
+ def _rot_mat(q):
+     x, y, z, w = q
+     return ((1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)),
+@@ -704,7 +1265,8 @@
+                 continue
+             if typ == "stick":
+                 try:
+-                    self.sticks[name] = _Stick(stage, d)
++                    # params.mode "friction": static friction of a resting volume deformable (soft_friction.py)
++                    self.sticks[name] = (_FrictionStick if params.get("mode") == "friction" else _Stick)(stage, d)
+                 except Exception as exc:  # noqa: BLE001
+                     self.unsupported[name] = f"stick: {type(exc).__name__}: {exc}"
+                 continue

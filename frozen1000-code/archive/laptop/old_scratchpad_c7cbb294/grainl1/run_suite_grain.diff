@@ -1,0 +1,21 @@
+--- /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/grainl1/run_suite.c846f598.py	2026-11-13 03:21:50.457293527 -0500
++++ /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/grainl1/run_suite.py	2026-11-13 03:21:50.873293826 -0500
+@@ -39,7 +39,8 @@
+ FEATURES = {"stamped": 'if "stamped" in args', "film_support": "FILM_SUPPORT_TOL_M", "speed_window": "SPEED_WINDOW_S", "particle_sets": "def _particle_set(", "upright_axis": "cos(local axis, b local z)",
+             "lever_switch": '"lever_angle"', "fill_fraction": 'if m == "fill_fraction"', "open_top": "def _open_top(", "z_extent": "z_extent(max z - min z", "history_pending": "TEMPORAL_HISTORY_ARGS",
+             "height_feature_guard": "height feature/method", "wiped_with": 'if m == "wiped_with"', "name_collapse_guard": "def _check_name_collapse("}
+-LEVEL1_FEATURES = {"goal_shape": "def apply_deformable_points(", "screw_carriers": "def place_screw_carriers("}
++LEVEL1_FEATURES = {"goal_shape": "def apply_deformable_points(", "screw_carriers": "def place_screw_carriers(",
++                   "newton_grain": "import newton_level1"}
+ 
+ 
+ def md5_8(p: Path) -> str:
+@@ -64,7 +65,7 @@
+         goal.write_text("{}")
+     elif case.get("goal_file"):
+         goal = d / case["goal_file"]
+-    env = {**os.environ, "OMNI_KIT_ACCEPT_EULA": "YES", "DOAB_NO_WARM": "1"}
++    env = {**os.environ, "OMNI_KIT_ACCEPT_EULA": "YES", "DOAB_NO_WARM": "1", **(case.get("env") or {})}  # per-case flags (DOAB_NEWTON_GRAIN)
+     cmd = [PY, str(tk / "level1.py"), "--bundle", str(d / f"{sid}__isaac"), "--twin", str(twin), "--goal", str(goal),
+            "--out", str(work / "l1")]
+     with open(work / "l1.log", "w") as log:

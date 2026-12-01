@@ -1,0 +1,224 @@
+{
+ "scene_id": "openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_3__t0118",
+ "clip_id": "openaoe:raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_3",
+ "instruction": "Seat the orange ribbon cable in the phone frame, wipe both faces of the loose battery with the cleaning cloth, inspect it, and place it on the table to the right of the phone.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 11.5,
+   "action": "insert",
+   "description": "Both hands straighten and seat the orange flex cable in the open phone frame."
+  },
+  {
+   "t_start": 11.5,
+   "t_end": 14.0,
+   "action": "grasp",
+   "description": "Left hand lifts the loose battery and right hand takes the cleaning cloth."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 25.0,
+   "action": "wipe",
+   "description": "Hold the battery and wipe its broad surfaces with the white cloth."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 29.5,
+   "action": "inspect",
+   "description": "Flip the battery to inspect the reverse face."
+  },
+  {
+   "t_start": 29.5,
+   "t_end": 31.0,
+   "action": "place",
+   "description": "Set the battery down to the right of the phone."
+  },
+  {
+   "t_start": 31.0,
+   "t_end": 34.0,
+   "action": "adjust",
+   "description": "Reposition and rotate the phone frame on the bench."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_frame",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "orange_flex",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "black_flex",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "blue_back_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cleaning_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "crumpled_tissue",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bit_tray",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_case_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "speaker_module",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pry_tool",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "sill_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_cup",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "window_sill",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Phone frame lies open side up on the worktop.",
+  "Orange flex lies loose inside the frame, 10 mm laterally from its seated alignment.",
+  "Battery and blue back cover are detached and lie to the left.",
+  "Cleaning cloth is folded to the right."
+ ],
+ "final_state": [
+  "Orange flex connector is seated.",
+  "Battery has been wiped and inspected on both faces.",
+  "Battery rests on the worktop to the right of the frame."
+ ],
+ "success": {
+  "description": "The ribbon connector is plugged and the battery rests in the right-side placement region; wiping and inspection require trajectory review.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "flex_connector"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "battery",
+     "b": {
+      "ranges": [
+       0.065,
+       -0.1,
+       0.18,
+       0.12
+      ],
+      "z_range": [
+       0.75,
+       0.765
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "battery",
+      "bit_tray",
+      "blue_back_cover",
+      "clear_cup",
+      "phone_frame",
+      "pry_tool",
+      "sill_strip",
+      "speaker_module",
+      "tool_case_lid"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is requested. A flat deformable shell represents each ribbon cable. The camera file supplies intrinsics but explicitly has no per-frame poses. Metric scale assumes a 157 x 74 mm phone. Wiping and inspection cannot be established by final-state predicates. The black flex bond is a preservation condition, intentionally true initially. The battery placement predicate is false initially: battery centre x=-0.0895 m. Both mechanism states were read from the live page: flex_connector=unplugged and black_flex_bond=joined. The latter is a preservation condition. The removable speaker module stays detached throughout this segment. No screw is turned during this excerpt. All loose parts pass the native 100-step rest gate and the final Isaac check passes strictly. The scene uses a tiled-renderer fallback for a batch OVRTX texture-cache defect; authored texture files are correct. Worktop height is 0.75 m in the void cell, so the placement region uses z=[0.75,0.765]. No routine is included.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "black_flex_bond"
+   },
+   "op": "==",
+   "value": "joined",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe effect"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "ribbon plugged; battery in right-of-phone region; wipe not modelled; bond H0 DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

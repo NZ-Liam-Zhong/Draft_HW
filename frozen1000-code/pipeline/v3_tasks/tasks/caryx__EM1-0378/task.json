@@ -1,0 +1,146 @@
+{
+ "scene_id": "caryx__EM1-0378",
+ "clip_id": "caryx:EM1-0378",
+ "instruction": "Pick up the action camera with the right hand and place it face-up inside the white bowl, then release it.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.9,
+   "action": "approach",
+   "description": "The right hand approaches the camera on the glass table; the left hand is unused."
+  },
+  {
+   "t_start": 1.9,
+   "t_end": 3.4,
+   "action": "grasp",
+   "description": "The thumb contacts the near mounting face while the fingers close around the far and right sides of the camera."
+  },
+  {
+   "t_start": 3.4,
+   "t_end": 4.5,
+   "action": "lift",
+   "description": "The right hand lifts the camera clear of the table with its screen and lens facing upward."
+  },
+  {
+   "t_start": 4.5,
+   "t_end": 5.4,
+   "action": "transport",
+   "description": "The held camera moves forward over the open white bowl."
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 6.3,
+   "action": "place",
+   "description": "The hand lowers the camera onto the near half of the bowl's inner floor."
+  },
+  {
+   "t_start": 6.3,
+   "t_end": 8.2,
+   "action": "release",
+   "description": "The fingers release the seated camera and the right hand withdraws, leaving the camera face-up in the bowl."
+  }
+ ],
+ "objects": [
+  {
+   "name": "action_camera",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_tabletop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The action camera rests face-up on the glass tabletop, in front of the empty white bowl.",
+  "The bowl is upright and stationary, with an open interior.",
+  "The camera is outside bowl_interior and approximately 0.21 m from the bowl centre."
+ ],
+ "final_state": [
+  "The action camera rests face-up on the inner floor near the front of the white bowl.",
+  "The camera is released and the right hand has withdrawn.",
+  "The bowl remains upright in its original position."
+ ],
+ "success": {
+  "description": "Leave the released camera seated low inside the white bowl, with its lens and front screen facing up.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "action_camera",
+     "b": "bowl_interior"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "action_camera"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Times use the supplied MP4 playback clock (8.2 s, 123 frames at 15 fps); camera.json reports a 16.37 s source duration. bowl_interior is a named RegionSpec attached to white_bowl; its bounds test the camera centre, with a narrow height window for seating. The checks measure placement; face-up orientation, finger release and hand withdrawal also require inspection. The untouched bowl is static; the action camera is a free rigid body. No robot routine or recorded take is included, as required for this batch. The glass-over-wood construction and unmeasured metric dimensions are documented in REPORT.md. At reset, ctl eval measured containment 0.0 and camera-to-bowl distance 0.209203 m, so both placement predicates are false.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "action_camera",
+    "b": "white_bowl"
+   },
+   "op": "<=",
+   "value": 0.065,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "action_camera"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,202 @@
+{
+ "scene_id": "openaoe__raw_019fd540-518d-481e-8e98-8b69ceb4f2d6_seg_1__t0211",
+ "clip_id": "openaoe:raw_019fd540-518d-481e-8e98-8b69ceb4f2d6_seg_1",
+ "instruction": "Take the blue back panel from the pile of parts, slide it onto the back of the file rack so the dividers fit its slots, press it until it snaps on, and stand the rack upright on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "hold",
+   "description": "both hands hold and adjust the assembled rack (bottom grid, five dividers, front panel) standing on the table"
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 8.0,
+   "action": "rotate",
+   "description": "both hands turn the rack and lay it on its front panel, the open back facing left"
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 12.5,
+   "action": "grasp",
+   "description": "left hand takes the back panel from the top of the pile and brings it to the rack's open back"
+  },
+  {
+   "t_start": 12.5,
+   "t_end": 27.0,
+   "action": "align",
+   "description": "left hand holds the panel on the table while the right hand guides each divider's tabs into the panel's slots"
+  },
+  {
+   "t_start": 27.0,
+   "t_end": 40.0,
+   "action": "press",
+   "description": "right hand presses along the dividers and the bottom grid until the panel snaps on"
+  },
+  {
+   "t_start": 40.0,
+   "t_end": 50.0,
+   "action": "flip",
+   "description": "both hands stand the rack upright again, back panel on, and check the dividers"
+  }
+ ],
+ "objects": [
+  {
+   "name": "rack",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "back_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_base",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_divider_0",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_divider_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_front_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_top",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "rack (bottom grid + five dividers + labelled front panel, no back) stands upright on the table in front of the robot",
+  "back_panel lies flat on the pile of spare parts left of the rack, on the pile's side toward the rack, on top of spare_base; spare_front_panel lies beside it on the same pile",
+  "back_panel_snap is separate"
+ ],
+ "final_state": [
+  "back_panel stands against the back edges of the dividers, snapped to the rack (back_panel_snap snapped)",
+  "rack stands upright on the table with the back panel on",
+  "the spare parts are still in their pile on the left"
+ ],
+ "success": {
+  "description": "The back panel is snapped onto the back of the rack, the rack stands upright on the table, and the hands are clear.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "back_panel_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "rack",
+     "b": "back_panel"
+    },
+    "op": "<=",
+    "value": 0.1717,
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "units": "m"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "back_panel",
+      "rack",
+      "spare_base",
+      "spare_divider_0",
+      "spare_divider_1",
+      "spare_front_panel"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "All parts are rigid, on MuJoCo. back_panel_snap is an rss.snap between rack and back_panel, built separate with a mated pose: the panel standing against the dividers' back edges (0.5 mm clear), its lower edge level with the rack's underside. It forms when the panel is brought within 5 mm / 0.08 rad of that pose and holds to 30 N (the panel weighs 1.2 N, the rack 5.4 N). Tested once in a throw-away build: rack on its front, panel dropped from 3 cm, 5 mm off sideways -> snapped at 0.1 s, pulled in with a 17 N peak, held at 0.3 mm. The tabs and slots themselves are not modelled as geometry (the panel's collider is one box, the rack's are 17 boxes), so nothing but the snap's pull-in guides the panel. Distance is centre to centre: about 0.54 m at the start, about 0.16 m when mated. back_panel's centre is about 0.02 m above the table at the start (flat on the pile) and about 0.145 m when it stands on the rack. In the clip the rack is laid on its front for the insertion and stood up again; only the end state is checked.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "back_panel",
+    "b": "rack"
+   },
+   "op": "<=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "back_panel",
+    "b": "table_top"
+   },
+   "op": ">=",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "rack"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": true
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "rack"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "upright kept as qualifier (rack in CORE snap); tol 25deg",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

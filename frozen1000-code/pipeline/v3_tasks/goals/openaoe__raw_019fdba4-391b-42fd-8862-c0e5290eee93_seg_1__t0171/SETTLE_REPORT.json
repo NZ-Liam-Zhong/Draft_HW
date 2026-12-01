@@ -1,0 +1,57 @@
+{
+ "sid": "openaoe__raw_019fdba4-391b-42fd-8862-c0e5290eee93_seg_1__t0171",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g3_00",
+ "owner": "v3g",
+ "change": "joints.lid_hinge set to -0.8 rad (lid open ~46 deg, inside the 2-135 deg limits; gravity torque ~0.1 N m < 0.45 N m hinge friction so it holds) instead of leaving it at the start -1.765 which settles to -1.845 < -1.0; rest unchanged",
+ "presettle_goal_md5": "3220a65ebf8a0ae916c6ac981e0735ad",
+ "settled_goal_md5": "a5868bf733627521d0b41c1b9396b097",
+ "core_hold_on_rested": true,
+ "L1_core": "3/3",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 2,
+  "total": 2,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "palmrest": {
+    "body": "/root/Objects/palmrest",
+    "moved_m": 0.00348,
+    "turned_deg": 1.554
+   },
+   "keyboard": {
+    "body": "/root/Objects/keyboard",
+    "moved_m": 0.0024,
+    "turned_deg": 0.021
+   }
+  },
+  "deformable_points": {},
+  "joints": {
+   "lid_hinge": {
+    "goal": -0.8,
+    "rested": -0.54959
+   }
+  },
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

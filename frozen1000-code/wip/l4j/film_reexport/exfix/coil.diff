@@ -1,0 +1,179 @@
+--- /tmp/ue_before_coil.py	2026-11-15 19:20:04.558656875 +0000
++++ usd_export.pipe_05fb206e.py	2026-11-15 19:32:50.657585867 +0000
+@@ -1820,7 +1820,9 @@
+         if not root:
+             return None
+         coll = None
+-        for p in [root, *root.GetAllDescendants()]:
++        from pxr import Usd
++
++        for p in Usd.PrimRange(root):
+             if p.HasAPI(UsdPhysics.CollisionAPI) and (p.IsA(UsdGeom.TetMesh) or p.IsA(UsdGeom.Mesh)):
+                 coll = p
+                 break
+@@ -2695,8 +2697,47 @@
+         area, i2 = math.pi * radius ** 2, math.pi * radius ** 4 / 4.0
+         ei, gj = young * i2, young / (2.0 * (1.0 + poisson)) * 2.0 * i2
+         length = float(getattr(spec, "length", 0.0) or 0.0) or float(seg_len.sum())
+-        masses = density * area * length * seg_len / seg_len.sum()
++        # Each capsule's wire: the centerline polyline it spans (= its chord for a straight rod, much longer for a coil).
++        wire_len = np.array([float(np.linalg.norm(np.diff(ends[picks[i]:picks[i + 1] + 1], axis=0), axis=1).sum())
++                             for i in range(len(seg_len))])
++        masses = density * area * length * wire_len / wire_len.sum()
+         mu = math.sqrt(max(0.0, float(getattr(spec, "mu_cable", 0.25) or 0.25)))
++        # Coiled wire (2026-11-15, tri6 019ff5d7 spring_cord). A capsule whose wire winds one or more turns about its
++        # chord is a close-coiled helical spring of that wire, not a straight wire: its section stiffnesses are the
++        # spring's, from the twin's own E, nu, wire radius r and the coil's mean diameter D and pitch p (both read
++        # off the nodes). Per unit length along the coil axis (Timoshenko & Gere; Wahl, Mechanical Springs):
++        #   bend   B = 2 p EI GJ / (pi D (EI + GJ))   (the wire is bent by M cos(phi) and twisted by M sin(phi))
++        #   twist  C = EI p / (pi D)                  (a torque about the axis bends the wire)
++        #   axial  K = G J p / (pi D (D/2)^2) = G d^4 p / (8 D^3)  [N, spring rate x length]
++        # A straight wire's EI = 2.6e-5 N m^2 on 019ff5d7 vs B ~ 1e-6 for its coil. The capsule's collider is the
++        # coil's envelope (D/2 + r), its mass the wire's, its inertia a helical tube's.
++        coils = [self._rod_coil(ends[picks[i]:picks[i + 1] + 1], tangents[i], radius) for i in range(len(seg_len))]
++        g_mod = young / (2.0 * (1.0 + poisson))
++        sec_b = np.full(len(seg_len), ei)
++        sec_t = np.full(len(seg_len), gj)
++        sec_a = np.full(len(seg_len), young * area)
++        cap_r = np.full(len(seg_len), radius)
++        for i, c in enumerate(coils):
++            if c is None:
++                continue
++            dd, pp = c["D"], c["pitch"]
++            sec_b[i] = 2.0 * pp * ei * gj / (math.pi * dd * (ei + gj))
++            sec_t[i] = ei * pp / (math.pi * dd)
++            sec_a[i] = g_mod * (2.0 * i2) * pp / (math.pi * dd * (0.5 * dd) ** 2)
++            cap_r[i] = 0.5 * dd + radius
++            self.counts["rod_coil_capsules"] += 1
++        if any(c is not None for c in coils):
++            cs = [c for c in coils if c is not None]
++            self.notes.append(
++                f"rod {name!r}: {len(cs)} of {len(coils)} capsules are coiled wire (D {min(c['D'] for c in cs)*1e3:.2f}-"
++                f"{max(c['D'] for c in cs)*1e3:.2f} mm, pitch {min(c['pitch'] for c in cs)*1e3:.2f}-"
++                f"{max(c['pitch'] for c in cs)*1e3:.2f} mm, {sum(c['turns'] for c in cs):.1f} turns): helical-spring "
++                f"bend {sec_b[[i for i, c in enumerate(coils) if c is not None]].min():.3g} N m^2 (straight wire {ei:.3g}), "
++                f"axial spring freed")
++
++        def series(sec, pa: int, pb: int) -> float:
++            # two half capsules in series: the joint's spring [per rad or per m]
++            return 1.0 / (0.5 * float(seg_len[pa]) / float(sec[pa]) + 0.5 * float(seg_len[pb]) / float(sec[pb]))
+ 
+         # Frames: Z along each chord, parallel-transported from one capsule to the next.
+         quats = [_quat_from_two([0.0, 0.0, 1.0], tangents[0])]
+@@ -2715,8 +2756,8 @@
+         n_seg = len(seg_len)
+         k_seg = np.zeros((n_seg, 3))
+         for pa, pb in [(i, i + 1) for i in range(n_seg - 1)] + ([(n_seg - 1, 0)] if closed and n_seg > 1 else []):
+-            span = 0.5 * float(seg_len[pa] + seg_len[pb])
+-            k = np.array([ei, ei, gj]) / span
++            kb, kt = series(sec_b, pa, pb), series(sec_t, pa, pb)
++            k = np.array([kb, kb, kt])
+             k_seg[pa] += k
+             k_seg[pb] += k
+         dt = 1.0 / float(self.physics_hz or 240.0)
+@@ -2734,7 +2775,7 @@
+         material = self._physics_material(mu, 0.0)
+         merged = len(picks) - 1 < n_el
+         seg_paths: list[str] = []
+-        for i, (x, q, ln, m) in enumerate(zip(mids, quats, seg_len, masses)):
++        for i, (x, q, ln, m, rc) in enumerate(zip(mids, quats, seg_len, masses, cap_r)):
+             path = f"{rod_path}/seg_{i:03d}"
+             xf = UsdGeom.Xform.Define(self.stage, path)
+             xf.AddTranslateOp().Set(Gf.Vec3d(*map(float, x)))
+@@ -2744,8 +2785,13 @@
+             mb = UsdPhysics.MassAPI.Apply(prim)
+             mb.CreateMassAttr(float(m))
+             mb.CreateCenterOfMassAttr(Gf.Vec3f(0.0, 0.0, 0.0))
+-            ixx = float(m) * (3.0 * radius ** 2 + float(ln) ** 2) / 12.0
+-            inertia = np.array([ixx, ixx, 0.5 * float(m) * radius ** 2])
++            if coils[i] is not None:  # a helical tube: its wire at the coil radius R
++                rr = 0.5 * coils[i]["D"]
++                ixx = float(m) * (0.5 * rr ** 2 + float(ln) ** 2 / 12.0)
++                inertia = np.array([ixx, ixx, float(m) * rr ** 2])
++            else:
++                ixx = float(m) * (3.0 * radius ** 2 + float(ln) ** 2) / 12.0
++                inertia = np.array([ixx, ixx, 0.5 * float(m) * radius ** 2])
+             if (inertia < inertia_floor[i]).any():
+                 inertia = np.maximum(inertia, inertia_floor[i])
+                 self.counts["rod_capsules_inertia_raised"] += 1
+@@ -2757,7 +2803,7 @@
+                 prim.CreateAttribute("physxRigidBody:maxDepenetrationVelocity", Sdf.ValueTypeNames.Float).Set(
+                     float(self.opts.max_depenetration_velocity))
+             cap = UsdGeom.Capsule.Define(self.stage, f"{path}/collider")
+-            cap.CreateRadiusAttr(radius)
++            cap.CreateRadiusAttr(float(rc))
+             cap.CreateHeightAttr(float(ln))
+             cap.CreateAxisAttr("Z")
+             cprim = cap.GetPrim()
+@@ -2813,11 +2859,14 @@
+         nat = self._rod_natural_lengths(self._entity_of(name), spec, nodes, closed, picks)
+         gains = []
+         for pa, pb in pairs:
+-            span = 0.5 * float(seg_len[pa] + seg_len[pb])
+-            bend, twist = ei / span, gj / span
++            bend, twist = series(sec_b, pa, pb), series(sec_t, pa, pb)
+             xp, xc = joint_frames(pa, pb, a[pb])
+             stretch = None
+-            if nat is not None:
++            if nat is None and (coils[pa] is not None or coils[pb] is not None):
++                k_ax = series(sec_a, pa, pb)  # the coil's spring, at rest in its start shape
++                stretch = (k_ax, zeta * k_ax, 0.0)
++                self.counts["rod_coil_axial_joints"] += 1
++            elif nat is not None:
+                 now, free = nat[0][pa] + nat[0][pb], nat[1][pa] + nat[1][pb]  # polyline lengths, two half capsules
+                 k_ax = young * area / (0.5 * free)
+                 stretch = (k_ax, zeta * k_ax, -0.5 * (now - free))
+@@ -3033,6 +3082,53 @@
+         except Exception:  # noqa: BLE001
+             return None
+ 
++    @staticmethod
++    def _rod_coil(pts: np.ndarray, axis: np.ndarray, wire_r: float = 0.0) -> dict | None:
++        """The coil a capsule's centerline nodes ``pts`` wind about its chord direction ``axis``, if any.
++
++        The nodes projected on the plane across the coil axis go round a circle when the wire is coiled: its centre and
++        mean diameter D (circle fit), the turns (unwrapped angle / 2 pi) and the pitch (rise along the axis / turns).
++        A coil whose pitch is under the wire's diameter (x0.9) is wire wound flat or on itself, not a spring: None. Otherwise None unless it winds >= 1 turn on a near-circle (radius spread < 25%) with wire >= 1.5x chord.
++        """
++        pts = np.asarray(pts, float)
++        if len(pts) < 8:
++            return None
++        chord = float(np.linalg.norm(pts[-1] - pts[0]))
++        wire = float(np.linalg.norm(np.diff(pts, axis=0), axis=1).sum())
++        if chord <= 0.0 or wire < 1.5 * chord:
++            return None
++        # the coil axis: a helix's curvature vectors (tangent differences) all lie across its axis, so the axis is
++        # their least-spread direction; oriented along the chord. (The chord itself tilts off the axis by up to 2R
++        # over a part turn.)
++        tan = np.diff(pts, axis=0)
++        tan = tan / np.maximum(np.linalg.norm(tan, axis=1, keepdims=True), 1e-12)
++        kap = np.diff(tan, axis=0)
++        if len(kap) < 3 or float(np.linalg.norm(kap, axis=1).mean()) < 1e-9:
++            return None
++        t = np.linalg.svd(kap - 0.0, full_matrices=False)[2][-1]
++        if float(np.dot(t, axis)) < 0.0:
++            t = -t
++        e1 = np.cross(t, [1.0, 0.0, 0.0] if abs(t[0]) < 0.9 else [0.0, 1.0, 0.0])
++        e1 /= np.linalg.norm(e1)
++        e2 = np.cross(t, e1)
++        q = np.stack([(pts - pts[0]) @ e1, (pts - pts[0]) @ e2], axis=1)
++        # circle fit (algebraic, Kasa): x^2 + y^2 = 2 a x + 2 b y + c
++        A = np.c_[2.0 * q, np.ones(len(q))]
++        sol, *_ = np.linalg.lstsq(A, (q ** 2).sum(1), rcond=None)
++        c = sol[:2]
++        rad = np.linalg.norm(q - c, axis=1)
++        R = float(rad.mean())
++        if R <= 0.0 or float(rad.std()) > 0.25 * R:
++            return None
++        ang = np.unwrap(np.arctan2(q[:, 1] - c[1], q[:, 0] - c[0]))
++        turns = abs(float(ang[-1] - ang[0])) / (2.0 * math.pi)
++        if turns < 1.0:
++            return None
++        rise = abs(float(np.dot(pts[-1] - pts[0], t)))
++        if rise / turns < 1.8 * wire_r:  # turns lying flat or on top of each other (a wound cable): no spring
++            return None
++        return {"D": 2.0 * R, "turns": turns, "pitch": rise / turns}
++
+     def _rod_natural_lengths(self, ent, spec, nodes: np.ndarray, closed: bool, picks: np.ndarray):
+         """(polyline length now, stress-free length) of each capsule, or None when the rod is built unstrained.
+ 

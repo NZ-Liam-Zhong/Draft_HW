@@ -1,0 +1,6 @@
+Two staged edits, both keep every check.
+(1) Zero-margin (batch rule): bench_dressing.py tested_left_region z floor .75 -> .748.
+(2) Press caps (scene.py): the five 0.7 mm press sliders on each speaker now have a tactile return spring, JointSpec target_ke=1000 N/m, target_kd=1 (about 0.7 N at the lower stop; gravity sag 0.02 mm), with friction .6 kept (shipped .15).
+Diagnosis (contact probe 2026-11-12): no collider overlap. Pads sit 5.2 mm above the body collider (pad bottom z .2432 vs collider top .238). In RoboSimStudio's own export settle, the 2 g caps slid at a steady ~0.17 mm per control step to the -0.7 mm stop within 5 steps, while the speaker body moved only 0.4 mm. That is creep through the soft joint-friction constraint on a tiny mass, and it is independent of the friction value. So the exporter wrote q=-0.000704 for every press joint, and the press checks (<= -0.00042) held at start.
+With the spring, the caps hold at -0.03 mm through the settle. Re-exported: validation, Isaac check and grain pass (roundtrip null as shipped), and measure_start agrees with every holds_at_start. Behaviour change: a cap springs back when released. The press checks need 0.1 s holds, so a press must be held for 0.1 s.
+Still unmeasurable (pre-existing, exporter gap, see GX011526): mechanism_state(black_speaker_label) stick state. No Level 1 goal exists for this scene.

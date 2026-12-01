@@ -1,0 +1,593 @@
+{
+ "gate": "doab_eval.py 679a827c (grader v3, opt-in) + companion files: PASS (re-gated after W5: L1 suite 124/124 with updated unit_pointargs test)",
+ "md5": "679a827c",
+ "file": "isaac_doab/doab_eval.py",
+ "base": "live aae64bd7",
+ "evaluator": "grader_v3 owner (re-gate after W5 rollback)",
+ "written_utc": "2026-11-21T04:25Z",
+ "candidate_set": {
+  "isaac_doab/doab_eval.py": "679a827c02846852311ff8a43afe8320",
+  "isaac_doab/level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "isaac_doab/goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "isaac_doab/negative_control.py": "899a827aaa4e4496f9bab38a8ad2dc5a"
+ },
+ "verified": "deliver/MD5SUMS OK; code = dev/ (tested md5s); patch -p0 of deliver diffs on live aae64bd7/e065b31a reproduces md5s (README_DEPLOY)",
+ "notes": [
+  "grader v3 OPT-IN: tasks without settle_s/detail_checks/level2_checks_v3 or new measures score identically (12/12 identity, 8897 same-state evals, 0 mismatches)",
+  "includes psbug hardening b81f739f (refuse silently ignored args): only routing change 019ff92a t0133 check 1, still pass",
+  "L1 suite (124, W3 set) + 3 identity scenes run as the W5 post-deploy combined check; rollback from .bak_w5 on failure",
+  "2026-11-21T03:37Z W5 combined check: L1 suite on l4i (run_suite d81df285, cases f36bf3b1, deployed toolkit) 123/124, FAIL unit_pointargs 'only 13 test lines (want >= 14)'; identity 3/3 PASS (0 diffs). Rolled back to aae64bd7/e065b31a.",
+  "2026-11-21T04:17Z re-gate: W5 unit_pointargs failure was NOT an arg refusal: test_pointargs.py's duck-typed stub S3 lacked the Scene staticmethods _distance_refuse/_axes_norm (psbug b81f739f) and crashed with AttributeError before printing line 14. Code unchanged (same md5s). Test stub fixed (S3 subclasses de.Scene): regress/unit/test_pointargs.py 530d5b15 -> 258d62c9, same 14 assertions, passes on live aae64bd7 too; hardening still refuses b_offset with b_point.",
+  "2026-11-21T04:16:38Z full L1 suite on rss-fix-l4i, isolated copy ~/gv3_cand (toolkit = live top-level files + candidate 679a827c/41aaeebb/eb25b6e1/899a827a; run_suite d81df285, cases f36bf3b1, unit/test_pointargs.py 258d62c9), --jobs 2: SUITE PASS 124/124, wall 1667 s. Identity not re-run (doab_eval/level1 unchanged since the 12/12 + W5 3/3).",
+  "DEPLOY CONDITION: install regress/unit/test_pointargs.py 258d62c9 (grader_v3/deliver/suite_update/) in the live suite (and regress_T) BEFORE the post-deploy combined check, else unit_pointargs fails again."
+ ],
+ "n_cases": 94,
+ "failed": [],
+ "cases": [
+  {
+   "id": "unit:count prefix origin-containment = 4 (carton_5 origin in)  -> 4.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count >= 4 passes  -> True",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count prefix WHOLE containment = 3  -> 3.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count >= 4 fails with whole  -> False",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:fraction whole = 0.6  -> 0.6",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count items statistic fraction = 0.5  -> (0.5, True)",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count n_items mismatch -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count empty prefix -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count items+prefix -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count sub-check with a -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count sub-check history arg -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count nested -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count sub-check hold_s -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count sub-check unknown arg -> unmeasurable (sub guard)  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count unknown arg -> unmeasurable (guard)  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count prefix skips static bodies  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count prefix + exclude (n_items 4) = 4  -> (4.0, True)",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count match glob = 2  -> (2.0, 2)",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count exclude typo -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count items + exclude -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count permutation invariant  -> True",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:v3_check_names prefix + sub b  -> ['box', 'carton_1', 'carton_2', 'carton_3', 'carton_4', 'carton_5']",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:whole straddling carton ~ half volume  -> 0.6",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:default origin test of the same carton = 1.0 (why whole exists)  -> 1.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:whole fully inside = 1.0  -> (1.0, True)",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:whole on a deformable -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:whole: 0.5 mm under the floor within the 1 mm slack  -> 1.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of right (world +x) of carton_1  -> 0.45",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of left fails  -> False",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of behind = +y world (0.10)  -> 0.1",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of front  -> True",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of view_right +y: carton_4 (dy 0.05) right  -> 0.05",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of reference frame (yawed 90: right = world +y)  -> 0.3",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of world frame same scene: not right (dx 0)  -> False",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of whole+edge: carton_5 x 0.175 vs carton_2 edge 0.12 -> 0.055  -> 0.055",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of region from edge: 0.5 - 0.2 = 0.3  -> 0.3",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of bad side -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of side+axis -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of axis  -> 0.45",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:side_of unknown arg -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:apart 5 mm gap  -> 0.005",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:apart overlapping 1 mm -> <= 0, fails  -> (True, False)",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:apart crossed sticks (no vertex inside the other) -> overlap  -> (True, False)",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:apart crossed sticks 0.1 mm above each other -> small positive  -> 0.0001",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:apart deformable vs box  -> 0.300813",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:apart same thing -> unmeasurable  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:on: cup resting on plate -> 1.0  -> (1.0, True)",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:on: half overhanging plate -> 0.5  -> 0.5",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:on: 20 mm above plate -> 0 (not supported)  -> 0.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:on: plate on big table (corners outside footprint)  -> 1.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:on: cup is on the plate, not directly on the table -> 0  -> 0.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:on: yawed cup fully on plate -> 1.0  -> 1.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:count of on >= 0.5 -> 2  -> (2.0, True)",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:outside: carton_4 outside the bin region  -> (1.0, True)",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:outside: carton_1 inside -> 0  -> 0.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:outside: deformable centroid inside named region -> 0  -> 0.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:outside: 10 mm out  -> 1.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:outside: 10 mm out but margin 20 mm -> 0  -> 0.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:internal _probe refused in a task  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:v3_options {} for a plain task  -> {}",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:v3_options refuses {'settle_s': '4'}  -> True",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:v3_options refuses {'settle_s': 0}  -> True",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:v3_options refuses {'settle_s': True}  -> True",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:v3_options refuses {'detail_checks': {}}  -> True",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:v3_options keeps v3 keys  -> ['detail_checks', 'level2_checks_v3', 'settle_s']",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:negctl: upright already passes  -> [2]",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:negctl: distance 1 cm off is not a clear margin  -> [1]",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:negctl: ok False (a check passes)  -> False",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:negctl: single clear failing check -> ok  -> (True, True)",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:live refuses count  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:live refuses side_of  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:live refuses apart  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:live refuses outside  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:live refuses on  -> None",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "unit:live reads mode 'whole' as the ORIGIN test (deploy order matters)  -> 1.0",
+   "kind": "unit",
+   "pass": true,
+   "detail": "tests/test_v3_units.py on laptop (stub scene, no Isaac)"
+  },
+  {
+   "id": "identity:egoinfinity__6899141aafdd41e298a1194e814aa69",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=False AA2_bytes=False pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=22 dual=41x22 mism=0 err=0"
+  },
+  {
+   "id": "identity:egoinfinity__91ab9c2539bd46ebaf0843b5df371db",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=False AA2_bytes=False pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=18 dual=41x18 mism=0 err=0"
+  },
+  {
+   "id": "identity:egoinfinity__GX011526_83140aaf8abb",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=True AA2_bytes=True pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=4 dual=41x4 mism=0 err=0"
+  },
+  {
+   "id": "identity:egoinfinity__45889e3c4f184b02a632ef3b4188d58",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=True AA2_bytes=True pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=3 dual=41x3 mism=0 err=0"
+  },
+  {
+   "id": "identity:egoinfinity__7af68b325b2e4943b5fbde4eb70b8ec",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=True AA2_bytes=True pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=17 dual=41x17 mism=0 err=0"
+  },
+  {
+   "id": "identity:openaoe__raw_019fdeed-dc57-4d19-94d7-5a58184",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=True AA2_bytes=True pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=9 dual=41x9 mism=0 err=0"
+  },
+  {
+   "id": "identity:caryx__EM1-0316",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=True AA2_bytes=True pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=2 dual=41x2 mism=0 err=0"
+  },
+  {
+   "id": "identity:egoinfinity__3f3b9721fe6c44d2a71d1e187b24583",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=True AA2_bytes=False pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=7 dual=41x7 mism=0 err=0"
+  },
+  {
+   "id": "identity:egoinfinity__fcf71dbdd2ef4d87811873388324f9e",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=False AA2_bytes=False pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=10 dual=41x10 mism=0 err=0"
+  },
+  {
+   "id": "identity:caryx__EM1-0369",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=True AA2_bytes=True pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=2 dual=41x2 mism=0 err=0"
+  },
+  {
+   "id": "identity:egoinfinity__39fc7ea2ff37451cbf281fb23d3f42a",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=False AA2_bytes=False pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=115 dual=41x115 mism=0 err=0"
+  },
+  {
+   "id": "identity:egoinfinity__GX011176_b33677db29e3",
+   "kind": "identity_released",
+   "pass": true,
+   "detail": "AB_bytes=True AA2_bytes=True pass_vec_A=B=True A=A2=True verdict=True/True/True n_checks=8 dual=41x8 mism=0 err=0"
+  },
+  {
+   "id": "smoke_v3:egoinfinity__53b75",
+   "kind": "smoke_v3",
+   "pass": true,
+   "detail": "count x2 prefix, detail, level2_v3, settle_s: dev L1 PASS x2, live refuses, negctl OK, goal-settle PASS"
+  },
+  {
+   "id": "smoke_v3:caryx__EM1-1129",
+   "kind": "smoke_v3",
+   "pass": true,
+   "detail": "side_of reference: dev PASS x2, live refuses, negctl OK (height no clear margin noted), settle PASS"
+  },
+  {
+   "id": "smoke_v3:caryx__EM1-1358",
+   "kind": "smoke_v3",
+   "pass": true,
+   "detail": "count + on: dev PASS x2, live refuses, negctl FLAG (task issue, grader correct), settle PASS"
+  },
+  {
+   "id": "smoke_v3:egoinfinity__5f8a2",
+   "kind": "smoke_v3",
+   "pass": true,
+   "detail": "containment x2 + apart: dev PASS x2, live refuses, negctl OK, settle PASS"
+  },
+  {
+   "id": "static:released_task_scan",
+   "kind": "static",
+   "pass": true,
+   "detail": "1166 released task.json: 0 v3 keys/measures/whole-mode -> new branches unreachable for released tasks (scan_v3.json)"
+  },
+  {
+   "id": "suite:l1_124",
+   "kind": "suite",
+   "pass": true,
+   "detail": "run_suite d81df285 cases f36bf3b1 on rss-fix-l4i ~/gv3_cand: SUITE PASS 679a827c n_cases=124 failed=[] (1667 s)"
+  },
+  {
+   "id": "suite:unit_pointargs",
+   "kind": "suite",
+   "pass": true,
+   "detail": "test_pointargs.py 258d62c9: 14/14 lines PASS (was 13 + crash with 530d5b15)"
+  }
+ ],
+ "pass": true
+}

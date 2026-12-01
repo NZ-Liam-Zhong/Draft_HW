@@ -1,0 +1,76 @@
+--- plug/live817/rss/isaac_doab/level2gap/author.py	2026-11-14 00:00:00.000000000 +0000
++++ build_g817/rss/isaac_doab/level2gap/author.py	2026-11-15 12:54:56.471135948 +0000
+@@ -83,6 +83,11 @@
+   hole is closed in the collision geometry, where place.pick_place finds no free spot), then mech.screw_in(screw)
+   seats it. For a containment-in-hole check, to_thread_start alone may already satisfy it; add screw_in when the
+   thread start sits above the hole region.
++- plugs (a plug mechanism: wall adapter, charger, USB plug; mechanism_state plugged): mech.plug_in(mechanism) (picks the
++  part, lines it up on the socket's insert axis, pushes it home until plugged, releases); also for a height / distance
++  check on the plug's part when the task wants it plugged. Unplugged: mech.plug_out(mechanism) (pulls it out along the
++  axis and keeps holding it) then place.carry_held(object) for a distance / height check. Alternatives: plug_in with
++  skip_grasps 1, margin_level 2.
+ - snaps / latches (mechanism_state snapped): mech.snap(mechanism). Lids, doors, flaps (joint_position):
+   mech.hinge(body, target_angle in rad, PhysX joint coordinates; satisfy the check's op/value with ~0.05 margin);
+   drawers / sliders: mech.slide(body, target in m). When the joint_position check names args.joint, ALWAYS pass
+@@ -171,7 +176,9 @@
+         if m == "mechanism_state":
+             mech = facts["mechanisms"].get(a) or {}
+             v = c.get("value")
+-            if v == "snapped" or mech.get("type") in ("snap", "latch"):
++            if mech.get("type") == "plug" and v == "plugged":
++                st = ("mech.plug_in", {"mechanism": a, "g": 0})
++            elif v == "snapped" or mech.get("type") in ("snap", "latch"):
+                 st = ("mech.snap", {"mechanism": a, "g": 0}) if v == "snapped" else (
+                     ("mech.run_check", {"check_index": same[0], "g": 0}) if same else None)
+             elif v == "seated":
+@@ -201,6 +208,29 @@
+     return [steps, alt] if alt != steps else [steps], grip
+ 
+ 
++def _plug_route(a, m, g, facts):
++    """A height / distance / containment check on a plug mechanism's part (2026-11-15 l2a): when the task wants that
++    plug plugged (a mechanism_state plugged check on it) -> mech.plug_in first; unplugged -> mech.plug_out then
++    place.carry_held. The pick-and-place tries follow as alternatives. None when no plug applies."""
++    if m not in ("height", "distance", "containment"):
++        return None
++    for mn, md in (facts.get("mechanisms") or {}).items():
++        bs = md.get("bodies") or []
++        if md.get("type") != "plug" or len(bs) < 2 or str(bs[-1]).split("/")[-1] != a:
++            continue
++        want = {c.get("value") for c in facts.get("checks") or [] if c.get("measure") == "mechanism_state"
++                and (c.get("args") or {}).get("a") == mn}
++        pp = [[("place.pick_place", {"object": a, "check_indices": g})],
++              [("place.pick_place", {"object": a, "check_indices": g, "grip_mode": "grip", "skip_grasps": 1,
++                                     "attempts": 4, "slow": True})]]
++        if "plugged" in want and md.get("initial_state") != "plugged":
++            return [[("mech.plug_in", {"mechanism": mn, "g": 0})],
++                    [("mech.plug_in", {"mechanism": mn, "g": 0, "skip_grasps": 1, "margin_level": 2})]] + pp
++        if "unplugged" in want and md.get("initial_state") != "unplugged" and m in ("height", "distance"):
++            return [[("mech.plug_out", {"mechanism": mn, "g": 0}), ("place.carry_held", {"object": a, "g": 0, "check_indices": g})]] + pp
++    return None
++
++
+ def template_tries(t, facts):
+     if t.get("kind") == "moved":
+         return moved_tries(t, facts)
+@@ -226,6 +256,10 @@
+         elif typ == "seal":
+             tries = [[("mech.seal_press", {"seal": a, "g": 0})], [("mech.seal_press", {"seal": a, "g": 0, "force": 5.0})],
+                      [("mech.run_check", {"check_index": g[0], "g": 0})]]
++        elif typ == "plug" and v == "plugged":
++            tries = [[("mech.plug_in", {"mechanism": a, "g": 0})],
++                     [("mech.plug_in", {"mechanism": a, "g": 0, "skip_grasps": 1, "margin_level": 2})],
++                     [("mech.run_check", {"check_index": g[0], "g": 0})]]
+         elif v in ("snapped",) or typ in ("snap", "latch"):
+             tries = [[("mech.snap", {"mechanism": a, "g": 0})], [("mech.run_check", {"check_index": g[0], "g": 0})]]
+         else:
+@@ -245,6 +279,9 @@
+                  [("mech.bag_open_insert", {"bag": b, "item": a, "g_lip": 1, "g_item": 0, "g_pin": 2,
+                                             "pin_force": 3.0, "tilt_deg": 8.0, "speed": 0.01})]]
+         return tries, 3
++    pl = _plug_route(a, m, g, facts) if isinstance(a, str) else None
++    if pl is not None:
++        return pl, 1
+     if isinstance(a, str) and a in objs:
+         base = {"object": a, "check_indices": g}
+         tries = [[("place.pick_place", dict(base))],

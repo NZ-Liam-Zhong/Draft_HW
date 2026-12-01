@@ -1,0 +1,304 @@
+{
+ "scene_id": "openaoe__raw_019ff200-9d7a-46e8-a561-9bfdc9c5be62_seg_2__t0000",
+ "clip_id": "openaoe:raw_019ff200-9d7a-46e8-a561-9bfdc9c5be62_seg_2",
+ "instruction": "Press each of the six white flanged hubs onto its matching spindle pin and place the completed spools on the left pile.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 4,
+   "action": "assemble",
+   "description": "Align the first flanged hub with the spindle pin and press them together."
+  },
+  {
+   "t_start": 4,
+   "t_end": 6,
+   "action": "place",
+   "description": "Place the first completed spool on the left pile."
+  },
+  {
+   "t_start": 6,
+   "t_end": 7,
+   "action": "tap",
+   "description": "Tap the smartphone screen with the left hand."
+  },
+  {
+   "t_start": 7,
+   "t_end": 14,
+   "action": "assemble",
+   "description": "Select a second pair, align its bore and pin, and press together."
+  },
+  {
+   "t_start": 14,
+   "t_end": 15,
+   "action": "place",
+   "description": "Place the second assembly on the left pile."
+  },
+  {
+   "t_start": 15,
+   "t_end": 20,
+   "action": "sort",
+   "description": "Spread and sort the loose parts in the middle."
+  },
+  {
+   "t_start": 20,
+   "t_end": 22,
+   "action": "assemble",
+   "description": "Press together the third spindle and hub."
+  },
+  {
+   "t_start": 22,
+   "t_end": 24,
+   "action": "place",
+   "description": "Move the third assembly to the left pile."
+  },
+  {
+   "t_start": 24,
+   "t_end": 28,
+   "action": "assemble",
+   "description": "Select and press together the fourth pair, then place it on the left."
+  },
+  {
+   "t_start": 28,
+   "t_end": 32,
+   "action": "assemble",
+   "description": "Assemble the fifth pair and place it on the left pile."
+  },
+  {
+   "t_start": 32,
+   "t_end": 40,
+   "action": "assemble",
+   "description": "Search for the sixth pair, align it and press it together."
+  }
+ ],
+ "objects": [
+  {
+   "name": "spindle_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hub_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hub_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hub_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hub_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hub_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hub_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_work_cloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "red_ring_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "stool_seat",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_parts_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "tray_metal_rings",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Six task spindles and six hubs are separate, with all six snap mechanisms separate.",
+  "Existing finished spools occupy the left side; loose spindles and hubs lie in the middle and right.",
+  "The first hand-held pair is staged separately on the cloth for a stable unheld start."
+ ],
+ "final_state": [
+  "All six task hubs are snapped onto their matching spindle pins.",
+  "The six completed assemblies are placed in the left finished-stock area."
+ ],
+ "success": {
+  "description": "All six snap fits hold together and the assembled spindles remain in the left collection area for one second.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "snap_1"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "snap_2"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "snap_3"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "snap_4"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "snap_5"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "snap_6"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.075,
+         0.145,
+         0.15,
+         0.34
+        ],
+        "z_range": [
+         0,
+         0.08
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "spindle_1",
+      "spindle_2",
+      "spindle_3",
+      "spindle_4",
+      "spindle_5",
+      "spindle_6"
+     ]
+    },
+    "op": ">=",
+    "value": 6,
+    "units": "count",
+    "why": "six completed spools on left pile"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.714
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.714 m = floor z -0.744 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is included. The clip is a batch assembly task; the six chosen pairs have persistent identities although real identical parts cannot be tracked through occlusion. Smartphone tapping is recorded as a phase but is not scored because touch-screen electronics are not modeled. The final placement of the sixth assembly is inferred from dataset notes; the visible 40-second anchor still shows it being pressed. Camera metadata supplies intrinsics only, not poses. Collection region coordinates are in the work-surface frame.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

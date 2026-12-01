@@ -1,0 +1,361 @@
+{
+ "scene_id": "openaoe__raw_019fe636-c201-4815-95a5-f7261ebc3822_seg_1__t0000",
+ "clip_id": "openaoe:raw_019fe636-c201-4815-95a5-f7261ebc3822_seg_1",
+ "instruction": "Use the precision screwdriver to finish tightening the engaged fastener and install two more black screws in the connector panel while stabilizing the chassis.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "tighten",
+   "description": "Both hands steady the precision screwdriver while the right hand tightens the already engaged fastener."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 6.0,
+   "action": "grasp",
+   "description": "The left hand reaches to the loose screw pile and picks up a black screw."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 10.0,
+   "action": "align",
+   "description": "The left hand places the screw against the magnetic tip of the screwdriver held in the right hand."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 24.0,
+   "action": "tighten",
+   "description": "The person aligns the loaded screwdriver with the connector panel and uses both hands to drive the first additional screw."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 30.0,
+   "action": "grasp",
+   "description": "The left hand returns to the pile and picks up another loose screw."
+  },
+  {
+   "t_start": 30.0,
+   "t_end": 35.0,
+   "action": "align",
+   "description": "The person transfers the second picked-up screw onto the screwdriver tip and brings it to the panel."
+  },
+  {
+   "t_start": 35.0,
+   "t_end": 46.0,
+   "action": "tighten",
+   "description": "Both hands guide and turn the screwdriver to install the second additional fastener."
+  },
+  {
+   "t_start": 46.0,
+   "t_end": 50.0,
+   "action": "stabilize",
+   "description": "The left palm presses flat on the chassis while the right hand finishes tightening the fastener."
+  },
+  {
+   "t_start": 50.0,
+   "t_end": 51.0,
+   "action": "withdraw",
+   "description": "The screwdriver moves away from the just-tightened fastener and the left hand relaxes beside the chassis."
+  }
+ ],
+ "objects": [
+  {
+   "name": "chassis",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_initial",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_16",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "initial_fastener_seat",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "fastener_seat_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "fastener_seat_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "detached_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cordless_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_white_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "red_terminal_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "lead_terminal",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wrist_rest",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The black rack-style connector chassis rests upside down with its connector panel facing the operator side of the worktop.",
+  "screw_initial is already inserted through initial_fastener_seat and is supported by physical bore contact.",
+  "Sixteen loose rigid black screws lie on the worktop to the left of the chassis; screw_04 and screw_05 represent the two screws selected next.",
+  "fastener_seat_1 and fastener_seat_2 are empty.",
+  "The precision screwdriver rests freely on the worktop in front of the chassis because the human hands in the reference are omitted.",
+  "The detached metal cover is at the left and the keyboard is at the right."
+ ],
+ "final_state": [
+  "The initially engaged fastener has been tightened.",
+  "screw_04 is seated in fastener_seat_1 and screw_05 is seated in fastener_seat_2, with both screw heads tightened against the connector panel.",
+  "The chassis remains stable, and the detached cover and background equipment remain in place.",
+  "The screwdriver has withdrawn from the last tightened fastener near the connector panel."
+ ],
+ "success": {
+  "description": "Finish the engaged fastener and secure two additional screws in the connector panel while keeping the chassis stable; the numeric checks below measure only the two new screws reaching their seats.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "seated"
+     },
+     "items": [
+      "screw_initial_joint",
+      "screw_04_joint",
+      "screw_05_joint"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "screw_04",
+     "b": "fastener_seat_1"
+    },
+    "op": "<=",
+    "value": 0.008,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "screw_05",
+     "b": "fastener_seat_2"
+    },
+    "op": "<=",
+    "value": 0.008,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.704
+     },
+     "statistic": "fraction",
+     "items": [
+      "rear_white_cable_edge_body_0",
+      "rear_white_cable_edge_body_1",
+      "rear_white_cable_edge_body_10",
+      "rear_white_cable_edge_body_11",
+      "rear_white_cable_edge_body_12",
+      "rear_white_cable_edge_body_13",
+      "rear_white_cable_edge_body_14",
+      "rear_white_cable_edge_body_15",
+      "rear_white_cable_edge_body_16",
+      "rear_white_cable_edge_body_17",
+      "rear_white_cable_edge_body_18",
+      "rear_white_cable_edge_body_19",
+      "rear_white_cable_edge_body_2",
+      "rear_white_cable_edge_body_20",
+      "rear_white_cable_edge_body_21",
+      "rear_white_cable_edge_body_22",
+      "rear_white_cable_edge_body_23",
+      "rear_white_cable_edge_body_3",
+      "rear_white_cable_edge_body_4",
+      "rear_white_cable_edge_body_5",
+      "rear_white_cable_edge_body_6",
+      "rear_white_cable_edge_body_7",
+      "rear_white_cable_edge_body_8",
+      "rear_white_cable_edge_body_9",
+      "red_terminal_lead_edge_body_0",
+      "red_terminal_lead_edge_body_1",
+      "red_terminal_lead_edge_body_2",
+      "red_terminal_lead_edge_body_3",
+      "red_terminal_lead_edge_body_4",
+      "red_terminal_lead_edge_body_5",
+      "screw_01",
+      "screw_02",
+      "screw_03",
+      "screw_04",
+      "screw_05",
+      "screw_06",
+      "screw_07",
+      "screw_08",
+      "screw_09",
+      "screw_10",
+      "screw_11",
+      "screw_12",
+      "screw_13",
+      "screw_14",
+      "screw_15",
+      "screw_16",
+      "screw_initial",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.704 m = floor z -0.734 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is a reconstruction of the clip start, without a robot routine or demonstrated end-state rollout. The screwdriver starts on the bench instead of in the human right hand. The chassis is fixed because no clear chassis translation is visible. Guide bores and rigid screw geometry are present, but helical thread engagement, magnetic pickup, clamping preload, torque and tightening completion are not simulated. Distance is measured from each screw body origin at its shaft tip to the named seat centre. An 8 mm positional proxy can be satisfied without actual tightening. The clip does not resolve screw identity or the exact target hole pair; screw_04 and screw_05 and two adjacent representative mounting bores are canonical assignments. At reset the measured distances are 0.231402 m and 0.267949 m, so both checks are false. The background leads use robosimstudio_materials.rod; the white lead has both off-frame ends clamped and the short red lead is clamped at its terminal end. Camera intrinsics come from ref/camera.json, which explicitly has no per-frame extrinsics; the first camera pose is fitted from the chassis silhouette. The device is interpreted as a rack audio connector unit. Broader-recording connector insertion is not included because it is not shown in these 51 seconds.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "respell2_notes": [
+  "check 1: from the batch interim checks (no predicate: near_any,max_dist)"
+ ]
+}

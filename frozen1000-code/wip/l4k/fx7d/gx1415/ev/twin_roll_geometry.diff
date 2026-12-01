@@ -1,0 +1,12 @@
+--- src/twin/geometry.py	2026-11-14 19:14:16.555432341 +0000
++++ twin_roll/geometry.py	2026-11-14 19:28:55.626290966 +0000
+@@ -130,7 +130,8 @@
+                     self.bodies.append(child)
+                     j=builder.add_joint_revolute(self.body,child,parent_xform=local,axis=(0,0,1),target_ke=0.,target_kd=0.,damping=.002,friction=.001,limit_lower=-1e6,limit_upper=1e6,label=f'{s.name}_axle_{ix}_{iz}')
+                     joints.append(j)
+-                    self.add_part(builder,child,cyl(.052,.0235,color=(.018,.020,.023)),cfg,f'{s.name}_tire_{ix}_{iz}')
++                    tcfg=cfg.copy();tcfg.mu_rolling=.0005  # f7d test only: PU caster tyre rolling resistance (c_rr ~0.01 x r 52 mm)
++                    self.add_part(builder,child,cyl(.052,.0235,color=(.018,.020,.023)),tcfg,f'{s.name}_tire_{ix}_{iz}')
+                     self.add_part(builder,child,cyl(.045,.024,color=(.04,.043,.046),collision=False),cfg,f'{s.name}_hub_{ix}_{iz}')
+                     for k in range(24):
+                         a=k*2*math.pi/24

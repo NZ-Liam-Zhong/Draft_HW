@@ -1,0 +1,8 @@
+{
+ "sid": "reka__71471c9a-f8aa-42ec-a247-4f3a2dae7c5b__t0037",
+ "owner": "v3hb",
+ "job": "g5c",
+ "change": "the goal put workpiece_150/151 on the feed strip at the die (z 0.95) as 'the next pair being loaded', but v3 CORE C1 requires 150/151 in blue_bin (the processed parts). Both already lie in the bin's top layer at start (z 0.5795, among the 300 workpieces). Per the task notes (workpieces interchangeable, the next pair may be remapped), 150/151 now stay in the bin (no goal pose = their released bin pose) and the next pair at the die is workpiece_152/153 (taken from the bin top layer) at the same strip poses; feed_strip advance unchanged",
+ "delivered": "goal.json = goal_settle (6 s) rested state of the candidate; CORE held on the rested state and level1.py passed on it",
+ "date": "2026-11-29T20:28:17.345641Z"
+}

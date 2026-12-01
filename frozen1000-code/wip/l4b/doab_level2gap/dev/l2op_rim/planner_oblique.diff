@@ -1,0 +1,23 @@
+--- planner_lib.22495e49.py	2026-11-14 10:35:31.582350615 +0000
++++ planner_lib.py	2026-11-14 10:35:31.602352614 +0000
+@@ -350,6 +350,20 @@
+                   if not flat:
+                       rej["not_antipodal"] = rej.get("not_antipodal", 0) + 1
+                       continue
++                  # oblique walls (l2op 2026-11-14, 1ddaa tray rim): when the gripped wall runs on past the pad
++                  # (in-pad points span > 15 mm along the pad), each jaw must touch it along at least half that
++                  # span; a jaw closing at an angle to a thin wall only touches a corner strip and slips.
++                  iu = u[inpad]
++                  span_u = float(iu.max() - iu.min())
++                  if span_u > 0.015:
++                      oblique = False
++                      for side in (v[inpad] - v0 < 0.003, v1 - v[inpad] < 0.003):
++                          su = iu[side]
++                          if len(su) < 2 or float(su.max() - su.min()) < 0.5 * span_u:
++                              oblique = True
++                      if oblique:
++                          rej["oblique_wall"] = rej.get("oblique_wall", 0) + 1
++                          continue
+                   palm = (_np.abs(u - uc) < _PALM_H[0] + 0.006) & (_np.abs(v - vc) < _PALM_H[1] + 0.006) & \
+                          (w > tz + 0.045 - 0.008)
+                   if palm.any():

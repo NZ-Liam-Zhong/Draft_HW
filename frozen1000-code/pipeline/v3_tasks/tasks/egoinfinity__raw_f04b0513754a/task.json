@@ -1,0 +1,274 @@
+{
+ "scene_id": "egoinfinity__raw_f04b0513754a",
+ "clip_id": "egoinfinity:raw_f04b0513754a",
+ "instruction": "Connect the coiled cord to the telephone base and handset, stow the precision screwdriver and bit in the tool case, close the case, place the handset on the cradle, and arrange the telephone, screwdriver, and case neatly on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.8,
+   "action": "grasp",
+   "description": "Hold the upside-down telephone and pick up the loose cord."
+  },
+  {
+   "t_start": 2.8,
+   "t_end": 10.8,
+   "action": "insert",
+   "description": "Align and insert the modular connector into the telephone base and route its lead."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 14.5,
+   "action": "open",
+   "description": "Remove the precision tool bit and open the tool case."
+  },
+  {
+   "t_start": 14.5,
+   "t_end": 20.5,
+   "action": "store",
+   "description": "Return the bit and precision driver to the case and close its lid."
+  },
+  {
+   "t_start": 20.5,
+   "t_end": 23.2,
+   "action": "turn",
+   "description": "Turn the telephone face up and collect the second cord end."
+  },
+  {
+   "t_start": 23.2,
+   "t_end": 29.2,
+   "action": "insert",
+   "description": "Plug the remaining modular connector into the handset."
+  },
+  {
+   "t_start": 29.2,
+   "t_end": 32.5,
+   "action": "place",
+   "description": "Place the handset in the telephone cradle."
+  },
+  {
+   "t_start": 32.5,
+   "t_end": 34.7,
+   "action": "arrange",
+   "description": "Set the case to the right of the telephone and the larger screwdriver between them."
+  }
+ ],
+ "objects": [
+  {
+   "name": "telephone_base",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "handset",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_plug",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "handset_plug",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "coiled_cord",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "precision_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_bit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_case",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tabletop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Telephone base is face down on the table.",
+  "Handset is separate on the left.",
+  "Both modular plugs are unplugged.",
+  "Precision driver and bit are outside the closed case.",
+  "Larger screwdriver is above the telephone."
+ ],
+ "final_state": [
+  "Both cord connections are plugged.",
+  "Telephone is face up, with handset in its cradle.",
+  "Precision driver and bit are inside the closed case.",
+  "Case is to the right and larger screwdriver is between case and telephone."
+ ],
+ "success": {
+  "description": "Both physical plug mechanisms are engaged, the telephone is face up with handset close to its cradle, and the precision tools are stored in the shut case.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "base_connection"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "handset_connection"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "handset",
+     "b": "telephone_base"
+    },
+    "op": "<",
+    "value": 0.09,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tool_case"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "precision_driver",
+      "driver_bit"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "base_plug",
+      "coiled_cord",
+      "driver_bit",
+      "handset",
+      "handset_plug",
+      "precision_driver",
+      "screwdriver",
+      "smartphone",
+      "telephone_base",
+      "tool_case_articulation"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The visible assembly is modular cord insertion; no threaded fastener is manipulated. base_connection and handset_connection are real unplugged-to-plugged mechanisms; case_clasp is a real snap on the passively hinged case. The case starts and ends closed, so that check holds initially, while all joining and storage goals are initially false. Initial measured distances: handset/base 0.3440 m, precision driver/case 0.1462 m, bit/case 0.1553 m. Cord is the shipped SuperDex rod with permanent compliant endpoint constraints following the dynamic plugs; coupling is one-way, so cord tension does not load the plugs. Its planar coil is shorter and simpler than the reference helix. Tool distance checks approximate storage and do not enforce exact slot orientation; final neat arrangement needs visual judgment. No robot routine or take. All sizes inferred. Final rest gate and render filenames are recorded in REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "precision_driver",
+    "b": "tool_case"
+   },
+   "op": "<",
+   "value": 0.07,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "driver_bit",
+    "b": "tool_case"
+   },
+   "op": "<",
+   "value": 0.07,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "telephone_base"
+   },
+   "op": ">",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "case_clasp"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "tool-in-case proxied by distance originally; count of containment in tool_case",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

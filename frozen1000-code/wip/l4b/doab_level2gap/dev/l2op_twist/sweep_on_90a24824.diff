@@ -1,0 +1,11 @@
+384a385
+> TWIST_SWEEP_N = 24              # palm clearance samples over one full turn of the fingertip twist
+482a484,491
+>     # the twist turns the whole hand about Z: the palm must clear the scene at every angle, not just the start
+>     # (706f g0 retry: start pose clear, palm hit support_ring at 210 deg). Blocked -> the hand cannot turn it.
+>     p_sw = P._add(tip0, P._mul(Z, 0.016))
+>     for k in range(1, TWIST_SWEEP_N):
+>         a_k = sgn * 2 * math.pi * k / TWIST_SWEEP_N
+>         if not P._clear(world, p_sw, P._qmul(P._aa(Z, a_k), q0), 0.0, (sc.b,), palm_only=True):
+>             return P._res(world, t0, "needs_tool", f"fingertip twist: palm would touch the scene at "
+>                           f"{math.degrees(a_k):.0f} deg of the turn (no palm-clear twist)", state=sc.state, tilt=tilt)

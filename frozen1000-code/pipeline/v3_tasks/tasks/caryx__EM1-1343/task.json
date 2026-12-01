@@ -1,0 +1,245 @@
+{
+  "scene_id": "caryx__EM1-1343",
+  "clip_id": "caryx:EM1-1343",
+  "instruction": "Sweep all of the crumpled paper scraps from the wooden floor into the dustpan while steadying the dustpan with the other hand.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.33,
+      "action": "approach",
+      "description": "The hands approach the empty dustpan and brush beside the scattered paper."
+    },
+    {
+      "t_start": 1.33,
+      "t_end": 2.53,
+      "action": "grasp",
+      "description": "The left hand grasps the short dustpan handle and places its mouth beside the paper."
+    },
+    {
+      "t_start": 2.53,
+      "t_end": 4.67,
+      "action": "align",
+      "description": "The right hand holds the brush and aligns its bristles with the paper and the dustpan mouth while the left hand steadies the pan."
+    },
+    {
+      "t_start": 4.67,
+      "t_end": 5.53,
+      "action": "push",
+      "description": "The right hand sweeps the paper from right to left across the floor and over the dustpan lip."
+    },
+    {
+      "t_start": 5.53,
+      "t_end": 6.2,
+      "action": "collect",
+      "description": "Short follow-up strokes gather the remaining paper into the dustpan."
+    },
+    {
+      "t_start": 6.2,
+      "t_end": 6.73,
+      "action": "lift",
+      "description": "The right hand lifts the brush away from the collected paper and the left hand releases the dustpan."
+    },
+    {
+      "t_start": 6.73,
+      "t_end": 7.93,
+      "action": "lower",
+      "description": "The brush is withdrawn and lowered toward the right edge, leaving the loaded dustpan on the floor."
+    }
+  ],
+  "objects": [
+    {
+      "name": "paper_01",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_02",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_03",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_04",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "dustpan",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "hand_brush",
+      "role": "tool",
+      "material": "jointed"
+    },
+    {
+      "name": "wooden_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "yellow_ottoman",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "ottoman_brass_trim",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "white_curtain",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "curtain_rail",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "Four free crumpled paper patches lie outside the dustpan on the wooden floor in two approximate clusters.",
+    "The dustpan is empty, rests on the floor, and has its open mouth facing the paper.",
+    "The brush is to the right of the paper; in the twin it rests on its bristles.",
+    "The bimanual robot is mounted low behind the work area with both grippers clear."
+  ],
+  "final_state": [
+    "All paper scraps have been collected inside the dustpan cavity.",
+    "The area of floor where the paper was scattered is clear.",
+    "The loaded dustpan rests on the floor and its handle has been released.",
+    "The brush has been lifted clear of the paper and withdrawn to the right."
+  ],
+  "success": {
+    "description": "At least 95 percent of every paper patch must remain inside the dustpan cavity for one second, leaving the scattered-paper area clear.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "dustpan"
+            },
+            "op": ">=",
+            "value": 0.8
+          },
+          "prefix": "paper_"
+        },
+        "op": ">=",
+        "value": 4
+      }
+    ]
+  },
+  "notes": "The delivered scene is the start state only; this batch requests no robot routine or take. Four synthetic deformable paper patches approximate the two visible clusters; exact sheet count and hidden folds are uncertain. For containment, use scene.py's read-only paper_in_pan_fraction(name): it transforms paper vertices into the current dustpan body frame, uses the rounded cavity footprint rather than the handle or a whole-object bounding box, and permits 1 mm floor tolerance with a 60 mm height window. The fraction is by vertices, not mass. Initial fractions and name validation are measured with ctl eval and recorded in run/task_initial_values.json and REPORT.md. hand_brush is classified as jointed because this schema has no brush material: it uses the shipped brush kind's flexible capsule-chain bristles and a free rigid loop handle, with no motors on the tool. The phone intrinsics and first camera orientation are supplied; metric scale uses a 0.543 m camera height triangulated from 94 static-floor matches and the supplied camera poses (10th\u201390th percentile 0.532\u20130.550 m). The clip shows lifting the brush, not lifting the loaded dustpan. Final-state checks have not been demonstrated by a robot policy.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_01",
+        "b": "dustpan"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_02",
+        "b": "dustpan"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_03",
+        "b": "dustpan"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_04",
+        "b": "dustpan"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "interim_core_v2": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_01",
+        "b": "dustpan"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_02",
+        "b": "dustpan"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_03",
+        "b": "dustpan"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_04",
+        "b": "dustpan"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

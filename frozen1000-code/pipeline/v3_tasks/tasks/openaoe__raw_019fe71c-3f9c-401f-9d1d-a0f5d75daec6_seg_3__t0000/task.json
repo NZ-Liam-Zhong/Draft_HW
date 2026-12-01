@@ -1,0 +1,328 @@
+{
+ "scene_id": "openaoe__raw_019fe71c-3f9c-401f-9d1d-a0f5d75daec6_seg_3__t0000",
+ "clip_id": "openaoe:raw_019fe71c-3f9c-401f-9d1d-a0f5d75daec6_seg_3",
+ "instruction": "Inspect the open optical drive, lift its internal carrier, try fitting the black bezel against it, and set the bezel on the table beside the circuit board.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.3,
+   "action": "inspect",
+   "description": "Both hands hold and slightly rotate the open drive chassis and carrier."
+  },
+  {
+   "t_start": 5.3,
+   "t_end": 6.4,
+   "action": "lift",
+   "description": "The right hand lifts the black internal optical carrier clear of the silver base."
+  },
+  {
+   "t_start": 6.4,
+   "t_end": 8.8,
+   "action": "inspect",
+   "description": "The carrier is turned to inspect its back and side edges."
+  },
+  {
+   "t_start": 8.8,
+   "t_end": 10.2,
+   "action": "grasp",
+   "description": "The left hand brings the separate long black bezel to the carrier."
+  },
+  {
+   "t_start": 10.2,
+   "t_end": 17.8,
+   "action": "align",
+   "description": "Both hands repeatedly align and test the bezel against the side of the carrier without completing a fastening operation."
+  },
+  {
+   "t_start": 17.8,
+   "t_end": 19.2,
+   "action": "place",
+   "description": "The left hand lowers the black bezel to the table left of the carrier, near the loose circuit board."
+  },
+  {
+   "t_start": 19.2,
+   "t_end": 21.29,
+   "action": "return",
+   "description": "The carrier is lowered back over the silver chassis and held for another inspection."
+  }
+ ],
+ "objects": [
+  {
+   "name": "drive_chassis",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "optical_carrier",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_bezel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_trim_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "silver_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "main_circuit_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "laser_pickup",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_motor",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sled_rail",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_connector",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_ribbon",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "pickup_ribbon",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "motor_ribbon",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "purple_pouch",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "snack_packet",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "water_bottle",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "lime",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_lighter",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "red_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "black_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "usb_adapter",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_carton",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_driver_bit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_08",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The optical carrier rests in the open silver drive chassis; the visible blue spindle is underneath its central aperture.",
+  "The detached silver cover lies to the right.",
+  "The long black bezel and narrow trim lie to the left of the chassis, above the loose circuit board.",
+  "Detached pickup, spindle motor, ribbon cables, steel rail and screws lie on the left side of the worktable.",
+  "The hand-held initial chassis is seated on the table in this unattended scene to provide a stable start."
+ ],
+ "final_state": [
+  "The long black bezel is set down left of the drive and nearer the loose circuit board.",
+  "The optical carrier is returned over the silver chassis.",
+  "The silver cover remains detached to the right; no screws are removed during this segment."
+ ],
+ "success": {
+  "description": "After inspecting the carrier and testing the bezel fit, leave the bezel on the table beside the loose circuit board and return the carrier over the chassis. The numerical check measures only the changed bezel placement; inspection and trial fitting require phase-history evaluation.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "black_bezel",
+     "b": "main_circuit_board"
+    },
+    "op": "<=",
+    "value": 0.105,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "black_bezel",
+      "black_screwdriver",
+      "black_trim_strip",
+      "drive_chassis",
+      "laser_pickup",
+      "lime",
+      "loose_connector",
+      "loose_driver_bit",
+      "main_circuit_board",
+      "optical_carrier",
+      "red_carton",
+      "red_screwdriver",
+      "screw_01",
+      "screw_02",
+      "screw_03",
+      "screw_04",
+      "screw_05",
+      "screw_06",
+      "screw_07",
+      "screw_08",
+      "silver_cover",
+      "sled_rail",
+      "smartphone",
+      "spindle_motor",
+      "usb_adapter",
+      "water_bottle",
+      "yellow_lighter"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This 0–21.29 s segment shows carrier inspection and trial fitting, rather than the full recording's screwdriver disassembly sequence. The camera file contains intrinsics only, despite the batch prompt mentioning poses. Absolute scale and first-frame pose are estimated using a 146 x 170 mm silver cover. The person is omitted; the chassis starts supported on the table and the YAM bimanual robot is mounted behind the near edge. Ribbon cables use cloth membranes and the two pouches use the shipped bag kind. No robot routine is provided. Live ctl eval measured the initial bezel-to-board centre distance as 0.1257367431 m; the 0.105 m endpoint check starts false. All 33 task object names resolve in the scene (32 free things plus the worktable). The final clearance correction moves only the incidental loose driver bit and leaves these two measured poses unchanged. Head motion and occlusion prevent an exact final 3D placement measurement. Endpoint checks alone cannot establish that inspection and trial fitting occurred.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "carrier_chassis_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bezel_carrier_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "inspect",
+  "lift carrier",
+  "try fit bezel"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,20 @@
+# Codex on the user's Azure OpenAI deployment behind an API Management gateway (2026-11-05).
+# The key comes from the environment (AZURE_OPENAI_API_KEY, loaded by start_d.sh from ~/.codex-rss-azure/azure.env).
+model = "gpt-6-astra-5"
+model_provider = "azure_apim"
+model_reasoning_effort = "medium"
+
+[model_providers.azure_apim]
+name = "Azure OpenAI (APIM gateway)"
+base_url = "https://openaiisshit.azure-api.net/SHITOPENAI/openai/v1"
+env_http_headers = { "api-key" = "AZURE_OPENAI_API_KEY" }
+wire_api = "responses"
+
+[projects."/home/rss/rss"]
+trust_level = "trusted"
+
+[projects."/home/rss/rss/robosimstudio"]
+trust_level = "trusted"
+
+[projects."/autodl-fs/data/rss/shared/robosimstudio"]
+trust_level = "trusted"

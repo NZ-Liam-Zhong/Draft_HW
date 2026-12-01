@@ -1,0 +1,254 @@
+{
+ "scene_id": "openaoe__raw_019ff426-746e-4edd-98cf-0dec241b20e2_seg_3__t0276",
+ "clip_id": "openaoe:raw_019ff426-746e-4edd-98cf-0dec241b20e2_seg_3",
+ "instruction": "Install a selected bit in the precision screwdriver, loosen the sensor-module screw, remove the bit, and hold up the bit case while pointing at its bits with the driver handle.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.1,
+   "action": "place",
+   "description": "Lower the already-held black bit case onto the desk beside the opened terminal."
+  },
+  {
+   "t_start": 1.1,
+   "t_end": 3.8,
+   "action": "insert",
+   "description": "Select a small bit and fit its hex shank into the silver precision driver."
+  },
+  {
+   "t_start": 3.8,
+   "t_end": 8.4,
+   "action": "unscrew",
+   "description": "Steady the small sensor assembly with the left hand and turn the driver at its circuit-board screw."
+  },
+  {
+   "t_start": 8.4,
+   "t_end": 10.9,
+   "action": "remove",
+   "description": "Withdraw the driver and exchange or remove its bit beside the case."
+  },
+  {
+   "t_start": 10.9,
+   "t_end": 12.0,
+   "action": "lift",
+   "description": "Lift the bit case with the left hand and turn its four rows of bits toward the camera."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 24.04,
+   "action": "inspect",
+   "description": "Hold the case upright and point at or inspect its bits using the silver driver handle."
+  }
+ ],
+ "objects": [
+  {
+   "name": "black_module",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "sensor_module",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "target_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "gray_housing",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "selected_bit",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "precision_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "sensor_ribbon",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "display_ribbon",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "red_wire",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "black_wire",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "pink_tissue_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "black_strap",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The attendance terminal is already open, exposing its main PCB and the back of its display.",
+  "The detached gray outer housing rests open-side-up behind the black terminal chassis.",
+  "The small sensor assembly rests on its circular seat and its screw is seated in the board bore.",
+  "For the unattended twin, the bit case and empty precision driver rest flat on the desk rather than in the person's hands.",
+  "The selected bit rests in row two, slot four of the bit case; the other 23 bits are part of the rack assembly.",
+  "The yellow screwdriver rests to the right; the flexible cables, far-left pink packet and black strap are at rest.",
+  "The unplugged sensor FPC is laid flat on the display back for stable unattended initialization; the raised fold in the reference is not preserved."
+ ],
+ "final_state": [
+  "The sensor-board screw has been worked with the precision driver; full removal of the screw is not established by this clip.",
+  "The bit has been removed or exchanged after the screw-working phase; its exact final slot is occluded.",
+  "The left hand holds the bit case above the desk, upright for inspection.",
+  "The right hand holds the precision driver beside the case and points at its bits.",
+  "The main terminal chassis and detached gray housing remain on the desk."
+ ],
+ "success": {
+  "description": "After the bit-fitting and screw-working sequence, hold the bit case and driver above the desk for inspection.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "sensor_module_screw"
+    },
+    "op": "==",
+    "value": "threaded"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "bit_case",
+      "black_module",
+      "black_wire_edge_body_0",
+      "black_wire_edge_body_1",
+      "black_wire_edge_body_10",
+      "black_wire_edge_body_11",
+      "black_wire_edge_body_2",
+      "black_wire_edge_body_3",
+      "black_wire_edge_body_4",
+      "black_wire_edge_body_5",
+      "black_wire_edge_body_6",
+      "black_wire_edge_body_7",
+      "black_wire_edge_body_8",
+      "black_wire_edge_body_9",
+      "gray_housing",
+      "precision_driver",
+      "red_wire_edge_body_0",
+      "red_wire_edge_body_1",
+      "red_wire_edge_body_10",
+      "red_wire_edge_body_11",
+      "red_wire_edge_body_2",
+      "red_wire_edge_body_3",
+      "red_wire_edge_body_4",
+      "red_wire_edge_body_5",
+      "red_wire_edge_body_6",
+      "red_wire_edge_body_7",
+      "red_wire_edge_body_8",
+      "red_wire_edge_body_9",
+      "selected_bit",
+      "sensor_module",
+      "target_screw",
+      "yellow_screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Phases follow the contact sheet and close-ups, which place driver contact around 4-8 s and raised-case inspection around 12-24 s; the supplied dataset annotation times disagree. Height is world z of the named body's origin; the desk top is z=0.75 m, so the checks require roughly 10 cm and 8 cm of lift. These final-state checks do not establish the intervening bit insertion, torque, or screw loosening: temporal contact observations are required for those. The screw has a contact recess but no modeled thread, and rests in an unthreaded bore. The precision driver has a real open socket. Only selected_bit is separately removable from the rack; the other 23 bits are integrated into bit_case. Flat FPC cables use cloth membrane material, round wires use rod material, and the pink packet uses the bag kind. The scene contains no routine or scripted object motion. Absolute scale and the sensor screw's hidden dimensions are estimates; see REPORT.md. The sensor FPC is a completely free sheet laid on the display back; only the display FPC has connector-edge constraints. The sensor screw has an assumed 2.4 mm clear bore and 4.6 mm bearing boss for idle stability.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bit_case_slot"
+   },
+   "op": "==",
+   "value": "separate",
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "bit_case"
+   },
+   "op": ">",
+   "value": 0.85,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "precision_driver"
+   },
+   "op": ">",
+   "value": 0.83,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "driver_bit_socket"
+   },
+   "op": "==",
+   "value": "separate",
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

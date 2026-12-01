@@ -1,0 +1,58 @@
+296a297
+>         cv = float(com @ yg)
+352a354,378
+>                   # oblique walls (l2op 2026-11-14, 1ddaa tray rim): when the gripped wall runs on past the pad
+>                   # (in-pad points span > 15 mm along the pad), each jaw must touch it along at least half that
+>                   # span; a jaw closing at an angle to a thin wall only touches a corner strip and slips.
+>                   iu = u[inpad]
+>                   span_u = float(iu.max() - iu.min())
+>                   if span_u > 0.015:
+>                       oblique = False
+>                       for side in (v[inpad] - v0 < 0.003, v1 - v[inpad] < 0.003):
+>                           su = iu[side]
+>                           if len(su) < 2 or float(su.max() - su.min()) < 0.5 * span_u:
+>                               oblique = True
+>                       if oblique:
+>                           rej["oblique_wall"] = rej.get("oblique_wall", 0) + 1
+>                           continue
+>                   # skins (l2op 2026-11-14): on a slightly tilted thin plate (tray floor) the height cut keeps a strip
+>                   # of its top surface, which sampling gaps split into fake 2-3 mm "walls". A real contact face is a
+>                   # 2-D patch in the pad plane (u, w); a plate skin cut at v = const is a line there.
+>                   skin = False
+>                   for side in (v[inpad] - v0 < 0.003, v1 - v[inpad] < 0.003):
+>                       uw = _np.column_stack((u[inpad][side], w[inpad][side]))
+>                       if len(uw) < 3 or float(_np.linalg.svd(uw - uw.mean(0), compute_uv=False)[-1]) / math.sqrt(len(uw)) < 0.0003:
+>                           skin = True
+>                   if skin:
+>                       rej["plate_skin"] = rej.get("plate_skin", 0) + 1
+>                       continue
+363c389
+<                       out.append({"kind": kind, "yaw": float(yaw), "q": tuple(gq), "tcp": tuple(float(x) for x in tcp), "approach": tuple(float(x) for x in zg), "width": width, "w_open": float(wo), "u": float(uc - cu), "d_com": d_com, "score": score + 0.02 * wi, "depth": depth})
+---
+>                       out.append({"kind": kind, "yaw": float(yaw), "q": tuple(gq), "tcp": tuple(float(x) for x in tcp), "approach": tuple(float(x) for x in zg), "width": width, "w_open": float(wo), "u": float(uc - cu), "v": float(vc - cv), "d_com": d_com, "score": score + 0.02 * wi, "depth": depth})
+642c668,673
+<     for yaw, cs in by.items():
+---
+>     # l2op 2026-11-14: pairs along the jaw axis too ("v": e.g. radial grasps on opposite sides of a round tray rim,
+>     # which share one orientation but are offset across the closing direction); "u" pairs keep priority.
+>     for ax in ("u", "v"):
+>       if best is not None:
+>           break
+>       for yaw, cs in by.items():
+646c677
+<                 if a["u"] < -0.02 and b["u"] > 0.02 and b["u"] - a["u"] >= 0.10:
+---
+>                 if a.get(ax, 0.0) < -0.02 and b.get(ax, 0.0) > 0.02 and b[ax] - a[ax] >= 0.10:
+656,657c687,688
+<                     bal = abs(a["u"] + b["u"])
+<                     s = -min(-a["u"], b["u"]) + 0.5 * bal + a["score"] + b["score"] + 0.05 * (a.get("var") or 0)
+---
+>                     bal = abs(a[ax] + b[ax]) + (abs(a["u"] + b["u"]) if ax == "v" else 0.0)
+>                     s = -min(-a[ax], b[ax]) + 0.5 * bal + a["score"] + b["score"] + 0.05 * (a.get("var") or 0)
+1119c1150,1153
+<         held = all(gr.holding() for gr in gs) and abs((pz - p_g[2]) - 0.03) < 0.012
+---
+>         # thin walls (4 mm tray rim): pads close to ~0.85x the wall, so a fixed 4 mm 'holding' floor reads a real
+>         # hold as a slip; use half the planned grasp width (>= 1.5 mm, <= 4 mm). Pads meeting still read ~0.
+>         held = all(gr.holding(min_width=min(0.004, max(0.0015, 0.5 * c['width']))) for gr, c in zip(gs, chosen)) \
+>             and abs((pz - p_g[2]) - 0.03) < 0.012

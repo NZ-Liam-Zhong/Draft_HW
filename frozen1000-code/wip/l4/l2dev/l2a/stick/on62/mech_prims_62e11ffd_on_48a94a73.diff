@@ -1,0 +1,251 @@
+--- /home/test/rss/isaac_doab/level2gap/mech_prims.py	2026-11-15 15:12:24.069320052 +0000
++++ up/port/mech_prims.py	2026-11-15 16:26:25.238183961 +0000
+@@ -623,7 +623,7 @@
+     best = None
+     for h in hits:
+         try:
+-            slo, shi = world.bbox(h)
++            slo, shi = world_aabb(world, h)       # the collider's own world bound (not its body's pose + self bound)
+         except Exception:  # noqa: BLE001
+             continue
+         area = (shi[0] - slo[0]) * (shi[1] - slo[1])
+@@ -638,7 +638,28 @@
+         far = hi[ax] if sgn > 0 else lo[ax]
+         need = sgn * (edge - far) + overhang
+         cands.append((need, ax, sgn))
+-    need, ax, sgn = min(cands)
++    # only a FREE edge helps: nothing may continue the surface past it, where the overhang and the lower pad go
++    # (019fea70: the table's y- edge abuts robot_mount at the same height; the membrane slid onto the mount, no pad
++    # room). Probe the band 2..35 mm under the top, from the edge out to overhang + 2 cm, across the part's middle.
++    # The edge counts as free when a 40 mm window of it inside the part's span is clear (019fea70 run5: the y- edge is
++    # blocked by robot_mount only for x < 0.53, the part spans past it; probing the part's middle only rejected it and
++    # sent the slide 0.35 m to the x+ edge, which used up the routine budget). The pinch aims at the drooping edge.
++    ztop = float(shi[2])
++    free = []
++    for need_, ax_, sgn_ in cands:
++        o_ = 1 - ax_
++        edge_ = shi[ax_] if sgn_ > 0 else slo[ax_]
++        for fr in (0.5, 0.3, 0.7, 0.15, 0.85):
++            c_ = [0.0, 0.0, ztop - 0.0185]
++            c_[ax_] = float(edge_) + sgn_ * (0.5 * (overhang + 0.02) + 0.002)
++            c_[o_] = float(lo[o_] + fr * (hi[o_] - lo[o_]))
++            h_ = [0.0, 0.0, 0.0165]
++            h_[ax_] = 0.5 * (overhang + 0.02)
++            h_[o_] = 0.02
++            if not world.overlap(tuple(c_), tuple(h_), ignore=("/World/Doab", path)):
++                free.append((need_, ax_, sgn_))
++                break
++    need, ax, sgn = min(free or cands)
+     if need > max_travel:
+         return P._res(world, t0, "no_engage", f"{obj}: nearest edge of {sup.split('/')[-1]} is {need:.3f} m away")
+     e = [0.0, 0.0, 0.0]
+@@ -648,7 +669,8 @@
+     q = (0.0, 0.0, 0.0, 1.0) if ax == 0 else _G().yaw_quat(90.0)
+     g.close(force=5, wait=0.3)
+     moved, n = 0.0, 0
+-    while moved < need - 1e-4 and world.t - t0 < 60.0:
++    t_cap = max(60.0, 30.0 + 1000.0 * need)   # ~1 mm/s on a sheet (019fea70 membrane: 62 mm in 60 s)
++    while moved < need - 1e-4 and world.t - t0 < t_cap:
+         pts = np.asarray(world.points(obj))
+         lo, hi = pts.min(0), pts.max(0)
+         ctr = 0.5 * (lo + hi)
+@@ -665,7 +687,8 @@
+         g.press((0.0, 0.0, -1.0), float(force), max_travel=0.008, speed=0.004)
+         world.wait(0.1)
+         c0 = ctr.copy()
+-        d = min(step, need - moved)
++        # longer drags while the edge is far (each re-press costs ~2 s of sim time), 1 cm near it
++        d = min(step * (2.5 if need - moved > 0.06 else 1.0), need - moved)
+         p_ = g.target_pos
+         g.move_to((p_[0] + e[0] * d, p_[1] + e[1] * d, p_[2]), q, speed=0.01)
+         world.wait(0.1)
+@@ -1369,3 +1392,189 @@
+             return P._res(world, t0, "stalled", f"{name} {free} but the part slipped out of the grasp")
+     return P._res(world, t0, "no_engage", f"{obj}: no grasp clear at the pulled-out pose with a free approach "
+                   f"({len(tried)} tried)")
++
++# ---- edge_push (d5456995 lineage; L2h port 2026-11-14)
++def _cen_inside(world, obj, ax, sgn, edge):
++    """How far the part's point centroid is still inside the support edge along +-ax (m; < 0 = past the edge)."""
++    import numpy as np
++    pts = np.asarray(world.points(obj))
++    return float(sgn * (edge - float(pts[:, ax].mean())))
++
++
++def _edge_along(world, path, x, y, ztop, ax, sgn, reach=0.6, step=0.004):
++    """Where the support surface under (x, y) really ends along +-axis `ax` (round / oval tops: the AABB edge is not
++    the edge): probe 2 mm under the top surface every `step` m until nothing is there. None if it never ends."""
++    p = [float(x), float(y)]
++    d = 0.0
++    while d < reach:
++        d += step
++        q = list(p)
++        q[ax] += sgn * d
++        if not world.overlap((q[0], q[1], float(ztop) - 0.002), (0.0015, 0.0015, 0.001), ignore=("/World/Doab", path)):
++            return q[ax] - sgn * step / 2
++    return None
++
++
++def _back_off(g, world, ax, sgn, dist=0.008):
++    """Leave a pushed part without dragging it: slide the fingertips back along the push axis, then rise."""
++    P = _P()
++    p_ = list(g.target_pos)
++    p_[ax] -= sgn * dist
++    g.move_to(tuple(p_), g.target_quat, speed=0.01)
++    world.wait(0.1)
++    P._retreat(g, 0.06)
++
++
++def edge_push(g, world, obj, overhang=0.03, speed=0.012, step=0.01, strokes=8, max_travel=0.45):
++    """Make a rigid flat part (plate, panel, fragment, card >= 1.2 mm thick) lying on a high-friction support graspable:
++    put the closed fingertips on the support BEHIND the part (opposite the support's nearest edge) and push the part
++    horizontally by its side face until it overhangs that edge by `overhang` m (capped at 40 % of its length so it
++    does not tip off). A person shoves a plate to the table edge to get a hand under it. Contact only: the push force
++    goes through the closed pads along their width axis (not the finger slide). Re-aims every stroke from the part's
++    current AABB (it may turn). Palm must stay clear of the whole scene; pads may touch only the part."""
++    P = _P()
++    t0 = world.t
++    path = world.paths.get(obj, obj)
++    lo, hi = _pts_box(world, obj)
++    th = float(hi[2] - lo[2])
++    if th < 0.0012:
++        return P._res(world, t0, "no_engage", f"{obj}: {th * 1000:.1f} mm thick, no side face to push (slide_to_edge)")
++    best = _support_under(world, path, lo, hi)
++    if best is None:
++        return P._res(world, t0, "no_engage", f"{obj}: nothing under it to push on")
++    _, sup, slo, shi = best
++    top = float(lo[2])
++    cands = []
++    for ax, sgn, edge in ((0, 1, shi[0]), (0, -1, slo[0]), (1, 1, shi[1]), (1, -1, slo[1])):
++        far = hi[ax] if sgn > 0 else lo[ax]
++        L = float(hi[ax] - lo[ax])
++        ov = min(overhang, 0.2 * L)
++        cands.append((sgn * (edge - far) + ov, ax, sgn, ov))
++    cands.sort()
++    guard = P._Guard(g, world)
++    g.close(force=5, wait=0.3)
++    tip = min(0.006, max(0.0006, 0.35 * th))          # pad tips this far above the support top (0.6 mm for a chip)
++    why_not = []
++    trace = []
++    # the real edge along each direction from the part's centre (probe), not the support's AABB
++    cx, cy = 0.5 * (lo[0] + hi[0]), 0.5 * (lo[1] + hi[1])
++    real = []
++    for _need, ax, sgn, ov in cands:
++        e_ = _edge_along(world, path, cx, cy, top, ax, sgn)
++        if e_ is None:
++            continue
++        far = hi[ax] if sgn > 0 else lo[ax]
++        real.append((sgn * (e_ - far) + ov, ax, sgn, ov, e_))
++    real.sort()
++    for need, ax, sgn, ov, edge_real in real[:2]:     # nearest real edge, then the next one
++        if need > max_travel:
++            why_not.append(f"edge {['x', 'y'][ax]}{'+' if sgn > 0 else '-'} {need:.3f} m away")
++            break
++        q = (0.0, 0.0, 0.0, 1.0) if ax == 0 else _G().yaw_quat(90.0)
++        moved = 0.0
++        for k in range(int(strokes)):
++            lo, hi = _pts_box(world, obj)
++            far = hi[ax] if sgn > 0 else lo[ax]
++            edge = edge_real
++            rem = sgn * (edge - far) + ov
++            Lax = float(hi[ax] - lo[ax])
++            if rem <= 0.002:
++                world.wait(0.3)                                   # hold the fingertips on it while it settles
++                _back_off(g, world, ax, sgn)
++                world.wait(0.5)
++                lo2, hi2 = _pts_box(world, obj)
++                if lo2[2] < top - 0.005:
++                    return P._res(world, t0, "stalled", f"{obj}: fell off the {['x', 'y'][ax]}{'+' if sgn > 0 else '-'}"
++                                  f" edge of {sup.split('/')[-1]} after the push (trace {trace[-6:]})", moved=round(moved, 4))
++                far2 = hi2[ax] if sgn > 0 else lo2[ax]
++                return P._res(world, t0, "engaged", f"pushed {obj} {moved:.3f} m; overhangs the {['x', 'y'][ax]}"
++                              f"{'+' if sgn > 0 else '-'} edge of {sup.split('/')[-1]} by {sgn * (far2 - edge):.3f} m",
++                              moved=round(moved, 4), axis=ax, sign=sgn, support=sup)
++            back = lo[ax] if sgn > 0 else hi[ax]
++            o = 1 - ax
++            mid = 0.5 * (lo[o] + hi[o])
++            span = 0.5 * (hi[o] - lo[o])
++            pose = None
++            gap_used = 0.02
++            for off in (0.0, 0.3, -0.3, 0.6, -0.6):
++                for gap in (0.012, 0.02):
++                    for tz in (tip, min(th * 0.7, tip + 0.004)):
++                        tcp = [0.0, 0.0, top + tz + 0.015]
++                        tcp[ax] = back - sgn * (_G().PAD_HALF[0] + gap)
++                        tcp[o] = mid + off * span
++                        tcp = tuple(float(v) for v in tcp)
++                        if P._clear(world, tcp, q, 0.0, ()) and P._clear(world, (tcp[0], tcp[1], tcp[2] + 0.06), q, 0.0, ()):
++                            pose = tcp
++                            gap_used = gap
++                            break
++                    if pose:
++                        break
++                if pose:
++                    break
++            if pose is None:
++                why_not.append(f"{['x', 'y'][ax]}{'+' if sgn > 0 else '-'}: no clear fingertip pose behind it (stroke {k})")
++                P._retreat(g, 0.06)
++                break
++            above = (pose[0], pose[1], pose[2] + 0.06)
++            if not P._travel(g, world, above, q, 0.0, ()):
++                why_not.append(f"{['x', 'y'][ax]}{'+' if sgn > 0 else '-'}: no path to the push pose")
++                break
++            g.move_to(pose, q, speed=0.02)
++            world.wait(0.1)
++            why = guard.check()
++            if why:
++                P._retreat(g, 0.06)
++                return P._res(world, t0, "guard:" + why, f"placing behind {obj}")
++            stalls = 0
++            # the pads start gap_used behind the part's back face: the stroke covers that gap plus the remaining push
++            # (+8 mm), else the last strokes near the edge end before the part has moved (EM1-0114 g9 stopped 6 mm short)
++            stroke = min(0.06 + gap_used, rem + gap_used + 0.008)
++            done = 0.0
++            hist = []
++            while done < stroke:
++                c0 = _pts_box(world, obj)
++                far0 = c0[1][ax] if sgn > 0 else c0[0][ax]
++                rem0 = sgn * (edge - far0) + ov
++                near = rem0 < 0.03
++                d = min(step, stroke - done, max(0.001, 0.4 * rem0) if near else step)   # creep near the edge
++                p_ = list(g.target_pos)
++                p_[ax] += sgn * d
++                g.move_to(tuple(p_), q, speed=float(speed) * (0.5 if near else 1.0))
++                world.wait(0.1 if near else 0.05)
++                done += d
++                c1 = _pts_box(world, obj)
++                fol = sgn * (0.5 * (c1[0][ax] + c1[1][ax]) - 0.5 * (c0[0][ax] + c0[1][ax]))
++                moved += max(0.0, fol)
++                why = guard.check()
++                if why:
++                    P._retreat(g, 0.06)
++                    return P._res(world, t0, "guard:" + why, f"pushing {obj} after {moved:.3f} m", moved=round(moved, 4))
++                trace.append(round(sgn * (edge - (c1[1][ax] if sgn > 0 else c1[0][ax])), 4))
++                # stall = the part followed < 30 % of the last >= 8 mm of fingertip travel after the pads reached it
++                # (per-step test was noise-bound for the 1-2 mm creep steps near the edge)
++                hist.append((d, fol))
++                wd = wf = 0.0
++                for dd, ff in reversed(hist):
++                    wd += dd
++                    wf += ff
++                    if wd >= 0.008:
++                        break
++                if done > gap_used + 0.008 and wd >= 0.008 and wf < 0.3 * wd:
++                    stalls += 1
++                    if stalls >= 2:
++                        break
++                else:
++                    stalls = 0
++                far = c1[1][ax] if sgn > 0 else c1[0][ax]
++                if sgn * (edge - far) + ov <= 0.002:
++                    break
++            if stalls >= 2:
++                P._retreat(g, 0.06)
++                why_not.append(f"{['x', 'y'][ax]}{'+' if sgn > 0 else '-'}: part does not move (pushed {moved:.3f} m; "
++                               f"edge-far trace {trace[-6:]}, overhang target {ov:.3f})")
++                break                                  # pinned (stuck on something): try the other edge
++            world.wait(0.3)
++            _back_off(g, world, ax, sgn)
++    lo, hi = _pts_box(world, obj)
++    return P._res(world, t0, "stalled", f"{obj}: could not push it over an edge of {sup.split('/')[-1]}: "
++                  + "; ".join(why_not or ["strokes used up"]))

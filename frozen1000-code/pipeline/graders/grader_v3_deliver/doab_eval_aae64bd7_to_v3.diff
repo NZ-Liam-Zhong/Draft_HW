@@ -1,0 +1,724 @@
+--- live/doab_eval.py	2026-11-20 20:43:14.275086087 -0500
++++ dev/doab_eval.py	2026-11-20 21:04:56.670327138 -0500
+@@ -119,6 +119,47 @@
+   those states change only by joint enables / PhysX breaks, never by parts coming within pos_tol_m.
+   Anything else -> ``pass: null`` with the reason (never guessed).
+ * hold_s: a check passes only if it passes at every sample in its last hold_s window (``HoldTracker``).
++
++GRADER v3 MEASURES (rubric v3, 2026-11-21; OPT-IN: a check that does not name them is measured exactly as before)
++* count(items | prefix | match, check[, exclude, statistic, n_items, include_static]) [count | fraction] -- how many
++  things of a group satisfy a sub-check. ``items``: a list of names; ``prefix``: every twin body (twin_info bodies)
++  whose name starts with it; ``match``: an fnmatch glob ("pink_*_wallet_*"); dynamic bodies only unless
++  ``include_static``; ``exclude``: exact names taken out of a prefix / match group (a name not in it: unmeasurable,
++  a typo); ``n_items``: the group size the author expects (another size is unmeasurable, never a silently wider /
++  narrower group). A prefix can catch a container of the items (53b75's "pink_" catches pink_stock_bag): exclude it. ``check``: {"measure", "args" (no ``a``: filled per
++  item), "op", "value"[, "units"]}, any of containment / outside / side_of / apart / upright / height / distance /
++  joint_position / mechanism_state, measured per item exactly as a check of its own (same guards); no history args,
++  no nesting. Value: the number passing, or with ``statistic: "fraction"`` (or measure ``fraction``) that number
++  over the group size. An item that cannot be judged makes the count unmeasurable (never counted as a miss).
++  Interchangeable items are counted, never named: "any 4 cartons in mailer_1" = count(prefix carton_, containment
++  b mailer_1) >= 4.
++* side_of(a, b, side[, frame, axis, mode, from, view_right_world, view_frame]) [m] -- signed distance of a past the
++  half-plane through b on ``side`` (left / right / front / behind): > 0 on that side. b is a thing (its centre) or a
++  region (its box centre). ``frame: "world"`` (default): the viewer's right is ``view_right_world`` (default world
++  +x, the compartments' convention) or a ``view_frame`` prim's +x; "behind" = away from the viewer = up x right
++  (world +y by default), "front" its opposite. ``frame: "reference"``: b's own axes (+x right, +y behind; a region:
++  its frame's axes). Directions are projected on the horizontal. ``axis``: an explicit [x, y, z] direction (world or
++  b's frame) instead of ``side``. ``mode: "centroid"`` (default: a's centre) or ``"whole"`` (a's LEAST advanced
++  collision point / vertex: all of a on that side); ``from: "centre"`` (default) or ``"edge"`` (the plane through
++  b's furthest point on that side: beyond b entirely).
++* apart(a, b) [m] -- the least surface gap between a and b (<= 0: touching / overlapping), never generous: a LOWER
++  bound of the true gap. Rigid vs rigid: per pair of convex collider pieces (box / convex hull) an exact LP (the
++  largest ball inside both: overlap; else twice the plane-distance midpoint gap: exact for facing faces, down to
++  1/sqrt(3) of the gap corner to corner), pieces > 5 cm apart by their box gap. A deformable: its points against
++  the other's pieces; two deformables: the closest point pair. "Separately / not touching" = apart > a contact
++  tolerance (e.g. 0.002); a concave collider approximated by its box reads its box.
++* outside(a, b[, margin_m, region args as containment]) [1 / 0] -- 1.0 when a's CENTRE (deformable: point mean;
++  chain: link-origin mean; rigid: its collision box centre) is outside containment's box / cavity / bag pocket for b
++  (grown by margin_m on every side), else 0.0. ``{"measure": "outside", "args": {"a": .., "b": ..}, "op": ">=",
++  "value": 1.0}``.
++* on(a, b[, support_gap_m 0.005]) [fraction] -- "a on b / stacked on b": a is SUPPORTED by b (a's lowest point within
++  [-3 mm, support_gap_m] of b's top under a's footprint, b's own collision vertices / points only) and the value is
++  the share of a's xy footprint (convex hull) over b's footprint (b's part at or below a's bottom); 0.0 when not
++  supported. Rubric "on X" = on >= 0.5.
++* containment ``mode: "whole"`` (rigid a): the share of a's VOLUME inside (a grid of samples inside each convex
++  collider), and 1.0 exactly when every collision vertex / box corner is inside (1 mm slack, as the origin test):
++  a 1.0 threshold means the whole object, a fractional one that share of its volume (the origin test's 0.95 is
++  really 0 or 1). A deformable a is refused (its points' share already means what it says).
+ """
+ 
+ from __future__ import annotations
+@@ -155,8 +196,7 @@
+ POINT_ALIASES = {"a_local", "b_local", "a_point", "b_point", "offset_a", "offset_b", "local_point_a", "local_point_b",
+                  "a_point_local", "b_point_local", "a_frame", "b_frame", "frame_a", "frame_b"}
+ MEASURE_ARGS = {
+-    "containment": {"region", "mode", "geometry", "points", "particle_set", "support", "support_gap_m", "a_points",
+-                    "b_points", "frame", "ranges", "xy_ranges", "z_range", "radius", "z_min", "z_max", "samples",
++    "containment": {"region", "mode", "geometry", "points", "particle_set", "support", "support_gap_m", "frame", "ranges", "xy_ranges", "z_range", "radius", "z_min", "z_max", "samples",
+                     "radius_b", "z_range_b", "point_a", "b_set"},
+     "distance": {"point_a", "point_b", "a_offset", "b_offset", "a_points", "b_points", "axes", "reduction", "metric", "frame", "surface_offset_a", "surface_offset_b", "feature_a", "feature_b",
+                  "a_feature", "b_feature", "a_set", "b_set", "particle_set_a", "particle_set_b"},
+@@ -169,7 +209,21 @@
+     "mechanism_state": {"stamped"},
+     "hands_clear": {"definition"},
+     "wiped_with": {"cell_m", "contact_m", "top_band_m"},
++    # grader v3 (opt-in measures, 2026-11-21)
++    "count": {"items", "prefix", "match", "exclude", "check", "statistic", "n_items", "include_static"},
++    "fraction": {"items", "prefix", "match", "exclude", "check", "statistic", "n_items", "include_static"},
++    "side_of": {"side", "frame", "axis", "mode", "from", "view_right_world", "view_frame"},
++    "apart": set(),
++    "outside": {"margin_m", "region", "frame", "ranges", "xy_ranges", "z_range", "b_set"},
++    "on": {"support_gap_m"},
+ }
++V3_MEASURES = {"count", "fraction", "side_of", "apart", "outside", "on"}
++COUNT_SUB_MEASURES = {"containment", "outside", "side_of", "apart", "on", "upright", "height", "distance",
++                      "joint_position", "mechanism_state"}
++ON_PEN_M = 0.003  # on: a's lowest point may sit this far below b's top (contact offsets / soft contact)
++WHOLE_PER_AXIS = 10  # containment mode "whole": volume grid per collider box axis...
++WHOLE_MAX_SAMPLES = 1500  # ...thinned to at most this many samples per thing (the bag pocket test is per point)
++APART_NEAR_M = 0.05  # apart: convex piece pairs whose world boxes are nearer than this get the exact LP bound
+ 
+ 
+ REGION_KEYS = {"ranges", "xy_ranges", "z_range", "frame", "compartments", "any_of", "ordinal", "view_frame",
+@@ -200,6 +254,62 @@
+     return sorted(k for k in args if k not in ok)
+ 
+ 
++def v3_group(args, info):
++    """grader v3 count group: ``items`` as given, or the twin bodies (twin_info bodies) named ``prefix``* or matching
++    the glob ``match``, dynamic ones only unless ``include_static``, minus the names in ``exclude``. ValueError when
++    it is not exactly one of items / prefix / match, or an exclude name is not in the group (a typo)."""
++    import fnmatch
++
++    given = [k for k in ("items", "prefix", "match") if k in args]
++    if len(given) != 1:
++        raise ValueError("count: give exactly one of items (a list of names), prefix or match")
++    if "items" in args:
++        names = args["items"]
++        if not isinstance(names, list) or not names or not all(isinstance(n, str) and n for n in names):
++            raise ValueError(f"count items {names!r}: a non-empty list of names")
++        if len(set(names)) != len(names):
++            raise ValueError("count items: a name is listed twice")
++        if "exclude" in args:
++            raise ValueError("count: exclude is for prefix / match groups")
++        return list(names)
++    key = given[0]
++    pat = args[key]
++    if not isinstance(pat, str) or not pat:
++        raise ValueError(f"count {key} {pat!r}: a non-empty string")
++    bodies = (info or {}).get("bodies") or {}
++    hit = (lambda n: n.startswith(pat)) if key == "prefix" else (lambda n: fnmatch.fnmatchcase(n, pat))
++    names = sorted(n for n, s in bodies.items() if hit(n) and (
++        args.get("include_static") or not ((s or {}).get("static") or "Static" in str((s or {}).get("kind", "")))))
++    ex = args.get("exclude") or []
++    if not isinstance(ex, list) or not all(isinstance(n, str) for n in ex):
++        raise ValueError(f"count exclude {ex!r}: a list of names")
++    missing = sorted(set(ex) - set(names))
++    if missing:
++        raise ValueError(f"count exclude {missing}: not in the {key} {pat!r} group")
++    names = [n for n in names if n not in set(ex)]
++    if not names:
++        raise ValueError(f"count {key} {pat!r}: no twin body in the group")
++    return names
++
++
++def v3_check_names(check, info=None):
++    """grader v3: the names a count check measures (its items, or the twin bodies its prefix picks; static ones
++    only with include_static, as Scene.count_items) plus the names in its sub-check's b -- for Level 1's name-map
++    guards, which read only args a / b. Empty for any other check."""
++    if check.get("measure") not in ("count", "fraction"):
++        return set()
++    args = check.get("args") or {}
++    out = set()
++    try:
++        out |= set(v3_group(args, info))
++    except ValueError:
++        pass  # the check itself reports it unmeasurable
++    sb = ((args.get("check") or {}).get("args") or {}).get("b") if isinstance(args.get("check"), dict) else None
++    if isinstance(sb, str):
++        out.add(sb)
++    return out
++
++
+ TEMPORAL_HISTORY_ARGS = {"after_contact_sequence", "minimum_contact_s", "requires_prior_lift_m", "prior_lift_hold_s",
+                          "sequence", "min_presses"}
+ HISTORY_ARGS = {"actor", "arm", "after_contact_sequence", "minimum_contact_s", "requires_prior_lift_m",
+@@ -983,6 +1093,25 @@
+         depth = min(p.count("/") for _, p in hits)
+         return [p for _, p in sorted(h for h in hits if h[1].count("/") == depth)]
+ 
++    @staticmethod
++    def _distance_refuse(args, keys, where):
++        """distance keys a path does not read: refused, never ignored (psbug 2026-11-20)."""
++        bad = [k for k in keys if args.get(k) is not None and not (k == "reduction" and args[k] == "centroid_distance")]
++        if bad:
++            raise Unmeasurable(f"distance args {bad} are not read {where}")
++
++    @staticmethod
++    def _axes_norm(vec, args):
++        """|vec| over args["axes"] ("xy", ["x","y"], ...) as the origin path reads it; (value, axes or "")."""
++        axes = args.get("axes")
++        if isinstance(axes, (list, tuple)):
++            axes = "".join(str(c) for c in axes)
++        if axes in (None, ""):
++            return float(np.linalg.norm(vec)), ""
++        if not (isinstance(axes, str) and set(axes) <= set("xyz")):
++            raise Unmeasurable(f"distance axes {args.get('axes')!r} not understood")
++        return float(np.linalg.norm(np.asarray(vec, float)[["xyz".index(c) for c in axes]])), axes
++
+     def _particle_set(self, obj, args, keys):
+         """Vertex indices of a deformable's named set from manifest particle_sets, or None if none of keys is given."""
+         for k in keys:
+@@ -2461,6 +2590,10 @@
+             if bad:
+                 raise Unmeasurable(f"{m} args {bad} are not read by this measure (refused, never ignored: the check "
+                                    f"would pass with another meaning); it reads {sorted(MEASURE_ARGS[m])}")
++            if m == "containment" and args.get("particle_set") is not None and (
++                    not isinstance(args.get("a"), str) or self.deformable_of(args["a"]) is None):
++                # only the deformable branch reads particle_set: elsewhere it would be dropped (psbug 2026-11-20)
++                raise Unmeasurable(f"containment particle_set={args['particle_set']!r}: {args.get('a')!r} is not a deformable")
+             self._check_name_collapse(args)
+             value, detail = self._value(m, args)
+             hist = args.get("history")
+@@ -2660,6 +2793,435 @@
+                                f"({self._kind.get(a)} / {self._kind.get(b)}; pose map: "
+                                f"{(self.info.get('pose_map_error') or 'ok')[:60]})")
+ 
++    # ---------------------------------------------------------------- grader v3 measures (opt-in, 2026-11-21)
++    def _v3_value(self, m, args):
++        a, b = args.get("a"), args.get("b")
++        if m in ("count", "fraction"):
++            return self._count(m, args)
++        if not isinstance(a, str) or not a:
++            raise Unmeasurable(f"{m}: a must name a thing")
++        if b is None or b == "":
++            raise Unmeasurable(f"{m}: b is required")
++        if m == "side_of":
++            return self._side_of(a, b, args)
++        if m == "apart":
++            if not isinstance(b, str):
++                raise Unmeasurable("apart: b must name a thing")
++            return self._apart(a, b)
++        if m == "outside":
++            return self._outside(a, b, args)
++        if m == "on":
++            if not isinstance(b, str):
++                raise Unmeasurable("on: b must name a thing")
++            return self._on(a, b, float(args.get("support_gap_m", 0.005)))
++        raise Unmeasurable(f"{m}: not implemented")
++
++    @staticmethod
++    def _hull2(P):
++        """counter-clockwise convex hull of 2-D points (monotone chain); degenerate -> its few points"""
++        pts = sorted(set(map(tuple, np.round(np.asarray(P, float)[:, :2], 7))))
++        if len(pts) <= 2:
++            return np.array(pts, float)
++
++        def half(seq):
++            h = []
++            for p in seq:
++                while len(h) >= 2 and ((h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0])) <= 0:
++                    h.pop()
++                h.append(p)
++            return h
++        lo, up = half(pts), half(pts[::-1])
++        return np.array(lo[:-1] + up[:-1], float)
++
++    @staticmethod
++    def _poly_area(P):
++        if len(P) < 3:
++            return 0.0
++        x, y = P[:, 0], P[:, 1]
++        return 0.5 * abs(float(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))))
++
++    @staticmethod
++    def _clip(subject, clip):
++        """Sutherland-Hodgman: convex subject polygon clipped by a convex ccw clip polygon"""
++        out = [tuple(p) for p in subject]
++        n = len(clip)
++        for i in range(n):
++            a, b = clip[i], clip[(i + 1) % n]
++            inp, out = out, []
++            if not inp:
++                break
++
++            def side(p):
++                return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
++            for j in range(len(inp)):
++                cur, prev = inp[j], inp[j - 1]
++                sc, sp = side(cur), side(prev)
++                if sc >= 0:
++                    if sp < 0:
++                        t = sp / (sp - sc)
++                        out.append((prev[0] + t * (cur[0] - prev[0]), prev[1] + t * (cur[1] - prev[1])))
++                    out.append(cur)
++                elif sp >= 0:
++                    t = sp / (sp - sc)
++                    out.append((prev[0] + t * (cur[0] - prev[0]), prev[1] + t * (cur[1] - prev[1])))
++        return np.array(out, float) if out else np.zeros((0, 2))
++
++    def _on(self, a, b, gap_m):
++        """on(a, b): a SUPPORTED by b -- a's lowest point within [-ON_PEN_M, gap_m] of b's top under a's footprint
++        (b's own colliders only: rigid collision vertices at the live pose, or a deformable's points) -- and the
++        share of a's xy footprint (convex hull of its points) over b's footprint; 0.0 when not supported"""
++        if a == b:
++            raise Unmeasurable("on: a and b are the same thing")
++        self._check_name_collapse({"a": a, "b": b})
++        Pa = self.points(a, full=True)
++        bottom = float(Pa[:, 2].min())
++        fa = self._hull2(Pa)
++        area_a = self._poly_area(fa)
++        if area_a <= 1e-10:
++            raise Unmeasurable(f"on: {a!r} has no xy footprint")
++        lo, hi = Pa.min(axis=0), Pa.max(axis=0)
++        groups = []
++        if self.deformable_of(b) is not None:
++            groups.append(self.points(b, full=True))
++        else:
++            own = self.parts_of(b)
++            for c in self.colliders:
++                if not any(c == r or c.startswith(r + "/") for r in own):
++                    continue
++                try:
++                    frame, allp, _ = self._collider_points_local(c)
++                except Unmeasurable:
++                    continue
++                p, q = self.pose(frame)
++                groups.append(np.asarray(allp, float) @ qmat(q).T + p)
++            if not groups:
++                groups.append(self.points(b, full=True))
++        best = None
++        for w in groups:
++            # its top under a's footprint: its highest vertex at or below a's bottom + pen inside the footprint box;
++            # else (a box larger than a, whose corners lie outside the footprint) the highest such vertex when they
++            # span the footprint
++            low = w[w[:, 2] <= bottom + ON_PEN_M]
++            if not len(low):
++                continue
++            under = low[(low[:, 0] >= lo[0]) & (low[:, 0] <= hi[0]) & (low[:, 1] >= lo[1]) & (low[:, 1] <= hi[1])]
++            if len(under):
++                top = float(under[:, 2].max())
++            else:
++                cmin, cmax = low.min(axis=0), low.max(axis=0)
++                if not (cmin[0] <= hi[0] and cmax[0] >= lo[0] and cmin[1] <= hi[1] and cmax[1] >= lo[1]):
++                    continue
++                top = float(cmax[2])
++            g = bottom - top
++            if best is None or abs(g) < abs(best):
++                best = g
++        Pb = np.concatenate(groups)
++        fb = self._hull2(Pb[Pb[:, 2] <= bottom + ON_PEN_M]) if np.any(Pb[:, 2] <= bottom + ON_PEN_M) else np.zeros((0, 2))
++        ov = self._poly_area(self._clip(fa, fb)) / area_a if len(fb) >= 3 else 0.0
++        supported = best is not None and -ON_PEN_M <= best <= gap_m
++        return (float(min(1.0, ov)) if supported else 0.0), {
++            "mode": "supported by b (gap) x footprint overlap", "support_gap_m": None if best is None else round(best, 5),
++            "supported": supported, "footprint_overlap": round(float(ov), 4), "gap_window_m": [-ON_PEN_M, gap_m]}
++
++    def count_items(self, args):
++        """the group a count check runs over (v3_group: items, or prefix / match minus exclude)"""
++        try:
++            names = v3_group(args, self.info)
++        except ValueError as exc:
++            raise Unmeasurable(str(exc))
++        if args.get("n_items") is not None and len(names) != int(args["n_items"]):
++            raise Unmeasurable(f"count: the group has {len(names)} things, the check expects n_items={args['n_items']}")
++        return names
++
++    def _count(self, m, args):
++        sub = args.get("check")
++        if not isinstance(sub, dict) or not sub.get("measure"):
++            raise Unmeasurable("count: check must be a sub-check {measure, args, op, value}")
++        sm = sub["measure"]
++        if sm not in COUNT_SUB_MEASURES:
++            raise Unmeasurable(f"count: sub-check measure {sm!r} not countable (one of {sorted(COUNT_SUB_MEASURES)})")
++        extra = sorted(set(sub) - {"measure", "args", "op", "value", "units"})
++        if extra:
++            raise Unmeasurable(f"count: sub-check keys {extra} are not read (hold_s belongs to the count check)")
++        sargs = dict(sub.get("args") or {})
++        if "a" in sargs:
++            raise Unmeasurable("count: the sub-check's a is filled per item (remove it)")
++        hist = sorted(k for k in sargs if k in HISTORY_ARGS or k in ("history", "temporal"))
++        if hist:
++            raise Unmeasurable(f"count: history args {hist} in the sub-check (an end-state count only; episode counts "
++                               "are Level 2)")
++        if sub.get("op") not in OPS:
++            raise Unmeasurable(f"count: sub-check op {sub.get('op')!r}")
++        stat = args.get("statistic", "fraction" if m == "fraction" else "count")
++        if stat not in ("count", "fraction"):
++            raise Unmeasurable(f"count statistic {stat!r} (count | fraction)")
++        names = self.count_items(args)
++        saved = (self._units, self._cur_value)
++        per = []
++        try:
++            for n in names:
++                c = {"measure": sm, "args": {**sargs, "a": n}, "op": sub["op"], "value": sub.get("value")}
++                if "units" in sub:
++                    c["units"] = sub["units"]
++                r = self.measure(c)
++                per.append((n, r))
++        finally:
++            self._units, self._cur_value = saved
++        bad = [(n, r) for n, r in per if r["pass"] is None]
++        if bad:
++            why = (bad[0][1].get("detail") or {}).get("unmeasurable") or "pending"
++            raise Unmeasurable(f"count: {len(bad)} of {len(names)} items could not be judged ({bad[0][0]}: {str(why)[:120]})")
++        passing = [n for n, r in per if r["pass"]]
++        k = len(passing)
++        det = {"mode": f"count({sm})", "statistic": stat, "n_items": len(names), "n_passing": k,
++               "passing": passing[:64], "failing": [n for n, r in per if not r["pass"]][:64],
++               "values": {n: r["value"] for n, r in per[:64]}}
++        return (float(k) if stat == "count" else k / len(names)), det
++
++    def _centre(self, name):
++        """a thing's centre: deformable point mean, chain / rod link-origin mean, rigid collision-box centre (its
++        carrying body's local box through its live pose; a compound: the world box of its collision points), a
++        region's box centre; a virtual static's declared pose"""
++        if isinstance(name, dict) or (name in (self.info.get("regions") or {}) and name not in self.index):
++            return self._region_ref(name)[0]
++        d = self.deformable_of(name)
++        if d is not None:
++            return self.deform_points(d).mean(axis=0)
++        if self.is_family(name):
++            return self.link_origins(name).mean(axis=0)
++        try:
++            parts = self.parts_of(name)
++        except Unmeasurable:
++            vs = self._virtual_static(name)
++            if vs is None:
++                raise
++            return vs[0]
++        fr = self.body_of(name)
++        if fr and len(parts) == 1:
++            fp, fq = self.pose(fr)
++            _, allp, _ = self._collider_points_local(fr)
++            return qmat(fq) @ ((allp.min(axis=0) + allp.max(axis=0)) / 2) + fp
++        P = self.points(name, full=True)
++        return (P.min(axis=0) + P.max(axis=0)) / 2
++
++    def _region_ref(self, b):
++        """(centre, R, corners) of a region (scene.py name or inline box): box centre, its frame's rotation (identity
++        for a work-surface / world box), its 8 world corners"""
++        reg = b if isinstance(b, dict) else (self.info.get("regions") or {}).get(b)
++        if reg is None:
++            raise Unmeasurable(f"region {b!r} not found")
++        bad = [k for k in reg if k not in REGION_KEYS and not REGION_ANNOTATION.search(k)]
++        if bad or any(k in reg for k in ("compartments", "any_of", "point")):
++            raise Unmeasurable(f"region {b!r}: keys {sorted(set(bad) | ({'compartments', 'any_of', 'point'} & set(reg)))}"
++                               " not supported as a side_of / outside reference")
++        rf = self.region_frame(reg)
++        if rf is not None:
++            llo, lhi, fp, fq = rf
++            R = qmat(fq)
++            C = np.array([[x, y, z] for x in (llo[0], lhi[0]) for y in (llo[1], lhi[1]) for z in (llo[2], lhi[2])])
++            return fp + R @ ((llo + lhi) / 2), R, C @ R.T + fp
++        lo, hi, _ = self.box(b)
++        C = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
++        return (lo + hi) / 2, np.eye(3), C
++
++    def _side_of(self, a, b, args):
++        is_region = isinstance(b, dict) or (isinstance(b, str) and b in (self.info.get("regions") or {})
++                                            and b not in self.index)
++        if not is_region and not isinstance(b, str):
++            raise Unmeasurable(f"side_of: b {b!r} is neither a thing nor a region")
++        frame = str(args.get("frame", "world")).lower()
++        if frame not in ("world", "reference", "b"):
++            raise Unmeasurable(f"side_of frame {args.get('frame')!r} (world | reference)")
++        if is_region:
++            ref, Rb, bpts = self._region_ref(b)
++        else:
++            self._check_name_collapse({"a": a, "b": b})
++            ref = self._centre(b)
++            Rb = None
++            if frame != "world":
++                if self.deformable_of(b) is not None or self.is_family(b):
++                    raise Unmeasurable(f"side_of frame 'reference': {b!r} has no rigid frame (deformable / chain)")
++                Rb = qmat(self.pose(self.body_of(b) or self.prim_of(b))[1])
++            bpts = None
++        if "axis" in args:
++            if "side" in args:
++                raise Unmeasurable("side_of: give side or axis, not both")
++            ax = np.asarray(args["axis"], float).reshape(3)
++            d = ax if frame == "world" else (Rb if Rb is not None else np.eye(3)) @ ax
++            side = "axis"
++        else:
++            side = str(args.get("side", "")).lower().replace(" ", "_")
++            side = {"in_front": "front", "in_front_of": "front", "front_of": "front", "back": "behind",
++                    "left_of": "left", "right_of": "right"}.get(side, side)
++            if side not in ("left", "right", "front", "behind"):
++                raise Unmeasurable(f"side_of side {args.get('side')!r} (left | right | front | behind)")
++            up = np.array([0.0, 0.0, 1.0])
++            if frame == "world":
++                if args.get("view_frame"):
++                    if args.get("view_right_world") is not None:
++                        raise Unmeasurable("side_of: view_frame and view_right_world both given")
++                    Rv = qmat(self.usd_pose(self.prim_of(args["view_frame"]) if not str(args["view_frame"]).startswith("/")
++                                            else args["view_frame"])[1])
++                    right, away = Rv[:, 0], -Rv[:, 2]  # a camera: +x right, looking along -z
++                else:
++                    right = np.asarray(args.get("view_right_world") or [1.0, 0.0, 0.0], float)
++                    away = np.cross(up, right)
++            else:
++                R = Rb if Rb is not None else np.eye(3)
++                right, away = R[:, 0], R[:, 1]
++            right, away = right - up * (right @ up), away - up * (away @ up)
++            if np.linalg.norm(right) < 1e-6 or np.linalg.norm(away) < 1e-6:
++                raise Unmeasurable("side_of: the view / reference axes are vertical (no horizontal left/right)")
++            d = {"right": right, "left": -right, "behind": away, "front": -away}[side]
++        if np.linalg.norm(d) < 1e-9:
++            raise Unmeasurable("side_of: zero direction")
++        d = d / np.linalg.norm(d)
++        mode = args.get("mode", "centroid")
++        if mode == "whole":
++            P = self.points(a, full=True)
++        elif mode in ("centroid", "centre", "center"):
++            P = self._centre(a)[None]
++        else:
++            raise Unmeasurable(f"side_of mode {mode!r} (centroid | whole)")
++        sa = (np.atleast_2d(P) - ref) @ d
++        frm = args.get("from", "centre")
++        if frm == "edge":
++            if bpts is None:
++                bpts = self.points(b, full=True)
++            off = float(((bpts - ref) @ d).max())
++        elif frm in ("centre", "center"):
++            off = 0.0
++        else:
++            raise Unmeasurable(f"side_of from {frm!r} (centre | edge)")
++        v = float(sa.min()) - off
++        return v, {"mode": f"side_of({side}, frame {frame}, a {mode}, from {frm})",
++                   "direction": [round(float(x), 4) for x in d], "ref": [round(float(x), 4) for x in ref],
++                   "edge_offset_m": round(off, 5), "a_offset_m": round(float(sa.min()), 5)}
++
++    def _apart(self, a, b):
++        """least surface gap, never generous: every term is a LOWER bound of the true gap. Rigid vs rigid: per pair
++        of convex pieces (box / hull) an LP -- max t with every face plane of both pieces at signed distance <= -t
++        from one point: t > 0 = they overlap (t = the largest ball inside both), else 2|t| <= the gap (plane distance
++        <= Euclidean distance; exact for facing faces, down to 1/sqrt(3) of it corner to corner); pieces whose world
++        boxes are > APART_NEAR_M apart: their box gap. A deformable: its points against the other's pieces (plane
++        distance), or point to point between two deformables."""
++        from scipy.spatial import cKDTree
++
++        if a == b:
++            raise Unmeasurable("apart: a and b are the same thing")
++        self._check_name_collapse({"a": a, "b": b})
++        da, db = self.deformable_of(a) is not None, self.deformable_of(b) is not None
++        Pa, Pb = self.points(a, full=True), self.points(b, full=True)
++        pp = float(cKDTree(Pb).query(Pa)[0].min())  # an UPPER bound (reported only), unless both are deformable
++
++        def pieces(name):
++            out = []
++            for (A, bb, p, q), (lo, hi, _, _) in zip(self._collider_convex(name), self._collider_obbs(name)):
++                R = qmat(q)
++                n = np.linalg.norm(A, axis=1)
++                n = np.where(n > 0, n, 1.0)
++                Aw = (A @ R.T) / n[:, None]
++                bw = (bb - (A @ R.T) @ p) / n
++                C = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]) @ R.T + p
++                out.append((Aw, bw, C.min(axis=0), C.max(axis=0)))
++            if not out:
++                raise Unmeasurable(f"apart: {name!r} has no colliders")
++            return out
++
++        def pts_to_pieces(P, pcs):
++            return float(min(((np.atleast_2d(P) @ A.T) + bw).max(axis=1).min() for A, bw, _, _ in pcs))
++
++        det = {"point_pair_m": round(pp, 5)}
++        if da and db:
++            v, det["mode"] = pp, "closest point pair (two deformables)"
++        elif da or db:
++            P, other = (Pa, b) if da else (Pb, a)
++            v = pts_to_pieces(P, pieces(other))
++            det["mode"] = "deformable points vs convex colliders (plane distance)"
++        else:
++            from scipy.optimize import linprog
++
++            v, n_lp = None, 0
++            pa_, pb_ = pieces(a), pieces(b)
++            for A1, b1, l1, h1 in pa_:
++                for A2, b2, l2, h2 in pb_:
++                    box_gap = float(np.linalg.norm(np.maximum(0.0, np.maximum(l1 - h2, l2 - h1))))
++                    if box_gap > APART_NEAR_M:
++                        lb = box_gap
++                    else:
++                        A = np.vstack([A1, A2])
++                        res = linprog([0, 0, 0, -1], A_ub=np.hstack([A, np.ones((len(A), 1))]),
++                                      b_ub=-np.concatenate([b1, b2]), bounds=[(None, None)] * 3 + [(None, 1.0)],
++                                      method="highs")
++                        n_lp += 1
++                        if res.status != 0:
++                            raise Unmeasurable(f"apart: LP failed ({res.message})")
++                        t = float(-res.fun)
++                        lb = -t if t > 0 else 2.0 * (-t)
++                    v = lb if v is None else min(v, lb)
++            det.update(mode="convex piece pairs: LP lower bound (near), box gap (far)", n_lp=n_lp,
++                       n_pairs=len(pa_) * len(pb_))
++        return float(v), det
++
++    def _outside(self, a, b, args):
++        if any(k in args for k in ("radius", "radius_b")):
++            raise Unmeasurable("outside: a cylinder region is not implemented")
++        c = self._centre(a)
++        margin = float(args.get("margin_m") or 0.0)
++        if margin < 0:
++            raise Unmeasurable("outside margin_m must be >= 0")
++        cargs = {k: v for k, v in args.items() if k != "margin_m"}
++        frac, det = self._value("containment", {**cargs, "_probe": c[None], "_probe_tol": margin})
++        out = float(frac) == 0.0
++        return (1.0 if out else 0.0), {**(det or {}), "mode": "centre outside region", "centre": [round(float(x), 4) for x in c],
++                                        "margin_m": margin, "inside": not out}
++
++    def _whole_points(self, a):
++        """(volume samples, collision vertices / box corners) of rigid thing a, world frame at the live pose: a
++        WHOLE_PER_AXIS^3 grid over each collider's local box kept inside its convex hull, computed once per thing in
++        its carriers' frames (thinned evenly to WHOLE_MAX_SAMPLES)"""
++        cache = self.__dict__.setdefault("_whole_cache", {})
++        if a not in cache:
++            from scipy.spatial import Delaunay
++
++            own = self.parts_of(a)
++            out = []
++            for c in self.colliders:
++                if not any(c == r or c.startswith(r + "/") for r in own):
++                    continue
++                try:
++                    frame, allp, _ = self._collider_points_local(c)
++                except Unmeasurable:
++                    continue
++                allp = np.asarray(allp, float)
++                if len(allp) < 4:
++                    continue
++                lo, hi = allp.min(axis=0), allp.max(axis=0)
++                g = np.stack(np.meshgrid(*[np.linspace(lo[k], hi[k], WHOLE_PER_AXIS) for k in range(3)],
++                                         indexing="ij"), -1).reshape(-1, 3)
++                try:
++                    g = g[Delaunay(allp).find_simplex(g) >= 0]
++                except Exception:  # noqa: BLE001  (flat / degenerate collider: its box samples)
++                    pass
++                out.append([frame, g, allp])
++            if not out:
++                raise Unmeasurable(f"whole {a!r}: no colliders")
++            total = sum(len(g) for _, g, _ in out)
++            if total > WHOLE_MAX_SAMPLES:
++                for rec in out:
++                    k = max(1, int(round(len(rec[1]) * WHOLE_MAX_SAMPLES / total)))
++                    rec[1] = rec[1][np.linspace(0, len(rec[1]) - 1, k).astype(int)] if len(rec[1]) else rec[1]
++            cache[a] = out
++        vs, verts = [], []
++        for frame, g, allp in cache[a]:
++            p, q = self.pose(frame)
++            R = qmat(q)
++            if len(g):
++                vs.append(g @ R.T + p)
++            verts.append(allp @ R.T + p)
++        vs = np.concatenate(vs) if vs else np.concatenate(verts)
++        return vs, np.concatenate(verts)
++
+     def _history(self, check, hist, value, detail):
+         """``history``: "minimum_over_episode" -- the least value sampled since the run began (each sample);
+         "minimum_while_near" -- the least value over samples while ``part`` was within ``near_m`` of ``region``
+@@ -2724,7 +3286,15 @@
+             obj, jn = args["a"].split("/", 1)  # "printer/tray_slide" (10eff463)
+             args = {**args, "a": obj, "joint": jn}
+         a, b = args.get("a"), args.get("b")
++        if m in V3_MEASURES:  # grader v3 (opt-in): never reached by a check that does not name these measures
++            return self._v3_value(m, args)
++        if m == "containment" and args.get("mode") == "whole" and any(k in args for k in ("radius", "radius_b")):
++            raise Unmeasurable("containment mode 'whole' with a cylinder (radius) is not implemented")
+         if m == "height" and ("point" in args or "relative_to" in args):
++            drop = [k for k in ("point_a", "point_b", "axis", "absolute", "statistic", "feature", "method", "reference",
++                                "a_set", "b_set") if k in args]
++            if drop:  # this path reads only point / relative_to / b (psbug 2026-11-20: never ignored)
++                raise Unmeasurable(f"height args {drop} are not read with point/relative_to")
+             pa = self.landmark(a, args.get("point", "body_origin"))
+             rel = args.get("relative_to", "origin")
+             if b and rel in ("support_top", "top"):
+@@ -2892,6 +3462,29 @@
+             if "b_set" in args and self._bag_pocket is None:
+                 raise Unmeasurable(f"containment b_set={args['b_set']!r}: b={b!r} is not a bag container (a deformable "
+                                    "b without a region); b_set names one pocket of a bag film")
++            if args.get("_probe") is not None:
++                # grader v3 outside(): given world points (a's centre) against this box / cavity / pocket; internal
++                # key, only reachable from _outside (measure() refuses it in a task: not in MEASURE_ARGS)
++                P = np.atleast_2d(np.asarray(args["_probe"], float))
++                tol = float(args.get("_probe_tol") or 0.0)
++                return float(inside(P, tol).mean()), {"box_lo": [round(v, 4) for v in lo],
++                                                      "box_hi": [round(v, 4) for v in hi], "box": how,
++                                                      "substrate": "probe_points", "grown_m": tol}
++            if args.get("mode") == "whole":
++                # grader v3: the WHOLE rigid thing -- volume share inside, 1.0 only when every collision vertex /
++                # box corner is inside (ORIGIN_TOL_M slack: PhysX rests bodies um below a support)
++                if self.deformable_of(a) is not None:
++                    raise Unmeasurable(f"containment mode 'whole' is for rigid things: {a!r} is a deformable (its "
++                                       "points' share is the default)")
++                vs, verts = self._whole_points(a)
++                vin = inside(verts, ORIGIN_TOL_M)
++                frac_v = float(inside(vs, ORIGIN_TOL_M).mean())
++                all_in = bool(vin.all())
++                frac = 1.0 if all_in else min(frac_v, 0.999)
++                return frac, {"box_lo": [round(v, 4) for v in lo], "box_hi": [round(v, 4) for v in hi], "box": how,
++                              "substrate": "whole(volume_samples+vertices)", "volume_fraction": round(frac_v, 4),
++                              "vertices_inside": int(vin.sum()), "n_vertices": int(len(verts)),
++                              "n_volume_samples": int(len(vs)), "tolerance_m": ORIGIN_TOL_M}
+             if args.get("mode") == "volume" and self.deformable_of(a) is None:
+                 # the share of its VOLUME inside (EM1-0316: "fraction of bottle volume inside the bowl cavity"):
+                 # samples on a grid inside each of its convex colliders' hulls
+@@ -3013,6 +3606,12 @@
+             # broad_bottom plane, fixer6b 2026-11-14). Along the plane's own normal, so a sleeve collapsed by shear
+             # (top layer slid sideways onto the bottom one) reads its few-mm layer gap, not the slide.
+             bb = b if isinstance(b, str) and b else a
++            if args.get("reference") not in (None, bb):
++                raise Unmeasurable(f"plane_offset: reference={args['reference']!r} is not the plane's object {bb!r} "
++                                   "(name it as b)")
++            drop = [k for k in ("point", "point_a", "point_b", "relative_to", "axis", "absolute", "statistic") if k in args]
++            if drop:
++                raise Unmeasurable(f"height method plane_offset does not read {drop}")
+             ia = self._particle_set(a, args, ("a_set",))
+             ib = self._particle_set(bb, args, ("b_set",))
+             if ia is None or ib is None:
+@@ -3047,6 +3646,10 @@
+             if ib is not None:
+                 args["b_points"] = ib
+         if m == "distance" and ("point_a" in args or "point_b" in args):
++            both = [k for k, pk in (("a_points", "point_a"), ("b_points", "point_b")) if k in args and pk in args]
++            if both:  # a landmark AND a particle set on the same side: one of them would be dropped
++                raise Unmeasurable(f"distance: {both} given together with point_a/point_b on the same side")
++
+             def _set_centroid(obj, key):  # a named particle set given with a landmark on the other side
+                 return self.deform_points(self.deformable_of(obj))[args[key]].mean(axis=0)
+             pa = self.landmark(a, args["point_a"]) if "point_a" in args else \
+@@ -3059,8 +3662,10 @@
+                 pb = self.surface + np.asarray(b["point"], float)
+             else:
+                 pb = self.origin(b)
+-            return float(np.linalg.norm(pa - pb)), {"mode": "landmarks(body frame)", "pa": [round(x, 5) for x in pa],
+-                                                     "pb": [round(x, 5) for x in pb]}
++            self._distance_refuse(args, ("a_offset", "b_offset", "reduction"), "with point_a/point_b")
++            v, ax = self._axes_norm(pa - pb, args)
++            return v, {"mode": "landmarks(body frame)" + (f"({ax})" if ax else ""), "pa": [round(x, 5) for x in pa],
++                       "pb": [round(x, 5) for x in pb]}
+         if m == "distance":
+             if isinstance(args.get("a_points"), str) or isinstance(args.get("b_points"), str):
+                 raise Unmeasurable(f"named point sets ({args.get('a_points')!r} / {args.get('b_points')!r}) are the twin's "
+@@ -3073,7 +3678,13 @@
+                 red = args.get("reduction", "centroid_distance")
+                 if red not in ("centroid_distance", None):
+                     raise Unmeasurable(f"distance reduction {red!r} not implemented")
+-                return float(np.linalg.norm(ca - cb)), {"mode": "point_centroids", "n_a": len(pa), "n_b": len(pb)}
++                self._distance_refuse(args, ("a_offset", "b_offset"), "with particle sets")
++                v, ax = self._axes_norm(ca - cb, args)
++                return v, {"mode": "point_centroids" + (f"({ax})" if ax else ""),
++                           "n_a": len(ia) if ia else len(pa), "n_b": len(ib) if ib else len(pb),
++                           "n_a_mesh": len(pa), "n_b_mesh": len(pb)}
++            if isinstance(b, dict) or (isinstance(b, str) and b in (self.info.get("regions") or {})):
++                self._distance_refuse(args, ("a_offset", "b_offset", "axes", "reduction"), "to a point / region")
+             if isinstance(b, dict) and "point" in b:
+                 v = float(np.linalg.norm(self.origin(a) - (self.surface + np.asarray(b["point"], float))))
+                 return v, {"mode": "origin_to_point(work_surface frame)"}
+@@ -3113,6 +3724,7 @@
+             # cavity (3f3b9721's marble_table)
+             contact_scale = isinstance(self._cur_value, (int, float)) and float(self._cur_value) <= SLAB_GAP_MAX_M
+             if contact_scale and ("Static" in bkind or (bspec.get("static") and bspec.get("half") and not bspec.get("cavity"))):
++                self._distance_refuse(args, ("a_offset", "b_offset", "axes", "reduction"), "as a surface gap to a slab")
+                 # b is a support slab (rss.slab / StaticSpec): the gap between a's collision surface and the slab's
+                 # box ("closest surface gap ... over the tabletop", 3f3b9721's notes); 0 when resting on it
+                 spec = (self.info.get("bodies") or {}).get(b) or {}

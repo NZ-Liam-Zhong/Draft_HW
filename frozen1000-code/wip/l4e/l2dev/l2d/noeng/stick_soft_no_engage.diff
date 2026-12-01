@@ -1,0 +1,18 @@
+--- noeng/primitives.base.py	2026-11-15 11:31:11.420231979 +0000
++++ noeng/primitives.py	2026-11-15 11:31:11.441234534 +0000
+@@ -1268,7 +1268,14 @@
+             else:
+                 r = _res(world, world.t, "no_engage", f"{m['type']} {name}: opening/unsnapping is not a primitive yet")
+         else:
+-            r = press(g, world, name, **kw)
++            md = next((d for d in (world._s.manifest.get("mechanisms") or []) if d.get("name") == name), {}) or {}
++            prm = md.get("params") or {}
++            if md.get("type") == "stick" or (prm.get("soft") or {}).get("attachment"):
++                # l2d 2026-11-15: no lay/peel or soft-unplug primitive yet; pressing would push the support (guard)
++                r = _res(world, world.t, "no_engage",
++                         f"{md.get('type')} {name}: stick/soft plug: no primitive (goal {goal})")
++            else:
++                r = press(g, world, name, **kw)
+     except Exception as exc:  # noqa: BLE001
+         r = {"status": "no_engage", "reason": f"{type(exc).__name__}: {exc}", "ok": False}
+     run.last = r

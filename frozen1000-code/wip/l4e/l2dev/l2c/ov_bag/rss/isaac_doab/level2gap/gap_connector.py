@@ -1,0 +1,1516 @@
+"""Isaac Level 2 harness as graph-as-policy (KeplerC/graph-as-policy, pinned rev 09e45f8) tools.
+
+Runs INSIDE a level2.py routine (routine_gap.py): every tool drives the floating grippers through the harness API
+(g.move_to / open / close / press, world.* read-only queries), planner_lib.py (grasp sampling, pick-and-place) and
+primitives.py (screws, snaps, hinges, slides, presses). Nothing here can set an object pose: objects move only by
+gripper contact, and level2.py's guards (palm contact, finger force, closing speed) stay on.
+
+The connector is the duck-typed object gap.execute wants: ``.tool_registry`` (a gap_core ToolRegistry). No
+``get_observation`` (no 10 Hz poller: this graph reads privileged state on demand).
+
+Failure model. A tool that fails raises ``OpFailure(label, detail)``; label is one of
+    grasp      no collision-free / stroke-fitting grasp, or the jaws closed on nothing
+    path       no collision-free path / target pose (incl. no target derivable from the check)
+    primitive  a mechanism primitive did not engage (no_engage, stalled, needs_tool), bag routine failed to insert
+    physics    the action ran but the world did not follow (slipped, attached by a joint, check not met)
+    guard      a harness guard fired (palm contact, finger force, closing speed): TERMINAL, the run is invalid
+    graph      the graph called a tool wrongly (unknown object/mechanism, bad argument)
+Inside a subgraph the raise routes to its ``on_error`` exit (the retry edge). A guard violation is terminal
+(``terminal = True``, see gap_core.errors.is_terminal): the run can no longer be valid, so no retry is attempted.
+Every call is logged (node id, tool, args, ok, label, detail, sim time) in ``connector.nodes``.
+
+Tools must run on the thread that steps PhysX. gap's executor runs a super-step with a single ready node inline on
+the calling thread; graph_check.py refuses fan-out (two ready nodes at once), and the wrapper refuses a call from
+any other thread.
+"""
+import functools
+import inspect
+import json
+import math
+import os
+import sys
+import threading
+
+_GAP = os.environ.get("GAP_SRC", os.path.expanduser("~/rss/gap_src/graph-as-policy"))
+for _p in (_GAP, _GAP + "/gap-core/src"):
+    if _p not in sys.path:
+        sys.path.append(_p)
+from typing import Any, Optional, TypedDict
+
+LABELS = ("grasp", "path", "primitive", "physics", "guard", "graph")
+
+
+class OpFailure(RuntimeError):
+    def __init__(self, label, detail):
+        assert label in LABELS, label
+        self.label, self.detail = label, str(detail)[:600]
+        super().__init__(f"[{label}] {self.detail}")
+
+
+class GuardViolation(OpFailure):
+    terminal = True  # gap_core.errors.is_terminal: re-raised, not routed to on_error
+
+    def __init__(self, detail):
+        super().__init__("guard", detail)
+
+
+# ----------------------------------------------------------------------------------------------- output types
+class Pose(TypedDict):
+    position: list
+    quat: list
+
+
+class Geometry(TypedDict):
+    lo: list
+    hi: list
+    extent: list
+    mass: float
+    dynamic: bool
+    position: list
+    quat: list
+
+
+class ObjectList(TypedDict):
+    objects: list
+
+
+class Mechanisms(TypedDict):
+    mechanisms: dict
+
+
+class MechState(TypedDict):
+    name: str
+    state: Optional[str]
+
+
+class Checks(TypedDict):
+    checks: list
+
+
+class CheckValues(TypedDict):
+    values: list
+    passes: list
+    any_pass: bool
+    all_pass: bool
+
+
+class Region(TypedDict):
+    lo: list
+    hi: list
+    frame: str
+
+
+class GripperState(TypedDict):
+    position: list
+    quat: list
+    width: float
+    holding: bool
+
+
+class Grasp(TypedDict):
+    position: list
+    quat: list
+    approach: list
+    open_width: float
+    width: float
+    kind: str
+    rank: int
+    n_valid: int
+
+
+class PickResult(TypedDict):
+    held: bool
+    width: float
+    lift_dz: float
+
+
+class PlaceResult(TypedDict):
+    status: str
+    goal: list
+    xy_err: float
+    detail: str
+
+
+class PrimResult(TypedDict):
+    status: str
+    reason: str
+    state: Optional[str]
+    t: float
+
+
+class Done(TypedDict):
+    ok: bool
+
+
+# ----------------------------------------------------------------------------------------------- planner statuses
+MAX_GRIP_N = 20.0     # per-finger squeeze cap in level2gap grasps: drive cap 1.5x -> <= 30 N, half the 60 N guard
+                      # (26d5 L2 went invalid at 60.2 N)
+GENTLE_CLOSE = 0.06   # m/s per finger during level2gap picks (harness default 0.15): 6 of the first 36 fleet ops hit
+                      # the closing-speed guard on small parts (b972 organizer); an actuator setting, not a guard
+
+PLANNER_LABEL = {"no_grasp": "grasp", "need_two": "grasp", "no_path": "path", "error": "path", "slipped": "physics",
+                 "attached": "physics", "mechanism_unsupported": "path"}
+PRIM_LABEL = {"no_engage": "primitive", "stalled": "primitive", "needs_tool": "primitive"}
+
+
+def _r(v, n=4):
+    return [round(float(x), n) for x in v]
+
+
+class IsaacOperator:
+    """The tools. ``ns`` is the routine's globals (grippers, world, log, planner_lib's functions, ...)."""
+
+    def __init__(self, ns, ctx, logbuf):
+        self.ns, self.ctx, self.logbuf = ns, ctx, logbuf
+        self.world = ns["world"]
+        self.grippers = ns["grippers"]
+        self.P = ns["P"]
+        self.task = ctx.get("task_checks") or []
+        self.group_checks = ctx.get("group_checks") or []
+        # moved Level 2 group (task level2_checks_*, run_gap.py): {key, predicate, checks}; its checks are not task
+        # indices. verify.check / get_checks / check_values without indices then use the moved predicate.
+        self.moved = ctx.get("moved") or None
+        self.l1 = (ctx.get("l1_goal") or {}).get("poses") or {}
+        self.nodes = []
+        self.pre_passed = set()   # group checks already passing before any action (set by routine_gap.py)
+        self._main = threading.current_thread()
+
+    # ------------------------------------------------------------------ helpers
+    def _g(self, g):
+        if not isinstance(g, int) or not 0 <= g < len(self.grippers):
+            raise OpFailure("graph", f"gripper index {g!r} out of range (0..{len(self.grippers) - 1})")
+        return self.grippers[g]
+
+    def _name(self, name):
+        if not isinstance(name, str) or not name:
+            raise OpFailure("graph", f"bad object name {name!r}")
+        if name.startswith("/"):
+            return name
+        try:
+            if self.ns["resolve_name"](name):
+                return name
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            self.world.pose(name)
+            return name
+        except Exception:  # noqa: BLE001
+            raise OpFailure("graph", f"no object {name!r} on the stage")
+
+    def _mechs(self):
+        if getattr(self.world, "mechanisms", None) is None:
+            return {}
+        return self.P.mechanisms(self.world)
+
+    def _mech(self, name):
+        mechs = self._mechs()
+        if name not in mechs:
+            # a screw may be addressed by its body name
+            try:
+                self.P.find_screw(self.world, name)
+                return name
+            except Exception:  # noqa: BLE001
+                raise OpFailure("graph", f"no mechanism {name!r}; scene has {sorted(mechs)[:20]}")
+        return name
+
+    def _prim(self, r, what):
+        st = str(r.get("status"))
+        out = {"status": st, "reason": str(r.get("reason", ""))[:300], "state": r.get("state_after") or r.get("state"),
+               "t": float(r.get("t") or 0.0)}
+        if isinstance(out["state"], (dict, list)):
+            out["state"] = json.dumps(out["state"], default=str)[:120]
+        if r.get("ok"):
+            return out
+        if st.startswith("guard:"):
+            raise GuardViolation(f"{what}: {st} {out['reason']}")
+        raise OpFailure(PRIM_LABEL.get(st, "primitive"), f"{what}: {st}: {out['reason']}")
+
+    def _safe_move(self, gr, delta, speed=0.05, steps=(1.0, 0.5, 0.25)):
+        """Move gripper gr by `delta` (m, world) only along a collision-checked sweep (palm + pads vs the scene); try
+        shorter fractions when blocked, else stay. Unchecked lifts hit a robot arm overhead (b972, 29e3)."""
+        p0, q0 = tuple(gr.target_pos), tuple(gr.target_quat)
+        w = gr.width()
+        for f in steps:
+            p1 = tuple(a + f * d for a, d in zip(p0, delta))
+            if self.P._sweep_clear(self.world, p0, q0, p1, q0, w):
+                gr.move_to(p1, q0, speed=speed)
+                return f
+        return 0.0
+
+    def _planner_events(self, since):
+        ev = []
+        for m in self.logbuf[since:]:
+            if m.startswith("PLANNER "):
+                try:
+                    ev.append(json.loads(m[8:]))
+                except Exception:  # noqa: BLE001
+                    pass
+        return ev
+
+    # ------------------------------------------------------------------ state (sim.*)
+    def list_objects(self, ctx) -> ObjectList:
+        """Every named object: name, dynamic, origin position, AABB extent."""
+        out = []
+        for n in sorted(self.world.paths):
+            try:
+                p, _ = self.world.pose(n)
+                lo, hi = self.world.bbox(n)
+            except Exception:  # noqa: BLE001
+                continue
+            out.append({"name": n, "dynamic": n in self.world.dynamic, "position": _r(p),
+                        "extent": _r([h - l for l, h in zip(lo, hi)])})
+        return {"objects": out}
+
+    def get_object_pose(self, ctx, object: str) -> Pose:
+        """Object origin position (m) and orientation (quat xyzw), world frame, live."""
+        p, q = self.world.pose(self._name(object))
+        return {"position": _r(p), "quat": _r(q, 5)}
+
+    def get_object_geometry(self, ctx, object: str) -> Geometry:
+        """World AABB (lo, hi), extent, mass (kg), dynamic flag and pose of an object."""
+        n = self._name(object)
+        p, q = self.world.pose(n)
+        lo, hi = self.world.bbox(n)
+        try:
+            m = float(self.ns["obj_mass"](n) or 0.0)
+        except Exception:  # noqa: BLE001
+            m = 0.0
+        return {"lo": _r(lo), "hi": _r(hi), "extent": _r([h - l for l, h in zip(lo, hi)]), "mass": round(m, 4),
+                "dynamic": n in self.world.dynamic, "position": _r(p), "quat": _r(q, 5)}
+
+    def get_mechanisms(self, ctx) -> Mechanisms:
+        """Every mechanism of the scene: {name: [type, state]}."""
+        return {"mechanisms": {k: [str(t), str(s)] for k, (t, s) in self._mechs().items()}}
+
+    def mechanism_state(self, ctx, mechanism: str) -> MechState:
+        """Current runtime state of one mechanism (e.g. seated / threaded / loose, snapped / separate, open / closed)."""
+        return {"name": mechanism, "state": self.P._mech_state(self.world, self._mech(mechanism))}
+
+    def get_checks(self, ctx, indices: Optional[list] = None) -> Checks:
+        """Task success checks (index, measure, args, op, value); default: this run's operation group."""
+        if self.moved and indices is None:
+            return {"checks": [dict(index=f"{self.moved['predicate']}[{i}]", **{k: c.get(k) for k in
+                                ("measure", "args", "op", "value")}) for i, c in enumerate(self.moved["checks"])]}
+        idx = self.group_checks if indices is None else indices
+        return {"checks": [dict(index=i, **{k: self.task[i].get(k) for k in ("measure", "args", "op", "value")})
+                           for i in idx if 0 <= i < len(self.task)]}
+
+    def _measure(self, idx):
+        sc = getattr(self.world, "scene", None)
+        if sc is None:
+            raise OpFailure("graph", "no evaluator scene (twin without checks)")
+        sc.sample(self.world.t)
+        self.world.wait(0.05)
+        sc.sample(self.world.t)
+        vals, ps = [], []
+        for i in idx:
+            r = sc.measure(self.task[i])
+            v = r.get("value")
+            vals.append(round(v, 5) if isinstance(v, float) else v)
+            ps.append(bool(r.get("pass")))
+        return vals, ps
+
+    def check_values(self, ctx, indices: Optional[list] = None) -> CheckValues:
+        """Measure task checks NOW (live, no hold window) without raising. Default: this run's group."""
+        if self.moved and indices is None:
+            vals, ps = self._moved_now()
+            return {"values": vals, "passes": [p is True for p in ps], "any_pass": any(p is True for p in ps),
+                    "all_pass": all(p is True for p in ps) and bool(ps)}
+        idx = [i for i in (self.group_checks if indices is None else indices) if 0 <= i < len(self.task)]
+        vals, ps = self._measure(idx)
+        return {"values": vals, "passes": ps, "any_pass": any(ps), "all_pass": all(ps) and bool(ps)}
+
+    def region(self, ctx, region: str) -> Region:
+        """A task region's box (lo, hi) in world frame."""
+        try:
+            lo, hi = self.world.region_world(region)
+        except Exception as exc:  # noqa: BLE001
+            raise OpFailure("graph", f"no region {region!r}: {exc}")
+        return {"lo": _r(lo), "hi": _r(hi), "frame": str((self.world.regions.get(region) or {}).get("frame", ""))}
+
+    def wait(self, ctx, seconds: float = 0.5) -> Done:
+        """Step physics for `seconds` (grippers keep their targets)."""
+        self.world.wait(max(0.0, min(float(seconds), 10.0)))
+        return {"ok": True}
+
+    # ------------------------------------------------------------------ motion (robot.*)
+    def _stage_z(self, x, y, z_top, z_low, quat, width, ignore=()):
+        """Staging height above (x, y) for a straight vertical descent to z_low: z_top if that pose and the drop are
+        clear, else the highest clear one below it (1 cm steps, e.g. under a scene robot arm hovering over the part;
+        _travel reaches it from the side). Same gripper boxes / margins as _travel; z_top if nothing is clear."""
+        w, P = self.world, self.P
+        z = float(z_top)
+        while z > float(z_low) + 0.005:
+            if P._clear(w, (x, y, z), quat, width, ignore) and P._sweep_clear(w, (x, y, z), quat, (x, y, float(z_low)),
+                                                                             quat, width, ignore):
+                if z != float(z_top):
+                    self.ns["log"](f"bag_open_insert: staging lowered to z {z:.3f} (z {float(z_top):.3f} blocked)")
+                return z
+            z -= 0.01
+        return float(z_top)
+
+    def _travel(self, gr, pos, quat, width, speed, ignore=()):
+        if not self.P._travel(gr, self.world, tuple(pos), tuple(quat), width, ignore=ignore, speed=speed):
+            raise OpFailure("path", f"no collision-free path for the gripper to {_r(pos)}")
+
+    def move_to(self, ctx, g: int = 0, position: list = None, quat: Optional[list] = None, speed: float = 0.15,
+                check_path: bool = True) -> GripperState:
+        """Move gripper g's TCP to `position` (and `quat` xyzw; default keep). With check_path the planner sweeps the
+        gripper boxes and goes up-over-down or around if the straight line is blocked; raises path if nothing is clear."""
+        gr = self._g(g)
+        if position is None or len(position) != 3:
+            raise OpFailure("graph", "move_to needs position [x,y,z]")
+        q = tuple(quat) if quat else tuple(gr.target_quat)
+        if check_path:
+            self._travel(gr, position, q, gr.width(), min(float(speed), 0.3))
+        else:
+            gr.move_to(tuple(position), q, speed=min(float(speed), 0.3))
+        return self.get_gripper(ctx, g)
+
+    def approach(self, ctx, g: int = 0, position: list = None, quat: Optional[list] = None, standoff: float = 0.08,
+                 open_width: Optional[float] = None, speed: float = 0.04) -> GripperState:
+        """Travel (collision-checked) to `standoff` m back along the gripper's approach axis from `position`, open to
+        `open_width` (default full), then move straight in to `position` at `speed`."""
+        gr = self._g(g)
+        if position is None or len(position) != 3:
+            raise OpFailure("graph", "approach needs position [x,y,z]")
+        q = tuple(quat) if quat else tuple(gr.target_quat)
+        R = self.ns["Rm"](q)
+        back = R[:, 2]
+        pre = tuple(float(a + standoff * b) for a, b in zip(position, back))
+        w = float(open_width) if open_width else 0.085
+        self._travel(gr, pre, q, w, 0.15)
+        gr.open(width=min(w, 0.085))
+        gr.move_to(tuple(position), q, speed=min(float(speed), 0.1))
+        return self.get_gripper(ctx, g)
+
+    def retreat(self, ctx, g: int = 0, distance: float = 0.08, lift: float = 0.10) -> GripperState:
+        """Back gripper g out `distance` along its approach axis, then up `lift` m."""
+        gr = self._g(g)
+        back = tuple(float(v) * float(distance) for v in self.ns["Rm"](gr.target_quat)[:, 2])
+        self._safe_move(gr, back, speed=0.05)
+        self._safe_move(gr, (0.0, 0.0, float(lift)), speed=0.1)
+        return self.get_gripper(ctx, g)
+
+    def lift(self, ctx, g: int = 0, dz: float = 0.05, speed: float = 0.03) -> GripperState:
+        """Move gripper g straight up by `dz` m (collision-checked sweep; shorter if blocked; raises path if it cannot
+        move at all). Keeps the grip: for lifting / holding a grasped part (HOLD operations)."""
+        gr = self._g(g)
+        f = self._safe_move(gr, (0.0, 0.0, float(dz)), speed=min(float(speed), 0.1), steps=(1.0, 0.75, 0.5))
+        if f == 0.0:
+            raise OpFailure("path", f"gripper {g}: no clear way up")
+        self.world.wait(0.2)
+        return self.get_gripper(ctx, g)
+
+    def open(self, ctx, g: int = 0, width: float = 0.085) -> GripperState:
+        """Open gripper g to `width` m (max 0.085)."""
+        self._g(g).open(width=min(float(width), 0.085))
+        return self.get_gripper(ctx, g)
+
+    def close(self, ctx, g: int = 0, force: float = 15.0, mode: str = "hold") -> GripperState:
+        """Close gripper g: mode 'hold' (stop at contact and hold by position, no pad creep) or 'squeeze' (constant
+        force per finger, N). Raises grasp if the jaws close on nothing."""
+        gr = self._g(g)
+        if mode not in ("hold", "squeeze"):
+            raise OpFailure("graph", f"close mode {mode!r} (hold|squeeze)")
+        try:
+            gr.close(force=float(force), mode=mode)
+        except TypeError:
+            gr.close(force=float(force))
+        if not gr.holding():
+            raise OpFailure("grasp", f"gripper {g} closed on nothing (width {gr.width():.4f})")
+        return self.get_gripper(ctx, g)
+
+    def get_gripper(self, ctx, g: int = 0) -> GripperState:
+        """TCP pose, jaw width, and whether the pads stopped on something."""
+        gr = self._g(g)
+        p, q = gr.tcp()
+        return {"position": _r(p), "quat": _r(q, 5), "width": round(gr.width(), 4), "holding": bool(gr.holding())}
+
+    # ------------------------------------------------------------------ grasp (grasp.*)
+    def _valid_grasps(self, n, limit=40):
+        ns = self.ns
+        ign = ("/World/Doab", ns["obj_path"](n))
+        p0, q0 = self.world.pose(n)
+        cands = ns["grasp_candidates"](n)
+        if not cands:
+            raise OpFailure("grasp", f"{n}: no parallel-jaw slice fits the 85 mm stroke")
+        valid = []
+        for c in cands:
+            ok, _ = ns["grasp_ok"](c, ign, (p0, q0), n)
+            if ok:
+                valid.append(c)
+                if len(valid) >= limit:
+                    break
+        if not valid:
+            raise OpFailure("grasp", f"{n}: {len(cands)} geometric grasps, all collide")
+        valid.sort(key=lambda c: c["score"])
+        return valid, ign
+
+    def select(self, ctx, object: str, rank: int = 0) -> Grasp:
+        """Planner grasp-select: the rank-th best collision-free parallel-jaw grasp on the object as it lies now
+        (TCP position, quat, approach axis, open width). rank 1, 2, ... are the alternatives."""
+        n = self._name(object)
+        valid, _ = self._valid_grasps(n)
+        if rank >= len(valid):
+            raise OpFailure("grasp", f"{n}: only {len(valid)} valid grasps, rank {rank} asked")
+        c = valid[rank]
+        return {"position": _r(c["tcp"]), "quat": _r(c["q"], 5), "approach": _r(c["approach"]),
+                "open_width": round(float(c["w_open"]), 4), "width": round(float(c["width"]), 4),
+                "kind": str(c["kind"]), "rank": int(rank), "n_valid": len(valid)}
+
+    def pick(self, ctx, object: str, g: int = 0, rank: int = 0, mode: str = "hold",
+             force: Optional[float] = None, lift: float = 0.03) -> PickResult:
+        """Grasp the object with gripper g (planner grasp of `rank`, free-space approach, close in `mode`), lift
+        `lift` m and check it comes along. Raises grasp (no grasp / closed on nothing) or physics (did not lift)."""
+        n = self._name(object)
+        gr = self._g(g)
+        ns = self.ns
+        valid, ign = self._valid_grasps(n)
+        if rank >= len(valid):
+            raise OpFailure("grasp", f"{n}: only {len(valid)} valid grasps, rank {rank} asked")
+        c = valid[rank]
+        m = float(ns["obj_mass"](n) or 0.5)
+        f = min(MAX_GRIP_N, float(force) if force else max(15.0, m * 9.81))
+        ns["free_gripper_to"](gr, c["tcp"], c["q"], c["w_open"], ign, c["approach"])
+        gr.move_to(tuple(c["tcp"]), tuple(c["q"]), speed=0.05)
+        G = sys.modules.get("gripper")
+        cs0 = getattr(G, "CLOSE_SPEED", None)
+        if G is not None and cs0:
+            G.CLOSE_SPEED = min(cs0, GENTLE_CLOSE)
+        try:
+            if mode == "grip":
+                self.P.grip(gr, self.world, force=f, max_in=0.002)
+            else:
+                gr.close(force=f, mode=mode)
+        except TypeError:
+            gr.close(force=f)
+        finally:
+            if G is not None and cs0:
+                G.CLOSE_SPEED = cs0
+        self.world.wait(0.2)
+        if not gr.holding():
+            raise OpFailure("grasp", f"{n}: jaws closed on nothing")
+        z0 = self.world.pose(n)[0][2]
+        p = gr.target_pos
+        gr.move_to((p[0], p[1], p[2] + float(lift)), speed=0.025)
+        self.world.wait(0.2)
+        dz = self.world.pose(n)[0][2] - z0
+        if not gr.holding() or abs(dz - lift) > 0.012:
+            att = []
+            try:
+                att = ns["attachments"](n)
+            except Exception:  # noqa: BLE001
+                pass
+            why = f"attached by {att[0][0]}" if att else "slipped"
+            raise OpFailure("physics", f"{n}: lift dz {dz:.4f} of {lift} ({why})")
+        return {"held": True, "width": round(gr.width(), 4), "lift_dz": round(dz, 4)}
+
+    def edge_pinch(self, ctx, object: str, g: int = 0, lift: float = 0.0, force: float = 10.0) -> PickResult:
+        """Pinch a thin flat part (sheet, membrane, card, flap) at an EDGE: jaws across its thickness, fingers coming
+        in from the edge, only where the lower pad fits under it (overhang / gap); pads may touch only the part, palm
+        clear of the whole scene. Grips without pad creep, then lifts `lift` m (collision-checked). For parts lying
+        flat that no top-down grasp fits."""
+        n = self._name(object)
+        gr = self._g(g)
+        P = self.P
+        path = self.world.paths.get(n, n)
+        tried = 0
+        for tcp, qq, w_open, th, u in P._pinch_candidates(self.world, path):
+            tried += 1
+            if tried > 400:
+                break
+            if not (P._clear(self.world, tcp, qq, w_open, (path,)) and P._clear(self.world, tcp, qq, 0.0, (), palm_only=True)
+                    and P._clear(self.world, tcp, qq, th + 0.002, (path,))):
+                continue
+            pre = P._add(tcp, P._mul(u, 0.05))
+            if not P._sweep_clear(self.world, pre, qq, tcp, qq, w_open, (path,)):
+                continue
+            gr.open(width=w_open, wait=0.3)
+            if not P._travel(gr, self.world, pre, qq, w_open, (path,)):
+                continue
+            gr.move_to(tcp, qq, speed=0.02)
+            if not P.grip(gr, self.world, force=float(force)):
+                gr.open(width=w_open, wait=0.3)
+                gr.move_to(pre, qq, speed=0.03)
+                continue
+            z0 = self.world.pose(n)[0][2]
+            if lift:
+                self._safe_move(gr, (0.0, 0.0, float(lift)), speed=0.02, steps=(1.0, 0.75, 0.5))
+                self.world.wait(0.3)
+            dz = self.world.pose(n)[0][2] - z0
+            return {"held": bool(gr.holding()), "width": round(gr.width(), 4), "lift_dz": round(dz, 4)}
+        raise OpFailure("grasp", f"{n}: no edge pinch with room for the lower pad ({tried} edge poses tried)")
+
+    def slide_to_edge(self, ctx, object: str, g: int = 0, overhang: float = 0.015, force: float = 8.0) -> PrimResult:
+        """Flat part with no edge to pinch (sheet / card / membrane lying flat): press it with a fingertip and drag it
+        across its support until it overhangs the nearest edge by `overhang` m; then grasp.edge_pinch can take it."""
+        import mech_prims as MP
+        return self._prim(MP.slide_to_edge(self._g(g), self.world, self._name(object), float(overhang), float(force)),
+                          f"slide_to_edge {object}")
+
+    def fence_scoop(self, ctx, object: str, g: int = 0, side: str = "auto", gap: float = 0.003,
+                    tilt_max: float = 36.0, lift: float = 0.03, force: float = 6.0, end_pinch: bool = True) -> PickResult:
+        """Thin rigid shard lying flat (<= ~3 mm, no grasp fits, no room to push): one pad stood upright beside it as
+        a fence (on `side` -x|+x|-y|+y, auto = straightest leading edge with room), the other pad pressed on its top;
+        the jaw closing drags it into the fence, the gripper then turns about its trailing edge so the fence lifts
+        the leading end (tip-up), and a lift test; if the tilted hold does not carry it, the jaws close across its
+        length at table height (fence pad = one jaw) and lift `lift` m. Leaves it held for place.carry_held."""
+        import mech_prims as MP
+        n = self._name(object)
+        gr = self._g(g)
+        r = MP.fence_scoop(gr, self.world, n, side=str(side), gap=float(gap), tilt_max=float(tilt_max),
+                           lift=float(lift), force=float(force), end_pinch=bool(end_pinch))
+        keep = {k: r.get(k) for k in ("mode", "side", "roll_deg", "press_n", "fence_contact", "tilt_after_drag_deg",
+                                      "tilt_max_deg", "tilt_stop", "tilt_lift_dz", "drag_trace", "tilt_trace",
+                                      "end_pinch", "lat_off_mm", "w0_mm", "lead_gap0_mm")}
+        self.ns["log"]("fence_scoop " + json.dumps({"status": r.get("status"), "reason": r.get("reason"), **keep},
+                                                   default=str))
+        if not r.get("ok"):
+            self._prim(r, f"fence_scoop {object}")
+        return {"held": bool(r.get("held")), "width": round(gr.width(), 4), "lift_dz": round(float(r.get("lift_dz") or 0.0), 4)}
+
+    def carry_held(self, ctx, object: str, g: int = 0, check_indices: Optional[list] = None,
+                   goal: Optional[list] = None) -> PlaceResult:
+        """Carry a part ALREADY held by gripper g (grasp.fence_scoop / edge_pinch) the pick_place way: goal from
+        `goal` [x,y,z,qx,qy,qz,qw] or derived from the checks on it (current orientation), transit planned for the
+        held assembly (straight heights, RRT fallback), descent in 4 mm steps watching for contact, release."""
+        n = self._name(object)
+        gr = self._g(g)
+        ns = self.ns
+        import numpy as _np
+        if not gr.holding(min_width=0.0004):
+            raise OpFailure("grasp", f"gripper {g} holds nothing (width {gr.width():.4f})")
+        if goal:
+            if len(goal) != 7:
+                raise OpFailure("graph", "goal must be [x,y,z,qx,qy,qz,qw]")
+            goal = [float(v) for v in goal]
+        else:
+            idx = check_indices if check_indices is not None else self.group_checks
+            der = [self.task[i] for i in idx if 0 <= i < len(self.task)
+                   and (self.task[i].get("args") or {}).get("a") == n
+                   and self.task[i]["measure"] in ("containment", "distance", "height")]
+            why = "no derivable check"
+            for chk in der:
+                try:
+                    goal, why = ns["derive_goal"](n, chk)
+                except Exception as exc:  # noqa: BLE001
+                    goal, why = None, f"derive error {type(exc).__name__}: {exc}"
+                if goal:
+                    break
+            if not goal:
+                raise OpFailure("path", f"{n}: no goal ({why})")
+        Rm, qmul, qinv, qn = ns["Rm"], ns["qmul"], ns["qinv"], ns["qn"]
+        p_h, q_h = self.world.pose(n)
+        tp, tq = gr.tcp()
+        rels = [(tuple(Rm(q_h).T @ (_np.asarray(tp) - _np.asarray(p_h))), qn(qmul(qinv(q_h), tq)))]
+        car = ns["Carry"](n, [gr], rels, [max(gr.width(), 0.0)])
+        car.riders(p_h, q_h)
+        p2, q2, _d, tilt_err = ns["goal_object_pose"](n, q_h, goal, exact=True)
+        place = (p2[0], p2[1], p2[2] + 0.008)
+        wps, how, H = ns["plan_transit"](car, p_h, q_h, place, q2)
+        if wps is None:
+            raise OpFailure("path", f"{n}: no transit for the held part (last hit {car.last_hit})")
+        pf, qf = p_h, q_h
+        for wp, wq in wps:
+            ns["carry_to"](car, wp, wq, 0.05 if math.dist(pf, wp) > 0.05 else 0.03, pf, qf)
+            pf, qf = wp, wq
+            off = ns["obj_offset"](n, car)
+            if off > 0.03:
+                ns["_release"](car)
+                raise OpFailure("physics", f"{n}: slipped {off:.3f} m off the grasp in transit")
+        above = (place[0], place[1], place[2] + 0.05)
+        if math.dist(pf, above) > 1e-4:
+            ns["carry_to"](car, above, q2, 0.03, pf, qf)
+        rel0 = ns["obj_offset"](n, car)
+        z = above[2]
+        while z > place[2] + 1e-6:
+            z = max(place[2], z - 0.004)
+            ns["carry_to"](car, (place[0], place[1], z), q2, 0.015)
+            if ns["obj_offset"](n, car) - rel0 > 0.003:
+                break
+        self.world.wait(0.2)
+        # release, then leave only along collision-checked sweeps (EM1-0114 run9: planner _release's blind 12 cm
+        # rise put the palm into a robot finger above the goal spot)
+        gr.open(width=min(0.085, gr.width() + 0.02))
+        self.world.wait(0.3)
+        back = tuple(float(v) * 0.04 for v in ns["Rm"](gr.target_quat)[:, 2])
+        self._safe_move(gr, back, speed=0.025)
+        self.world.wait(0.5)
+        pa, _qa = self.world.pose(n)
+        err = math.dist(pa[:2], p2[:2])
+        return {"status": "placed", "goal": _r(goal), "xy_err": round(err, 4),
+                "detail": json.dumps({"path": how, "H": H, "dz": round(pa[2] - p2[2], 4)})}
+
+    def release(self, ctx, g: int = 0) -> GripperState:
+        """Open gripper g, back out 5 cm along its approach axis and rise 12 cm."""
+        gr = self._g(g)
+        gr.open(width=min(0.085, gr.width() + 0.02))
+        self.world.wait(0.3)
+        back = tuple(float(v) * 0.05 for v in self.ns["Rm"](gr.target_quat)[:, 2])
+        self._safe_move(gr, back, speed=0.025)
+        self._safe_move(gr, (0.0, 0.0, 0.12), speed=0.05)
+        return self.get_gripper(ctx, g)
+
+    # ------------------------------------------------------------------ place (place.*)
+    def pick_place(self, ctx, object: str, goal: Optional[list] = None, check_indices: Optional[list] = None,
+                   grip_mode: str = "hold", margin_level: int = 0, skip_grasps: int = 0,
+                   attempts: int = 3, slow: bool = False, clear_blockers: int = 0) -> PlaceResult:
+        """Planner pick-and-place (see _pick_place). slow: carry at half speed with slow wrist turns and hold grip
+        (slips). clear_blockers N: when no grasp is collision-free because of loose neighbours, move up to N of the
+        most-blocking neighbours >= 12 cm away from the object first (a sub-operation), then retry."""
+        try:
+            return self._pick_place(object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow)
+        except OpFailure as exc:
+            if exc.label != "grasp":
+                raise
+            if clear_blockers <= 0:
+                return self._slide_free_retry(object, exc, goal, check_indices, grip_mode, margin_level, skip_grasps,
+                                              attempts, slow)
+            blockers = self._blockers(object, exc.detail)[:int(clear_blockers)]
+            if not blockers:
+                return self._slide_free_retry(object, exc, goal, check_indices, grip_mode, margin_level, skip_grasps,
+                                              attempts, slow)
+            moved = []
+            for bname in blockers:
+                chk = {"measure": "distance", "args": {"a": bname, "b": self._name(object)}, "op": ">=", "value": 0.12}
+                try:
+                    self._pick_place(bname, None, None, "hold", 1, 0, 3, True, derive=[chk])
+                    moved.append(bname)
+                except OpFailure as e2:
+                    self.ns["log"](f"clear_blockers: could not move {bname}: {e2}")
+            if not moved:
+                return self._slide_free_retry(object, exc, goal, check_indices, grip_mode, margin_level, skip_grasps,
+                                              attempts, slow)
+            self.ns["log"](f"clear_blockers: moved {moved} aside; retrying {object}")
+            r = self._pick_place(object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow)
+            r["detail"] = json.dumps({"moved_aside": moved, **json.loads(r.get("detail") or "{}")})
+            return r
+
+    def _slide_free_retry(self, object, exc, *pp_args):
+        """No collision-free grasp: slide-to-free (l2c; coordinator DECISION A 2026-11-14T23:31Z) -- press-drag the part
+        over its support to the nearest spot where a grasp approach is clear, then plan the pick again. Only when the
+        planner found geometric grasps that all collide; if no free slide exists the original failure stands."""
+        if "all collide" not in exc.detail:
+            raise exc
+        try:
+            how = self._slide_free(object)
+        except OpFailure as e2:
+            self.ns["log"](f"slide_free: {e2}")
+            raise exc
+        self.ns["log"](f"slide_free: {how}; retrying {object}")
+        r = self._pick_place(object, *pp_args)
+        r["detail"] = json.dumps({"slid_free": how, **json.loads(r.get("detail") or "{}")})
+        return r
+
+    def _slide_free(self, object, g=0, force=8.0, dmax=0.20):
+        """Plan + run one press-drag (mech_prims.press_drag, the slide_to_edge contact) that frees `object` for a grasp:
+        directions along / across the part's long axis and the diagonals, 1 cm steps up to `dmax`; a move is taken
+        when (1) the part's box swept to the spot is clear of every other collider (no pushing neighbours or walls),
+        (2) a geometric grasp at the moved part has its approach clear (same gripper boxes / margins as the planner),
+        (3) a closed-fingertip spot on the part's top touches only this part, its pads and palm stay clear of the
+        scene over the whole drag. Returns a description; OpFailure('grasp') if no such move or the drag stalls."""
+        import numpy as np
+        import mech_prims as MP
+        ns, W = self.ns, self.world
+        n = self._name(object)
+        gr = self._g(g)
+        own = W.paths.get(n, n)
+        ign = ("/World/Doab", own)
+        P = np.asarray(ns["world_points"](n))
+        lo, hi = P.min(0), P.max(0)
+        ctr = 0.5 * (lo + hi)
+        half = np.maximum(1e-3, (hi - lo) / 2 - 0.001)
+        xy = P[:, :2] - P[:, :2].mean(0)
+        ev = np.linalg.eigh(xy.T @ xy)[1][:, -1]
+        a = np.array((float(ev[0]), float(ev[1])))
+        b = np.array((-a[1], a[0]))
+        L = float(np.ptp(P[:, :2] @ a))
+        top = float(hi[2])
+        Ptop = P[P[:, 2] > top - 0.002]
+        PW = np.asarray(W.points(n))
+        ctrW = 0.5 * (PW.min(0) + PW.max(0))       # press_drag's reference (re-read each step from W.points)
+        seen, C = set(), []
+        for c in ns["grasp_candidates"](n):
+            k = (c["kind"], round(c["yaw"]), round(c["tcp"][0], 3), round(c["tcp"][1], 3), round(c["tcp"][2], 3))
+            if k not in seen:
+                seen.add(k)
+                C.append(c)
+            if len(C) >= 120:
+                break
+        if not C:
+            raise OpFailure("grasp", f"{n}: slide-to-free: no geometric grasp")
+        hg = ns["hits_gripper"]
+
+        def grasp_clear(off):
+            for c in C:
+                tq, tp, ap = c["q"], np.asarray(c["tcp"]) + off, np.asarray(c["approach"])
+                if any(hg(tuple(tp + ap * 0.02 * k), tq, c["w_open"], ign) for k in range(5)):
+                    continue
+                pre = tp + ap * 0.08
+                if any(hg((pre[0], pre[1], float(z)), tq, c["w_open"], ign)
+                       for z in np.arange(pre[2], max(pre[2], tp[2] + 0.10) + 1e-6, 0.03)):
+                    continue
+                return c
+            return None
+
+        def fingertip_clear(tcp, q, e, d):
+            for s in list(np.arange(0.0, d, 0.01)) + [d]:
+                for dz in ((0.0, 0.02, 0.04) if s == 0.0 else (0.0, 0.01)):
+                    p = (tcp[0] + e[0] * s, tcp[1] + e[1] * s, tcp[2] + dz)
+                    for i, (cc, hh, qq) in enumerate(ns["gripper_boxes"](p, q, 0.0)):
+                        if i == 0 and W.overlap(cc, tuple(x + 0.003 for x in hh), qq, ignore=("/World/Doab",)):
+                            return False
+                        if i and W.overlap(cc, tuple(x + 0.001 for x in hh), qq, ignore=ign):
+                            return False
+            return True
+
+        def press_spot(e, d):
+            ang = math.degrees(math.atan2(e[1], e[0]))
+            best = None
+            for yaw in (ang, ang + 90.0):
+                q = MP._G().yaw_quat(yaw)
+                R = ns["Rm"](q)
+                for al in sorted(np.linspace(-0.4, 0.4, 9) * L, key=abs):
+                    for be in sorted(np.arange(-0.015, 0.0151, 0.003), key=abs):
+                        p2 = ctr[:2] + al * a + be * b
+                        tcp = (float(p2[0]), float(p2[1]), top + 0.015 - 0.0005)
+                        uv = (Ptop - np.asarray(tcp)) @ R
+                        if int(((np.abs(uv[:, 0]) < 0.011) & (np.abs(uv[:, 1]) < 0.012)).sum()) < 6:
+                            continue
+                        sc = abs(al) + 2 * abs(be) + (0.0 if yaw == ang else 0.001)
+                        if best is not None and sc >= best[0]:
+                            continue
+                        if fingertip_clear(tcp, q, e, d):
+                            best = (sc, yaw, (float(p2[0] - ctrW[0]), float(p2[1] - ctrW[1])))
+            return best
+
+        dirs = [tuple(v) for v in (b, -b, a, -a)]
+        r2 = math.sqrt(0.5)
+        dirs += [tuple(r2 * (s1 * a + s2 * b)) for s1 in (1, -1) for s2 in (1, -1)]
+        alive = set(range(len(dirs)))
+        tried = 0
+        for d in np.arange(0.01, dmax + 1e-6, 0.01):
+            for i in sorted(alive):
+                e = dirs[i]
+                off = np.array((e[0] * d, e[1] * d, 0.0))
+                if W.overlap(tuple(ctr + off), tuple(half), ignore=ign):
+                    alive.discard(i)          # the part's way is blocked here: no farther spot this way
+                    continue
+                c = grasp_clear(off)
+                if c is None:
+                    continue
+                tried += 1
+                spot = press_spot(e, float(d) + 0.005)
+                if spot is None:
+                    continue
+                _, yaw, rel = spot
+                r = MP.press_drag(gr, W, n, e, float(d) + 0.005, rel, yaw, force=force)
+                if not r.get("ok"):
+                    raise OpFailure("grasp", f"{n}: slide-to-free drag {d:.2f} m along ({e[0]:.2f}, {e[1]:.2f}): "
+                                    f"{r.get('status')} {r.get('reason')}")
+                return (f"press-dragged {r.get('moved')} m along ({e[0]:.2f}, {e[1]:.2f}) to free a {c['kind']} "
+                        f"grasp (fingertip yaw {yaw:.0f}, offset {rel[0]:.3f},{rel[1]:.3f})")
+            if not alive:
+                break
+        raise OpFailure("grasp", f"{n}: slide-to-free: no clear slide to a graspable spot within {dmax:.2f} m "
+                        f"({tried} spots with a grasp had no clean fingertip press)")
+
+    def _blockers(self, object, detail):
+        """Named loose objects that block the grasps, most frequent first, from the planner's reject list."""
+        import re
+        n = self._name(object)
+        own = self.world.paths.get(n, n)
+        out = []
+        for path, cnt in sorted(((m.group(1), int(m.group(2))) for m in
+                                 re.finditer(r"'start:([^']+)', (\d+)", detail)), key=lambda x: -x[1]):
+            for name, p in self.world.paths.items():
+                if name in self.world.dynamic and path.startswith(p + "/") or path == p:
+                    if p != own and name not in out and name in self.world.dynamic:
+                        out.append(name)
+        return out
+
+    def _pick_place(self, object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow,
+                    derive=None) -> PlaceResult:
+        """Planner pick-and-place of `object` to `goal` [x,y,z,qx,qy,qz,qw] (default: its Level 1 goal pose, else a
+        target derived from the checks `check_indices` / this group's checks on it). Grasp sampling, 6D transit with
+        RRT fallback, place-then-drop, two grippers for long/heavy parts, slip retries. Alternatives: grip_mode
+        'hold', margin_level 1|2 (tighter collision margins), skip_grasps N (skip the N best grasps)."""
+        n = self._name(object)
+        ns = self.ns
+        if grip_mode not in ("hold", "squeeze", "grip"):
+            raise OpFailure("graph", f"grip_mode {grip_mode!r} (hold|squeeze|grip)")
+        step = {"kind": "pick_place", "object": n, "goal": None}
+        if goal:
+            if len(goal) != 7:
+                raise OpFailure("graph", "goal must be [x,y,z,qx,qy,qz,qw]")
+            step["goal"] = [float(v) for v in goal]
+        elif derive:
+            step["derive"] = derive
+        elif n in self.l1 and check_indices is None:
+            step["goal"] = [float(v) for v in self.l1[n]]
+        else:
+            idx = check_indices if check_indices is not None else self.group_checks
+            der = [self.task[i] for i in idx if 0 <= i < len(self.task)
+                   and (self.task[i].get("args") or {}).get("a") == n
+                   and self.task[i]["measure"] in ("containment", "distance", "height")]
+            if not der:
+                if n in self.l1:
+                    step["goal"] = [float(v) for v in self.l1[n]]
+                else:
+                    raise OpFailure("path", f"{n}: no goal given, no Level 1 goal pose, no derivable check")
+            step["derive"] = der
+        M = ns["MARGINS"]
+        ns["_M"][:] = M[max(0, min(int(margin_level), len(M) - 1))]
+        ns["_GRIP"][0] = grip_mode
+        orig = ns["grasp_candidates"]
+        if skip_grasps:
+            ns["grasp_candidates"] = lambda name, _o=orig, _k=int(skip_grasps): _o(name)[_k:]
+        speeds = {k: ns[k] for k in ("SPEED_CARRY", "SPEED_SLOW", "SPEED_TOUCH")}
+        ext = ns.get("_EXT")
+        if slow:
+            ns["SPEED_CARRY"], ns["SPEED_SLOW"], ns["SPEED_TOUCH"] = 0.05, 0.03, 0.015
+            if ext is not None:
+                ext["ang_speed"] = 0.3
+            ns["_GRIP"][0] = "grip" if grip_mode == "squeeze" else grip_mode
+        since = len(self.logbuf)
+        G = sys.modules.get("gripper")
+        cs0 = getattr(G, "CLOSE_SPEED", None)
+        if G is not None and cs0:
+            G.CLOSE_SPEED = min(cs0, GENTLE_CLOSE)   # gentle close: the finger closing-speed guard on light parts
+        try:
+            ok = ns["pick_place"](step, attempts=max(1, int(attempts)), _keep_margin=True)
+        finally:
+            if G is not None and cs0:
+                G.CLOSE_SPEED = cs0
+            ns["grasp_candidates"] = orig
+            ns.update(speeds)
+            if ext is not None:
+                ext["ang_speed"] = 0.6
+        ev = self._planner_events(since)
+        if ok:
+            e = next((x for x in reversed(ev) if x.get("status") == "placed"), {})
+            return {"status": "placed", "goal": _r(step.get("goal") or []), "xy_err": float(e.get("xy_err") or 0.0),
+                    "detail": json.dumps({k: e.get(k) for k in ("dz", "tilt_err_deg", "path", "grippers")})}
+        bad = [x for x in ev if x.get("status") in PLANNER_LABEL]
+        if bad:
+            b = bad[-1]
+            raise OpFailure(PLANNER_LABEL[b["status"]], f"{n}: {b['status']}: {str(b.get('detail', ''))[:400]}")
+        raise OpFailure("path", f"{n}: pick_place returned False without a status")
+
+    def to_thread_start(self, ctx, screw: str, grip_mode: str = "hold", margin_level: int = 1,
+                        skip_grasps: int = 0, attempts: int = 3, extra_out: float = 0.002) -> PlaceResult:
+        """Pick-and-place a LOOSE screw / bolt / nut onto its hole: the mated orientation, on the thread axis,
+        `extra_out` m beyond the thread start (thread_len_m out of the seat), where mech.screw_in catches the thread.
+        Goal from the manifest seat pose (rel_pose on the part) and axis, live. For screws placed into holes (tiny
+        parts): a hole that is closed in the collision geometry still gets a reachable goal (the thread start lies
+        above the seat). Then call mech.screw_in to seat it."""
+        sc = self.P.find_screw(self.world, self._mech(screw))
+        ns = self.ns
+        pa, qa = self.world.pose(sc.a)
+        seat = ns["tf"](pa, qa, tuple(sc.rel["p"]))
+        axis = ns["Rm"](qa) @ ns["_np"].asarray(sc.axis, float)
+        axis = axis / (ns["_np"].linalg.norm(axis) or 1.0)
+        tl = float(getattr(sc, "tl", 0.0) or 0.0)
+        pos = [float(seat[i] + axis[i] * (tl + float(extra_out))) for i in range(3)]
+        q = ns["qn"](ns["qmul"](qa, tuple(sc.rel.get("q") or (0, 0, 0, 1))))
+        body = sc.b
+        name = next((n for n, p in self.world.paths.items() if p == body), body)
+        self.ns["log"](f"to_thread_start {screw}: body {name} goal {_r(pos)} axis {_r(axis)} thread_len {tl}")
+        return self.pick_place(ctx, object=name, goal=pos + [float(v) for v in q], grip_mode=grip_mode,
+                               margin_level=margin_level, skip_grasps=skip_grasps, attempts=attempts)
+
+    # ------------------------------------------------------------------ mechanisms (mech.*)
+    def _twist_fallback(self, r, gr, name, until, what):
+        """Pinch-grasp screw primitive failed for lack of a grasp (flush / blocked head): fingertip friction twist."""
+        why = str(r.get("reason", ""))
+        if r.get("ok") or str(r.get("status")).startswith("guard:"):
+            return r
+        if r.get("status") == "needs_tool" or "no palm-clear grasp" in why or "head" in why:
+            import mech_prims as MP
+            r2 = MP.screw_twist(gr, self.world, name, until)
+            r2["reason"] = f"pinch: {why[:120]}; twist: {r2.get('reason')}"
+            self.ns["log"](f"{what}: pinch grasp failed, fingertip twist -> {r2.get('status')}")
+            return r2
+        return r
+
+    def _pending_mech(self, name, target):
+        """A screw already in `target` demonstrates nothing (its check passed at the start): use another mechanism
+        of this run's group whose mechanism_state check wants `target` and is not there yet."""
+        try:
+            if self.P._mech_state(self.world, name) != target:
+                return name
+        except Exception:  # noqa: BLE001
+            return name
+        for i in self.group_checks:
+            c = self.task[i]
+            other = (c.get("args") or {}).get("a")
+            if c.get("measure") == "mechanism_state" and c.get("value") == target and other and other != name \
+                    and i not in self.pre_passed:
+                try:
+                    if self.P._mech_state(self.world, self._mech(other)) != target:
+                        self.ns["log"](f"{name} is already {target}: working on {other} (same operation group)")
+                        return self._mech(other)
+                except OpFailure:
+                    continue
+        return name
+
+    def screw_in(self, ctx, screw: str, g: int = 0) -> PrimResult:
+        """Threaded/loose -> seated: grip the head across its axis, turn in 40 deg strokes along the pitch; heads
+        that cannot be pinched (flush, blocked) are turned by a fingertip friction twist on the head."""
+        gr, nm = self._g(g), self._mech(screw)
+        nm = self._pending_mech(nm, "seated")
+        r = self.P.screw_in(gr, self.world, nm)
+        return self._prim(self._twist_fallback(r, gr, nm, "seated", f"screw_in {screw}"), f"screw_in {screw}")
+
+    def screw_out(self, ctx, screw: str, g: int = 0, until: Optional[str] = None) -> PrimResult:
+        """Seated -> cracked -> threaded -> loose (until='threaded' stops there); lifts a loose screw out and sets it
+        beside the part. Nuts too. Heads that cannot be pinched: fingertip friction twist (no lift-out)."""
+        kw = {"until": until} if until else {}
+        gr, nm = self._g(g), self._mech(screw)
+        nm = self._pending_mech(nm, until or "loose")
+        r = self.P.screw_out(gr, self.world, nm, **kw)
+        return self._prim(self._twist_fallback(r, gr, nm, until or "loose", f"screw_out {screw}"),
+                          f"screw_out {screw}")
+
+    def snap(self, ctx, mechanism: str, g: int = 0) -> PrimResult:
+        """Swing / press a snap or latch part to its mated pose until the runtime reports joined. A free part that
+        is not near its seat is first pick-placed just above the seat (pose from the mechanism's mated rel_pose)."""
+        m = self._mech(mechanism)
+        try:
+            return self._prim(self.P.snap(self._g(g), self.world, m), f"snap {mechanism}")
+        except OpFailure as exc:
+            if "place it first" not in str(exc.detail) or not self._seat_place(m):
+                raise
+        return self._prim(self.P.snap(self._g(g), self.world, m), f"snap {mechanism} (after seat place)")
+
+    SEAT_LIFTS = (0.008, 0.02)
+
+    def _seat_place(self, mech):
+        """Pick-and-place a mechanism's free part (unit body b) to its mated pose in body a's frame, lifted a few mm
+        (the snap's press closes the rest). True when placed. Contact only: the planner's normal pick-and-place."""
+        P = self.P
+        try:
+            u = P._mech_def(self.world, mech)["units"][0]
+        except Exception as e:  # noqa: BLE001
+            self.ns["log"](f"seat_place {mech}: no mechanism unit ({e})")
+            return False
+        b = u.b
+        name = next((n for n, p in self.world.paths.items() if p == b), None)
+        if name is None:
+            name = next((n for n, p in self.world.paths.items() if b.startswith(p + "/")), b)
+        last = None
+        for dz in self.SEAT_LIFTS:
+            pa, qa = self.world.pose(u.a)
+            tp = P._add(pa, P._rot(qa, tuple(u.rel["p"])))
+            tq = P._qmul(qa, tuple(u.rel["q"]))
+            goal = [tp[0], tp[1], tp[2] + dz] + [float(v) for v in tq]
+            try:
+                self._pick_place(name, goal, None, "hold", 1, 0, 3, True)
+                self.ns["log"](f"seat_place {mech}: {name} placed {dz * 1000:.0f} mm above its seat")
+                return True
+            except OpFailure as e:
+                last = e
+                self.ns["log"](f"seat_place {mech}: {name} at +{dz * 1000:.0f} mm: {e}")
+                if e.label != "path":   # only a blocked placement depends on the goal height
+                    raise
+        return False
+
+    def _joint_body(self, body, joint):
+        """The moving body of a named joint (a joint_position check's args.joint): the joint's body1 (child)."""
+        if not joint:
+            return self._name(body)
+        from pxr import UsdPhysics
+        st = self.world._stage
+        root = self.world.paths.get(body) if body else None
+        for p in st.Traverse():
+            if p.GetName() != joint or not (p.IsA(UsdPhysics.RevoluteJoint) or p.IsA(UsdPhysics.PrismaticJoint)):
+                continue
+            if root and not str(p.GetPath()).startswith(root.rsplit("/", 1)[0]):
+                continue
+            tg = UsdPhysics.Joint(p).GetBody1Rel().GetTargets()
+            if tg:
+                return str(tg[0])
+        # not a joint name: authors sometimes pass the moving part itself (GX011115 'left_side_panel')
+        for p in st.Traverse():
+            if p.GetName() == joint and p.HasAPI(UsdPhysics.RigidBodyAPI) and (
+                    not root or str(p.GetPath()).startswith(root.rsplit("/", 1)[0])):
+                return str(p.GetPath())
+        raise OpFailure("graph", f"no revolute/prismatic joint {joint!r} with a child body on the stage")
+
+    def hinge(self, ctx, body: str, target_angle: float, g: int = 0, joint: Optional[str] = None) -> PrimResult:
+        """Push (or pinch-and-carry) a revolute body (lid, door, flap) to joint angle `target_angle` (rad, PhysX
+        joint coordinates). For a joint_position check pass its args.joint as `joint` (the joint's child body is
+        moved; `body` = args.a, the articulation)."""
+        b = self._joint_body(body, joint)
+        import mech_prims as MP
+        if os.environ.get("LEVEL2GAP_HINGE") == "old":       # validation baseline: the previous primitive only
+            return self._prim(self.P.hinge(self._g(g), self.world, b, float(target_angle)), f"hinge {joint or body}")
+        r = MP.hinge_arc(self._g(g), self.world, b, float(target_angle))
+        if not r.get("ok") and not str(r.get("status")).startswith("guard:"):
+            self.ns["log"](f"hinge_arc {joint or body}: {r.get('status')} {r.get('reason')}; falling back to P.hinge")
+            r2 = self.P.hinge(self._g(g), self.world, b, float(target_angle))
+            r2["reason"] = f"arc: {r.get('reason')}; then: {r2.get('reason')}"
+            r = r2
+        return self._prim(r, f"hinge {joint or body}")
+
+    def slide(self, ctx, body: str, target: float, g: int = 0, joint: Optional[str] = None) -> PrimResult:
+        """Push a prismatic body (drawer, slider) to joint position `target` (m); `joint` as for mech.hinge."""
+        b = self._joint_body(body, joint)
+        return self._prim(self.P.slide(self._g(g), self.world, b, float(target)), f"slide {joint or body}")
+
+    def press(self, ctx, mechanism: str, g: int = 0) -> PrimResult:
+        """Press a button / trigger along its manifest axis until its pressed state."""
+        return self._prim(self.P.press(self._g(g), self.world, mechanism), f"press {mechanism}")
+
+    def run_check(self, ctx, check_index: int, g: int = 0) -> PrimResult:
+        """Generic mechanism step for one mechanism_state check (picks screw_in/out, snap or press from the
+        mechanism type and goal state)."""
+        if not 0 <= check_index < len(self.task):
+            raise OpFailure("graph", f"check {check_index} out of range")
+        if check_index in self.pre_passed:      # redirect to a check of the group that does not hold yet
+            alt = [i for i in self.group_checks if i not in self.pre_passed]
+            if alt:
+                self.ns["log"](f"check {check_index} already holds at the start: using check {alt[0]}")
+                check_index = alt[0]
+        c = self.task[check_index]
+        if c.get("measure") == "mechanism_state" and getattr(self.world, "mechanisms", None) is None:
+            raise OpFailure("graph", "scene has no mechanism runtime (manifest lists no mechanisms)")
+        ok = self.P.run({"kind": "mechanism", "check": c, "goal_state": c.get("value")}, world=self.world,
+                        grippers=[self._g(g)] + [x for x in self.grippers if x is not self._g(g)], log=self.ns["log"])
+        r = dict(getattr(self.P.run, "last", None) or {})
+        nm = (c.get("args") or {}).get("a")
+        if not ok and "place it first" in str(r.get("reason", "")) and nm:
+            try:
+                placed = self._seat_place(self._mech(nm))
+            except OpFailure:
+                placed = False
+            if placed:
+                ok = self.P.run({"kind": "mechanism", "check": c, "goal_state": c.get("value")}, world=self.world,
+                                grippers=[self._g(g)] + [x for x in self.grippers if x is not self._g(g)],
+                                log=self.ns["log"])
+                r = dict(getattr(self.P.run, "last", None) or {})
+        if not ok and c.get("value") in ("seated", "threaded", "loose") and nm:
+            try:
+                r = self._twist_fallback(r, self._g(g), self._mech(nm), c.get("value"), f"check {check_index}")
+                ok = bool(r.get("ok"))
+            except OpFailure:
+                pass
+        if ok:
+            r["ok"] = True
+        elif r.get("ok"):
+            r["ok"], r["status"] = False, "no_engage"
+            r["reason"] = f"primitive reported engaged but state is not {c.get('value')}"
+        return self._prim(r, f"mechanism check {check_index}")
+
+    def seal_press(self, ctx, seal: str, g: int = 0, force: float = 3.0, strips: int = 0) -> PrimResult:
+        """Close a film bag's seal (mechanism type seal): with the jaws closed, press each top-lip strip
+        (/root/Mechanisms/<seal>/top_k) straight down onto its bottom strip, force-limited (harness g.press), until
+        the mechanism runtime reports the seal's joined state. `strips` limits how many strips are pressed (0 = all)."""
+        import numpy as np
+        w = self.world
+        gr = self._g(g)
+        name = self._mech(seal)
+        rt = self.P._runtime(w)
+        m = rt.mechs.get(name) or {}
+        want = m.get("joined") or "closed"
+        t0 = w.t
+        tops = []
+        for k in range(64):
+            try:
+                tops.append((k, np.asarray(w.pose(f"/root/Mechanisms/{name}/top_{k}")[0], float)))
+            except Exception:  # noqa: BLE001
+                break
+        if not tops:
+            raise OpFailure("graph", f"seal {name}: no top_k strip bodies")
+        if strips:
+            tops = tops[:int(strips)]
+        gr.close(force=5.0, wait=0.3)
+        zt = max(p[2] for _, p in tops) + 0.10
+        guard = self.P._Guard(gr, w)
+        for k, p in tops:
+            gr.move_to((p[0], p[1], zt), speed=0.2)
+            gr.move_to((p[0], p[1], p[2] + 0.075), speed=0.05)   # tips ~15 mm under the TCP: start ~6 cm above
+            gr.press((0.0, 0.0, -1.0), float(force), max_travel=0.08, speed=0.01)
+            w.wait(0.3)
+            gr.stop()
+            p2 = gr.tcp()[0]
+            gr.move_to((p2[0], p2[1], zt), speed=0.1)
+            why = guard.check()
+            if why:
+                raise GuardViolation(f"seal_press {name}: {why}")
+            if self.P._mech_state(w, name) == want:
+                break
+        st = self.P._mech_state(w, name)
+        r = {"status": "engaged" if st == want else "no_engage", "ok": st == want, "state": st,
+             "reason": f"seal {name} is {st} after pressing {len(tops)} strips", "t": round(w.t - t0, 2)}
+        return self._prim(r, f"seal_press {name}")
+
+    def bag_open_insert(self, ctx, bag: str, item: str, seal: Optional[str] = None, g_lip: int = 1, g_item: int = 0,
+                        depth: float = 0.07, lift: float = 0.07, clearance: float = 0.006, g_pin: int = -1,
+                        pin_force: float = 3.0, tilt_deg: float = 0.0, speed: float = 0.02) -> PrimResult:
+        """Put a rigid item into a film bag (from the film agent's d678 push-in routine): g_lip pinches an end strip
+        of the bag's top lip (seal mechanism strips) and lifts it to hold the mouth open; g_item pinches the item with
+        jaws along the insertion direction, carries it level just above the bottom film, slides it `depth` m through
+        the mouth, releases, lifts its pads above the item before withdrawing; g_lip lowers the lip and lets go.
+        Result status engaged if film is found both below and above the item (inside), else primitive failure.
+        Film-agent findings (d678, patched export): the free-lying bag gets dragged. g_pin >= 0 (needs a 3rd gripper)
+        presses the bag's closed end onto the table with closed fingertips, force-limited (harness g.press,
+        pin_force N) for the whole insertion; tilt_deg tips the item's leading edge down (deg) so it rides the bottom
+        film instead of going under the lip; speed is the insertion speed (m/s). Use the film re-exports (cap 0.2)."""
+        import numpy as np
+        w = self.world
+        if len(self.grippers) < 2:
+            raise OpFailure("graph", "bag_open_insert needs 2 grippers (run with grippers >= 2)")
+        g0, g1 = self._g(g_item), self._g(g_lip)
+        t0 = w.t
+        CASE = self._name(item)
+        B = np.asarray(w.points(self._name(bag)))
+        bag_path = w.paths.get(self._name(bag), self._name(bag))
+        if seal is None:
+            seals = [k for k, (t, _) in self._mechs().items() if str(t) == "seal"]
+            dig = "".join(ch for ch in bag if ch.isdigit())[-1:]
+            seal = next((s for s in seals if dig and s.endswith(dig)), seals[0] if seals else None)
+        strips = []
+        for k in range(12 if seal else 0):
+            try:
+                strips.append(np.asarray(w.pose(f"/root/Mechanisms/{seal}/top_{k}")[0], float))
+            except Exception:  # noqa: BLE001
+                break
+        C = np.median(B, 0)
+        if strips:
+            S = np.array(strips)
+            lip_from = f"seal {seal} strips"
+        else:
+            # no seal mechanism (e.g. 26d5 work_bag): the mouth's raised lip is the bag's highest film
+            S = B[B[:, 2] >= np.percentile(B[:, 2], 95)]
+            lip_from = "highest 5% of the film (no seal mechanism)"
+        M = S.mean(0)
+        d = (C - M)[:2]
+        if np.linalg.norm(d) < 1e-3:
+            raise OpFailure("path", f"bag {bag}: cannot find the mouth direction ({lip_from})")
+        d /= np.linalg.norm(d)
+        perp = np.array([-d[1], d[0]])
+        side = max(range(len(S)), key=lambda k: abs((S[k][:2] - M[:2]) @ perp))
+        sp = S[side]
+        near = B[np.linalg.norm(B[:, :2] - C[:2], axis=1) < 0.03]
+        z0 = float(np.percentile(near[:, 2], 10)) if len(near) else float(B[:, 2].min())
+        self.ns["log"](f"bag_open_insert: mouth from {lip_from}: middle {_r(M)} inward {_r(d)} pinch {_r(sp)}")
+        lo, hi = (np.asarray(v, float) for v in w.bbox(CASE))
+        yawq = self.ns["yaw_quat"]
+        guard = self.P._Guard(g0, w)
+        yaw_d = math.degrees(math.atan2(d[1], d[0]))
+        gp = None
+        if g_pin is not None and g_pin >= 0:
+            gp = self._g(g_pin)
+            if gp is g0 or gp is g1:
+                raise OpFailure("graph", "g_pin must differ from g_lip and g_item")
+            far = B[np.argsort(-((B[:, :2] - M[:2]) @ d))][:20].mean(0)   # the closed end, deepest along d
+            pin = far[:2] - d * 0.015
+            zf = float(B[np.linalg.norm(B[:, :2] - pin, axis=1) < 0.02][:, 2].max()) if len(B) else float(B[:, 2].min())
+            gp.close(force=5.0, wait=0.3)
+            zs = self._stage_z(pin[0], pin[1], zf + 0.15, zf + 0.025, yawq(yaw_d), 0.0, (bag_path,))
+            self._travel(gp, (pin[0], pin[1], zs), yawq(yaw_d), 0.0, 0.3, ignore=(bag_path,))
+            gp.move_to((pin[0], pin[1], zf + 0.015 + 0.01), yawq(yaw_d), speed=0.1)
+            gp.press((0.0, 0.0, -1.0), float(pin_force), max_travel=0.02, speed=0.005)
+            self.ns["log"](f"bag_open_insert: pinning closed end at {_r(pin)} with {pin_force} N")
+        # g_lip: pinch the end strip across its width (no seal: jaws along d, across the lip edge), lift straight up
+        def lip_pose(k):
+            if strips:
+                x, y, z, ww = w.pose(f"/root/Mechanisms/{seal}/top_{k}")[1]
+                strip_yaw = math.degrees(math.atan2(2 * (ww * z + x * y), 1 - 2 * (y * y + z * z)))
+                return yawq(strip_yaw + 90.0), float(S[k][2]) - 0.00075 - 0.0015
+            return yawq(yaw_d - 90.0), float(S[k][2]) - 0.002
+        # pinch spot on the lip: the mouth's far end (as before) unless its approach column, the drop to the pinch or
+        # the open-jaw pinch pose meets the scene (e.g. a scene robot arm resting at that end of the mouth); then the
+        # other end, then other lip spots (>= 30 % out from the middle, 1 cm apart) - the first one fully clear
+        pr = (S[:, :2] - M[:2]) @ perp
+        order = [side, int(np.argmin(pr)) if pr[side] > 0 else int(np.argmax(pr))]
+        for k in np.argsort(-np.abs(pr)):
+            if abs(pr[k]) >= 0.3 * abs(pr[side]) and all(np.linalg.norm(S[k][:2] - S[j][:2]) > 0.01 for j in order):
+                order.append(int(k))
+        pick = None
+        for k in order[:16]:
+            Qk, tk = lip_pose(k)
+            topk = max(float(S[k][2]) + 0.12, float(B[:, 2].max()) + 0.10)
+            zk = self._stage_z(S[k][0], S[k][1], topk, tk + 0.035, Qk, 0.016, (bag_path,))
+            okk = (self.P._clear(w, (S[k][0], S[k][1], zk), Qk, 0.016, (bag_path,))
+                   and self.P._sweep_clear(w, (S[k][0], S[k][1], tk + 0.035), Qk, (S[k][0], S[k][1], tk), Qk, 0.016,
+                                           (bag_path,)))
+            if okk:
+                pick = (k, Qk, tk, topk, zk)
+                break
+        if pick is None:
+            Qk, tk = lip_pose(side)
+            topk = max(float(sp[2]) + 0.12, float(B[:, 2].max()) + 0.10)
+            pick = (side, Qk, tk, topk, topk)
+        elif pick[0] != side:
+            self.ns["log"](f"bag_open_insert: lip pinch moved to {_r(S[pick[0]])} (end {_r(sp)} blocked)")
+        side, Q1, tip, top, zs = pick
+        sp = S[side]
+        self._travel(g1, (sp[0], sp[1], zs), Q1, 0.016, 0.3, ignore=(bag_path,))
+        g1.open(width=0.016, wait=0.3)
+        g1.move_to((sp[0], sp[1], tip + 0.035), Q1, speed=0.1)
+        # force-limited descent (film agent's routine drove the tips into the table: finger-force guard): stop at
+        # 2 N of pad contact or at the pinch height, whichever comes first
+        g1.press((0.0, 0.0, -1.0), 2.0, max_travel=0.02, speed=0.008)
+        g1.stop()
+        _Gm = sys.modules.get("gripper")
+        _cs0 = getattr(_Gm, "CLOSE_SPEED", None)
+        if _cs0:
+            _Gm.CLOSE_SPEED = min(_cs0, GENTLE_CLOSE)   # lip pinch: gentle close (closing-speed guard on the table)
+        try:
+            g1.close(force=8.0, wait=0.6, mode="hold")
+        finally:
+            if _cs0:
+                _Gm.CLOSE_SPEED = _cs0
+        g1.move_to((sp[0], sp[1], tip + 0.035), Q1, speed=0.02)
+        off = sp[:2] - d * 0.005
+        g1.move_to((off[0], off[1], sp[2] + float(lift)), Q1, speed=0.02)
+        why = guard.check()
+        if why:
+            raise GuardViolation(f"bag lip pinch: {why}")
+        # g_item: pinch the item, jaws along d (palm narrow across the mouth)
+        Q0 = yawq(yaw_d - 90.0)
+        th = math.radians(float(tilt_deg)) / 2       # leading edge down: rotate about the horizontal perp to d
+        Qt = self.ns["qn"](self.ns["qmul"]((perp[0] * math.sin(th), perp[1] * math.sin(th), 0.0, math.cos(th)), Q0))
+        cc = 0.5 * (lo + hi)
+        gz = lo[2] + 0.004 + 0.015
+        g0.open(width=0.08, wait=0.3)
+        zs = self._stage_z(cc[0], cc[1], max(top, hi[2] + 0.1), gz + 0.03, Q0, 0.08, (bag_path, w.paths.get(CASE, CASE)))
+        self._travel(g0, (cc[0], cc[1], zs), Q0, 0.08, 0.3, ignore=(bag_path, w.paths.get(CASE, CASE)))
+        g0.move_to((cc[0], cc[1], gz + 0.03), Q0, speed=0.15)
+        g0.move_to((cc[0], cc[1], gz), Q0, speed=0.03)
+        g0.close(force=10.0, wait=0.6, mode="hold")
+        if not g0.holding():
+            # naive centre pinch closed on nothing (e.g. a ring: the jaws close through its hole): the planner's best
+            # collision-free grasp on the item, carried in that orientation
+            g0.open(width=0.085, wait=0.3)
+            self._safe_move(g0, (0.0, 0.0, 0.06), speed=0.05)
+            valid, ign_i = self._valid_grasps(CASE)
+            cg = valid[0]
+            self.ns["free_gripper_to"](g0, cg["tcp"], cg["q"], cg["w_open"], ign_i, cg["approach"])
+            g0.move_to(tuple(cg["tcp"]), tuple(cg["q"]), speed=0.03)
+            g0.close(force=10.0, wait=0.6, mode="hold")
+            if not g0.holding():
+                raise OpFailure("grasp", f"bag_open_insert: item {item} not gripped (centre pinch and planner grasp)")
+            Q0 = tuple(cg["q"])
+            Qt = Q0 if not tilt_deg else self.ns["qn"](self.ns["qmul"]((perp[0] * math.sin(th), perp[1] * math.sin(th),
+                                                                         0.0, math.cos(th)), Q0))
+            gz = float(cg["tcp"][2])
+        p_ = g0.target_pos
+        g0.move_to((p_[0], p_[1], p_[2] + 0.05), Q0, speed=0.05)
+        z_in = z0 + float(clearance) + (gz - lo[2])
+        out = M[:2] - d * (0.5 * (hi[0] - lo[0]) + 0.03)
+        self._travel(g0, (out[0], out[1], z_in + 0.05), Q0, g0.width(), 0.1, ignore=(bag_path, w.paths.get(CASE, CASE)))
+        g0.move_to((out[0], out[1], z_in + 0.05), Qt, speed=0.05)   # turn in place, then descend
+        g0.move_to((out[0], out[1], z_in), Qt, speed=0.03)
+        ign_ins = (bag_path, w.paths.get(CASE, CASE))
+        p_in = M[:2] + d * float(depth)
+        if not self.P._sweep_clear(w, (out[0], out[1], z_in), Qt, (p_in[0], p_in[1], z_in), Qt, g0.width(), ign_ins):
+            hit = self.P._hits(w, (p_in[0], p_in[1], z_in), Qt, g0.width(), ign_ins)
+            g0.open(width=0.085, wait=0.4)
+            self._safe_move(g0, (0.0, 0.0, 0.1), speed=0.1)
+            raise OpFailure("path", f"bag_open_insert: insertion path blocked by {[h.split('/')[-1] for h in hit][:3]}")
+        for k in range(1, 11):
+            tgt = M[:2] + d * (float(depth) * k / 10.0)
+            g0.move_to((tgt[0], tgt[1], z_in), Qt, speed=min(float(speed), 0.05))
+        why = guard.check()
+        if why:
+            raise GuardViolation(f"bag insert: {why}")
+        g0.open(width=0.085, wait=0.6)
+        p = g0.tcp()[0]
+        g0.move_to((p[0], p[1], p[2] + (hi[2] - lo[2]) + 0.002), Qt, speed=0.01)  # pads above the item first
+        p = g0.tcp()[0]
+        back = np.array(p[:2]) - d * (float(depth) + 0.08)
+        g0.move_to((back[0], back[1], p[2]), Qt, speed=0.03)
+        p = g0.tcp()[0]
+        self._safe_move(g0, (0.0, 0.0, max(0.0, top - p[2])), speed=0.2)
+        g1.move_to((sp[0], sp[1], sp[2] + 0.01), Q1, speed=0.02)
+        g1.open(width=0.03, wait=0.5)
+        p = g1.tcp()[0]
+        self._safe_move(g1, (0.0, 0.0, max(0.0, top - p[2])), speed=0.2)
+        if gp is not None:
+            gp.stop()
+            p = gp.tcp()[0]
+            gp.move_to((p[0], p[1], max(p[2], top)), speed=0.1)
+        w.wait(2.0)
+        lo2, hi2 = (np.asarray(v, float) for v in w.bbox(CASE))
+        Bf = np.asarray(w.points(self._name(bag)))
+        m = (Bf[:, 0] > lo2[0]) & (Bf[:, 0] < hi2[0]) & (Bf[:, 1] > lo2[1]) & (Bf[:, 1] < hi2[1])
+        u = Bf[m, 2]
+        below = int((u <= lo2[2] + 0.001).sum())
+        above = int((u >= hi2[2] - 0.002).sum())
+        verdict = ("inside" if below and above else "on_top" if below else "under_film" if above else "outside")
+        r = {"status": "engaged" if verdict == "inside" else "no_engage", "ok": verdict == "inside",
+             "reason": f"item {verdict}: film pts under footprint {len(u)} below {below} above {above}",
+             "state": verdict, "t": round(w.t - t0, 2)}
+        if not r["ok"]:
+            raise OpFailure("primitive", f"bag_open_insert: {r['reason']}")
+        return self._prim(r, "bag_open_insert")
+
+    # ------------------------------------------------------------------ verify (verify.*)
+    def _moved_now(self):
+        """The moved predicate's rows NOW, as level2.py judges them: rows with history / event / time-scope keys from
+        level2.py's L2Sem (same verdict code, samples so far); plain rows measured live (level2.py holds them over its
+        final window). (values, passes); pass None = not scored (never counted as passed)."""
+        import moved_groups as MG
+        sim = getattr(self.world, "_s", None)
+        sem = getattr(sim, "l2sem", None)
+        verd = sem.verdicts() if sem is not None else {}
+        rows = {(r.get("key"), r.get("predicate")): r for r in (sem.rows if sem is not None else [])}
+        sc = getattr(self.world, "scene", None)
+        vals, ps = [], []
+        for name, c in zip(MG.row_predicates(self.moved), self.moved["checks"] or [None]):
+            r = rows.get((self.moved["key"], name))
+            if r is not None:
+                if id(r) in verd:
+                    ok, v, _ = verd[id(r)]
+                else:
+                    ok, v = None, None                       # unscored at Level 2: never assumed passed
+            elif c is None or sc is None:
+                ok, v = None, None
+            else:
+                sc.sample(self.world.t)
+                m = sc.measure(c)
+                ok, v = (bool(m.get("pass")) if m.get("pass") is not None else None), m.get("value")
+            vals.append(round(v, 5) if isinstance(v, float) else v)
+            ps.append(ok)
+        return vals, ps
+
+    def check(self, ctx, indices: Optional[list] = None, release: bool = True, settle_s: float = 0.5) -> CheckValues:
+        """The check-and-retry gate: (optionally) open and lift every gripper clear, let the scene settle `settle_s`,
+        then measure the checks (default: this run's operation group). Raises physics unless a check passes that did
+        NOT already pass at the start state."""
+        moved = bool(self.moved) and indices is None
+        idx = [i for i in (self.group_checks if indices is None else indices) if 0 <= i < len(self.task)]
+        if not idx and not moved:
+            raise OpFailure("graph", "verify.check: no check indices")
+        if release:
+            for gr in self.grippers:
+                if gr.holding() or gr.width() < 0.08:
+                    gr.open(wait=False)
+            self.world.run_until_done()
+            self.world.wait(0.3)
+            for gr in self.grippers:
+                self._safe_move(gr, (0.0, 0.0, 0.08), speed=0.1)
+            self.world.run_until_done()
+        self.world.wait(max(0.0, float(settle_s)))
+        if moved:   # a moved predicate passes only if EVERY row of it passes (history rows latch, start excluded)
+            vals, ps = self._moved_now()
+            res = {"values": vals, "passes": [p is True for p in ps], "any_pass": any(p is True for p in ps),
+                   "all_pass": all(p is True for p in ps) and bool(ps)}
+            if not res["all_pass"]:
+                raise OpFailure("physics", f"moved predicate {self.moved['predicate']} not met: values {vals}, "
+                                           f"passes {ps}")
+            return res
+        vals, ps = self._measure(idx)
+        res = {"values": vals, "passes": ps, "any_pass": any(ps), "all_pass": all(ps)}
+        new = [i for i, p in zip(idx, ps) if p and i not in self.pre_passed]
+        if not new:
+            why = " (passing ones already passed at the start)" if any(ps) else ""
+            raise OpFailure("physics", f"checks {idx} not met{why}: values {vals}")
+        return res
+
+
+# name -> (method, summary). Families as the brief asks: sim (state), robot (motion + jaws), grasp, place, mech, verify.
+TOOLS = [
+    ("sim.list_objects", "list_objects"), ("sim.get_object_pose", "get_object_pose"),
+    ("sim.get_object_geometry", "get_object_geometry"), ("sim.get_mechanisms", "get_mechanisms"),
+    ("sim.mechanism_state", "mechanism_state"), ("sim.get_checks", "get_checks"),
+    ("sim.check_values", "check_values"), ("sim.region", "region"), ("sim.wait", "wait"),
+    ("robot.move_to", "move_to"), ("robot.approach", "approach"), ("robot.retreat", "retreat"),
+    ("robot.lift", "lift"), ("robot.open", "open"), ("robot.close", "close"), ("robot.get_gripper", "get_gripper"),
+    ("grasp.select", "select"), ("grasp.pick", "pick"), ("grasp.edge_pinch", "edge_pinch"), ("grasp.release", "release"),
+    ("place.pick_place", "pick_place"), ("place.to_thread_start", "to_thread_start"),
+    ("place.slide_to_edge", "slide_to_edge"),
+    ("grasp.fence_scoop", "fence_scoop"), ("place.carry_held", "carry_held"),
+    ("mech.screw_in", "screw_in"), ("mech.screw_out", "screw_out"), ("mech.snap", "snap"), ("mech.hinge", "hinge"),
+    ("mech.slide", "slide"), ("mech.press", "press"), ("mech.run_check", "run_check"),
+    ("mech.bag_open_insert", "bag_open_insert"), ("mech.seal_press", "seal_press"),
+    ("verify.check", "check"),
+]
+
+
+RESERVED_PARAMS = ("name", "ctx", "self")  # NodeContext.tool(name, **kw): a tool parameter called `name` collides
+
+
+class IsaacConnector:
+    """What gap.execute is handed. ``op`` is None for a schema-only connector (validation, catalog)."""
+
+    def __init__(self, op=None):
+        self.op = op
+        self.nodes = op.nodes if op is not None else []
+        self._tool_registry = None
+
+    @property
+    def tool_registry(self):
+        if self._tool_registry is None:
+            from gap_core.tools import ToolRegistry
+            reg = ToolRegistry()
+            target = self.op if self.op is not None else IsaacOperator.__new__(IsaacOperator)
+            for name, meth in TOOLS:
+                fn = getattr(target, meth)
+                summary = (inspect.getdoc(fn) or name).split("\n")[0][:200]
+                reg.register_callable(name, self._wrap(name, fn), summary=summary,
+                                      tags=("privileged",) if name.startswith("sim.") else ())
+            self._tool_registry = reg
+        return self._tool_registry
+
+    def _wrap(self, name, fn):
+        op = self.op
+
+        @functools.wraps(fn)
+        def call(ctx, **kw):
+            if op is None:
+                raise RuntimeError("schema-only connector")
+            if threading.current_thread() is not op._main:
+                raise OpFailure("graph", "tool called off the physics thread (parallel fan-out is not allowed)")
+            rec = {"node": getattr(ctx, "_node_id", None), "tool": name,
+                   "args": {k: (v if isinstance(v, (int, float, str, bool, type(None))) else str(v)[:80]) for k, v in kw.items()},
+                   "t0": round(op.world.t, 3)}
+            op.nodes.append(rec)
+            guards = [op.P._Guard(gr, op.world) for gr in op.grippers]
+            op.ns["log"](f"GAPNODE start {rec['node']} {name} {json.dumps(rec['args'], default=str)[:300]}")
+            try:
+                out = fn(ctx, **kw)
+            except OpFailure as exc:
+                rec.update(ok=False, label=exc.label, detail=exc.detail, t1=round(op.world.t, 3))
+                op.ns["log"](f"GAPNODE fail {rec['node']} {name} [{exc.label}] {exc.detail[:300]}")
+                raise
+            except Exception as exc:  # noqa: BLE001
+                rec.update(ok=False, label="primitive", detail=f"{type(exc).__name__}: {exc}"[:600],
+                           t1=round(op.world.t, 3))
+                op.ns["log"](f"GAPNODE fail {rec['node']} {name} [primitive] {rec['detail'][:300]}")
+                raise OpFailure("primitive", rec["detail"]) from exc
+            except BaseException:
+                rec.update(ok=False, label="budget", detail="routine budget exceeded", t1=round(op.world.t, 3))
+                raise
+            for gd in guards:
+                why = gd.check()
+                if why:
+                    rec.update(ok=False, label="guard", detail=why, t1=round(op.world.t, 3))
+                    op.ns["log"](f"GAPNODE guard {rec['node']} {name} {why}")
+                    raise GuardViolation(f"{name}: {why}")
+            rec.update(ok=True, t1=round(op.world.t, 3))
+            return out
+
+        return call
+
+
+def catalog():
+    """Tool catalog for the graph author: name, summary, parameters (name, type, default), output fields."""
+    reg = IsaacConnector().tool_registry
+    out = []
+    for name, _ in TOOLS:
+        d = reg.get(name)
+        out.append({"tool": name, "summary": d.summary,
+                    "inputs": {k: {"type": v.type_str, "required": v.required,
+                                   **({"default": v.default} if not v.required else {})}
+                               for k, v in d.schema.inputs.items()},
+                    "outputs": sorted(d.schema.outputs)})
+    return out
+
+
+if __name__ == "__main__":
+    print(json.dumps(catalog(), indent=1, default=str))

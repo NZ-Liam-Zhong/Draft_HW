@@ -1,0 +1,50 @@
+--- mech_runtime.orig.py	2026-11-12 13:29:10.901400851 -0500
++++ mech_runtime.py	2026-11-12 13:37:38.523649645 -0500
+@@ -180,6 +180,32 @@
+             J.GetLocalPos0Attr().Set(Gf.Vec3f(*lp))
+             J.GetLocalRot0Attr().Set(Gf.Quatf(lq[3], lq[0], lq[1], lq[2]))
+ 
++    def _reframe_thread(self, pb, qb):
++        """Before the threaded joints are re-enabled on a loose screw: point the turn joint's carrier-side frame at
++        the screw's CURRENT pose (the carrier may still sit where the screw last left the thread, e.g. at the seat),
++        so enabling it does not yank the screw there. The gear/slide keep their own frames."""
++        from pxr import Gf, UsdPhysics
++        for j in self.j_thread:
++            prim = self.stage.GetPrimAtPath(j)
++            if not prim or not prim.IsA(UsdPhysics.RevoluteJoint):
++                continue
++            J = self._J(j)
++            b0 = [str(x) for x in J.GetBody0Rel().GetTargets()]
++            b1 = [str(x) for x in J.GetBody1Rel().GetTargets()]
++            if b1 != [self.b] or not b0:
++                continue
++            p1 = J.GetLocalPos1Attr().Get() or Gf.Vec3f(0, 0, 0)
++            r1 = J.GetLocalRot1Attr().Get() or Gf.Quatf(1, 0, 0, 0)
++            q1 = (r1.GetImaginary()[0], r1.GetImaginary()[1], r1.GetImaginary()[2], r1.GetReal())
++            fw_p = tuple(x + y for x, y in zip(pb, _rot(qb, tuple(p1))))
++            fw_q = _qmul(qb, q1)
++            p0, q0 = self._pose_of(b0[0])
++            lp = _rot(_conj(q0), tuple(x - y for x, y in zip(fw_p, p0)))
++            lq = _qmul(_conj(q0), fw_q)
++            J.GetLocalPos0Attr().Set(Gf.Vec3f(*lp))
++            J.GetLocalRot0Attr().Set(Gf.Quatf(lq[3], lq[0], lq[1], lq[2]))
++            self.events.append({"event": "reframe_turn", "joint": j})
++
+     def step(self, pose, t):
+         self._pose_of = pose
+         ax, lat, tilt, (pb, qb), (pa, qa) = self._geom(pose)
+@@ -272,7 +298,13 @@
+         else:  # loose
+             if not self.armed and (lat > self.th_release or abs(ax - self.tl) > self.th_release):
+                 self.armed = True
+-            if (self.armed and lat <= self.th_pos and tilt <= self.th_rot and abs(ax - self.tl) <= self.th_entry):
++            # inside the entry window but below the unthread travel (else it would unthread on the next step), or
++            # crossed the window in one step while on the axis (a fast drop)
++            prev_ax, self._prev_ax = getattr(self, "_prev_ax", None), ax
++            in_win = abs(ax - self.tl) <= self.th_entry and ax < self.t_unthread - 2e-4
++            crossed = prev_ax is not None and prev_ax >= self.t_unthread and ax <= self.tl - self.th_entry
++            if (self.armed and lat <= self.th_pos and tilt <= self.th_rot and (in_win or crossed)):
++                self._reframe_thread(pb, qb)
+                 self._set(self.j_thread, True)
+                 self.state, ev = "threaded", "thread"
+         if ev:

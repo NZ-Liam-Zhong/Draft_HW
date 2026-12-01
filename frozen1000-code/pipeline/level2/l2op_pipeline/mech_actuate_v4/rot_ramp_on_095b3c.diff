@@ -1,0 +1,70 @@
+--- routines/mech_actuate_routine.095b3c1fe7a79f2af71adf7b977919d5.py	2026-11-19 16:28:12.824170838 +0000
++++ mech_actuate_routine.py	2026-11-19 18:18:32.877858012 +0000
+@@ -28,6 +28,7 @@
+ TX = float(os.environ.get("MACT_TIME_X", "1"))
+ PRE_M = float(os.environ.get("MACT_PREPOSE_M", "0.02"))
+ SWEEP = os.environ.get("MACT_SEAL_SWEEP", "1") == "1"   # v4.5: zipper-sweep close for multi-unit seals
++ROT_RATE = float(os.environ.get("MACT_ROT_RATE", "1.5"))   # v4.6: sweep-close orientation target ramps from the unit's pose at this rate (rad/s); 0 = off
+ HAND_REV_S = float(os.environ.get("MACT_HAND_REV_S", "2"))   # v4: hand-speed limit on free-running threads (rev/s); 0 = off
+ HOLD = HOLD * TX
+ class MechBudget(Exception):
+@@ -67,6 +68,16 @@
+ def dot(a, b): return sum(x * y for x, y in zip(a, b))
+ def cross(a, b): return (a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0])
+ def norm(a): return math.sqrt(dot(a, a))
++def slerp(q0, q1, u):
++    """v4.6: shortest-arc quaternion interpolation, hemisphere fixed once from q0 (no flip near 180 deg)"""
++    d = dot(q0, q1)
++    if d < 0:
++        q1, d = mul(q1, -1), -d
++    if d > 0.9995:
++        q = add(q0, mul(sub(q1, q0), u)); return mul(q, 1 / norm(q))
++    th = math.acos(min(1.0, d)); s0 = math.sin((1 - u) * th) / math.sin(th); s1 = math.sin(u * th) / math.sin(th)
++    return add(mul(q0, s0), mul(q1, s1))
++def qang(q0, q1): return 2 * math.acos(min(1.0, abs(dot(q0, q1))))
+ def unit(a):
+     n = norm(a); return tuple(x / n for x in a) if n > 1e-12 else (0.0, 0.0, 1.0)
+ def perp(u):
+@@ -441,6 +452,25 @@
+             def each(i, t):
+                 if until() or blown():
+                     return True
++        clk = {"t": 0.0}
++        def ramp(k, tg, q0):
++            # v4.6 (s484 seal45: goal-state strips start flipped 85-180 deg; the PD on the full error stalled 20-174 deg off):
++            # the orientation target moves from the unit's current pose to the goal at ROT_RATE rad/s along one fixed arc,
++            # like a hand turning the strip over; position target unchanged
++            def f():
++                p, q = tg(); a = qang(q0, q)
++                return p, (q if ROT_RATE <= 0 or a < 1e-6 else slerp(q0, q, min(1.0, clk["t"] * ROT_RATE / a)))
++            return f
++        def drive(tgts, c, until, secs):
++            clk["t"] = 0.0
++            tgts = [ramp(k, tg, pose(movs[k][0][0])[1]) for k, tg in enumerate(tgts)]
++            if ROT_RATE > 0:
++                secs = secs + max(qang(pose(movs[k][0][0])[1], tg()[1]) for k, tg in enumerate(tgts)) / ROT_RATE
++            lds = [pd_load(mv, tg, c, an, mdrag(c)) for ((mv, an), a, b, rel), tg in zip(movs, tgts)]
++            def each(i, t):
++                clk["t"] = t
++                if until() or blown():
++                    return True
+                 for ld in lds:
+                     ld(i, t)
+             run(secs, each)
+@@ -452,6 +482,7 @@
+             pre_cap2 = [movs[k][0][0].rsplit("/", 1)[-1] for k in range(len(movs)) if gap(k) > 15]
+         pre_gap = [rnd(gap(k), 2) for k in range(len(movs))]
+         anc_drift = [rnd(1000 * norm(sub(pose(a)[0], p0a[k])), 2) for k, ((mv, an), a, b, rel) in enumerate(movs)]
++        pre_dr = [rnd(math.degrees(qang(pose(movs[k][0][0])[1], pres[k]()[1])), 1) for k in range(len(movs))]
+         # zipper order: along the strip (largest spread axis of the mated poses), from one end
+         mp = [tf()[0] for tf in tfs]; c0 = tuple(sum(x[j] for x in mp) / len(mp) for j in range(3))
+         ax = max(((1, 0, 0), (0, 1, 0), (0, 0, 1)), key=lambda e: max(dot(sub(x, c0), e) for x in mp) - min(dot(sub(x, c0), e) for x in mp))
+@@ -469,7 +500,7 @@
+         st = state(name); res = resid(); ul = units_left(name); ok = st == joined and (ul is None or ul == len(units))
+         r["phases"].append({"phase": "close", "action": "zipper sweep: all units to 2 cm out together, then home one by one along the strip, closed ones held (cap max(3x break, 5 N))",
+                             "end": st, "ok": ok, "units_joined": ul, "residual_before": r_before, "runtime_before": rt_before,
+-                            "pre_pose_gap_mm": pre_gap, "anchor_drift_mm": anc_drift, "anchor_held": True, "pre_firm_retry": pre_cap2, "sweep": mated_t,
++                            "pre_pose_gap_mm": pre_gap, "pre_pose_dr_deg": pre_dr, "rot_rate": ROT_RATE, "anchor_drift_mm": anc_drift, "anchor_held": True, "pre_firm_retry": pre_cap2, "sweep": mated_t,
+                             "residual": res, "runtime": rep(name), "blowups": list(BLOWUPS)})
+         return ok
+     def do_hold(want, label, load=None, settle=True):

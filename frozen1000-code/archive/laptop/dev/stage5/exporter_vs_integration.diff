@@ -1,0 +1,157 @@
+diff -ruN -x __pycache__ /home/test/dev/integration/rss_isaac_export/usd_export.py rss_isaac_export/usd_export.py
+--- /home/test/dev/integration/rss_isaac_export/usd_export.py	2026-11-03 20:09:21.263885455 -0500
++++ rss_isaac_export/usd_export.py	2026-11-03 21:01:46.626286741 -0500
+@@ -450,6 +450,9 @@
+         jlabel = list(getattr(m, "joint_label", None) or getattr(m, "joint_key", []) or [])
+         n_j = int(m.joint_count)
+ 
++        # A button's or a switch's joint (rss.button, rss.switch) is the mechanism's: exported by _device as a
++        # maximal-coordinate joint with its drive, its part a plain rigid body (not a one-joint articulation).
++        self.device_joints = {int(m.joint) for m in self._mechanism_items() if getattr(m, "joint", -1) >= 0}
+         # Group bodies into articulations. A lone FREE-jointed body is just a rigid body.
+         art_joints: dict[int, list[int]] = {}
+         for j in range(n_j):
+@@ -460,7 +463,7 @@
+         art_names = list(getattr(m, "articulation_label", None) or getattr(m, "articulation_key", []) or [])
+         self.articulation_roots: list[str] = []
+         for a, joints in art_joints.items():
+-            real = [j for j in joints if int(jt[j]) != _JOINT["FREE"]]
++            real = [j for j in joints if int(jt[j]) != _JOINT["FREE"] and j not in self.device_joints]
+             bodies = sorted({int(jc[j]) for j in joints if int(jc[j]) >= 0})
+             # A rope (capsules on cable joints) is not an articulation in PhysX: its first capsule hangs off a
+             # free joint outside the group, and an articulation joined to an outside body blows up. Plain rigid
+@@ -596,6 +599,8 @@
+             child, parent = int(jc[j]), int(jp[j])
+             if t == _JOINT["FREE"] or child not in self.body_path or child in self.static_bodies:
+                 continue
++            if j in self.device_joints:
++                continue  # a button's or switch's: _device authors it
+             name = jlabel[j] if j < len(jlabel) else f"joint_{j}"
+             q0, d0 = int(q_start[j]), int(qd_start[j])
+             ndof = int(qd_start[j + 1]) - d0
+@@ -783,6 +788,9 @@
+             if getattr(spec, "type", "") == "screw":
+                 self._screw(m, scope, a, b, rigid, pose, compose, inverse)
+                 continue
++            if getattr(spec, "type", "") in ("button", "switch"):
++                self._device(m, scope, a, b, rigid, pose, compose, inverse)
++                continue
+             joined, free = spec.states[0], spec.states[-1]
+             enabled = spec.initial_state == joined
+             # b in a's frame: as exported when the joint starts on (nothing jumps), else the mated pose
+@@ -978,6 +986,115 @@
+         self.counts["mechanism_joints"] += 4
+         self.counts["mechanism_carriers"] += 1
+ 
++    # .................................................. buttons and switches
++    SWITCH_PRELOAD = 0.25
++    """A switch's drive in PhysX aims this fraction of its throw past the stop it is at, so it holds there."""
++
++    def _device(self, m, scope: str, a: int, b: int, rigid: dict, pose, compose, inverse) -> None:
++        """A button or a switch (rss-mechanism/1 ``type: button | switch``): its part on a maximal joint.
++
++        * ``joint``: a ``PrismaticJoint`` (a button, X along its push, 0 at rest, limits 0..travel) or a
++          ``RevoluteJoint`` (a switch, X along its hinge through the pivot, 0 as built, limits at its stops in
++          degrees) from the device (a static device is the world: frame 0 in world) to the part, excluded from
++          articulations, always enabled, frames at the part's rest pose, ``state:<linear|angular>:physics:position``
++          the coordinate it had at export.
++        * the spring, as the joint's drive: a button's linear drive is RoboSimStudio's passive spring (its
++          stiffness, its rest ``-trigger``: it holds the cap out with half its press force), critically damped on
++          the cap's mass. PhysX has no negative stiffness, so a switch's over-centre spring is an angular drive
++          the controller retargets: ``target_on_rad`` (``SWITCH_PRELOAD`` of the throw past the on stop) while on,
++          ``target_off_rad`` while off, stiff enough (``flip / (0.75 throw + hysteresis)``) that it takes
++          ``flip_torque`` to push it from its stop to where the controller flips its target (the centre, plus a
++          tenth of the throw), and it snaps through.
++        * ``physics:filteredPairs`` on the part: no contacts with its device (it travels into its housing); a
++          switch's lever gets ``physxRigidBody:maxAngularVelocity`` raised (PhysX's clamp ate the twist on it).
++        """
++        from pxr import Gf, Sdf, UsdPhysics
++
++        spec = m.spec
++        if not rigid[b]:
++            self.unsupported[f"{spec.type} {spec.name!r}: its part is not a rigid body in the stage"] += 1
++            return
++        if rigid[a]:
++            self.unsupported[f"{spec.type} {spec.name!r}: its device is a moving body (not supported)"] += 1
++            return
++        rest = np.asarray(m.rel_pose, float)
++        rest_w = compose(pose(a), rest)  # the part at rest (q = 0), in the world
++        axis_b = np.asarray(spec.axis, float)
++        align = _quat_from_two([1.0, 0.0, 0.0], axis_b)  # joint X -> the axis, in the part's frame
++        pivot = np.zeros(3) if spec.type == "button" else np.asarray(spec.pivot, float)
++        f1 = np.concatenate([pivot, align])
++        f0 = compose(rest_w, f1)
++        button = spec.type == "button"
++        kind = "Prismatic" if button else "Revolute"
++        path = f"{scope}/joint"
++        joint = getattr(UsdPhysics, f"{kind}Joint").Define(self.stage, path)
++        joint.CreateAxisAttr("X")
++        joint.CreateExcludeFromArticulationAttr(True)
++        joint.CreateJointEnabledAttr(True)
++        joint.CreateBody1Rel().SetTargets([Sdf.Path(self.body_path[b])])
++        joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, f0[:3])))
++        joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(f0[3:7]))
++        joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, f1[:3])))
++        joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(f1[3:7]))
++        mass = float(self._np("body_mass")[b])
++        inertia = np.asarray(self._np("body_inertia")[b], float).reshape(3, 3)
++        k, spring_rest = spec.spring
++        token = "linear" if button else "angular"
++        to_usd = (lambda v: float(v)) if button else (lambda v: math.degrees(float(v)))
++        drive = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), token)
++        drive.CreateTypeAttr("force")
++        isaac: dict[str, Any] = {}
++        if button:
++            lo, hi = 0.0, float(spec.throw)
++            damping = 2.0 * math.sqrt(k * max(mass, 1e-4))
++            drive.CreateStiffnessAttr(float(k))
++            drive.CreateDampingAttr(float(damping))
++            drive.CreateTargetPositionAttr(float(spring_rest))
++            isaac.update(drive_stiffness_n_per_m=float(k), drive_damping_n_s_per_m=damping, target_m=float(spring_rest))
++        else:
++            lo, hi = spec.ends
++            throw = float(spec.throw)
++            # flip_torque at the centre plus the controller's hysteresis, where its target flips
++            stiff = float(spec.actuation) / ((0.5 + self.SWITCH_PRELOAD) * throw + float(spec.hysteresis))
++            com = np.asarray(self._np("body_com")[b], float)
++            r = com - pivot
++            i_axis = float(axis_b @ inertia @ axis_b) + mass * float(r @ r - (r @ axis_b) ** 2)
++            damping = 2.0 * math.sqrt(stiff * max(i_axis, 1e-9))
++            targets = (lo - self.SWITCH_PRELOAD * throw, hi + self.SWITCH_PRELOAD * throw)
++            now = targets[1] if spec.initial_state == "on" else targets[0]  # what the controller starts with
++            drive.CreateStiffnessAttr(stiff * math.pi / 180.0)  # USD angular gains are per degree
++            drive.CreateDampingAttr(damping * math.pi / 180.0)
++            drive.CreateTargetPositionAttr(math.degrees(now))
++            isaac.update(drive_stiffness_nm_per_rad=stiff, drive_damping_nm_s_per_rad=damping,
++                         target_off_rad=targets[0], target_on_rad=targets[1])
++            # PhysX clamps a body's angular velocity (100 rad/s by default) after integrating external torques and
++            # before solving joints, so a gram-scale lever never felt more than I * 100 / dt (0.03 N m on a 3 g
++            # one): a 0.1 N m twist moved it as if its drive were 12x stiffer. Raised, as for a screw.
++            bprim = self.stage.GetPrimAtPath(self.body_path[b])
++            bprim.AddAppliedSchema("PhysxRigidBodyAPI")
++            bprim.CreateAttribute("physxRigidBody:maxAngularVelocity", Sdf.ValueTypeNames.Float).Set(1.0e6)
++        joint.CreateLowerLimitAttr(to_usd(lo))
++        joint.CreateUpperLimitAttr(to_usd(hi))
++        prim = joint.GetPrim()
++        prim.AddAppliedSchema(f"PhysicsJointStateAPI:{token}")
++        prim.CreateAttribute(f"state:{token}:physics:position", Sdf.ValueTypeNames.Float).Set(to_usd(m.q))
++        prim.CreateAttribute(f"state:{token}:physics:velocity", Sdf.ValueTypeNames.Float).Set(0.0)
++        if a >= 0 and a in self.body_path:
++            UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(self.body_path[b])).CreateFilteredPairsRel(
++            ).AddTarget(Sdf.Path(self.body_path[a]))
++        bodies = tuple(self.body_path.get(x, ROOT) if x >= 0 else ROOT for x in (a, b))
++        descriptor = spec.descriptor(bodies=bodies, joints={"joint": [path]}, rel_pose=rest,
++                                     extra_params={"isaac": isaac})
++        self.__dict__.setdefault("mechanism_states_at_export", {})[spec.name] = m.state
++        if m.state != spec.initial_state:
++            self.notes.append(f"mechanism {spec.name!r} was {m.state!r} at export; the stage starts it "
++                              f"{spec.initial_state!r} with its part where it was")
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        self.counts["mechanism_joints"] += 1
++        self.counts["mechanism_buttons" if button else "mechanism_switches"] += 1
++
+     # .................................................. seals and sticks
+     SEAL_STRIP_MASS = 0.002
+     """A seal's strip in the stage [kg]: a zip track's few grams."""

@@ -1,0 +1,143 @@
+{
+ "scene_id": "egoinfinity__37473b916b03427b9f9b0a033a731312",
+ "clip_id": "egoinfinity:37473b916b03427b9f9b0a033a731312",
+ "instruction": "Use the hand broom to sweep the crumpled tissue into the dustpan, then place the hand broom back on the tabletop.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.4,
+   "action": "approach",
+   "description": "Reach toward the dustpan and hand broom resting on the table."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 4.3,
+   "action": "grasp",
+   "description": "Hold the dustpan by its handle and bring the brush toward the tissue."
+  },
+  {
+   "t_start": 4.3,
+   "t_end": 6.4,
+   "action": "sweep",
+   "description": "Sweep the tissue across the lip into the dustpan while keeping the pan steady."
+  },
+  {
+   "t_start": 6.4,
+   "t_end": 8.6,
+   "action": "place",
+   "description": "Set the hand broom back on the tabletop alongside the dustpan."
+  },
+  {
+   "t_start": 8.6,
+   "t_end": 10.23,
+   "action": "release",
+   "description": "Release both tools, leaving the tissue in the pan."
+  }
+ ],
+ "objects": [
+  {
+   "name": "crumpled_tissue",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "dustpan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "hand_broom",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tabletop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The crumpled tissue lies outside the pan, between the pan and brush.",
+  "The empty dustpan and hand broom rest freely on the tabletop."
+ ],
+ "final_state": [
+  "The crumpled tissue is inside the dustpan.",
+  "The dustpan and hand broom rest on the tabletop with hands clear."
+ ],
+ "success": {
+  "description": "The tissue is contained in the dustpan, and both tools rest on the tabletop after release.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "crumpled_tissue",
+     "b": "dustpan_inside"
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.033
+     },
+     "statistic": "fraction",
+     "items": [
+      "dustpan",
+      "hand_broom"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.033 m = floor z 0.003 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Initial-state task success is false: the tissue is outside dustpan_inside. Support and speed subconditions already hold at the start, as in the video. Regions are declared in scene.py; dustpan_inside follows the pan. Brush and bristles are one rigid assembly as required by the corrected brief. No motion routine is requested. Dimensions and camera tabletop registration are inferred, with calibrated Record3D intrinsics retained. Validation in progress.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "dustpan",
+    "b": "table_surface"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hand_broom",
+    "b": "table_surface"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

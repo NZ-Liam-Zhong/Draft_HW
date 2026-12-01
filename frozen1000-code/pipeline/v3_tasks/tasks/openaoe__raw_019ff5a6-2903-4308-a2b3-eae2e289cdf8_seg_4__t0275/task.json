@@ -1,0 +1,217 @@
+{
+ "scene_id": "openaoe__raw_019ff5a6-2903-4308-a2b3-eae2e289cdf8_seg_4__t0275",
+ "clip_id": "openaoe:raw_019ff5a6-2903-4308-a2b3-eae2e289cdf8_seg_4",
+ "instruction": "Assemble a yellow connector by fitting two black O-rings and attaching its yellow cap.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "place",
+   "description": "The left hand sets the previously completed yellow connector onto the pile on the workbench."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 6.0,
+   "action": "arrange",
+   "description": "The right hand sorts the yellow parts in the red tray."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 10.0,
+   "action": "grasp",
+   "description": "The right hand selects a yellow connector and transfers it to the supporting left hand."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 13.0,
+   "action": "grasp",
+   "description": "The right hand picks up the first black O-ring from the tray."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 16.0,
+   "action": "insert",
+   "description": "The right hand stretches and seats the first O-ring on the connector held by the left hand."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 20.0,
+   "action": "attach",
+   "description": "The right hand picks up a yellow cap, aligns it with the connector, and presses or turns it into place."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 23.0,
+   "action": "grasp",
+   "description": "The right hand takes a second black O-ring from the tray."
+  },
+  {
+   "t_start": 23.0,
+   "t_end": 26.32,
+   "action": "insert",
+   "description": "The right hand seats the second O-ring on the remaining exposed end of the assembly."
+  }
+ ],
+ "objects": [
+  {
+   "name": "connector",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "o_ring_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "o_ring_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "completed_assembly",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "sorting_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_liner",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "connector_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_stock_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "black_stock_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "metal_links_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packing_tape",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The target yellow connector and its cap are separate loose bodies in the white-lined red sorting tray.",
+  "Both target black O-rings lie flat in the sorting tray, separated from the connector.",
+  "A previously completed connector rests beside the pile rather than being suspended in the absent human hand.",
+  "Loose yellow stock parts occupy the two white bins and the pile beside the sorting tray."
+ ],
+ "final_state": [
+  "The first black O-ring encircles and is seated on one end of the yellow connector.",
+  "The yellow cap is coaxial with and seated on the connector.",
+  "The second black O-ring encircles and is seated on the remaining exposed end.",
+  "The completed new assembly is held together by its physical fit while supported by the left gripper."
+ ],
+ "success": {
+  "description": "The target connector carries its cap and both O-rings in their seated positions, with no seal dropped or left loose in the tray.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "cap",
+     "b": "connector"
+    },
+    "op": "<=",
+    "value": 0.022,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "connector_cap_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "connector"
+      },
+      "op": "<=",
+      "value": 0.024
+     },
+     "items": [
+      "o_ring_1",
+      "o_ring_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only twin: no robot routine or demonstrated final motion is supplied. The two O-rings are closed SuperDex rods using the shipped NBR O_RING material with 1.3 mm cord radius; 'rope' is the schema's closest material category. Ring distances mean centreline centroid to connector body origin. These distance checks are assembly proximity proxies: an evaluator must additionally inspect coaxial seating and ring winding around the connector, since proximity alone cannot prove insertion or retention. The cap is retained by connector_cap_snap, initially separate with an explicit coaxial mated pose; success additionally requires its snapped state. Its 10 N break force is an inferred hand-removable fit, not a measurement. Thread pitch and torque are not modelled. The deformable O-rings use soft-to-rigid snaps connector_o_ring_1_snap and cap_o_ring_2_snap, initially separate, with explicit centroid seats and 5 N pull-off forces. The connector has a collision groove below its cap shoulder for ring 1; the cap has an internal annular ledge and groove for ring 2. Outer visuals, initial placements, materials and the cap snap seat are unchanged. All existing proximity checks remain, with snapped-state checks added for both rings. The target connector and tray caps retain open bores through flat primitive compound colliders; their conservative outer corners extend up to about 6% beyond the circular visuals. Passive stock uses conservative box colliders and already-complete stock is represented as rigid units. Intrinsics are calibrated but camera pose and metric scale are estimated. All coordinates are in metres with a floor-origin void cell and a workbench top at z=0.75 m. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "cap seated (snap+distance); two interchangeable O-rings counted fitted",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

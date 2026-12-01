@@ -1,0 +1,5 @@
+export OMNI_KIT_ACCEPT_EULA=YES
+P=~/rss/isaac/bin/python
+$P stage_s/level2/level2.py --bundle /home/test/rss/robosimstudio/examples/live/twins/egoinfinity__GX011288_2b7b1c1efd23__isaac --twin /home/test/rss/robosimstudio/examples/live/twins/egoinfinity__GX011288_2b7b1c1efd23__level2a --routine /home/test/rss/robosimstudio/examples/live/twins/egoinfinity__GX011288_2b7b1c1efd23__level2a/doability/routine_ext.py --grippers 1 --max-force 15 --doab-dir /home/test/rss/isaac_doab --out runs/screw_gx > runs/screw_gx.log 2>&1 &
+$P stage_s/level2/level2.py --bundle /home/test/rss/robosimstudio/examples/live/twins/openaoe__raw_019fd5fb-cffa-4e2e-a481-a229fc4acaaf_seg_1__t0083__isaac --twin /home/test/rss/robosimstudio/examples/live/twins/openaoe__raw_019fd5fb-cffa-4e2e-a481-a229fc4acaaf_seg_1__t0083__level2a --routine /home/test/rss/robosimstudio/examples/live/twins/openaoe__raw_019fd5fb-cffa-4e2e-a481-a229fc4acaaf_seg_1__t0083__level2a/doability/routine.py --grippers 1 --max-force 25 --doab-dir /home/test/rss/isaac_doab --out runs/screw_oa > runs/screw_oa.log 2>&1 &
+wait

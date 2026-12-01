@@ -1,0 +1,217 @@
+{
+ "scene_id": "egoinfinity__83e3e5707ea94373a3758269bd250c0e",
+ "clip_id": "egoinfinity:83e3e5707ea94373a3758269bd250c0e",
+ "instruction": "Switch the main disconnect lever OFF, open the cabinet door, and unplug the clear relay cube from its socket.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.5,
+   "action": "switch_off",
+   "description": "Grasp and lower the main disconnect lever to OFF."
+  },
+  {
+   "t_start": 7.5,
+   "t_end": 14.5,
+   "action": "open",
+   "description": "Pull the silver door handle and swing the left-hinged door open."
+  },
+  {
+   "t_start": 14.5,
+   "t_end": 29.0,
+   "action": "inspect",
+   "description": "View the electrical components; exploratory inspection is not scored."
+  },
+  {
+   "t_start": 29.0,
+   "t_end": 42.27,
+   "action": "unplug",
+   "description": "Grasp the small clear relay beside the transformer and pull it outward from its socket."
+  }
+ ],
+ "objects": [
+  {
+   "name": "disconnect_switch",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "cabinet_door",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "relay_cube",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "relay_socket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "electrical_cabinet",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "power_lead_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "power_lead_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "power_lead_2",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "top_feed_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "top_feed_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "top_feed_2",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "control_wire_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "control_wire_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "control_wire_2",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "control_wire_3",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "control_wire_4",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "control_wire_5",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "load_loop_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "load_loop_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "load_loop_2",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "transformer_core",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "mounting_panel",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "main_contactor",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "breaker",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "aux_contactor",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Main disconnect ON.",
+  "Cabinet door closed at 0 radians.",
+  "Relay plugged into its socket."
+ ],
+ "final_state": [
+  "Main disconnect OFF.",
+  "Cabinet door open at least 60 degrees.",
+  "Relay unplugged from its socket."
+ ],
+ "success": {
+  "description": "Disconnect OFF, cabinet door open, and clear relay electrically and mechanically detached from its socket.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "main_disconnect"
+    },
+    "op": "==",
+    "value": "off",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "cabinet_door",
+     "joint": "door_hinge"
+    },
+    "op": "<",
+    "value": -1.047,
+    "units": "rad",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "relay_connection"
+    },
+    "op": "==",
+    "value": "unplugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   }
+  ]
+ },
+ "notes": "Fresh task inferred from video; no robot routine requested. Relay retention uses relay_connection, a 7 N plug. Door hinge is passive, with no electrical interlock. Initial live readings after reset: main_disconnect=on, relay_connection=plugged, door_hinge=0 rad, so all success checks are false. The final extraction is partly hand-occluded; post-removal inspection is excluded. Cables are real SuperDex rods: the MuJoCo capsule-chain version became non-finite, so cables use a separate deformable solver. Cable geometry is approximate and fixed only at terminal ends. Main switch throws 2.1 rad with 0.25 Nm detent torque. No successful robot execution or door electrical interlocking has been demonstrated.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [
+  "power_state"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "lever OFF is a rigid articulation (CORE); power effect not modelled. | 2026-11-29 l2op: no_object_off_surface removed: no movable task object. disconnect_switch (revolute to world), body (plugged_0 fixed to world), Asset/frame (fixed to world) and all cables (anchor_start/anchor_end fixed to world) are world-jointed; relay_cube / cabinet_door are not dynamic bodies in the released stage.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

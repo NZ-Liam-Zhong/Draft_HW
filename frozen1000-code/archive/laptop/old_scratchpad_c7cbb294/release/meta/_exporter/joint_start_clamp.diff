@@ -1,0 +1,18 @@
+--- /home/test/rss/rss_real2sim_pipeline/rss_isaac_export/usd_export.py	2026-11-07 18:09:28.000000000 +0000
++++ /home/test/rss/fixes/_exporter/clamp_pkg/rss_isaac_export/usd_export.py	2026-11-12 22:05:06.210722997 +0000
+@@ -1797,7 +1797,14 @@
+             drive.CreateMaxForceAttr(float(dof["effort"]))
+         prim = joint.GetPrim()
+         prim.AddAppliedSchema(f"PhysicsJointStateAPI:{token}")
+-        prim.CreateAttribute(f"state:{token}:physics:position", Sdf.ValueTypeNames.Float).Set(float(to_usd(float(dof["q"]))))
++        q0 = float(dof["q"])
++        # PROPOSAL 2026-11-12: a start coordinate past its limit (a settle pressing a part into a soft stop, e.g.
++        # 3da8c7b7 box_01's lid -83.146 deg vs -83.079 deg) starts PhysX with a limit violation: clamp it into the limits
++        if _finite_limit(lo) and _finite_limit(hi) and lo <= hi and not (lo <= q0 <= hi):
++            self.notes.append(f"joint {path}: start {to_usd(q0):.4f} clamped into [{to_usd(lo):.4f}, {to_usd(hi):.4f}]")
++            self.counts["joint_start_clamped"] += 1
++            q0 = min(max(q0, lo), hi)
++        prim.CreateAttribute(f"state:{token}:physics:position", Sdf.ValueTypeNames.Float).Set(float(to_usd(q0)))
+         prim.CreateAttribute(f"state:{token}:physics:velocity", Sdf.ValueTypeNames.Float).Set(0.0)
+         prim.AddAppliedSchema("PhysxJointAPI")
+         prim.CreateAttribute("physxJoint:armature", Sdf.ValueTypeNames.Float).Set(float(dof["armature"]))

@@ -1,0 +1,17 @@
+--- clamp/usd_export.py.orig	2026-11-13 22:15:17.297879118 -0500
++++ clamp/usd_export.py	2026-11-13 22:15:17.297879118 -0500
+@@ -1940,6 +1940,14 @@
+             joint.CreateLowerLimitAttr(to_usd(lo))
+             joint.CreateUpperLimitAttr(to_usd(hi))
+         token = "angular" if angular else "linear"
++        # A settled q can sit a float hair past its limit (GX011116 at --settle 0: an open gripper finger at
++        # 0.047502 m against 0.0475). MuJoCo then starts on a violated limit and threw both fingers 24.8 mm in the
++        # roundtrip rest check. Clamp the exported state and target into the limits written above.
++        def _clamp(v, _lo=lo, _hi=hi):
++            if _finite_limit(_lo) and _finite_limit(_hi) and _lo <= _hi:
++                return min(max(v, _lo), _hi)
++            return v
++        dof = dict(dof, q=_clamp(float(dof["q"])), target=_clamp(float(dof["target"])))
+         drive = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), token)
+         # USD angular gains are per degree.
+         scale = math.pi / 180.0 if angular else 1.0

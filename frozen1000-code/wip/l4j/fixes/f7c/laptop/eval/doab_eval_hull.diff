@@ -1,0 +1,62 @@
+1085a1086,1096
+>                 # fx7c: a mesh PhysX collides as its convex hull (physics:approximation convexHull) is that hull, not
+>                 # its box: a 20 mm ring's box corners reach 4 mm past it (0ebed0ea: every "film in ring" point of the
+>                 # pack lay 0.1-0.5 mm OUTSIDE the ring's hull, inside its box)
+>                 ap = prim.GetAttribute("physics:approximation")
+>                 if prim.IsA(UsdGeom.Mesh) and ap and ap.Get() == "convexHull" and len(L) >= 4:
+>                     try:
+>                         from scipy.spatial import ConvexHull
+>                         eq = ConvexHull(L).equations
+>                         self.__dict__.setdefault("_hull_local", {})[(key, len(out) - 1)] = (eq[:, :3].copy(), eq[:, 3].copy())
+>                     except Exception:  # noqa: BLE001 - degenerate: keep the box
+>                         pass
+1092a1104,1120
+>     def _collider_convex(self, name):
+>         """fx7c: each collider of a thing as a convex set of half-spaces A x + b <= 0 in its carrier's frame, posed live:
+>         [(A, b, p, q)]. A convexHull mesh is its hull (what PhysX collides with); anything else its box, as before."""
+>         obbs = self._collider_obbs(name)
+>         key = tuple(self.parts_of(name))
+>         hulls = getattr(self, "_hull_local", {})
+>         out = []
+>         for k, (lo, hi, p, q) in enumerate(obbs):
+>             h = hulls.get((key, k))
+>             if h is None:
+>                 A = np.vstack([np.eye(3), -np.eye(3)])
+>                 b = np.concatenate([-hi, lo])
+>             else:
+>                 A, b = h
+>             out.append((A, b, p, q))
+>         return out
+> 
+1117a1146
+>         convex = self._collider_convex(a)  # fx7c: boxes as before; convexHull meshes as their hulls
+1121,1124c1150,1152
+<             for lo, hi, p, q in obbs:
+<                 Q = qmat(q)
+<                 xl = (x - p) @ Q
+<                 if np.all((xl > lo + FILM_PEN_M) & (xl < hi - FILM_PEN_M)):
+---
+>             for A, b, p, q in convex:
+>                 xl = (x - p) @ qmat(q)
+>                 if np.max(A @ xl + b) < -FILM_PEN_M:
+1131c1159
+<                     for lo, hi, p, q in obbs:
+---
+>                     for A, b, p, q in convex:
+1136,1138c1164,1167
+<                         for k in range(3):
+<                             if abs(dl[k]) < 1e-12:
+<                                 if o[k] < lo[k] or o[k] > hi[k]:
+---
+>                         num, den = -(A @ o + b), A @ dl  # A (o + t dl) + b <= 0  <=>  t den <= num
+>                         for k in range(len(b)):
+>                             if abs(den[k]) < 1e-12:
+>                                 if num[k] < 0:
+1140a1170,1171
+>                             elif den[k] > 0:
+>                                 t1 = min(t1, num[k] / den[k])
+1142,1143c1173
+<                                 ta, tb = (lo[k] - o[k]) / dl[k], (hi[k] - o[k]) / dl[k]
+<                                 t0, t1 = max(t0, min(ta, tb)), min(t1, max(ta, tb))
+---
+>                                 t0 = max(t0, num[k] / den[k])

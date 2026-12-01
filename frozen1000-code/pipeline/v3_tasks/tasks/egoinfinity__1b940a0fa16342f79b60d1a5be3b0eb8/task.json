@@ -1,0 +1,854 @@
+{
+ "scene_id": "egoinfinity__1b940a0fa16342f79b60d1a5be3b0eb8",
+ "clip_id": "egoinfinity:1b940a0fa16342f79b60d1a5be3b0eb8",
+ "instruction": "Transfer the eight target pink phone cases one at a time from the center and left piles, stacking five on the inner right pile and three on the outer right pile.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 12,
+   "action": "grasp",
+   "description": "Pick a pink case from the center pile; the human inspects its edges."
+  },
+  {
+   "t_start": 12,
+   "t_end": 39,
+   "action": "transfer",
+   "description": "Place successive pink cases on the inner right receiving pile."
+  },
+  {
+   "t_start": 39,
+   "t_end": 68,
+   "action": "transfer",
+   "description": "Continue moving pink cases from center and left source piles toward the right."
+  },
+  {
+   "t_start": 68,
+   "t_end": 90,
+   "action": "stack",
+   "description": "Distribute the remaining target cases between the inner and outer right piles."
+  }
+ ],
+ "objects": [
+  {
+   "name": "pink_phone_case_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_phone_case_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_phone_case_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_phone_case_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_phone_case_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_phone_case_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_phone_case_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_phone_case_8",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "inner_right_pink_stack",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "inner_right_pink_stack_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "inner_right_pink_stack_2",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "outer_right_pink_stack",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "outer_right_pink_stack_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "outer_right_pink_stack_2",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_stock_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_stock_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_stock_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_stock_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_stock_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_00",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_08",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_09",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_10",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case_11",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_00",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_08",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_09",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_10",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_11",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_12",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_13",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_14",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_15",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_16",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_17",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_18",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case_19",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_mat",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "red_plastic_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "back_wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_mount",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "desktop_fan",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pad",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "dark_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_grommet",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_molding_sprue",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "adapter_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "adapter_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "adapter_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cable_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "cable_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "cable_2",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "clear_packaging_0",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "clear_packaging_1",
+   "role": "container",
+   "material": "bag"
+  }
+ ],
+ "initial_state": [
+  "Eight target cases occupy two overlapping source fans at the center and left of the yellow woven mat.",
+  "Both right receiving piles already contain three non-target pink cases.",
+  "A bunched open red plastic bag covers left stock; lavender and black stock overlap along the rear."
+ ],
+ "final_state": [
+  "Target cases 1 through 5 are stacked on the inner right receiving pile.",
+  "Target cases 6 through 8 are stacked on the outer right receiving pile.",
+  "All target cases are released and at rest."
+ ],
+ "success": {
+  "description": "All eight targets lie in their assigned receiving stack footprints above the pre-existing receiving cases and remain still for one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "prefix": "pink_phone_case_",
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         0.104,
+         -0.215,
+         0.202,
+         -0.045
+        ],
+        "z_range": [
+         0.774,
+         0.88
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 5
+   },
+   {
+    "measure": "count",
+    "args": {
+     "prefix": "pink_phone_case_",
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         0.234,
+         -0.215,
+         0.332,
+         -0.045
+        ],
+        "z_range": [
+         0.774,
+         0.88
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Eight targets and fixed 5/3 identity split follow the benchmark brief. Inspection, trimming and multi-case carrying are omitted; no robot routine is requested. All case bodies remain rigid and dynamic. The yellow mat is cloth; the red and clear bags are genuine self-colliding bag shells; cables are rods. Dense hidden stock counts and dimensions are estimates. Pink stock beneath the red bag was moved to the left source fan to avoid bag–rigid interpenetration. Regions use the void/world frame, tabletop z=0.75. Final gate status is recorded in REPORT.md. FINAL STATUS: scene builds, but the final Newton rest gate fails (outer_right_pink_stack_2 drift 6.16024 m over 100 steps); soft-gap and floating lint findings remain. This twin requires repair and is not a validated benchmark-ready scene. All eight initial goal checks were measured false.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_1",
+    "b": {
+     "ranges": [
+      0.104,
+      -0.215,
+      0.20199999999999999,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_2",
+    "b": {
+     "ranges": [
+      0.104,
+      -0.215,
+      0.20199999999999999,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_3",
+    "b": {
+     "ranges": [
+      0.104,
+      -0.215,
+      0.20199999999999999,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_4",
+    "b": {
+     "ranges": [
+      0.104,
+      -0.215,
+      0.20199999999999999,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_5",
+    "b": {
+     "ranges": [
+      0.104,
+      -0.215,
+      0.20199999999999999,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_6",
+    "b": {
+     "ranges": [
+      0.23400000000000004,
+      -0.215,
+      0.332,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_7",
+    "b": {
+     "ranges": [
+      0.23400000000000004,
+      -0.215,
+      0.332,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_8",
+    "b": {
+     "ranges": [
+      0.23400000000000004,
+      -0.215,
+      0.332,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "interim_core_v2": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_1",
+    "b": {
+     "ranges": [
+      0.104,
+      -0.215,
+      0.20199999999999999,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_2",
+    "b": {
+     "ranges": [
+      0.104,
+      -0.215,
+      0.20199999999999999,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_3",
+    "b": {
+     "ranges": [
+      0.104,
+      -0.215,
+      0.20199999999999999,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_4",
+    "b": {
+     "ranges": [
+      0.104,
+      -0.215,
+      0.20199999999999999,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_5",
+    "b": {
+     "ranges": [
+      0.104,
+      -0.215,
+      0.20199999999999999,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_6",
+    "b": {
+     "ranges": [
+      0.23400000000000004,
+      -0.215,
+      0.332,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_7",
+    "b": {
+     "ranges": [
+      0.23400000000000004,
+      -0.215,
+      0.332,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pink_phone_case_8",
+    "b": {
+     "ranges": [
+      0.23400000000000004,
+      -0.215,
+      0.332,
+      -0.045
+     ],
+     "z_range": [
+      0.774,
+      0.88
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

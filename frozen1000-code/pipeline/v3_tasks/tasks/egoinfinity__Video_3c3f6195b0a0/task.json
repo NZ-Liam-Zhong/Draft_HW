@@ -1,0 +1,423 @@
+{
+ "scene_id": "egoinfinity__Video_3c3f6195b0a0",
+ "clip_id": "egoinfinity:Video_3c3f6195b0a0",
+ "instruction": "Lift off the white tray, use the Allen key to remove the hoop and frame bolts, and lay the separated table components on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.5,
+   "action": "approach",
+   "description": "Turn from the window toward the assembled table on the desk."
+  },
+  {
+   "t_start": 4.5,
+   "t_end": 9.0,
+   "action": "lift",
+   "description": "Lift the loose round tray off the frame and set it to the right."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 21.0,
+   "action": "unscrew",
+   "description": "Hold the hoop tab and turn out the first hoop bolt using the Allen key."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 33.0,
+   "action": "unscrew",
+   "description": "Remove the second hoop bolt and lift off the retaining hoop."
+  },
+  {
+   "t_start": 33.0,
+   "t_end": 36.0,
+   "action": "place",
+   "description": "Lay the retaining hoop with the round tray on the right side of the desk."
+  },
+  {
+   "t_start": 36.0,
+   "t_end": 49.0,
+   "action": "unscrew",
+   "description": "Remove the upper central bolt joining the crossing leg frames."
+  },
+  {
+   "t_start": 49.0,
+   "t_end": 59.0,
+   "action": "unscrew",
+   "description": "Remove the lower central bolt while steadying the frame."
+  },
+  {
+   "t_start": 59.0,
+   "t_end": 65.0,
+   "action": "separate",
+   "description": "Bring the two leg frames together and lay them flat on the desk."
+  },
+  {
+   "t_start": 65.0,
+   "t_end": 69.07,
+   "action": "finish",
+   "description": "Leave the components on the desk and turn back toward the window."
+  }
+ ],
+ "objects": [
+  {
+   "name": "round_tray",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retaining_hoop",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hoop_bolt_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hoop_bolt_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_cross_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lower_cross_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_top",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The intact tray table stands on the desk, inferred because it is off-screen in the first frame.",
+  "The tray rests freely on the four upright tips, above the hoop.",
+  "Four Allen bolts are seated in leg_frame_a; clearance holes and heads capture the hoop and crossing leg_frame_b.",
+  "The Allen key lies on the desk."
+ ],
+ "final_state": [
+  "The round tray and retaining hoop lie on the desk to the right.",
+  "All four bolts are loose and on the desk.",
+  "The two rectangular leg frames lie flat together on the desk."
+ ],
+ "success": {
+  "description": "All four bolts are loose and on the desk, the tray and hoop are on the right, and both leg frames lie flat in the left desk area.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "hoop_bolt_left_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "hoop_bolt_right_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "upper_cross_bolt_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lower_cross_bolt_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tray_parts_area"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "round_tray",
+      "retaining_hoop"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "flat_frames_area"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "leg_frame_a",
+      "leg_frame_b"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "loose_fasteners_area"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "hoop_bolt_left",
+      "hoop_bolt_right",
+      "upper_cross_bolt",
+      "lower_cross_bolt"
+     ]
+    },
+    "op": ">=",
+    "value": 4,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "hoop_bolt_left",
+      "hoop_bolt_right",
+      "leg_frame_a",
+      "leg_frame_b",
+      "lower_cross_bolt",
+      "retaining_hoop",
+      "round_tray",
+      "upper_cross_bolt"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The start view sees only the window. Dimensions and intact desk placement are inferred from later frames. No robot routine is provided. Screws have 0.8 mm pitch and 0.35 N m crack torque; threads are solver mechanisms, not meshed helical teeth. The hoop and second frame are retained by bolt/head contacts through explicit clearance holes. Upright is the cosine alignment of the local z axis with world z; flat frames should be near zero. Heights are world metres (void cell). Initial-state measurements are recorded in REPORT.md. Named scoring regions are non-colliding volumes. Rigid containment tests the body reference point. Upright uses absolute cosine alignment with world z. Example fitting end placements for the frames have their reference points near (0, 0.2, 0.76) and (-0.2, 0, 0.76) with their respective frame planes horizontal; these are geometric examples, not executed poses.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "round_tray"
+   },
+   "op": "<",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "retaining_hoop"
+   },
+   "op": "<",
+   "value": 0.82,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "leg_frame_a"
+   },
+   "op": "<",
+   "value": 0.25,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "leg_frame_b"
+   },
+   "op": "<",
+   "value": 0.25,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "round_tray",
+    "b": "tray_parts_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "retaining_hoop",
+    "b": "tray_parts_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "leg_frame_a",
+    "b": "flat_frames_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "leg_frame_b",
+    "b": "flat_frames_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hoop_bolt_left",
+    "b": "loose_fasteners_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hoop_bolt_right",
+    "b": "loose_fasteners_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "upper_cross_bolt",
+    "b": "loose_fasteners_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "lower_cross_bolt",
+    "b": "loose_fasteners_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,117 @@
+import csv,json
+J={r['id']:r for r in json.load(open('joined.json'))}
+ORCH='l1rs orchestrator'
+GH='release agent a9a5d1626ca41b2b5'
+RQ_RS='wait for verdict (no action)'
+D={}
+def s(ids,b,reason,owner,nxt):
+    for i in ids.split():
+        m=[k for k in J if k.startswith(i) or k.endswith(i) or i in k]
+        assert len(m)==1,(i,m)
+        assert m[0] not in D,(i,'dup')
+        D[m[0]]=(b,reason,owner,nxt)
+# ---- D
+s('01a8c42d 08dbb2f2 11ce18cd 14be2858','D','REPOINT 2026-11-14T04:0xZ to RSS rice rebuild; staged by orch pass 04:14Z',ORCH,'read verdict; if NOT APPLICABLE again -> MPM grain goal (E: MPM grains)')
+s('ca777549','D','REPOINT 04:08Z to RSS rebuild; staged by orch pass 04:14Z (last M result SCENE DEFECT dustpan upright)',ORCH,RQ_RS)
+s('0a8734b4 b646bcb9 c5a56d60','D','E-RETROFIT released 11-13 ~21:3xZ; in orch want (BACKLOG)',ORCH,RQ_RS)
+s('112768bd e77b8baf','D','E-RETROFIT released 11-14 ~04:0xZ; staged by orch pass',ORCH,RQ_RS)
+s('20747e74','D','E-RETROFIT 02:27Z (fixer6b user-decision package); in orch want',ORCH,RQ_RS)
+s('26552dad e0c9e555 0953fb97','D','Release M inject running (orch run); GOAL/pair released after launch, release row will re-queue',ORCH,'after result: if NOT_VALID check it scored the latest release')
+s('898c69ae','D','re-injected (inject.tsv line 67, unconsumed) + staged in orch pass; last result SCENE DEFECT (soft-on-soft settling, fixer7b item 6)',ORCH,'if still SCENE DEFECT -> E soft-on-soft (fixer7b item 6)')
+s('GX011579','D','E-FILES release 00:31Z (fixer6 ACCEPTED); in orch want',ORCH,RQ_RS)
+s('c1bce19b','D','coordinator inject (line 68) + staged in orch pass on NAS twin 31f788e9; HUMAN_REVIEW row 2026-11-13T23:34Z still open',ORCH,'if VALID close HR row; if not -> human decision (G)')
+s('EM1-0369 GX011566 61ffc4dc c06c7816 GX011141 019fe1e1 019ff0a1','D','Release M inject running (orch run)',ORCH,RQ_RS)
+s('EM1-0770 EM1-0796','D','TWINFILES ROUND-TRIP release; in orch want (note: L1 trivially holds at start; coordinator decision pending at release agent)',ORCH,'coordinator: accept round-trip L1 or not')
+s('063f1648 26d5f014 3da8c7b7 705bcec1 f36866f8 fb51a9f7 GX011422 GX011603 raw_81aae000 raw_b1c4600e raw_df2bca54 019fd5ca 019ff662 019fe71c 139350_seg_19 150570_seg_3 76c672b0 2dc16d71','D','in orch want (release row or inject)',ORCH,RQ_RS)
+s('GX011138 019ffb05 raw_88898040','D','release row / inject picked up by orch (want, pass or unconsumed inject line)',ORCH,RQ_RS)
+# ---- A
+for i in '4638b554 488fd3c1 568fcaea 842483a2 74fe261d'.split():
+    s(i,'A','goal-only fix ACCEPTED 11-13 ~20:30-23:45Z (fixer4c/2o, standalone L1 VALID); release agent ABORT GOAL "level1/doability/goal.json already exists (would overwrite)" on the REBUILD folder; marker-only (not in release agent accepted csv)',GH,'release agent: allow goal overwrite for goal-only packages (backup old goal), then re-score')
+s('535f7809','A','fixer4i ACCEPTED 11-13T22:29Z newer than E-RETROFIT 03:06Z; id is in release/hard_hold.txt',GH,'coordinator/release agent: lift hard hold or record why; then release + re-score')
+s('9eb78310','A','fixer4i re-staged ACCEPTED 11-13T22:29Z after EVAL release 11:52Z; release agent counts it as already released (released.txt) and marker-only',GH,'release agent: release the 22:29Z package as a second release')
+s('7ea35b0d GX011136','A','ACCEPTED goal package (11-14 00:03/00:55Z) newer than its FILM release; marker-only in release agent (not in accepted csv), no hold logged',GH,'release agent: add to accepted list, release GOAL, re-score')
+s('3cf90ff9 449cf569 85eb8669 de811901','A','goal-only a1 bag fix ACCEPTED 11-13 19:3x-20:08Z; release agent HOLD "release the matching FILM first" (VERIFY scene_usda_md5 != NAS film)',GH+' / film agent','release the matching film export (or re-verify goal on NAS film), then GOAL')
+s('bad9780a GX011440','A','ACCEPTED pair held: release agent HOLD PAIR goal VERIFY scene_usda_md5 != film md5',GH+' / film agent','re-verify goal on current film export or release the film it was verified on')
+s('ce2ee245','A','R4 ACCEPTED 11-13T21:15Z; release agent HOLD "film stale vs fix" (base_twin_scene_sha256 None)',GH,'fixer/film: re-export on released fix twin or set base sha in VERIFY')
+s('9e408b4b GX011063 019ff07c','A','ACCEPTED 11-13 ~21:25-22:03Z (fixer4i); release agent error "staged/shipped copy not found under rss-fix-l4h:~/rss/fixes/<sid>"',GH,'release agent: pull from fixes_staged bucket instead of l4h path; release + re-score')
+s('Video_d76ec 019fe5e8 1b4829c7','A','ACCEPTED 11-13 ~19:07-22:06Z (fixer3d); release agent precheck crash AttributeError dict.startswith (release-agent bug)',GH,'fix release-agent precheck bug; release + re-score')
+# ---- B
+for i in '15510f07 1e6e342c 7ef6ee90 8686c06e GX011078 a176627b d7a10590'.split():
+    s(i,'B','E-RETROFIT released 11-13 ~21:35-21:55Z (fixer2f ACCEPTED fix) after L1 ~09:40-10:10Z; no re-score since (before orch start line)', ORCH+' (injected)','re-score via inject')
+s('6e9caff2 b0483a1c 82bc3212 8f7328cb 9c52c673','B','REPOINT to RSS rebuild 11-14 04:18-04:29Z (after orch pass start 04:14Z); no re-score',ORCH+' (injected)','re-score; rice/holed-bag ones may still need MPM grains')
+s('8c34603b','B','GOAL released 04:23Z (fixer1af ACCEPTED, standalone L1 17/17); no re-score',ORCH+' (injected)','re-score')
+s('5c4a7756 019fdbd0 019fe16c-3198-4636-9252-fb969e692a2f_seg_1__t0000','B','FILM+GOAL pair released 04:36-04:40Z (fresh ACCEPTED fix); no re-score',ORCH+' (injected)','re-score')
+s('GX011417','B','REBUILD released 04:41Z (lead geometry rebuild); no re-score',ORCH+' (injected)','re-score')
+s('Video_51e5 Video_a629','B','REBUILD released 04:31/04:34Z (also on screw re-export list); no re-score',ORCH+' (injected)','re-score')
+s('GX011137','B','FILM released 11-13T09:33Z after L1 11-12T20:38Z (stale=y); no re-score',ORCH+' (injected)','re-score; then fixer4d band family if still failing')
+s('Video_045c047f e8370f06','B','FILM released after L1 (11-13 22:59Z / 18:54Z); latch-flip goal; no re-score',ORCH+' (injected)','re-score; if joints still break -> F latch-flip')
+s('d69e0064','B','FILM released 11-13T07:04Z after L1 11-12T21:54Z; HR handled (keep shipped bundle); no re-score',ORCH+' (injected)','re-score')
+s('019fea70-73ec-438e-8b8a-d2be2896ee3c_seg_2__t0227','B','FILM released 11-13T13:30Z after L1 11-12T23:48Z; no re-score',ORCH+' (injected)','re-score; settle instability -> fixer')
+s('019fda41 019fe58c 019fe5ee 019fea63','B','FILM released 11-13 ~20:54-22:03Z after L1 (morning 11-13); no re-score',ORCH+' (injected)','re-score (019fea63: fixer3d already L1 VALID under K)')
+s('019fe5b7 019ff92a 019ffdd5','B','FILM released after pre-N check-defect L1; no re-score',ORCH+' (injected)','re-score')
+s('EM1-1076','B','C+MOVE released 11-13T09:14Z after L1 03:09Z; no re-score. Underlying blocker: charger plug weld needs cable-chain exporter rule (HR in progress)',ORCH+' (injected)','re-score; if still SCENE DEFECT -> E exporter cable-chain rule (fixer 1zb)')
+s('019fd9b5','B','FILM released 11-13T19:58Z after L1; no re-score. Underlying blocker: tape->stick exporter (HR routed: fixer3d re-export after 1zb deploys)',ORCH+' (injected)','re-score; real fix waits tape->stick deploy')
+s('019ff073','B','FILM released 11-13T22:32Z after L1; no re-score. Underlying blocker: stick/peel no-bond export (tape->stick)',ORCH+' (injected)','re-score; real fix waits tape->stick deploy')
+# ---- C
+s('GX011477','C','check_defect, toolkit_suspect: distance ignored frame=right_tcp; L1 11-13T06:06Z (pre-K/N)','evaluator 2','re-score under N (injected)')
+s('c780c43d','C','check_defect L1 11-13T20:48Z pre-N; fixer2j got L1 10/10 with released task','evaluator 2','re-score under N (injected)')
+s('EM1-0310 EM1-0729 EM1-0746 EM1-0750','C','check_defect toolkit_suspect: ignored landmark/offset/local args (Release K implemented); L1 11-13 ~04:0xZ pre-K','evaluator 2','re-score under N (injected)')
+s('10eff463','C','check_defect toolkit_suspect: joint named a:"printer/<joint>" unmeasurable; L1 11-13T20:14Z pre-N','evaluator 2','re-score under N (injected); if still unmeasurable -> task arg tweak')
+s('GX011103','C','goal_invalid with evaluator note "upright axis sign check (Release I); then re-score"; L1 11-13T16:48Z pre-N','evaluator 2','re-score under N (injected)')
+s('GX011109','C','check_defect toolkit_suspect: blue_latch resolves to wrong body; L1 11-14T02:04Z pre-N (N has articulation-tie fix)','evaluator 2','re-score under N (injected)')
+s('GX011164','C','check_defect: metal_flask_1 name resolves to wrong prim; L1 11-13T05:37Z pre-N','evaluator 2 / fixer4b(stale)','re-score under N (injected); else twin name fix')
+s('GX011212','C','check_defect toolkit_suspect: joint_position winding_reel; HR approved task tweak; L1 11-13T20:31Z pre-N','evaluator 2','re-score under N (injected)')
+s('GX011415 GX015699 019fdc6e','C','check_defect: ignored task args (Release K implemented); L1 before N','evaluator 2','re-score under N (injected)')
+s('fc14daef','C','check_defect toolkit_suspect: a_points/b_points index lists refused; L1 11-14T02:22Z pre-N','evaluator 2','re-score under N (injected)')
+s('R150-02Sep','C','check_defect toolkit_suspect: is_family chain origin mean; L1 11-13T07:52Z','evaluator 2','re-score under N (injected)')
+s('019fd4de','C','check_defect toolkit_suspect (2 checks unmeasurable as written); L1 11-13T21:02Z pre-N (also on screw re-export list)','evaluator 2','re-score under N (injected)')
+s('019fd7c0','C','check_defect: joint_position a:carton does not read task carton; L1 11-13T08:11Z','evaluator 2 / fixer4b(stale)','re-score under N (injected); else task arg tweak')
+s('019ff5a6','C','check_defect toolkit_suspect: mechanism_state pose_only (no joints/attachment); L1 11-13T21:06Z; on screw re-export list','evaluator 2','re-score under N (injected); if still pose_only -> E exporter attachment')
+s('raw_830e9248','C','check_defect L1 11-13T21:26Z; fixer4h Release K re-score of released goal = L1 pass 23/23, start agrees (rescore_pending)','evaluator 2','re-score under N (injected)')
+s('Video_c1b3487b','C','scene_defect but fixer3d L1 VALID 11-14T03:56Z under Release K with no scene change (toolkit flip); official re-score missing','evaluator 2','re-score under N (injected)')
+# ---- E
+s('GX011574','E','MPM grains: heap settles under free hollow_tray (RSS library defect); grain goal not measurable at L1','MPM tray defect (fixer7b backlog #7; fixer6b parked)','fix mpm containers/free-body collider, rebuild, grain-L1')
+s('GX011519','E','stamped mechanism: user decision (b) per-press stamped-body measure; release/GX011519_GO.sh waits coordinator go (stamped measure live)','stamped measure deploy (evaluator 2) -> release agent GO','deploy stamped measure, run GX011519_GO.sh, re-score')
+s('b9f27076','E','film fidelity: canvas bags slump flat in Isaac (film bend/shell modulus mapping); parked "blocked: film mapping (f7b)"','film mapping fix (fixer7b backlog #4)','after f7b deploy: re-test tw_sf/tw_sfr56, re-export, L1')
+s('6dd5c6df','E','film fidelity under load: filled_mailer stack flattens/tunnels (RSS + Isaac); parked','film fidelity (fixer7b/1zb backlog #4)','after fix: re-export twin305 / coordinator layout option')
+s('39fc7ea2','E','film fidelity: STOCK_FILM pouches flatten ~19 mm per layer in Isaac; leaning row not stable (fixer1ah L7..L10 96/115)','film mapping (fixer7b #4); fixer1ak continuing packs','f7b mapping fix, then pack + L1 on 910e46da')
+s('77a9ce61','E','rod-vs-film contact: band links pass through 7.5 mm-spaced bottom film (evaluator 2 verdict b); parked','exporter film/rod-vs-rigid contact (fixer 1zb backlog)','1zb contact fix, then re-pack')
+s('04e8f42b','E','cloth self-collision: exported tag stacks half authored height','cloth self-collision (fixer7b backlog #8)','exporter fix, re-export, L1')
+s('8b05e381','E','band pre-tension: white bundles cannot fit row slots (band slack)','band pre-strain (fixer7b backlog #3, approved)','deploy band pre-strain via 1zb, re-export, L1')
+s('GX011112','E','snap/seal total-load: carton tape backings cannot stay mated (parked)','snap/seal total-load exporter (fixer 1zb NEXT 4, not started)','exporter fix, re-export, L1')
+s('GX011116','E','crease_runtime + joint-limit clamp; Release N (plane_offset) done','clamp usd_export bc00902d (1zb, ~06:15Z) + crease package (fixer7b->1zb)','fixer6b steps 1-5 after both md5s')
+s('GX011127','E','exporter particle_sets upper_handle/lower_handle missing from bundle','exporter particle-set re-export (fixer 1zb / fixer1r lineage)','re-export with particle_sets, re-score')
+s('GX011526 raw_3696cdb0','E','tape->stick: stick/peel state has no bond in export (HR approved; raw_3696 routed 04:30Z to fixer3d after 1zb deploys)','tape->stick package (fixer7b backlog #2 -> 1zb)','deploy, re-export, L1')
+s('raw_7543','E','crease: flap-tip particle sets / crease runtime (parked-exporter(crease))','crease package (fixer7b -> 1zb), fixer6b','after deploy: re-export with particle_sets, L1')
+s('Video_74b66f02 Video_ba0295fc','E','screw-threaded state: carrier drift; screw exporter 01271686 deployed 03:45Z and re-export marked BETTER, awaiting release row (+ mech_runtime v2 hold for ba0295)','screw exporter re-export release (fixer 1zb -> release agent); owners 2n/3d notified','release re-export; auto re-score')
+s('019fea70-73ec-438e-8b8a-d2be2896ee3c_seg_2__t0156','E','Level 2 move: hand-held lift height check -> L2; L2 op g1 not solved (l2op3), fixer 1z waits to ACCEPT','Level 2 operator (l2op4) + fixer 1zb','solve L2 g1 edge pinch, then stage t0156')
+s('GX011062','E','Level 2 move: directed-Hausdorff coverage checks describe history; evaluator says not an evaluator fix','task rewrite to L1 end-state / move to L2 (fixer4b claim stale)','rewrite as end-state checks + level2_checks, stage, re-score')
+s('GX011128','F','bag-seal/capacity: bundle does not fit zipper_bag; user decision 2026-11-14 pad thickness 14->~10 mm; fixer1al claimed (live owner)','fixer1al (active claim)','twin change -> film re-export -> fold pack -> L1 (fixer1al)')
+# ---- F
+s('00be8c5b 45867f5c 6899141a','F','film-rule-goal-invalid: NOT SHOWN after FILM rebase under film pocket rule; fixer3d claim, no recent activity','fixer3d (claim stale)','re-pack goal under pocket rule (Release M film-inside test), standalone L1, stage')
+s('84d6a129','F','plug-snap-joint: case_snap (rigid inner shell <-> soft outer case) cannot hold snapped; fixer4i idle (l4m stopped 04:31Z)','fixer4i (claim stale)','snap pose / soft-case collider fix')
+s('91ab9c25','F','film-bag-pouch: no film setting passes twin_w85; capsule_base ends under zip_bag; coordinator ruling pending (a) accept uncap=off (b) hull twin (c) wider bag','coordinator ruling, then fixer1ak','get ruling; wider bag twin is the fixer route')
+s('GX011151','F','misc/soft tube: pink_tube FEM TetMesh cannot keep bent shape; 7/8 checks pass; fixer4b claim stale','fixer4b (claim stale)','deformable goal shape / plastic tube rest shape or L2 move')
+s('b0d62d1d','F','band-in-bag: bags reach goal but 12 bands never read inside; film agent "in progress" since 11-13T04:18Z','film agent (stale)','diagnose band-in-film contact (likely same family as 77a9ce61)')
+s('cb12f671','F','collider-penetration: wallets pass through packaging sleeves; fixer3d claim stale','fixer3d (claim stale)','sleeve film/collider resolution or route to 1zb contact item')
+s('eb65af8a','F','bag-seal-not-modelled: flaky 4-run NOT SHOWN after FILM rebase (was L1 VALID 11-13T20:56Z)','unclaimed (row resolved before rebase)','re-tune goal on rebased film (every check passes in some run), standalone L1 x3, stage')
+s('019ff5d7','F','film-bag-pouch: NOT SHOWN under M (no goal settled with 6/6); fixer1ak claim','fixer1ak (claim; liveness unclear)','pack goal on current film, L1')
+s('019fe16c-3198-4636-9252-fb969e692a2f_seg_1__t0239','F','latch-flip: latch/seal joints break in saved goal; fixer1c claim stale','fixer1c (stale)','re-pose goal so latch/seal joints hold')
+s('019fd6c0','F','exporter-drift / stability flake: loose clip slid >20 mm (PhysX variance); HR handled (keep shipped bundle); fix-queue row 174 unclaimed','unclaimed','stabilise goal pile (settle clip), or re-run; drift investigator says predates 11-09')
+s('z140-aug','F','goal-mech-states: 1z found goal defects (intended mech states give full marks); staged 07:11Z package held by release agent (regression); row 195 unclaimed','unclaimed (fix-queue row 195)','fix goal mechanism states on released B+MOVE twin, L1, stage')
+s('GX011507_26a25','F','film-bag-pouch: film re-export never ACCEPTED (rest FAIL, containment pouch_1 worse); no ACCEPTED package; film agent owner stale','film agent (stale)','retry re-export with per-scene setting or fix twin; L1')
+# ---- H
+s('GX011587','H','user decision: deferred until after release (stamped_and_ejected mechanism_state)','deferred (user)','none before release')
+s('45889e3c','H','user decision: deferred until after release (switched-motor runtime, low priority)','deferred (user)','none before release')
+s('ea83fcee','H','user decision: deferred until after release (soft-to-soft snap library extension)','deferred (user)','none before release')
+s('Video_8e0ce819','H','user decision 2026-11-13: deferred after release (screw-threaded joined frame)','deferred (user)','none before release')
+missing=[k for k in J if k not in D]
+print('missing',missing)
+fam={}
+w=csv.writer(open('plan.csv','w',newline=''))
+w.writerow(['id','bucket','reason','blocker_or_owner','suggested_next'])
+for k in J:
+    b=D[k]; w.writerow([k,*b])
+import collections
+print(collections.Counter(v[0] for v in D.values()))
+json.dump(D,open('plan.json','w'),indent=0)

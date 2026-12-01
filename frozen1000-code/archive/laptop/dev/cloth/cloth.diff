@@ -1,0 +1,307 @@
+Only in rss_isaac_export: cloth_mesh.py
+diff -ru -x __pycache__ /home/test/dev/integration2/rss_isaac_export/isaac_check.py rss_isaac_export/isaac_check.py
+--- /home/test/dev/integration2/rss_isaac_export/isaac_check.py	2026-11-03 23:58:26.172691478 -0500
++++ rss_isaac_export/isaac_check.py	2026-11-04 01:08:05.848231745 -0500
+@@ -168,7 +168,17 @@
+         physx, sim = get_physx_interface(), get_physx_simulation_interface()
+         stage = Usd.Stage.Open(str(out_dir / manifest["stage"]))
+         bodies = [str(p.GetPath()) for p in stage.Traverse() if p.HasAPI(UsdPhysics.RigidBodyAPI)]
+-        deformables = [p for p in stage.Traverse() if "OmniPhysicsDeformableBodyAPI" in p.GetAppliedSchemas()]
++        deformables = []
++        for p in stage.Traverse():
++            if "OmniPhysicsDeformableBodyAPI" not in p.GetAppliedSchemas():
++                continue
++            if p.GetAttribute("points"):
++                deformables.append(p)
++                continue
++            # A hierarchical deformable (body API on an Xform): its simulation mesh is the child with a sim API.
++            sim_children = [c for c in p.GetChildren() if any(a in c.GetAppliedSchemas() for a in (
++                "OmniPhysicsSurfaceDeformableSimAPI", "OmniPhysicsVolumeDeformableSimAPI"))]
++            deformables.extend(sim_children[:1] or [p])
+ 
+         def deformable_points() -> dict:
+             out = {}
+diff -ru -x __pycache__ /home/test/dev/integration2/rss_isaac_export/__main__.py rss_isaac_export/__main__.py
+--- /home/test/dev/integration2/rss_isaac_export/__main__.py	2026-11-04 03:10:17.930909170 -0500
++++ rss_isaac_export/__main__.py	2026-11-04 01:18:03.465939555 -0500
+@@ -33,7 +33,21 @@
+                     help="PhysX solver; a re-export keeps the delivered export's (its manifest's \"solver\")")
+     ap.add_argument("--rods", default="physical", choices=["physical", "visual"],
+                     help="SuperDex rods as capsule chains (physical) or frozen visual-only snapshots (visual)")
++    ap.add_argument("--cloth-sim-edge", type=float, default=None,
++                    help="cloth: split the simulation mesh to about this median edge length [m] (default: as built)")
++    ap.add_argument("--cloth-render", default="sim", choices=["sim", "skinned", "subdiv"],
++                    help="cloth render geometry: the sim mesh, a Loop mesh skinned on it, or renderer subdivision")
++    ap.add_argument("--cloth-render-levels", type=int, default=2)
++    ap.add_argument("--cloth-iterations", type=int, default=None)
++    ap.add_argument("--cloth-rest-bend", default="auto", choices=["auto", "flat", "rest"])
++    ap.add_argument("--deformable-rigid-material-api", action="store_true",
++                    help="old behaviour: UsdPhysics.MaterialAPI on deformable materials (PhysX then ignores them)")
++    ap.add_argument("--cloth-bend", default="calibrated", help='calibrated | capped | none | <number>')
+     args = ap.parse_args(argv)
++    try:
++        cloth_bend = float(args.cloth_bend)
++    except ValueError:
++        cloth_bend = args.cloth_bend
+ 
+     path = Path(args.scene).resolve()
+     scene_py = path / "scene.py" if path.is_dir() else path
+@@ -48,12 +62,6 @@
+     import types
+ 
+     sys.modules.setdefault("scene", types.ModuleType("scene"))
+-    # A twin's own assets/ is searched first: a scene naming "assets/bottle.obj" (relative to its folder) built on
+-    # its page but failed here, the resolver searching the library's asset roots only (D, 2026-11-04).
+-    import robosimstudio.paths as _paths
+-
+-    _roots = _paths._candidate_roots
+-    _paths._candidate_roots = lambda: [scene_py.parent, *_roots()]
+     loaded = run_scene_file(scene_py)
+     sim = loaded.sim
+     # The specs (materials of cloth, sponges, heaps...) live on the rss.Scene the file built, not on the sim.
+@@ -61,7 +69,10 @@
+     if args.settle:
+         sim.run(args.settle).sync()
+     opts = ExportOptions(world=args.world, dynamic_mesh_approximation=args.mesh_approx, file_name=f"scene.{args.format}",
+-                         solver_type=args.solver, rods=args.rods)
++                         solver_type=args.solver, rods=args.rods,
++                         cloth_sim_edge_m=args.cloth_sim_edge, cloth_render=args.cloth_render,
++                         cloth_render_levels=args.cloth_render_levels, cloth_solver_iterations=args.cloth_iterations, cloth_rest_bend=args.cloth_rest_bend,
++                         cloth_bend=cloth_bend, deformable_rigid_material_api=args.deformable_rigid_material_api)
+     manifest = export_sim(sim, args.out, opts)
+     report = validate(Path(args.out) / opts.file_name)
+     (Path(args.out) / "validation.json").write_text(json.dumps(report, indent=2))
+diff -ru -x __pycache__ /home/test/dev/integration2/rss_isaac_export/roundtrip.py rss_isaac_export/roundtrip.py
+--- /home/test/dev/integration2/rss_isaac_export/roundtrip.py	2026-11-04 03:11:22.502248705 -0500
++++ rss_isaac_export/roundtrip.py	2026-11-04 00:22:13.741843772 -0500
+@@ -198,21 +198,6 @@
+     # k dt^2 one kept it finite. Its CG solver kept the hose but threw a relay 2e8 m. MuJoCo's own C solver (double)
+     # steps every rod stage tried at rest, so it is used when the stage has rods; a stage without keeps the check it
+     # always had.
+-    # MuJoCo's scratch arena is sized from the model alone (~13 MB for a small one): scenes with many contacts
+-    # aborted the check in native code ("pushPairArena: arena too small", "mj_stackAlloc: stack overflow at
+-    # mj_narrowphase") while Isaac passed them strict. 256 MB of arena, set only where the spec left it unset.
+-    import mujoco
+-
+-    if not getattr(mujoco.MjSpec.compile, "_rss_arena", False):
+-        _compile = mujoco.MjSpec.compile
+-
+-        def _compile_with_arena(self, *args, **kwargs):
+-            if getattr(self, "memory", -1) in (-1, 0, None):
+-                self.memory = 256 * 1024 * 1024
+-            return _compile(self, *args, **kwargs)
+-
+-        _compile_with_arena._rss_arena = True
+-        mujoco.MjSpec.compile = _compile_with_arena
+     solver = newton.solvers.SolverMuJoCo(model, nconmax=8192, njmax=16384, enable_multiccd=True,
+                                          **({"use_mujoco_cpu": True} if rods else {}))
+     dt = 1.0 / hz
+diff -ru -x __pycache__ /home/test/dev/integration2/rss_isaac_export/usd_export.py rss_isaac_export/usd_export.py
+--- /home/test/dev/integration2/rss_isaac_export/usd_export.py	2026-11-03 23:58:26.184691468 -0500
++++ rss_isaac_export/usd_export.py	2026-11-04 01:20:58.150205153 -0500
+@@ -44,6 +44,13 @@
+ _JOINT = dict(PRISMATIC=0, REVOLUTE=1, BALL=2, FIXED=3, FREE=4, DISTANCE=5, D6=6, CABLE=7)
+ _VISIBLE, _COLLIDE, _SITE = 1, 2, 8
+ _INF_LIMIT = 1e5  # Newton writes +-1e6 (or inf) for "no limit".
++RSS_BEND_PER_EDGE = 0.0216
++"""Newton VBD: a membrane's plate bending rigidity B [N m] ~= RSS_BEND_PER_EDGE x edge_ke x (median edge length of
++its mesh), measured by cantilever: 3.15e-4 m per unit edge_ke on a 14.6 mm mesh; VBD bending softens on a finer
++mesh (on 4.9 mm the same edge_ke drooped out of the measurable band), so the twin's own mesh is the reference."""
++PHYSX_BEND_H3 = 0.6
++"""PhysX 110.4 surface deformable: B [N m] ~= PHYSX_BEND_H3 x surfaceBendStiffness x thickness^3 (cantilever fit,
++0.53 at 4 mm, 0.77 at 2 mm, 14.6 mm mesh, 960 Hz, 16 iterations; stiffer settings are solver-limited)."""
+ BAG_REST_OFFSET_M = 1.0e-3  # where SuperDex rests a bag on a collider: its penalty stand-off (see _surface_deformable)
+ 
+ 
+@@ -219,6 +226,31 @@
+     re-export must keep it, ``--solver``)."""
+     include_lights: bool = True
+     include_scenery: bool = True
++    deformable_rigid_material_api: bool = False
++    """Also apply UsdPhysics.MaterialAPI to deformable materials (as before). It makes PhysX ignore the deformable
++    material (Young's modulus, thickness, bend stiffness, density): keep False."""
++    cloth_sim_edge_m: float | None = None
++    """Cloth (surface deformables): split each triangle so the simulation mesh's median edge is about this long
++    [m] (uniform conforming split, k = round(median / target) parts per edge; the rest shape and the RoboSimStudio
++    state map on exactly). None keeps RoboSimStudio's own triangles."""
++    cloth_solver_iterations: int | None = None
++    """physxDeformableBody:solverPositionIterationCount for cloth; None: PhysX's 16, or 32 when cloth_sim_edge_m split
++    the sheet."""
++    cloth_render: str = "sim"
++    """Cloth render geometry: "sim" (the simulation mesh is drawn, as before), "skinned" (a Loop-subdivided mesh
++    embedded on the simulation mesh with OmniPhysics' bind pose: Xform root with the body API, ``simMesh`` child
++    with purpose guide, ``skinMesh`` child; PhysX moves the skin) or "subdiv" (the simulation mesh is drawn with
++    ``subdivisionScheme = loop`` and a refinement level: the renderer smooths it every frame)."""
++    cloth_render_levels: int = 2
++    """Loop levels for cloth_render "skinned" / refinement level for "subdiv"."""
++    cloth_rest_bend: str = "auto"
++    """``omniphysics:restBendAnglesDefault``: "flat" (unauthored, as before: PhysX's flatDefault, every rest dihedral
++    0: a folded case springs open once it has bending), "rest" (restShapeDefault: the rest shape's own dihedrals) or
++    "auto" (rest unless the RoboSimStudio material has zero_rest_angle, as RoboSimStudio does)."""
++    cloth_bend: str | float = "calibrated"
++    """surfaceBendStiffness: "calibrated" (the RoboSimStudio sheet's measured bending rigidity, see
++    RSS_BEND_PER_EDGE / PHYSX_BEND_H3) | "capped" (before: 12(1-nu^2) edge_ke / h^3 capped at E, ~400x too stiff once
++    PhysX reads the material) | "none" (unauthored: PhysX then bends next to nothing) | a number (written as is)."""
+ 
+ 
+ class _Exporter:
+@@ -1769,7 +1801,8 @@
+                 used[parts] = True
+                 simulated += 1
+                 self.counts[f"deformables_{kind}"] += 1
+-                self.__dict__.setdefault("deformable_paths", {})[name] = (path, parts, kind)
++                self.__dict__.setdefault("deformable_paths", {})[name] = (
++                    getattr(self, "deformable_sim_paths", {}).get(path, path), parts, kind)
+                 if kind in ("surface", "volume"):
+                     self._filter_undeclared_contacts(path, spec)
+             else:
+@@ -2270,7 +2303,12 @@
+ 
+         mat = UsdShade.Material.Define(self.stage, path)
+         prim = mat.GetPrim()
+-        UsdPhysics.MaterialAPI.Apply(prim)
++        if self.opts.deformable_rigid_material_api:
++            # Before: with UsdPhysics.MaterialAPI on it, Isaac 6.2's PhysX ignores the deformable material altogether
++            # (a cantilever strip hung identically at E = 1e3 and 1e9 Pa, and at any bend stiffness): the sheet
++            # ran on PhysX's default deformable material. NVIDIA's deformableUtils.add_deformable_material does not
++            # apply it.
++            UsdPhysics.MaterialAPI.Apply(prim)
+         prim.AddAppliedSchema("OmniPhysicsDeformableMaterialAPI")
+         f = Sdf.ValueTypeNames.Float
+         prim.CreateAttribute("omniphysics:density", f).Set(float(density))
+@@ -2306,26 +2344,83 @@
+         return [Gf.Vec3f(*(float(x) for x in tuple(c)[:3]))]
+ 
+     def _surface_deformable(self, path, h, parts, pq, rest, spec) -> bool:
+-        from pxr import Gf, UsdPhysics, Vt
++        from pxr import Gf, Sdf, UsdGeom, UsdPhysics, Vt
++
++        from .cloth_mesh import apply_split, loop_subdivide, median_edge, split_factor, uniform_split
+ 
+         tri = np.asarray(h.triangles, np.int64).reshape(-1, 3)
+         if not len(tri) or tri.max() >= len(parts):
+             return False
+-        mesh = self._mesh_prim(path, pq[parts], tri.reshape(-1))
++        now, rest_p = np.asarray(pq[parts], np.float64), np.asarray(rest[parts], np.float64)
++        rss_edge = median_edge(rest_p, tri)
++        k = split_factor(rest_p, tri, self.opts.cloth_sim_edge_m) if self.opts.cloth_sim_edge_m else 1
++        if k > 1:
++            # A finer simulation mesh: the original vertices keep their indices (attachments, mechanisms and pinned
++            # sets still address them); the new ones lie on RoboSimStudio's triangles, rest and state alike.
++            tri, par, w = uniform_split(tri, len(parts), k)
++            now, rest_p = apply_split(now, par, w), apply_split(rest_p, par, w)
++            self.counts["cloth_sim_split_points"] += len(par)
++        render = (self.opts.cloth_render or "sim").lower()
++        sim_path = path
++        if render == "skinned":
++            # NVIDIA's hierarchy (deformableUtils.create_auto_surface_deformable_hierarchy without the cooking, and
++            # DeformableSchemaChecker's cloth migration): the body API on an Xform, the simulation mesh one child
++            # (purpose guide: not drawn), a render mesh another; both carry a "bindPose" pose in which PhysX embeds
++            # the render vertices on the simulation triangles.
++            UsdGeom.Xform.Define(self.stage, path)
++            sim_path = f"{path}/simMesh"
++        mesh = self._mesh_prim(sim_path, now, tri.reshape(-1))
+         mesh.CreateDoubleSidedAttr(True)
+         mesh.CreateDisplayColorAttr(self._deformable_color(spec))
+         prim = mesh.GetPrim()
+-        prim.AddAppliedSchema("OmniPhysicsDeformableBodyAPI")
++        body_prim = self.stage.GetPrimAtPath(path)
++        body_prim.AddAppliedSchema("OmniPhysicsDeformableBodyAPI")
+         prim.AddAppliedSchema("OmniPhysicsSurfaceDeformableSimAPI")
+         # usd-core has no OmniPhysics schemas registered: the API goes on by name and the attributes are typed
+         # by hand, exactly as the schema declares them (point3f[], int3[]); Isaac validates them on load.
+-        from pxr import Sdf
+-
+         prim.CreateAttribute("omniphysics:restShapePoints", Sdf.ValueTypeNames.Point3fArray).Set(
+-            Vt.Vec3fArray.FromNumpy(rest[parts].astype(np.float32)))
++            Vt.Vec3fArray.FromNumpy(rest_p.astype(np.float32)))
+         prim.CreateAttribute("omniphysics:restTriVtxIndices", Sdf.ValueTypeNames.Int3Array).Set(
+             [Gf.Vec3i(*map(int, t)) for t in tri])
++        rest_mode = (self.opts.cloth_rest_bend or "auto")
++        if rest_mode == "auto":  # as RoboSimStudio: its rest angles unless the material zeroes them
++            rest_mode = "flat" if bool(getattr(getattr(spec, "material", None), "zero_rest_angle", True)) else "rest"
++        if rest_mode == "rest":
++            prim.CreateAttribute("omniphysics:restBendAnglesDefault", Sdf.ValueTypeNames.Token).Set("restShapeDefault")
++        if render == "subdiv":
++            mesh.GetSubdivisionSchemeAttr().Set(UsdGeom.Tokens.loop)
++            mesh.CreateInterpolateBoundaryAttr(UsdGeom.Tokens.edgeAndCorner)
++            prim.CreateAttribute("refinementEnableOverride", Sdf.ValueTypeNames.Bool).Set(True)
++            prim.CreateAttribute("refinementLevel", Sdf.ValueTypeNames.Int).Set(int(self.opts.cloth_render_levels))
++        if render == "skinned":
++            def bind(p, pts):
++                p.AddAppliedSchema("OmniPhysicsDeformablePoseAPI:default")
++                p.CreateAttribute("deformablePose:default:omniphysics:points", Sdf.ValueTypeNames.Point3fArray).Set(
++                    Vt.Vec3fArray.FromNumpy(np.asarray(pts, np.float32)))
++                p.CreateAttribute("deformablePose:default:omniphysics:purposes", Sdf.ValueTypeNames.TokenArray).Set(
++                    ["bindPose"])
++
++            bind(prim, rest_p)
++            mesh.CreatePurposeAttr(UsdGeom.Tokens.guide)
++            lv = int(self.opts.cloth_render_levels)
++            skin_now, skin_tri = loop_subdivide(now, tri, lv)
++            skin_rest, _ = loop_subdivide(rest_p, tri, lv)
++            skin = self._mesh_prim(f"{path}/skinMesh", skin_now, skin_tri.reshape(-1))
++            skin.CreateDoubleSidedAttr(True)
++            skin.CreateDisplayColorAttr(self._deformable_color(spec))
++            bind(skin.GetPrim(), skin_rest)
++            self.counts["cloth_skin_points"] += len(skin_now)
+         UsdPhysics.CollisionAPI.Apply(prim)
++        iters = self.opts.cloth_solver_iterations
++        if iters is None and k > 1:
++            # A split sheet has ~k^2 times the bending elements: at PhysX's default 16 iterations its bending did not
++            # converge (a 4.9 mm strip stopped stiffening past B ~0.011 N m; a pinched mat stayed flat under the fingers
++            # and slipped); 32 held it.
++            iters = 32
++        if iters:
++            body_prim.AddAppliedSchema("PhysxBaseDeformableBodyAPI")
++            body_prim.CreateAttribute("physxDeformableBody:solverPositionIterationCount", Sdf.ValueTypeNames.UInt).Set(
++                int(iters))
+         mat = getattr(spec, "material", None)
+         if type(spec).__name__ == "BagSpec":
+             # A bag's particle_radius is SuperDex's self-contact sampling radius (its two layers rest two radii
+@@ -2346,14 +2441,34 @@
+         density = float(getattr(mat, "areal_density", 0.2) or 0.2) / h_m
+         bend = float(getattr(mat, "edge_ke", 0.0) or 0.0)
+         surface = {"surfaceThickness": h_m}
+-        if bend > 0:  # plate bending D = E h^3 / 12(1-nu^2); RoboSimStudio's per-edge edge_ke [N m/rad] stands in for D
++        mode = self.opts.cloth_bend if self.opts.cloth_bend is not None else "calibrated"
++        if isinstance(mode, (int, float)):
++            surface["surfaceBendStiffness"] = float(mode)
++        elif mode == "calibrated" and bend > 0:
++            # Matched by clamped-strip cantilever (ASTM D1388, droop through the elastica) in both solvers, 2026-11-04:
++            # * Newton VBD (RoboSimStudio): plate bending rigidity B ~= RSS_BEND_PER_EDGE x edge_ke x its mesh's median
++            #   edge [N m] (mesh-dependent: what the twin was tuned on is what it means);
++            # * PhysX 110.4 surface deformable: B ~= PHYSX_BEND_H3 x surfaceBendStiffness x h^3 (h = surfaceThickness),
++            #   not affected by Young's modulus; with the attribute unauthored the sheet has next to no bending at all.
++            surface["surfaceBendStiffness"] = RSS_BEND_PER_EDGE * bend * rss_edge / (PHYSX_BEND_H3 * h_m ** 3)
++        elif mode == "capped" and bend > 0:  # plate bending D = E h^3 / 12(1-nu^2); edge_ke [N m/rad] stands in for D
+             # Capped at the stretch modulus: an isotropic plate's bending modulus is its Young's modulus, and an
+             # uncapped D/h^3 for a 0.5 mm card came to 4e13 Pa, which tore PhysX's sheet through the table.
+             surface["surfaceBendStiffness"] = min(12.0 * (1.0 - nu * nu) * bend / h_m ** 3, young)
++        self.__dict__.setdefault("cloth_report", {})[path] = {
++            "rss": {"tri_ke": ke, "tri_ka": ka, "edge_ke": bend, "thickness_m": h_m,
++                    "areal_density": float(getattr(mat, "areal_density", 0.2) or 0.2),
++                    "zero_rest_angle": bool(getattr(mat, "zero_rest_angle", True)), "median_edge_m": rss_edge},
++            "written": {"youngsModulus": young, "poissonsRatio": nu, "density": density, **surface},
++            "bend_capped_at_E": mode == "capped" and bend > 0 and 12.0 * (1.0 - nu * nu) * bend / h_m ** 3 > young,
++            "sim_points": int(len(now)), "sim_triangles": int(len(tri)), "split_k": k, "render": render,
++            "sim_mesh": sim_path}
+         dm = self._deformable_material(f"{path}_physics_material", young=young, poisson=nu, density=density,
+                                        friction=float(getattr(mat, "friction", 0.5) or 0.5), surface=surface)
+-        self._bind_deformable_material(prim, dm)
+-        self._cloth_attachments(path, h, parts, pq, spec)
++        self._bind_deformable_material(body_prim if render == "skinned" else prim, dm)
++        self._cloth_attachments(sim_path, h, parts, pq, spec)
++        if render == "skinned":
++            self.__dict__.setdefault("deformable_sim_paths", {})[path] = sim_path
+         return True
+ 
+     def _set_particles(self, h, spec_name: str, set_name: str) -> np.ndarray | None:
+@@ -2706,6 +2821,7 @@
+             "solver": str(self.opts.solver_type or "TGS").upper(),
+             "gpu_capacities": getattr(self, "gpu_capacities", {}),
+             "fully_pinned_deformables": sorted(getattr(self, "fully_pinned", [])),
++            "cloth": getattr(self, "cloth_report", {}),
+             "rope_bodies": sorted(getattr(self, "rope_bodies", set())),
+             "rods": getattr(self, "rods", {}),
+             "joint_targets": getattr(self, "joint_targets", {}),

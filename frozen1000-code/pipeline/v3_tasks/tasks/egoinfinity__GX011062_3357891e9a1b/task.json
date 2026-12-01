@@ -1,0 +1,370 @@
+{
+ "scene_id": "egoinfinity__GX011062_3357891e9a1b",
+ "clip_id": "egoinfinity:GX011062_3357891e9a1b",
+ "instruction": "Measure and scribe multiple layout lines on the metal plate with the vernier caliper, then withdraw it with its jaws nearly closed.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.7,
+   "action": "prepare",
+   "description": "The camera is uncovered above the steel work plate and caliper."
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 10.8,
+   "action": "grasp_and_measure",
+   "description": "Both gloved hands lift and span the long caliper over the plate."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 24.3,
+   "action": "adjust",
+   "description": "The hands move the sliding vernier carriage and inspect the jaw opening."
+  },
+  {
+   "t_start": 24.3,
+   "t_end": 32.4,
+   "action": "align_and_scribe",
+   "description": "The caliper is aligned with a plate edge and a first layout pass is made."
+  },
+  {
+   "t_start": 32.4,
+   "t_end": 48.6,
+   "action": "scribe",
+   "description": "The wearer changes position and makes further guided scribing passes across the plate."
+  },
+  {
+   "t_start": 48.6,
+   "t_end": 61.5,
+   "action": "reposition_and_scribe",
+   "description": "The opening and tool orientation are adjusted for the final marking passes."
+  },
+  {
+   "t_start": 61.5,
+   "t_end": 64.7,
+   "action": "withdraw",
+   "description": "The caliper is lifted from the plate and its jaws are brought close together."
+  }
+ ],
+ "objects": [
+  {
+   "name": "caliper",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "metal_plate",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_fixture",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "drill_large",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "drill_small",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "chuck_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "punch",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bench_extension",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "bench_rail_front",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "bench_rail_back",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "concrete_floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_platform",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "vise",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "vise_worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "machine_housing",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_hose",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "black_cable",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The steel plate is fixed on its stand with its top at z=0.792 m in the floor work-surface frame.",
+  "The free caliper lies diagonally on the plate; its passive slide coordinate is 0.540 m.",
+  "The drill bits, chuck key and punch rest freely on the plate; the spindle fixture is bolted in its bore.",
+  "No target layout path has a recorded moving-jaw contact trajectory; old grinding wear is not task completion."
+ ],
+ "final_state": [
+  "All three assumed target layout paths have been covered by the moving-jaw tip while it touches the steel surface.",
+  "The slide coordinate is at most 0.080 m and the caliper origin is at least 0.350 m from the plate origin.",
+  "The plate and surrounding tools remain supported and undisturbed."
+ ],
+ "success": {
+  "description": "Cover all three plate-local target lines with the moving-jaw tip in surface contact, then withdraw the caliper with its jaws nearly closed.",
+  "checks": [
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "caliper",
+     "joint": "slide"
+    },
+    "op": "<=",
+    "value": 0.08,
+    "units": "m",
+    "hold_s": 0.25,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "caliper",
+     "b": "metal_plate"
+    },
+    "op": ">=",
+    "value": 0.35,
+    "units": "m",
+    "hold_s": 0.25,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.034
+     },
+     "statistic": "fraction",
+     "items": [
+      "Caliper",
+      "Vise",
+      "chuck_key",
+      "drill_large",
+      "drill_small",
+      "punch"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.034 m = floor z 0.004 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip shows scribing but its numerical settings and exact line coordinates cannot be read. Three line targets and the 4 mm tolerance are explicit benchmark assumptions, not recovered metrology. The first three distance checks are distances from every target sample to the accumulated contact-only tip trace, not instantaneous object-center distances. Use scribe_evaluation.py: create a fresh ScribeTrace at reset, call observe(sim) after every control step, and use metrics() in target order lengthwise, crosswise_near, crosswise_far. For another engine, pass world carriage and plate poses plus time to observe_poses(). The helper is read-only and must be called by the evaluator; scene.py does not run it automatically. Never infer completion from existing surface texture. Rigid contact does not cut metal or render new scratches. Initial measured coverage errors were {'lengthwise': 0.514061866546772, 'crosswise_near': 0.6178352380066473, 'crosswise_far': 0.6669024856594306}; slide=0.540000 m; origin distance=0.173809 m. All five success checks are false at reset. Full contact paths pass the supplied mathematical scoring test; touching endpoints alone and hovering do not. These are metric tests, not a robot demonstration. No routine or take is provided. All positions in target_polyline_b are in metal_plate local coordinates; its top is local z=0.006 m. The caliper slide is passive, limited to [0.012,0.550] m. The floor leads use robosimstudio_materials rod/SuperDex; all other objects are rigid or jointed.",
+ "level2_checks_tri1": [
+  {
+   "predicate": "scribed_layout_lines",
+   "clause": "All three assumed target layout paths have been covered by the moving-jaw tip while it touches the steel surface.",
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "caliper",
+     "b": "metal_plate",
+     "metric": "directed_hausdorff_contact_coverage",
+     "a_part": "carriage",
+     "point_a": [
+      -0.006,
+      -0.0783,
+      -0.003
+     ],
+     "target_polyline_b": [
+      [
+       0.005,
+       -0.24,
+       0.006
+      ],
+      [
+       0.005,
+       0.24,
+       0.006
+      ]
+     ],
+     "frame_b": "body",
+     "contact_tolerance_m": 0.0015,
+     "target_sample_spacing_m": 0.002,
+     "max_trace_segment_m": 0.02,
+     "max_trace_dt_s": 0.05
+    },
+    "op": "<=",
+    "value": 0.004,
+    "units": "m",
+    "hold_s": 0.5,
+    "holds_at_start": false,
+    "level2_tri1": "moved from Level 1 unchanged: history clause: directed_hausdorff_contact_coverage is a contact trace accumulated over the episode, not a goal-state property"
+   },
+   "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
+  },
+  {
+   "predicate": "scribed_layout_lines",
+   "clause": "All three assumed target layout paths have been covered by the moving-jaw tip while it touches the steel surface.",
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "caliper",
+     "b": "metal_plate",
+     "metric": "directed_hausdorff_contact_coverage",
+     "a_part": "carriage",
+     "point_a": [
+      -0.006,
+      -0.0783,
+      -0.003
+     ],
+     "target_polyline_b": [
+      [
+       -0.3,
+       -0.105,
+       0.006
+      ],
+      [
+       0.3,
+       -0.105,
+       0.006
+      ]
+     ],
+     "frame_b": "body",
+     "contact_tolerance_m": 0.0015,
+     "target_sample_spacing_m": 0.002,
+     "max_trace_segment_m": 0.02,
+     "max_trace_dt_s": 0.05
+    },
+    "op": "<=",
+    "value": 0.004,
+    "units": "m",
+    "hold_s": 0.5,
+    "holds_at_start": false,
+    "level2_tri1": "moved from Level 1 unchanged: history clause: directed_hausdorff_contact_coverage is a contact trace accumulated over the episode, not a goal-state property"
+   },
+   "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
+  },
+  {
+   "predicate": "scribed_layout_lines",
+   "clause": "All three assumed target layout paths have been covered by the moving-jaw tip while it touches the steel surface.",
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "caliper",
+     "b": "metal_plate",
+     "metric": "directed_hausdorff_contact_coverage",
+     "a_part": "carriage",
+     "point_a": [
+      -0.006,
+      -0.0783,
+      -0.003
+     ],
+     "target_polyline_b": [
+      [
+       -0.15,
+       0.07,
+       0.006
+      ],
+      [
+       0.31,
+       0.07,
+       0.006
+      ]
+     ],
+     "frame_b": "body",
+     "contact_tolerance_m": 0.0015,
+     "target_sample_spacing_m": 0.002,
+     "max_trace_segment_m": 0.02,
+     "max_trace_dt_s": 0.05
+    },
+    "op": "<=",
+    "value": 0.004,
+    "units": "m",
+    "hold_s": 0.5,
+    "holds_at_start": false,
+    "level2_tri1": "moved from Level 1 unchanged: history clause: directed_hausdorff_contact_coverage is a contact trace accumulated over the episode, not a goal-state property"
+   },
+   "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
+  }
+ ],
+ "native_coverage_tri1": {
+  "All three assumed target layout paths have been covered by the moving-jaw tip while it touches the steel surface.": "Level 2: level2_checks_tri1[scribed_layout_lines] (3 checks, unchanged); the other clauses stay at Level 1"
+ },
+ "tri1_changes": [
+  {
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "caliper",
+     "b": "metal_plate"
+    },
+    "op": ">=",
+    "value": 0.35,
+    "units": "m",
+    "hold_s": 0.25,
+    "holds_at_start": false
+   },
+   "change": "arg metric='entity_origin_distance' removed: it restates the toolkit's default (origin-to-origin distance); the toolkit refuses unknown metric keys (Release K). Meaning unchanged."
+  }
+ ],
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "scribing_marking_lines"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

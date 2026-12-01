@@ -1,0 +1,51 @@
+{
+ "sid": "egoinfinity__raw_bc3a366a2867",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g1_00",
+ "owner": "v3g",
+ "change": "thread_2 and thread_3 set to loose (joints off) and screw_2/screw_3 removed from the chassis, resting head-down on the desk beside screw_1 like it (0.655,0.035) and (0.675,0.065), z 0.7541; screw_1/thread_1 unchanged",
+ "presettle_goal_md5": "70c0df8fbd819990057614df6e143558",
+ "settled_goal_md5": "0cd97ca504fdc3303134b0d6b3fada09",
+ "core_hold_on_rested": true,
+ "L1_core": "4/4",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": null,
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "screw_1": {
+    "body": "/root/Objects/screw_1",
+    "moved_m": 0.00012,
+    "turned_deg": 0.0
+   },
+   "screw_2": {
+    "body": "/root/Objects/screw_2",
+    "moved_m": 0.00012,
+    "turned_deg": 0.0
+   },
+   "screw_3": {
+    "body": "/root/Objects/screw_3",
+    "moved_m": 0.00012,
+    "turned_deg": 0.0
+   }
+  },
+  "deformable_points": {},
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

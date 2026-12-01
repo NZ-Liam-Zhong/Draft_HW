@@ -1,0 +1,255 @@
+{
+ "scene_id": "openaoe__raw_019ff64a-fec0-434a-84de-6115d0a978f9_seg_1__t0000",
+ "clip_id": "openaoe:raw_019ff64a-fec0-434a-84de-6115d0a978f9_seg_1",
+ "instruction": "Set the handset beside the telephone, turn the phone base upside down, unplug the coiled cord, and remove and set aside the battery cover.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.2,
+   "action": "approach",
+   "description": "Hands leave the resting pose and approach the closed tool case."
+  },
+  {
+   "t_start": 2.2,
+   "t_end": 4.0,
+   "action": "reposition",
+   "description": "Both hands touch and shift the closed tool case to clear the phone work area."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 6.0,
+   "action": "pick_up",
+   "description": "The right hand picks up the screwdriver by its black handle and lays it to the right of the phone."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 9.0,
+   "action": "lift",
+   "description": "The left hand lifts the telephone handset from its cradle and turns its dark underside toward the camera."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 10.5,
+   "action": "place",
+   "description": "The left hand sets the handset on the desktop to the left of the base."
+  },
+  {
+   "t_start": 10.5,
+   "t_end": 12.0,
+   "action": "turn_over",
+   "description": "Both hands grasp the phone edges and flip the base so its gray underside faces upward."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 18.5,
+   "action": "unplug",
+   "description": "The left hand steadies the inverted base while the right hand pulls the telephone cord connector free and sets the coiled lead above the handset."
+  },
+  {
+   "t_start": 18.5,
+   "t_end": 22.0,
+   "action": "remove",
+   "description": "Both hands release and lift the small rectangular battery cover from the underside bay and set it to the left of the base."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_base",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "handset",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "handset_cord",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_case",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "desk_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_drawer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "mains_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "file_organizer",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The yellow phone base rests face up on the white desktop.",
+  "The handset lies lengthwise in the cradle along the left side of the base.",
+  "The small gray battery cover is snapped into the underside recess below the base.",
+  "The coiled handset cord lies in a U in front of and left of the phone; its final two nodes form a retained soft connector patch on the phone base.",
+  "The closed hinged tool case and the separate black-handled screwdriver lie to the right of the phone."
+ ],
+ "final_state": [
+  "The handset lies separately to the left of the phone.",
+  "The base rests face down with its gray underside and battery bay exposed.",
+  "The coiled cord has been pulled free and placed on the desk above the handset.",
+  "The battery cover is separate from the underside bay and lies to the left of the base.",
+  "The screwdriver and closed tool case remain on the desktop."
+ ],
+ "success": {
+  "description": "The phone is inverted, the handset is set aside, the coiled lead is unplugged, and the battery cover is removed and rests separately on the desktop.",
+  "checks": [
+   {
+    "measure": "upright",
+    "args": {
+     "a": "phone_base",
+     "b": "desk_top"
+    },
+    "op": "<",
+    "value": -0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "battery_cover",
+     "b": "phone_base"
+    },
+    "op": ">",
+    "value": 0.14,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "battery_cover_snap"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "handset_cord_plug"
+    },
+    "op": "==",
+    "value": "unplugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.722
+     },
+     "statistic": "fraction",
+     "items": [
+      "Cabinet",
+      "Case",
+      "battery_cover",
+      "handset",
+      "handset_cord",
+      "mains_cable",
+      "phone_base",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.722 m = floor z -0.752 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The task is limited to the 0–22 s clip: no screw extraction or full phone-back removal is visible. For upright, use signed local +Z alignment against the desktop +Z (dot product): +1 is the initial face-up base and -1 is face-down. Distance checks use body origins, not surface gaps. battery_cover_snap must finish separate and handset_cord_plug must finish unplugged. Both mechanisms start engaged. The handset end of the cable remains unconnected as in the delivered geometry. No robot routine or take is supplied.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "handset",
+    "b": "phone_base"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "phone_base",
+    "b": "desk_top"
+   },
+   "op": "<",
+   "value": -0.85,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "tier": "CORE",
+   "measure": "distance",
+   "args": {
+    "a": "handset",
+    "b": "phone_base"
+   },
+   "op": "<=",
+   "value": 0.2,
+   "note": "beside = within ~one object width (0.2 m estimate, centre to centre)",
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "handset beside base; base upside-down (tolerance 25 deg); cord unplugged; battery cover removed and apart; original handset distance>0.2 is video -> DETAIL",
+ "v3_attention": "beside check has no interim (original measures separation)",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

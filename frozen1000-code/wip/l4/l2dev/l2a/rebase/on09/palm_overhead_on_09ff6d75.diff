@@ -1,0 +1,140 @@
+--- rebase/on09/op_planner_lib.py	2026-11-15 08:02:50.437427188 +0000
++++ rebase/on09/planner_lib.v2r9.py	2026-11-15 08:03:03.893817435 +0000
+@@ -708,6 +708,51 @@
+     return [best[1], best[2]] if best else None
+ 
+ 
++class _Free:
++    """rrt_connect adapter for an EMPTY gripper: palm + both pads at opening w, inflated like hits_gripper."""
++
++    def __init__(self, w, ign):
++        self.w, self.ign, self.last_hit = w, ign, None
++
++    def clear(self, p, q, shrink=0.0, lift_z=None):
++        h = hits_gripper(tuple(map(float, p)), q, self.w, self.ign)
++        if h:
++            self.last_hit = h[0]
++        return not h
++
++    def seg_clear(self, p0, p1, q, step=0.02, floor=None):
++        return all(self.clear(x, q) for x in _interp(tuple(map(float, p0)), tuple(map(float, p1)), min(step, 0.02)))
++
++    def rot_clear(self, p, q0, q1, steps=10):
++        return all(self.clear(p, _slerp(q0, q1, k / steps)) for k in range(steps + 1))
++
++    def aabb(self, p, q):
++        A = gripper_corners(p, q, self.w)
++        return A.min(0), A.max(0)
++
++
++def _free_rrt(gr, hover, tq, w_open, ign):
++    """2026-11-15 l2a: RRT-Connect fallback for an empty gripper when no straight height (nor a back-out) clears
++    (a part under a robot wrist): open where it is, turn there or above the hover point, swept path to the hover.
++    -> list of moves, or None. Never a blind move."""
++    cur, qc = tuple(gr.target_pos), tuple(gr.target_quat)
++    fo = _Free(w_open, ign)
++    if not fo.clear(cur, qc):
++        return None
++    for qa in (tq, qc):
++        if qa == tq and not fo.rot_clear(cur, qc, tq):
++            continue
++        if qa == qc and not fo.rot_clear(hover, qc, tq):
++            continue
++        path = rrt_connect(fo, cur, hover, qa)
++        if path:
++            mv = [("open", w_open)] + ([(cur, tq)] if qa == tq else []) + [(x, qa) for x in path[1:]]
++            if qa == qc:
++                mv.append((hover, tq))
++            return mv
++    return None
++
++
+ def free_gripper_to(gr, tp, tq, w_open, ign, back=(0, 0, 1)):
+     """Move an empty gripper over a clear height to above its pre-grasp (8 cm back along the approach axis),
+     turn, open, descend to the pre-grasp and move straight in to (tp, tq). -> True, or False (gripper not moved)
+@@ -755,6 +800,17 @@
+             log(f"planner: free_gripper_to: gripper {getattr(gr, 'idx', '?')} backs out to "
+                 f"{[round(v, 3) for v in esc]} before rising to {round(H, 3)}")
+     if H is None:
++        mv = _free_rrt(gr, hover, tq, w_open, ign)
++        if mv is not None:
++            log(f"planner: empty-gripper approach via rrt ({len(mv)} moves)")
++            for m_ in mv:
++                if m_[0] == "open":
++                    gr.open(width=m_[1])
++                else:
++                    gr.move_to(m_[0], m_[1], speed=SPEED_FREE)
++            if math.dist(hover, pre) > 1e-4:
++                gr.move_to(pre, tq, speed=SPEED_SLOW)
++            return True
+         log(f"planner: free_gripper_to: no clear height for gripper {getattr(gr, 'idx', '?')} from "
+             f"{[round(v, 3) for v in cur]} to {[round(v, 3) for v in hover]} (tried {[round(h, 3) for h in Hs]})")
+         try:   # diagnostic only: first blocked leg and its colliders at the highest height, exact boxes
+@@ -784,6 +840,43 @@
+     return True
+ 
+ 
++def _escape_up(gr, ign, soft=(), rise=0.12):
++    """After a release: leave upwards only along swept, collision-checked moves. Straight up when clear, else (a robot
++    arm or shelf overhead) to the nearest nearby point with a clear column above it (straight or RRT-Connect); stay put
++    when nothing is clear (later moves start with their own checked plans). ``soft``: bodies ignored only when the
++    gripper starts in touch with them (the part it just let go of)."""
++    p, q = tuple(gr.target_pos), tuple(gr.target_quat)
++    fc = _Free(max(gr.width(), 0.0), ign)
++    if not fc.clear(p, q):
++        fc = _Free(max(gr.width(), 0.0), tuple(ign) + tuple(soft))
++    up = (p[0], p[1], p[2] + rise)
++    if fc.seg_clear(p, up, q):
++        gr.move_to(up, q, speed=SPEED_SLOW)
++        return "up"
++    cands = []
++    for L in (0.06, 0.12, 0.2, 0.3):
++        for k in range(8):
++            a = 2 * math.pi * k / 8
++            for dz in (rise, 0.06, 0.2):
++                W = (p[0] + L * math.cos(a), p[1] + L * math.sin(a), p[2] + dz)
++                if fc.clear(W, q) and fc.seg_clear(W, (W[0], W[1], W[2] + 0.25), q, 0.04):
++                    cands.append(W)
++                    break
++    for i, W in enumerate(cands):
++        if fc.seg_clear(p, W, q):
++            gr.move_to(W, q, speed=SPEED_SLOW)
++            return "side"
++        if i < 4:
++            path = rrt_connect(fc, p, W, q, iters=600)
++            if path:
++                for x in path[1:]:
++                    gr.move_to(x, q, speed=SPEED_SLOW)
++                log(f"planner: release escape via rrt ({len(path) - 1} moves) to {[round(v, 3) for v in W]}")
++                return "rrt"
++    log("planner: release escape: nothing clear above or beside the gripper; staying")
++    return "stay"
++
++
+ def _interp(a, b, step):
+     n = max(1, math.ceil(math.dist(a, b) / step))
+     return [tuple(x + (y - x) * k / n for x, y in zip(a, b)) for k in range(n + 1)]
+@@ -1228,8 +1321,7 @@
+             for gr in gs:
+                 gr.open(width=min(STROKE, gr.width() + 0.02))
+             for gr in gs:
+-                tp = gr.tcp()[0]
+-                gr.move_to((tp[0], tp[1], tp[2] + 0.12), speed=SPEED_SLOW)
++                _escape_up(gr, ("/World/Doab",), soft=(obj_path(name),))
+             gripped = all(w_ > c_["width"] - 0.015 for w_, c_ in zip(widths, chosen))  # pads on the part, not past it
+             if abs(pz - p_g[2]) < 0.025 and gripped:
+                 # gripped but it would not come up (or only a little): is a joint holding it?
+@@ -1315,10 +1407,10 @@
+         back = Rm(tq)[:, 2]
+         gr.move_to(tuple(_np.asarray(tp) + back * 0.05), speed=SPEED_TOUCH, wait=False)
+     world.run_until_done(car.gs)
++    # then up 12 cm -- only along collision-checked moves (a blind rise put the palm into a robot arm above the goal
++    # spot: 16a5 g18, 7af6 g4, b972 g12)
+     for gr in car.gs:
+-        tp, tq = gr.tcp()
+-        gr.move_to((tp[0], tp[1], tp[2] + 0.12), speed=SPEED_SLOW, wait=False)
+-    world.run_until_done(car.gs)
++        _escape_up(gr, ("/World/Doab",), soft=tuple(car.ign[1:]))
+ 
+ 
+ def mechanism_step(step):

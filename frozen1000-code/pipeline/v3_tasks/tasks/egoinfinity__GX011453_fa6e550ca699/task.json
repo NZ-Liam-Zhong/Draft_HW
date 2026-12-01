@@ -1,0 +1,256 @@
+{
+  "scene_id": "egoinfinity__GX011453_fa6e550ca699",
+  "clip_id": "egoinfinity:GX011453_fa6e550ca699",
+  "instruction": "Open the red cage door, scan and transfer the two long cardboard boxes from the shelf into the red bin one at a time, and close the cage door.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.8,
+      "action": "open",
+      "description": "Open the red wire cage door outward with the left hand."
+    },
+    {
+      "t_start": 1.8,
+      "t_end": 5.6,
+      "action": "transfer",
+      "description": "Lift and scan the first long carton, then place it in the red bin."
+    },
+    {
+      "t_start": 5.6,
+      "t_end": 10.4,
+      "action": "transfer",
+      "description": "Lift and scan the second carton and place it beside the first in the bin."
+    },
+    {
+      "t_start": 10.4,
+      "t_end": 13.75,
+      "action": "close",
+      "description": "Withdraw the left hand and swing the red cage door closed."
+    }
+  ],
+  "objects": [
+    {
+      "name": "cage_unit",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "cardboard_box_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "cardboard_box_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "red_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "barcode_scanner",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "existing_parcel_1",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "existing_parcel_2",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "existing_parcel_3",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "red_spare_bag",
+      "role": "fixture",
+      "material": "bag"
+    },
+    {
+      "name": "cage_tie_0",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "cage_tie_1",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "cage_tie_2",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "yellow_cage",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "yellow_parcel_1",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "yellow_parcel_2",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "yellow_parcel_3",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "yellow_parcel_4",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "yellow_parcel_5",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "yellow_parcel_6",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "Cage door closed at zero radians.",
+    "Both long cartons lie separately on the cage shelf, outside the destination bin.",
+    "Three existing parcels rest inside the red bin.",
+    "The scanner rests on a parcel; the human hand supporting it in the clip is omitted."
+  ],
+  "final_state": [
+    "Both target cartons rest inside the red bin.",
+    "The cage door is closed."
+  ],
+  "success": {
+    "description": "Both target cartons are inside the red bin and the cage door is closed.",
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "cardboard_box_1",
+            "cardboard_box_2"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "ranges": [
+                  0.292,
+                  -0.495,
+                  0.948,
+                  0.055
+                ],
+                "z_range": [
+                  0.158,
+                  0.69
+                ]
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 2
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "cage_unit",
+          "joint": "door_hinge"
+        },
+        "op": ">=",
+        "value": -0.05,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": true,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Fresh reconstruction. Corrected 2026-11-07 brief explicitly requires red_bin and barcode_scanner to remain rigid despite the legacy fabric/deformable description. The bin is open, with compound wall colliders. Hinge travel is -1.92 to 0 radians, passive. Overall success is false initially because both containment checks are false; door closure alone necessarily holds at the beginning as well as the end. Barcode recognition and action ordering are not electronically simulated. No robot routine requested. Initial dimensions are estimates from the clip; see REPORT.md and FIDELITY.md. The spare sack is a real SuperDex bag with an authored creased surface. Three narrow cloth tails have secured roots riding the red door; these represent permanent ties, not robot attachments. Final validation is recorded in REPORT.md.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "cardboard_box_1",
+        "b": {
+          "ranges": [
+            0.292,
+            -0.495,
+            0.948,
+            0.055
+          ],
+          "z_range": [
+            0.158,
+            0.69
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "cardboard_box_2",
+        "b": {
+          "ranges": [
+            0.292,
+            -0.495,
+            0.948,
+            0.055
+          ],
+          "z_range": [
+            0.158,
+            0.69
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "NEEDS_MEASURE:tool_contact",
+      "args": {
+        "a": "barcode_scanner"
+      },
+      "op": ">=",
+      "value": 1,
+      "tier": "PROCESS"
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

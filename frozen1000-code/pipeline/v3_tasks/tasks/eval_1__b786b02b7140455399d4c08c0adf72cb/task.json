@@ -1,0 +1,117 @@
+{
+  "scene_id": "eval_1__b786b02b7140455399d4c08c0adf72cb",
+  "instruction": "Place one plastic part from the cardboard box into the rightmost compartment of the first yellow bin, move the filled first yellow bin onto the left shelf, take an empty second yellow bin from the right shelf, and place two plastic parts from the cardboard box into the leftmost compartment of the second yellow bin one at a time.",
+  "success": {
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "plastic_part_1",
+          "b": {
+            "frame": "yellow_bin_1",
+            "xy_ranges": [
+              -0.21,
+              -0.14,
+              0.21,
+              0.14
+            ],
+            "z_range": [
+              -0.04,
+              0.07
+            ]
+          }
+        },
+        "op": ">=",
+        "value": 0.95,
+        "hold_s": 1.0,
+        "predicate": "Inside",
+        "pred_args": [
+          "plastic_part_1",
+          "yellow_bin_1"
+        ],
+        "tier": "CORE",
+        "note": "whole-bin footprint (compartment span of the same bin asset) with z headroom above the rim (origin of a 20 mm part rests >=0.041 local)"
+      },
+      {
+        "measure": "on",
+        "args": {
+          "a": "yellow_bin_1",
+          "b": "left_shelf"
+        },
+        "op": ">=",
+        "value": 0.5,
+        "note": "native OnTop predicate: supported, >=50% footprint",
+        "hold_s": 1.0,
+        "predicate": "OnTop",
+        "pred_args": [
+          "yellow_bin_1",
+          "left_shelf"
+        ],
+        "tier": "CORE"
+      },
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "plastic_part_2",
+            "plastic_part_3"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "yellow_bin_2"
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ]
+  },
+  "source": "task_definition.json predicates",
+  "detail_checks": [
+    {
+      "measure": "upright",
+      "args": {
+        "a": "yellow_bin_1"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "predicate": "Upright",
+      "pred_args": [
+        "yellow_bin_1"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "yellow_bin_2"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "predicate": "Upright",
+      "pred_args": [
+        "yellow_bin_2"
+      ],
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "core_outcomes_missing_or_unmodelled": [
+    "leftmost compartment of yellow_bin_2 not separately named (containment in bin only)"
+  ],
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

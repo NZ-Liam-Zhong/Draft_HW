@@ -1,0 +1,117 @@
+{
+ "sid": "eval_3__GX011574_5ebbae78be99",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/eval_3__GX011574_5ebbae78be99",
+ "task_md5": "1914ba1ff9b67a9d382e5e7312708265",
+ "n_scored": 2,
+ "kind": "eval_package",
+ "usda": "eca23bda8560bf82289671c40ac557b0",
+ "verified": true,
+ "cand_md5": "1984881192d8845923b2b555d6a59564",
+ "doab_info_from": "bundle doab/doab_info.json",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "metal_pin_010",
+   0.00943,
+   2.597
+  ],
+  [
+   "metal_pin_009",
+   0.00922,
+   19.422
+  ],
+  [
+   "metal_pin_008",
+   0.00853,
+   19.406
+  ],
+  [
+   "metal_pin_005",
+   0.00842,
+   19.423
+  ],
+  [
+   "metal_pin_007",
+   0.00718,
+   2.636
+  ],
+  [
+   "metal_pin_004",
+   0.00706,
+   2.597
+  ]
+ ],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "count",
+   "args": {
+    "items": [
+     "/World/asset_0080/authored/base_link",
+     "/World/asset_0081/authored/base_link",
+     "/World/asset_0082/authored/base_link",
+     "/World/asset_0083/authored/base_link",
+     "/World/asset_0084/authored/base_link",
+     "/World/asset_0085/authored/base_link",
+     "/World/asset_0086/authored/base_link",
+     "/World/asset_0087/authored/base_link",
+     "/World/asset_0088/authored/base_link",
+     "/World/asset_0089/authored/base_link"
+    ],
+    "check": {
+     "args": {
+      "b": {
+       "frame": "/World/asset_0006/authored/base_link",
+       "xy_ranges": [
+        -0.261,
+        -0.259,
+        0.261,
+        0.261
+       ],
+       "z_range": [
+        0.164,
+        0.188
+       ]
+      }
+     },
+     "measure": "containment",
+     "op": ">=",
+     "value": 1.0
+    }
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 9,
+   "value": 10.0,
+   "margin": 1.0,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "on",
+   "args": {
+    "a": "/World/asset_0079/authored/base_link",
+    "b": "/World/asset_0044/authored/base_link"
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 0.5,
+   "value": 0.999999,
+   "margin": 0.5,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

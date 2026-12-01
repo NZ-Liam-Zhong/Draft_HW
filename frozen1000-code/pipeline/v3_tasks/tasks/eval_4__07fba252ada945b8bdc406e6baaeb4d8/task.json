@@ -1,0 +1,262 @@
+{
+  "scene_id": "egoinfinity__07fba252ada945b8bdc406e6baaeb4d8",
+  "clip_id": "egoinfinity:07fba252ada945b8bdc406e6baaeb4d8",
+  "instruction": "Use the mug to scoop brown rice from the round container, pour it into the saucepan, and place the mug back on the table.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.4,
+      "action": "approach",
+      "description": "right hand reaches for the black mug standing beside the rice container"
+    },
+    {
+      "t_start": 1.4,
+      "t_end": 2.2,
+      "action": "grasp",
+      "description": "hand grasps the mug body and lifts it over the rice container"
+    },
+    {
+      "t_start": 2.2,
+      "t_end": 3.6,
+      "action": "scoop",
+      "description": "mug is tilted rim-first into the brown rice and scoops a portion"
+    },
+    {
+      "t_start": 3.6,
+      "t_end": 4.6,
+      "action": "transport",
+      "description": "the filled mug is carried over the saucepan"
+    },
+    {
+      "t_start": 4.6,
+      "t_end": 5.5,
+      "action": "pour",
+      "description": "the mug is tipped and the rice pours into the saucepan"
+    },
+    {
+      "t_start": 5.5,
+      "t_end": 7.0,
+      "action": "place",
+      "description": "the empty mug is set upright back on the table beside the container and released"
+    }
+  ],
+  "objects": [
+    {
+      "name": "brown_rice",
+      "role": "manipulated",
+      "material": "granular"
+    },
+    {
+      "name": "mug",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "rice_container",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "saucepan",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "table",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "dining_chair_seat",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "rug",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "room_wall_far",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "the round white rice_container stands on the table, filled ~45 mm deep with brown_rice (MPM grains)",
+    "the empty black mug stands upright on the table, right of the saucepan and below the container",
+    "the empty saucepan stands on the table, its long handle pointing away to the left"
+  ],
+  "final_state": [
+    "a scooped portion of brown_rice lies in the saucepan",
+    "the empty mug stands upright on the table, released",
+    "rice_container and saucepan still upright on the table, no bulk rice on the table"
+  ],
+  "success": {
+    "description": "At least 5% of the heap's grains (about a fifth of a full mug; the clip pours a mug about three-quarters full, ~18% of the heap) are inside the saucepan; the mug holds under 0.5% of the grains, stands upright on the table and is out of the gripper; container and saucepan stay upright on the table; under 2% of the grains lie loose on the table top.",
+    "checks": [
+      {
+        "measure": "fill_fraction",
+        "args": {
+          "a": "brown_rice",
+          "b": {
+            "ranges": [
+              -0.0649,
+              0.2247,
+              0.0631,
+              0.3527
+            ],
+            "z_range": [
+              0.0075,
+              0.1
+            ]
+          }
+        },
+        "op": ">=",
+        "value": 0.05,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "Work-surface frame: table top z=0 (world z 0.75). The saucepan region is the axis-aligned square of its 64 mm inner radius around its centre (-0.0009, 0.2887), z from just above its 8 mm floor to above its rim; table-top grains (z<6.5 mm) are excluded. The mug-empty check is a region in the mug's own body frame (frame: mug; origin at its bottom centre, 10 mm floor, 33 mm inner radius); if the evaluator lacks body-frame regions, evaluate it at the mug's final pose. The first check is false at the start (pan empty); the task as a whole does not hold at the start. Height checks are the z of the body origin (bottom centre) in the work-surface frame (table top z=0, world z 0.75): >= -0.005 / <= 0.005 m means the vessel still stands on the table.",
+  "detail_checks": [
+    {
+      "measure": "fill_fraction",
+      "args": {
+        "a": "brown_rice",
+        "b": {
+          "frame": "mug",
+          "ranges": [
+            -0.033,
+            -0.033,
+            0.033,
+            0.033
+          ],
+          "z_range": [
+            0.009,
+            0.1
+          ]
+        }
+      },
+      "op": "<=",
+      "value": 0.005,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "mug"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "mug"
+      },
+      "op": "<=",
+      "value": 0.005,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "hands_clear",
+      "args": {
+        "a": "mug"
+      },
+      "op": ">=",
+      "value": 0.05,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "rice_container"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "rice_container"
+      },
+      "op": ">=",
+      "value": -0.005,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "saucepan"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "saucepan"
+      },
+      "op": ">=",
+      "value": -0.005,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "fill_fraction",
+      "args": {
+        "a": "brown_rice",
+        "b": {
+          "ranges": [
+            -0.493,
+            -0.023,
+            0.113,
+            0.75
+          ],
+          "z_range": [
+            -0.01,
+            0.0065
+          ]
+        }
+      },
+      "op": "<=",
+      "value": 0.02,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "rice transferred into saucepan region is the modelled outcome; scoop/pour repetition PROCESS; mug-on-table, mug empty, container preservation -> DETAIL",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

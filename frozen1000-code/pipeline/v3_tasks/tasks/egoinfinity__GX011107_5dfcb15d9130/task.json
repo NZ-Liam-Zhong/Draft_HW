@@ -1,0 +1,708 @@
+{
+  "scene_id": "egoinfinity__GX011107_5dfcb15d9130",
+  "clip_id": "egoinfinity:GX011107_5dfcb15d9130",
+  "instruction": "Inspect the 14 selected packaged metal brackets, place the 13 valid packets in the right cardboard box, and place the defective packet on the floor to the left of the source box.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.8,
+      "action": "reach",
+      "description": "Reach toward the full middle source carton and steady the open destination carton."
+    },
+    {
+      "t_start": 1.8,
+      "t_end": 4.9,
+      "action": "inspect_and_place",
+      "description": "Lift the first packets, inspect both faces between the hands, and deposit valid packets in the right carton."
+    },
+    {
+      "t_start": 4.9,
+      "t_end": 10.9,
+      "action": "inspect_and_place",
+      "description": "Pick another batch from the source, turn the packaged brackets for inspection, and transfer accepted packets right."
+    },
+    {
+      "t_start": 10.9,
+      "t_end": 13.5,
+      "action": "reject",
+      "description": "Inspect the next batch and set the defective packet onto the floor at the left front of the source carton."
+    },
+    {
+      "t_start": 13.5,
+      "t_end": 22.5,
+      "action": "inspect_and_place",
+      "description": "Continue taking small batches, examining the hardware through its packaging, and placing accepted packets into the destination carton."
+    },
+    {
+      "t_start": 22.5,
+      "t_end": 28.67,
+      "action": "inspect_and_place",
+      "description": "Inspect the final batches and finish with 13 accepted packets in the right carton and one reject on the left floor."
+    }
+  ],
+  "objects": [
+    {
+      "name": "valid_packet_01",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_02",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_03",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_04",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_05",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_06",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_07",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_08",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_09",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_10",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_11",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_12",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "valid_packet_13",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "defective_packet",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_01",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_02",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_03",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_04",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_05",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_06",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_07",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_08",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_09",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_10",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_11",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_12",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_13",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_14",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_15",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_16",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_17",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_18",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_19",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_20",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_21",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_22",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_23",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_24",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_25",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_26",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_27",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_28",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_29",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_30",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_31",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_32",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_33",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_34",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_35",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_36",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_37",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_38",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_39",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_40",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_41",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_42",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_43",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_44",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_45",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_46",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_47",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_48",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_49",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_50",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_51",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_52",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_53",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_54",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_55",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_56",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_57",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_58",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_59",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_60",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_75",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_76",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_77",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_78",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_79",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_packet_80",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "source_box",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_box",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "left_stock_box",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "warehouse_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "yam_bimanual",
+      "role": "fixture",
+      "material": "jointed"
+    }
+  ],
+  "initial_state": [
+    "All 13 valid_packet_01 through valid_packet_13 and defective_packet are supported in the top layer of source_box.",
+    "Sixty-six unscored reserve packets remain in source_box beneath and beside the selected packets.",
+    "destination_box is empty with four flaps folded outward.",
+    "reject_floor_region contains no selected packet."
+  ],
+  "final_state": [
+    "All 13 named valid packets are wholly inside destination_interior in destination_box.",
+    "defective_packet rests wholly within reject_floor_region on the warehouse floor to the left of source_box.",
+    "Reserve stock remains in the source carton; the source carton need not be emptied."
+  ],
+  "success": {
+    "description": "Each of the 13 selected valid packets is contained by the right carton and the single designated defective packet is contained by the left floor rejection region, simultaneously for at least one second.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "destination_interior"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "valid_packet_01",
+            "valid_packet_02",
+            "valid_packet_03",
+            "valid_packet_04",
+            "valid_packet_05",
+            "valid_packet_06",
+            "valid_packet_07",
+            "valid_packet_08",
+            "valid_packet_09",
+            "valid_packet_10",
+            "valid_packet_11",
+            "valid_packet_12",
+            "valid_packet_13"
+          ]
+        },
+        "op": ">=",
+        "value": 13,
+        "hold_s": 1.0,
+        "tier": "CORE"
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "defective_packet",
+          "b": "reject_floor_region"
+        },
+        "op": ">=",
+        "value": 1.0,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "All positions and region bounds use the void cell work-surface frame (metres, +x away from operator, +y operator left, +z up). Containment means the entire rigid packet collision envelope is inside the named scene RegionSpec, not merely its centre. destination_interior has x=[0.032,0.528], y=[-0.621,-0.159], z=[0.008,0.304]; reject_floor_region has x=[-0.10,0.22], y=[0.56,0.83], z=[0.002,0.064]. Both regions extend 2 mm below their support surface to tolerate numerical contact compression. Each of the 14 checks was measured false at initial state through ctl eval; see run/task_initial_audit.json. Target identities are valid_packet_01..13 plus defective_packet; reserve_packet_* are unscored movable stock. The 14/13/1 counts come from the supplied dataset notes, while time phases are approximate visual anchors. The clip does not identify a definitive visible defect test; defective_packet has an authored dark damaged-end cue, not a recovered real defect. Thin sealed film and label move with each rigid bracket under a flat rigid collision envelope; packaging is not opened and there is no deformable bag simulation. Carton flaps have passive revolute creases. No robot routine or scripted object motion is included, and the intended final state is specified for later evaluation rather than demonstrated by an agent take.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_01",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_02",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_03",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_04",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_05",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_06",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_07",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_08",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_09",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_10",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_11",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_12",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "valid_packet_13",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

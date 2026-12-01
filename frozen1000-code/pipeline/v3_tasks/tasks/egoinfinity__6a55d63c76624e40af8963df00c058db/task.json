@@ -1,0 +1,333 @@
+{
+ "scene_id": "egoinfinity__6a55d63c76624e40af8963df00c058db",
+ "clip_id": "egoinfinity:6a55d63c76624e40af8963df00c058db",
+ "instruction": "Sweep the crumpled tissue into the dustpan using the hand broom and place the hand broom back on the marble table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.6,
+   "action": "observe",
+   "description": "Broom (top), crumpled tissue (middle) and empty dustpan (bottom, lip facing the tissue) lie on the black marble table."
+  },
+  {
+   "t_start": 1.6,
+   "t_end": 3.4,
+   "action": "grasp",
+   "description": "Right hand grasps hand_broom by its handle; left hand holds the dustpan handle so the pan stays on the table facing the tissue."
+  },
+  {
+   "t_start": 3.4,
+   "t_end": 9.0,
+   "action": "sweep",
+   "description": "Bristles push crumpled_tissue across marble_table over the dustpan lip into the basin, a few strokes."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 13.8,
+   "action": "place",
+   "description": "Right hand lays hand_broom back on marble_table above the dustpan."
+  },
+  {
+   "t_start": 13.8,
+   "t_end": 15.3,
+   "action": "release",
+   "description": "Both hands withdraw; the dustpan with the tissue in it and the broom rest on the table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "crumpled_tissue",
+   "role": "manipulated",
+   "material": "paper",
+   "note": "crumpled two-lobed VBD rss.paper shell, ~2 g"
+  },
+  {
+   "name": "hand_broom",
+   "role": "tool",
+   "material": "rigid",
+   "note": "rigid head + handle; soft bristles are the 15 rss.rod tufts hand_broom_bristles_00..14 attached at their roots"
+  },
+  {
+   "name": "hand_broom_bristles_00",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_01",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_02",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_03",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_04",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_05",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_06",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_07",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_08",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_09",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_10",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_11",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_12",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_13",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_bristles_14",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "dustpan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "marble_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "orange_sofa",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "background_stools_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "background_stools_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "room_floor",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "crumpled tissue on the marble table between the broom and the dustpan, outside the dustpan",
+  "dustpan flat on the table, lip facing the tissue",
+  "hand broom lying flat on the table, bristles toward the right",
+  "grippers empty"
+ ],
+ "final_state": [
+  "crumpled tissue inside the dustpan basin",
+  "dustpan resting flat on the marble table",
+  "hand broom resting flat on the marble table",
+  "grippers clear of the broom and the dustpan"
+ ],
+ "success": {
+  "description": "The crumpled tissue rests inside the dustpan; the dustpan and the hand broom rest stably on top of the marble table; the robot's grippers hold neither tool; held for 1.5 s.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "crumpled_tissue",
+     "b": "dustpan_interior"
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.5,
+    "holds_at_start": false,
+    "note": "share of the tissue's nodes inside the dustpan's basin region (dustpan frame); the tissue rests inside the dustpan"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Failure: tissue still on the table outside the dustpan or off the table; broom or dustpan off the table or still held. Placing the tissue by direct grasping instead of sweeping is a failure the evaluator must judge from contacts: the tissue's contacts with the grippers during the rollout (no measured check can state it from the end state). Tissue position/containment uses its paper nodes. The dustpan_interior region is in the dustpan's frame (x -0.098..0.12, y +-0.108, z 0..0.07). Heights relative to marble_table (its top surface).",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "crumpled_tissue",
+    "b": "marble_table"
+   },
+   "op": ">=",
+   "value": -0.02,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "tissue not fallen off the marble table"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan",
+    "b": "marble_table"
+   },
+   "op": "<=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "dustpan rests on the table top"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan",
+    "b": "marble_table"
+   },
+   "op": ">=",
+   "value": -0.01,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "dustpan not fallen off the table"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "dustpan"
+   },
+   "op": "<=",
+   "value": 0.35,
+   "units": "rad",
+   "hold_s": 1.5,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "hand_broom",
+    "b": "marble_table"
+   },
+   "op": ">=",
+   "value": -0.01,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "broom not fallen off the table"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "hand_broom"
+   },
+   "op": "<=",
+   "value": 0.35,
+   "units": "rad",
+   "hold_s": 1.5,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "hand_broom",
+    "b": "marble_table"
+   },
+   "op": "<=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "broom lies on the table top"
+  }
+ ],
+ "settle_rule_folded": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "hand_broom"
+   }
+  },
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "dustpan"
+   }
+  },
+  {
+   "measure": "speed",
+   "args": {
+    "a": "dustpan"
+   }
+  },
+  {
+   "measure": "speed",
+   "args": {
+    "a": "hand_broom"
+   }
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "Tissue in dustpan; broom back on table (upper-bound height kept CORE; dustpan/upright/lower bound DETAIL). Tool-on-table end state is a named clause (v3 b) so kept CORE though it holds at start (qualifier).",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

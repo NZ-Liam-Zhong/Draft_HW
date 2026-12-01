@@ -1,0 +1,77 @@
+{
+ "sid": "openaoe__raw_019fd540-518d-481e-8e98-8b69ceb4f2d6_seg_1__t0261",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g2_00",
+ "owner": "v3g",
+ "change": "spare_divider_2/3 moved off the rear_sheet area onto spare_divider_1 at the right, re-nested as in the initial kit (+15 mm x and +6.5 mm z per panel: (0.225,-0.09,0.766), (0.24,-0.09,0.7725)), 0.40/0.41 m from rear_sheet; rest unchanged",
+ "presettle_goal_md5": "d3acc4100dda98b94b72d1a2ad1d9dae",
+ "settled_goal_md5": "3d583236758bb6a9b67007227710df31",
+ "core_hold_on_rested": true,
+ "L1_core": "4/4",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 4,
+  "total": 4,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "organizer": {
+    "body": "/root/Objects/organizer",
+    "moved_m": 0.0,
+    "turned_deg": 0.04
+   },
+   "base_sheet": {
+    "body": "/root/Objects/base_sheet",
+    "moved_m": 0.0035,
+    "turned_deg": 0.021
+   },
+   "spare_divider_1": {
+    "body": "/root/Objects/spare_divider_1",
+    "moved_m": 0.0035,
+    "turned_deg": 0.0
+   },
+   "rear_sheet": {
+    "body": "/root/Objects/rear_sheet",
+    "moved_m": 5e-05,
+    "turned_deg": 0.0
+   },
+   "spare_divider_2": {
+    "body": "/root/Objects/spare_divider_2",
+    "moved_m": 0.004,
+    "turned_deg": 0.0
+   },
+   "spare_divider_3": {
+    "body": "/root/Objects/spare_divider_3",
+    "moved_m": 0.0045,
+    "turned_deg": 0.028
+   },
+   "label_strip": {
+    "body": "/root/Objects/label_strip",
+    "moved_m": 0.0,
+    "turned_deg": 0.0
+   }
+  },
+  "deformable_points": {},
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

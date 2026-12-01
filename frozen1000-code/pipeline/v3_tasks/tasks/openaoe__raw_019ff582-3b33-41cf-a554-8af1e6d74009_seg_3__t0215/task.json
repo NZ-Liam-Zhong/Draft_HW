@@ -1,0 +1,231 @@
+{
+ "scene_id": "openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_3__t0215",
+ "clip_id": "openaoe:raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_3",
+ "instruction": "Seat the battery in the open phone chassis, then fit and press the black bottom module into its bay.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.6,
+   "action": "insert",
+   "description": "The right hand lowers the battery into the chassis while the left hand supports the phone."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 9.0,
+   "action": "press",
+   "description": "Both hands press and settle the battery beside the motherboard."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 14.0,
+   "action": "position",
+   "description": "The small black bottom module is picked up and aligned with the phone's bottom bay."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 32.0,
+   "action": "press",
+   "description": "The module is pressed repeatedly into the bottom of the phone."
+  },
+  {
+   "t_start": 32.0,
+   "t_end": 42.0,
+   "action": "inspect",
+   "description": "The phone and separate blue cover are repositioned; a screwdriver is picked up near the end."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_chassis",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "battery",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bottom_module",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "back_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_kit",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "kit_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "pry_strip",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cleaning_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "crumpled_tissue",
+   "role": "tool",
+   "material": "paper"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The phone chassis lies open with the battery bay empty.",
+  "The battery rests beside the phone instead of being held in the absent person's hand.",
+  "The bottom module and blue rear cover are separate from the chassis."
+ ],
+ "final_state": [
+  "The battery is seated in its bay.",
+  "The black bottom module is seated in the phone.",
+  "The blue rear cover remains separate."
+ ],
+ "success": {
+  "description": "Both manipulated modules are retained in their intended phone bays.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "battery_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "bottom_module_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/battery",
+     "b": "/root/Objects/phone_chassis",
+     "b_offset": [
+      0.0065,
+      0.0,
+      0.0023
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of battery_seat: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bottom_module",
+     "b": "/root/Objects/phone_chassis",
+     "b_offset": [
+      0.065,
+      0.0,
+      0.0034
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of bottom_module_seat: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "back_cover",
+      "battery",
+      "bit_kit",
+      "bottom_module",
+      "kit_lid",
+      "phone_chassis",
+      "pry_strip",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This segment is assembly despite the dataset disassembly family. No routine is provided. Intrinsics are supplied, but camera.json explicitly has no per-frame poses. Phone size is assumed 162 x 76 mm. The held battery is supported on the bench at start. Internal board details are integral chassis geometry; no electrical functionality or screw operation is scored. Two initially separate snaps model the hand-pressed battery and bottom-module seating.",
+ "detail_checks": [
+  {
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/battery",
+    "b": "/root/Objects/phone_chassis"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of battery_seat (z axes aligned)",
+   "holds_at_start": true
+  },
+  {
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bottom_module",
+    "b": "/root/Objects/phone_chassis"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of bottom_module_seat (z axes aligned)",
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "battery & bottom module snapped + mated-pose geometry needed (rule e)",
+ "v3_attention": "names battery/bottom_module/phone_chassis unverified: see lint",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

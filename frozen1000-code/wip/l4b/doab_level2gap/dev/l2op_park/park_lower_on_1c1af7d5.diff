@@ -1,0 +1,55 @@
+1178a1179
+>         self._close_tcp = None
+1191a1193
+>         self._close_tcp = tuple(self.target_pos)   # where it closed (judge-holding park: set the part back down)
+1752a1755,1804
+>             # set the held part back down first (2026-11-15): a gripper still closed that only rose since it closed
+>             # (pure lift/hold, xy within 2 cm) lowers slowly to its closing height, so opening does not drop the part
+>             _lowered = []
+>             for gr in grippers:
+>                 gr.stop()
+>                 c0 = getattr(gr, "_close_tcp", None)
+>                 cur = tuple(gr.target_pos)
+>                 if (c0 is not None and math.dist(c0[:2], cur[:2]) < 0.02
+>                         and cur[2] - c0[2] > 0.01):
+>                     _lowered.append(gr.idx)
+>             def _palm_near_deformable(gr, margin):
+>                 dm = sim_obj.deform_mon
+>                 if dm is None or not dm.prims:
+>                     return False
+>                 palm = dm._pose(f"{gr.path}/palm")
+>                 if not palm:
+>                     return False
+>                 for pp in dm.prims.values():
+>                     pts = dm._world_points(pp)
+>                     if pts is not None and len(pts):
+>                         m, _ = dm._inside(pts, palm, (0, 0, G.PALM_CENTER_Z), G.PALM_HALF, margin)
+>                         if m.any():
+>                             return True
+>                 return False
+>             # 5 mm steps; a gripper stops early once its palm is within 4 mm of anything (run8 park fix 474c7a5a went
+>             # straight to close z + 3 mm and the palm touched the membrane: guard palm_contact t=149.76)
+>             _stop = {}
+>             _base = {gr.idx: set(gr.palm_contacts(0.004)) for gr in grippers if gr.idx in _lowered}  # e.g. the held part
+>             for _k in range(200):
+>                 act = []
+>                 for gr in grippers:
+>                     if gr.idx not in _lowered or gr.idx in _stop:
+>                         continue
+>                     cur = tuple(gr.target_pos)
+>                     zt = gr._close_tcp[2] + 0.003
+>                     if cur[2] - zt < 1e-4:
+>                         _stop[gr.idx] = "close_z"
+>                         continue
+>                     if (set(gr.palm_contacts(0.004)) - _base[gr.idx]) or _palm_near_deformable(gr, 0.004):
+>                         _stop[gr.idx] = f"palm_clearance dz {cur[2] - gr._close_tcp[2]:.3f}"
+>                         continue
+>                     gr.move_to((cur[0], cur[1], max(zt, cur[2] - 0.005)), speed=0.03, wait=False)
+>                     act.append(gr)
+>                 if not act:
+>                     break
+>                 world.run_until_done(act, timeout=5)
+>             if _lowered:
+>                 sim_obj.step(round(0.3 / sim_obj.dt))
+>             log["park_lowered_stop"] = _stop
+>             log["park_lowered"] = _lowered

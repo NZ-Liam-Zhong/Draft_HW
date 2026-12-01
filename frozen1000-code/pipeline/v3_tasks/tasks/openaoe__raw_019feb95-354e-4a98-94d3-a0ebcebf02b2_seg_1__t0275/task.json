@@ -1,0 +1,264 @@
+{
+ "scene_id": "openaoe__raw_019feb95-354e-4a98-94d3-a0ebcebf02b2_seg_1__t0275",
+ "clip_id": "openaoe:raw_019feb95-354e-4a98-94d3-a0ebcebf02b2_seg_1",
+ "instruction": "Insert the hairpin display card into the clear bag, peel off the protective liner, fold and seal the flap, and place the package on the finished stack.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.0,
+   "action": "insert",
+   "description": "The right hand orients and slides the loaded display card into the clear sleeve held open by the left hand."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 9.0,
+   "action": "peel",
+   "description": "The right thumb and index finger remove the protective liner from the adhesive flap while the left hand supports the package."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 12.0,
+   "action": "fold",
+   "description": "Both hands fold the flap over the sleeve opening and smooth it to seal the package."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 18.0,
+   "action": "place",
+   "description": "The hands place the sealed packet on the existing finished stack beside the hairpin tray and straighten the packets."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 20.75,
+   "action": "release",
+   "description": "The person withdraws both hands and rests them away from the package."
+  }
+ ],
+ "objects": [
+  {
+   "name": "display_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "mounted_hairpins",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "open_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "protective_liner",
+   "role": "manipulated",
+   "material": "tape"
+  },
+  {
+   "name": "hairpin_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_hairpins",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "blank_card_1",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "blank_card_2",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "blank_card_3",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "blank_card_4",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "blank_card_5",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "finished_card_1",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "finished_card_2",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "finished_card_3",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "finished_hairpins",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_bag",
+   "role": "support",
+   "material": "bag"
+  },
+  {
+   "name": "spare_bag_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "spare_bag_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "rubber_band",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The loaded display_card and its mounted_hairpins rest on the worktop to the right of open_bag; they are not inside the bag.",
+  "open_bag lies flat with its opening and unfolded lip facing +x.",
+  "protective_liner lies immediately beside the bag mouth, unbonded.",
+  "Five blank cards are fanned to the left; a representative finished packet and three backing cards lie flat behind them, left of hairpin_tray.",
+  "hairpin_tray contains a free rigid aggregate of loose pins; two spare sleeves lie to its right."
+ ],
+ "final_state": [
+  "The display card and all its mounted hairpins are inside open_bag.",
+  "The liner is removed and separated from the package.",
+  "The adhesive flap is folded over and the bag is sealed.",
+  "The sealed packet rests on the finished stack beside the tray, with hands clear."
+ ],
+ "success": {
+  "description": "The loaded card is contained in the sealed sleeve, the liner is separate, and the complete package is left on the finished stack.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "display_card",
+     "b": "open_bag"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "mounted_hairpins",
+     "b": "open_bag"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "open_bag",
+     "b": "finished_card_3"
+    },
+    "op": "<=",
+    "value": 0.065,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.7
+     },
+     "statistic": "fraction",
+     "items": [
+      "finished_hairpins",
+      "hairpin_tray",
+      "loose_hairpins",
+      "mounted_hairpins",
+      "rubber_band"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.7 m = floor z -0.73 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The observed task is adhesive-sleeve packaging, despite the dataset family snap_fit_assembly_insertion; there is no observed snap joint. Phase times combine supplied annotations with the contact sheet; final hand withdrawal occurs around 18 s. The unattended initial scene seats the human-held items on the bench and lays the existing packets flat. Pins are rigid aggregates and the liner is loose because tape cannot bond to the deformable bag. No robot routine is supplied. The bag, paper and tape remain dynamic and unpinned. Geometric containment must use the deformable bag envelope, not its particle centroid alone. The listed tests cover insertion, stack placement, liner separation, and bag mouth sealing via open_bag_seal.",
+ "level2_checks_fixer2": [
+  {
+   "predicate": "seal_closed",
+   "clause": "The adhesive flap is folded over and the bag is sealed.",
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "open_bag_seal"
+    },
+    "op": "==",
+    "value": "closed",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_fixer1n": "moved from Level 1: the seal does not close in Isaac with the real film at the goal; user ruling 2026-11-13: a seal that won't close goes to Level 2"
+   },
+   "note": "certified at Level 2 (open_bag_seal closed and held for 1 s), never dropped; user bag ruling 2026-11-13, fixer1n 2026-11-13"
+  }
+ ],
+ "native_coverage_fixer2": {
+  "The adhesive flap is folded over and the bag is sealed.": "Level 2: level2_checks_fixer2[seal_closed] (mechanism_state open_bag_seal == closed, hold 1 s); the clause's other checks stay at Level 1"
+ },
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "protective_liner",
+    "b": "open_bag"
+   },
+   "op": ">=",
+   "value": 0.12,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "seal",
+  "flap_fold",
+  "peel_liner"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

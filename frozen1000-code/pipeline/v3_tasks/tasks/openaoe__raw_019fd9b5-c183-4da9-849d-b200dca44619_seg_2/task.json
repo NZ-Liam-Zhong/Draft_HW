@@ -1,0 +1,327 @@
+{
+ "scene_id": "openaoe__raw_019fd9b5-c183-4da9-849d-b200dca44619_seg_2",
+ "clip_id": "openaoe:raw_019fd9b5-c183-4da9-849d-b200dca44619_seg_2",
+ "instruction": "Fit the replacement display to the phone housing, peel away its protective film, and set the repaired phone on the counter with the screwdriver beside the bit kit.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 4.4,
+   "action": "peel",
+   "description": "Support the detached display in the left hand and lift its rear protective layer with the right hand."
+  },
+  {
+   "t_start": 4.4,
+   "t_end": 12.8,
+   "action": "remove",
+   "description": "Separate the thin backing or display layer from the white display frame."
+  },
+  {
+   "t_start": 12.8,
+   "t_end": 24,
+   "action": "align",
+   "description": "Align the replacement display with the frame and open phone housing."
+  },
+  {
+   "t_start": 24,
+   "t_end": 39,
+   "action": "install",
+   "description": "Lower the display onto the rose-gold housing and press around its edges."
+  },
+  {
+   "t_start": 39,
+   "t_end": 49,
+   "action": "inspect",
+   "description": "Lift and rotate the assembled phone while squeezing its perimeter."
+  },
+  {
+   "t_start": 49,
+   "t_end": 58,
+   "action": "peel",
+   "description": "Pick at the display edge and remove the remaining protective film while supporting the phone."
+  },
+  {
+   "t_start": 58,
+   "t_end": 63,
+   "action": "place",
+   "description": "Set the assembled phone face up on the counter."
+  },
+  {
+   "t_start": 63,
+   "t_end": 97.5,
+   "action": "organize",
+   "description": "Return the small metal bits or fasteners to the black precision-tool kit."
+  },
+  {
+   "t_start": 97.5,
+   "t_end": 102,
+   "action": "place",
+   "description": "Put the screwdriver beside the kit and withdraw both hands."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_housing",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screen_assembly",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "protective_film",
+   "role": "manipulated",
+   "material": "tape"
+  },
+  {
+   "name": "old_display",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_kit",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "countertop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "network_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "wall_plug",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "network_plug",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_backsplash",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_outlet",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "data_outlet",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_cup",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bracket_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bracket_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bracket_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_bit_01",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_bit_02",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_bit_03",
+   "role": "tool",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The rose-gold phone_housing is open and lies interior-up on countertop.",
+  "screen_assembly is detached and rests back-up beside the housing; in the clip a human supports it.",
+  "protective_film is bonded to the exposed rear surface of screen_assembly.",
+  "The removed battery and old_display lie separately beside the work.",
+  "Loose screws and brackets lie between the phone and the bit_kit; screwdriver lies to their right."
+ ],
+ "final_state": [
+  "screen_assembly is aligned and seated on phone_housing with its glass face upward.",
+  "protective_film is detached from the display and set aside.",
+  "The repaired phone rests on countertop and screwdriver rests beside bit_kit.",
+  "The removed battery remains separate; loose tools and fasteners have been tidied."
+ ],
+ "success": {
+  "description": "The replacement display sits on the housing, its protective film has been removed, and the screwdriver has been put beside the bit kit; the repaired phone is face up on the counter.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "screen_assembly",
+     "b": "phone_housing"
+    },
+    "op": "<=",
+    "value": 0.008,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "screwdriver",
+     "b": "bit_kit"
+    },
+    "op": "<",
+    "value": 0.09,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only reconstruction; no robot routine or demonstrated completion. The display is a single rigid assembly and the film is one breakable-adhesion membrane representing the protective layers seen during the repair. The handheld start is lowered onto the counter because no person is built. Distance uses rigid-body origins and, for protective_film, the mean of its particles. Measured start distances were approximately 0.1309 m (display to housing), 0.00345 m (film to display) and 0.1242 m (driver to kit), so all three checks are false. Film set-aside distance is assumed because its final location is obscured. display_housing_snap must end snapped: this checks the display seating pose and retention, in addition to the original distance checks. Electrical function, screw torque and bit return require additional evaluation. The snap starts separate; its state was read from the live mechanism after reload. Protective film remains a deformable tape with its original non-reforming opening bonds; it is not a rigid-body join. Screws have no threads or helical joints; Three driver bits are independent free bodies; the other seated inserts are visual parts of the rigid bit tray. The dataset notes mention unscrewing and tightening, but this segment visibly emphasizes peeling, fitting the display and returning small metal pieces to the kit; exact fastener actions and identities cannot be resolved.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "display_housing_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "protective_film",
+    "b": "screen_assembly"
+   },
+   "op": ">",
+   "value": 0.09,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "on",
+   "args": {
+    "a": "phone_housing",
+    "b": "countertop"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "peel protective film"
+ ],
+ "rubric": "v3",
+ "v3_notes": "display snap DETAIL (distance present); film distance DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

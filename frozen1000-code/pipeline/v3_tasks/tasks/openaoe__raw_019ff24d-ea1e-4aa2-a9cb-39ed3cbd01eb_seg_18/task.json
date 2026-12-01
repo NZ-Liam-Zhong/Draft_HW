@@ -1,0 +1,220 @@
+{
+ "scene_id": "openaoe__raw_019ff24d-ea1e-4aa2-a9cb-39ed3cbd01eb_seg_18",
+ "clip_id": "openaoe:raw_019ff24d-ea1e-4aa2-a9cb-39ed3cbd01eb_seg_18",
+ "instruction": "Align and press the two halves of a yellow plastic tag together, then place the assembled tag in the white receiving tray.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.5,
+   "action": "align_and_press",
+   "description": "The left hand supports one yellow half while the right hand aligns and presses its mating half; the clip starts with the parts already held."
+  },
+  {
+   "t_start": 2.5,
+   "t_end": 3.2,
+   "action": "place",
+   "description": "The operator carries the completed yellow tag to the white tray on the left and releases it."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 4.4,
+   "action": "grasp",
+   "description": "The hands select the next halves from the central loose-parts pile."
+  },
+  {
+   "t_start": 4.4,
+   "t_end": 5.3,
+   "action": "align_and_press",
+   "description": "Both hands align the next pair and press the moulded features together near the operator edge."
+  },
+  {
+   "t_start": 5.3,
+   "t_end": 5.9,
+   "action": "place",
+   "description": "The completed tag is released into the same receiving tray."
+  },
+  {
+   "t_start": 5.9,
+   "t_end": 56.98,
+   "action": "repeat_assembly",
+   "description": "The operator repeats selection, alignment, pressing and tray placement on successive tags; the last frame shows another pair being worked on."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tag_socket",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_pin",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "red_worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_tag_000",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_tag_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "fittings_box_back",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "fittings_box_right",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "fitting_box0_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_headset_ring",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_chain_00",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "blue_work_mat",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "empty_parts_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "rear_packing_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "scale_base",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "thermos",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "tag_socket and tag_pin are separate, resting near the operator edge in place of the unmodelled human hands.",
+  "The receiving tray already contains eleven completed tags.",
+  "A central pile contains 219 separate free rigid tag halves.",
+  "The two rear boxes contain yellow fittings for a separate worker; black chain stock and a blue mat occupy the right side."
+ ],
+ "final_state": [
+  "The designated tag_pin and tag_socket are mated with their pin and socket aligned.",
+  "Both designated halves are fully inside finished_tray_interior and remain there after release.",
+  "Other batch members need not be assembled for this single-cycle evaluation."
+ ],
+ "success": {
+  "description": "The designated two halves form one aligned tag and are deposited together inside the receiving tray for at least one second.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "tag_pin",
+     "b": "tag_socket"
+    },
+    "op": "<=",
+    "value": 0.009,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "tag_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "tag_socket",
+     "b": "finished_tray_interior"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.702
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.702 m = floor z -0.732 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This evaluates the first designated assembly cycle within a repeated batch clip. The literal final frame contains a newly selected pair in the hands; the first completed pair has already entered the tray. Phase boundaries are approximate visual anchors, not an exhaustive annotation of every repetition. The human bodies are omitted and YAM is parked at the operator edge; no robot routine or take is provided. The active parts have rigid pin/socket proxies with approximately 0.25 mm radial clearance; Elastic snap-through is approximated by tag_snap, a 10 N breakable and re-forming snap between the free tag_socket and tag_pin. It starts separate; the mated pose flips the pin half face-to-face with the socket at 6.8 mm plate-centre spacing. Success also requires tag_snap to remain snapped for one second, enforcing retention and mating orientation. finished_tray_interior is a declared region attached to the tray floor, with local x/y bounds +/-0.123/0.133 m and height 0.001 to 0.052 m. The first-frame camera is fixed although the camera moves during the clip. Initial checks are measured in run/initial_measurements.json. All metric dimensions and material parameters are inferred; see REPORT.md. One anonymous unstable edge half is omitted, and the robot mount is moved 70 mm toward the operator for clearance; see REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_pin",
+    "b": "finished_tray_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

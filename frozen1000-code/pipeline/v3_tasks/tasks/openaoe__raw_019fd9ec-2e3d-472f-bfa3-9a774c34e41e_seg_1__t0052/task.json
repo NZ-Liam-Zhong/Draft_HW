@@ -1,0 +1,290 @@
+{
+ "scene_id": "openaoe__raw_019fd9ec-2e3d-472f-bfa3-9a774c34e41e_seg_1__t0052",
+ "clip_id": "openaoe:raw_019fd9ec-2e3d-472f-bfa3-9a774c34e41e_seg_1",
+ "instruction": "Fit the impeller and white grille onto the motor unit, check the fit, and set the assembly beside the base housing with its leads accessible.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.8,
+   "action": "insert",
+   "description": "Both hands align the impeller hub with the motor shaft and press the impeller into the rear carrier."
+  },
+  {
+   "t_start": 5.8,
+   "t_end": 9.4,
+   "action": "grasp",
+   "description": "The right hand supports the motor and impeller while the left hand picks up the white radial grille."
+  },
+  {
+   "t_start": 9.4,
+   "t_end": 12.2,
+   "action": "press",
+   "description": "Both hands align the circular rims, press the grille onto the motor carrier, and turn the assembly to check engagement."
+  },
+  {
+   "t_start": 12.2,
+   "t_end": 15.8,
+   "action": "inspect",
+   "description": "The hands rotate and adjust the assembled fan while inspecting its rim and fit."
+  },
+  {
+   "t_start": 15.8,
+   "t_end": 19.2,
+   "action": "grasp",
+   "description": "The fan is set down; the left hand picks up the separate base housing while the right hand handles the wire ends."
+  },
+  {
+   "t_start": 19.2,
+   "t_end": 21.0,
+   "action": "arrange",
+   "description": "The left hand lowers the housing and reaches for a shell ring while the right hand continues to inspect the loose lead."
+  }
+ ],
+ "objects": [
+  {
+   "name": "motor_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "impeller",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "grille_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_housing",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "shell_ring_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shell_ring_front",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "motor_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "motor_wire_black",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "backplate",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_pack",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "circuit_board",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_motor",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pcb_lead",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "spare_motor_lead",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "battery_lead",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "tweezers",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cleaning_cloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "pegboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "washer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "washer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "connector_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "connector_2",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The white motor carrier, separate radial grille, and open base housing lie on the worktop.",
+  "The impeller is separate from the motor shaft; the source begins with it held in a hand, while the settled twin rests it on the table behind the motor carrier.",
+  "Two large shell rings, a backplate, a blue battery, a circuit board, a spare motor, screws, tweezers, and a screwdriver lie to the left and rear of the working area.",
+  "The loose red-brown and black leads lie on the worktop, and the pale blue cleaning cloth is to the right."
+ ],
+ "final_state": [
+  "The impeller hub is seated on the motor shaft and enclosed by the white grille.",
+  "The assembled fan rests grille upward on the right of the working area.",
+  "The separate base housing and shell rings remain nearby; the wire ends are accessible and have been inspected.",
+  "No completed electrical connection or attachment of the separate base housing is demonstrated by the end of this segment."
+ ],
+ "success": {
+  "description": "The impeller and grille are aligned and seated together with the motor carrier, remain together at rest, and can be inspected without a hand covering the fit. Distance checks retain the geometric assembly proxies, and mechanism_state checks require both press-fit/snap connections to be snapped. Lead accessibility requires visual or contact-based evaluation.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "impeller",
+     "b": "motor_base"
+    },
+    "op": "<=",
+    "value": 0.03,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "grille_cover",
+     "b": "motor_base"
+    },
+    "op": "<=",
+    "value": 0.035,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.722
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.722 m = floor z -0.752 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Metric scale and camera extrinsics are inferred: camera.json provides iPhone intrinsics but explicitly no camera poses. The twin has a nominal 122 mm fan module. Molded plastic pieces are rigid compound shells; the leads use robosimstudio_materials.rod and the cloth uses robosimstudio_materials.cloth. Elastic snap-tab deformation and electrical continuity are not modeled, and the leads are loose rather than bonded into the motor. No robot routine or recorded take is supplied, as required for this batch. Live start body-origin distances are impeller__motor_base = 0.149110 m, grille_cover__motor_base = 0.352449 m. Both checks are measured false at the start. Distance checks use rigid-body origins. impeller_shaft_snap and grille_carrier_snap must both finish snapped; their live initial states are separate. Snap-tab deformation and powered impeller rotation remain unmodeled.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "impeller_shaft_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "grille_carrier_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "motor_base",
+    "b": "base_housing"
+   },
+   "op": "<=",
+   "value": 0.2,
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "units": "m"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "beside base housing = <=0.2 m; leads accessible DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

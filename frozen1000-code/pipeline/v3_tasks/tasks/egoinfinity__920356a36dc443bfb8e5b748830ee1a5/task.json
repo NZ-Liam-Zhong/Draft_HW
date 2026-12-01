@@ -1,0 +1,159 @@
+{
+ "scene_id": "egoinfinity__920356a36dc443bfb8e5b748830ee1a5",
+ "clip_id": "egoinfinity:920356a36dc443bfb8e5b748830ee1a5",
+ "instruction": "Sweep all five crumpled tissue pieces from the striped towel into the white dustpan using the hand broom.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.4,
+   "action": "grasp",
+   "description": "Right hand takes the dustpan handle and holds the lip against the towel."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 3.6,
+   "action": "position",
+   "description": "Left hand brings the broom to the tissue group."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 6.6,
+   "action": "sweep",
+   "description": "Sweep the central and lower pieces into the dustpan."
+  },
+  {
+   "t_start": 6.6,
+   "t_end": 10.8,
+   "action": "sweep",
+   "description": "Use repeated strokes to collect the remaining pieces."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 13.33,
+   "action": "release",
+   "description": "Leave the filled dustpan on the towel and withdraw both hands."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tissue_1",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "tissue_2",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "tissue_3",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "tissue_4",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "tissue_5",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "dustpan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "hand_broom",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "striped_towel",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "marble_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Five separate crumpled tissue pieces rest on the towel to the left of the empty dustpan.",
+  "Dustpan mouth points left toward the tissues.",
+  "Broom rests on the table to the left; it is off-screen in the first reference frame."
+ ],
+ "final_state": [
+  "All five tissues lie inside the dustpan.",
+  "The filled dustpan rests on the striped towel."
+ ],
+ "success": {
+  "description": "At least 90 percent of each tissue is inside the dustpan receiving cavity for one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "dustpan"
+      },
+      "op": ">=",
+      "value": 0.8
+     },
+     "items": [
+      "tissue_1",
+      "tissue_2",
+      "tissue_3",
+      "tissue_4",
+      "tissue_5"
+     ]
+    },
+    "op": ">=",
+    "value": 5,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "dustpan",
+      "hand_broom"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No demonstration routine is requested. Evaluate containment using the open receiving cavity, excluding the handle: body-local x -0.080 to +0.080, y -0.100 to +0.100, z 0.003 to 0.065 m, respecting rounded rear corners. The tissues and towel are fully dynamic deformable membranes; broom bristles are a rigid contact approximation. Scale is inferred from the hand-sized dustpan and calibrated camera intrinsics; no depth map is supplied.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "5 tissues counted.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

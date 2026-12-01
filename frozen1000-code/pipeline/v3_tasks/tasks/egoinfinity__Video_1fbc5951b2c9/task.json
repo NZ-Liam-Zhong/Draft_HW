@@ -1,0 +1,374 @@
+{
+ "scene_id": "egoinfinity__Video_1fbc5951b2c9",
+ "clip_id": "egoinfinity:Video_1fbc5951b2c9",
+ "instruction": "Turn the white stool upside down, remove the central nut and four leg screws with their spacers onto the table, and begin separating the two leg frames from the seat.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 6,
+   "action": "flip",
+   "description": "Grasp the upright stool and turn it seat-down on the table."
+  },
+  {
+   "t_start": 6,
+   "t_end": 31,
+   "action": "unscrew",
+   "description": "Hold the leg assembly and loosen the central nut with the small wrench, then remove it by hand."
+  },
+  {
+   "t_start": 31,
+   "t_end": 36,
+   "action": "place",
+   "description": "Place the central nut and wrench to the right of the stool and take the screwdriver."
+  },
+  {
+   "t_start": 36,
+   "t_end": 47,
+   "action": "unscrew",
+   "description": "Remove the first leg screw and its white spacer."
+  },
+  {
+   "t_start": 47,
+   "t_end": 59,
+   "action": "unscrew",
+   "description": "Remove the second leg screw and spacer."
+  },
+  {
+   "t_start": 59,
+   "t_end": 69,
+   "action": "unscrew",
+   "description": "Remove the third leg screw and spacer."
+  },
+  {
+   "t_start": 69,
+   "t_end": 79,
+   "action": "unscrew",
+   "description": "Remove the fourth leg screw and spacer."
+  },
+  {
+   "t_start": 79,
+   "t_end": 86,
+   "action": "place",
+   "description": "Put the separated fasteners and spacers on the table to the right."
+  },
+  {
+   "t_start": 86,
+   "t_end": 90,
+   "action": "lift",
+   "description": "Grasp the U-shaped leg frames and begin separating them; both remain crossed above the seat at the clip boundary."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "test_stand_column",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The fully assembled stool stands upright on the table.",
+  "The central nut and all four leg screws are seated; four spacers are captured under the rails.",
+  "The screwdriver and wrench rest on the table to the right."
+ ],
+ "final_state": [
+  "The seat lies upside down on the table.",
+  "The central nut, four leg screws and four spacers have been removed and placed to the right.",
+  "Both U-shaped frames remain crossed over the seat as the wearer begins lifting them; the central bolt has not visibly been removed by 90 seconds."
+ ],
+ "success": {
+  "description": "All five threaded fasteners are loose, the seat and removed fasteners are down on the table, and all four spacers have been set apart from the seat.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "central_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_thread_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "central_bolt",
+      "central_nut",
+      "leg_frame_a",
+      "leg_frame_b",
+      "leg_screw_1",
+      "leg_screw_2",
+      "leg_screw_3",
+      "leg_screw_4",
+      "screwdriver",
+      "seat",
+      "spacer_1",
+      "spacer_2",
+      "spacer_3",
+      "spacer_4",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This task describes the supplied 0-90 s excerpt. The dataset summary refers to later completion of frame and central-bolt removal; that completion is not visible here and is not scored. No robot routine is provided. All objects are rigid. The void cell uses world/work-surface z=0 at the floor; table top is z=0.75 m. Fasteners use mechanical screw states rather than resolved thread teeth. Phase times are visual estimates. All 15 success predicates were verified false in the initial live state; values are saved in run/initial_predicates.json. Four leg-screw crack torques are assumed to be 2.5 Nm, the central nut 0.7 Nm.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "seat"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "central_nut"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "leg_screw_1"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "leg_screw_2"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "leg_screw_3"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "leg_screw_4"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_1",
+    "b": "seat"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_2",
+    "b": "seat"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_3",
+    "b": "seat"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_4",
+    "b": "seat"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

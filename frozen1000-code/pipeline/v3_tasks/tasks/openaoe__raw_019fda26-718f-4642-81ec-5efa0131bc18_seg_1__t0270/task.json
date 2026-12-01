@@ -1,0 +1,387 @@
+{
+ "scene_id": "openaoe__raw_019fda26-718f-4642-81ec-5efa0131bc18_seg_1__t0270",
+ "clip_id": "openaoe:raw_019fda26-718f-4642-81ec-5efa0131bc18_seg_1",
+ "instruction": "Return the loose screwdriver bit to its case, disconnect the two white wire plugs, place the two removed screws on the upper-left shelf, and lift the wired component and its black carrier out of the open housing.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "place",
+   "description": "Return the loose screwdriver bit to the storage case while retaining the screwdriver."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 11.0,
+   "action": "disconnect",
+   "description": "Stabilize the open housing with the left hand and disconnect the first white wire plug."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 16.0,
+   "action": "disconnect",
+   "description": "Use both hands and the screwdriver to free the second white wire plug and loosen a retaining screw."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 18.0,
+   "action": "place",
+   "description": "Reach to the upper-left shelf and set down the first removed screw."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 25.0,
+   "action": "manipulate",
+   "description": "Manipulate and twist the wires on the small white component and release its black mounting carrier."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 27.0,
+   "action": "remove",
+   "description": "Place the second screw on the shelf and lift the freed black carrier to the right of the housing."
+  }
+ ],
+ "objects": [
+  {
+   "name": "connector_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "connector_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_component",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_bit",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "device_housing",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "precision_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "vented_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "circuit_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spray_bottle",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "red_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "pink_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "white_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "black_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "red_loop",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "white_loop",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "ribbon_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "main_mat",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "side_mat",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_drop_zone",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The black device housing is open on the main printed mat; its white vented cover and separate circuit board are already detached.",
+  "Two white plugs are adjacent to their socket regions in the right side of the housing.",
+  "Two loose rigid screws stand in the mounting carrier, which holds the small white wired component.",
+  "The precision screwdriver and a separate bit rest immediately in front of the housing as substitutes for the human-held start poses.",
+  "The bit rack and spray bottle stand on the tabletop; the screw shelf is clear."
+ ],
+ "final_state": [
+  "The loose bit is in the bit rack.",
+  "Both plugs are separated from their corresponding socket regions.",
+  "Both screws lie on the upper-left shelf.",
+  "The white wired component and its black carrier are outside the housing, on its right side; the housing stays open."
+ ],
+ "success": {
+  "description": "Store the bit, separate both plugs, park both screws on the shelf, and remove the wired component carrier from the housing.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "loose_bit",
+     "b": "bit_slot"
+    },
+    "op": "<=",
+    "value": 0.02,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "white_component",
+     "b": "device_housing"
+    },
+    "op": ">",
+    "value": 0.13,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "connector_a_plug",
+      "connector_b_plug"
+     ],
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "unplugged"
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "screw_1",
+      "screw_2"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "screw_drop_zone"
+      },
+      "op": "<=",
+      "value": 0.12
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.033
+     },
+     "statistic": "fraction",
+     "items": [
+      "black_wire",
+      "connector_a",
+      "connector_b",
+      "device_housing",
+      "loose_bit",
+      "pink_wire",
+      "precision_driver",
+      "red_loop",
+      "red_wire",
+      "ribbon_blue_tab",
+      "screw_1",
+      "screw_2",
+      "white_component",
+      "white_loop",
+      "white_wire",
+      "yellow_wire"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.033 m = floor z 0.003 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only batch: no robot routine or demonstrated outcome. Phase boundaries follow the supplied annotations; occlusion makes screw identities and exact extraction times uncertain. Socket names are regions attached to device_housing, and bit_slot is the empty pocket region attached to bit_case; these regions are not independent bodies. Separation distances are geometric proxies for unplugging, not electrical tests. Wire twist, electrical continuity, driver rotations, screw-thread disengagement and bit orientation are not scored. Screws have visual threads but no helical retention, and no plug detent or wire-to-plug/solder attachment is simulated. The flexible ribbon cable uses a cloth membrane. Cables and cloth use one-way SuperDex coupling without force feedback to rigid objects, so wire tension does not drag the housing or plugs. Flat mat artwork is carried by fixed printed skins. The loose-bit identity and exact screw identities are inferred from the annotations and occluded views. The shelf and dimensions are inferred from the clip; the camera calibration contains intrinsics but no metric poses. Initial distances and holds_at_start are recorded separately in run/initial_measurements.json after live evaluation.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_1_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_2_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "count_interim_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "connector_a",
+    "b": "socket_a"
+   },
+   "op": ">",
+   "value": 0.015,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "connector_b",
+    "b": "socket_b"
+   },
+   "op": ">",
+   "value": 0.015,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_1",
+    "b": "screw_drop_zone"
+   },
+   "op": "<",
+   "value": 0.12,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_2",
+    "b": "screw_drop_zone"
+   },
+   "op": "<",
+   "value": 0.12,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "connector_a_plug"
+   },
+   "op": "==",
+   "value": "unplugged",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "connector_b_plug"
+   },
+   "op": "==",
+   "value": "unplugged",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "screw loose states DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

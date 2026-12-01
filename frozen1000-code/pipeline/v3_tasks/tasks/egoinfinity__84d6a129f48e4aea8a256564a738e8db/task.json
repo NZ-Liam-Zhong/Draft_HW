@@ -1,0 +1,523 @@
+{
+ "scene_id": "egoinfinity__84d6a129f48e4aea8a256564a738e8db",
+ "clip_id": "egoinfinity:84d6a129f48e4aea8a256564a738e8db",
+ "instruction": "Remove the foam insert from the flexible phone case, place it on the foam pile, snap the rigid inner shell into the case, and place the assembled case on the finished stack.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.5,
+   "action": "grasp",
+   "description": "Pick up the foam-filled flexible case."
+  },
+  {
+   "t_start": 2.5,
+   "t_end": 7.6,
+   "action": "remove",
+   "description": "Separate the foam insert and flexible outer case; put the foam on the pile."
+  },
+  {
+   "t_start": 7.6,
+   "t_end": 15.2,
+   "action": "align",
+   "description": "Align the white rigid inner shell with the flexible case and engage the first edge."
+  },
+  {
+   "t_start": 15.2,
+   "t_end": 43.7,
+   "action": "assemble",
+   "description": "Press the flexible rim around the rigid shell, working around the corners."
+  },
+  {
+   "t_start": 43.7,
+   "t_end": 46.53,
+   "action": "place",
+   "description": "Place the completed case with the finished units."
+  }
+ ],
+ "objects": [
+  {
+   "name": "outer_case_1",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "foam_insert_1",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "inner_shell_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "green_worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "unprocessed_case_1_01",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_1_01_foam",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_1_02",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_1_02_foam",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_1_03",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_1_03_foam",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_2_01",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_2_01_foam",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_2_02",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_2_02_foam",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_2_03",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_2_03_foam",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_3_01",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_3_01_foam",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_3_02",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_3_02_foam",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_3_03",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "unprocessed_case_3_03_foam",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "foam_pile_1_01",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "foam_pile_1_02",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "foam_pile_1_03",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "foam_pile_1_04",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "foam_pile_1_05",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "foam_pile_2_01",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "foam_pile_2_02",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "foam_pile_2_03",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "foam_pile_2_04",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "foam_pile_2_05",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "finished_case_01",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_case_02",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_case_03",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_case_04",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_case_05",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_case_06",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_shell_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_shell_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_shell_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_packed_shell_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_packed_shell_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_packed_shell_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_packed_shell_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_packed_shell_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_packed_shell_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_packed_shell_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_packed_shell_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_packed_shell_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_packed_shell_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_packed_shell_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_packed_shell_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_packed_shell_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_packed_shell_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_packed_shell_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_packed_shell_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_packed_shell_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_packed_shell_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_packed_shell_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_packed_shell_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cup",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_parts_package",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "right_parts_package",
+   "role": "container",
+   "material": "bag"
+  }
+ ],
+ "initial_state": [
+  "Foam insert rests inside outer_case_1.",
+  "inner_shell_1 is separate from outer_case_1; case_snap is separate."
+ ],
+ "final_state": [
+  "Foam is on the upper-right foam pile.",
+  "case_snap is snapped.",
+  "The assembled case rests with the finished units in the upper-left work area."
+ ],
+ "success": {
+  "description": "The insert has been removed and deposited, the two case parts are snapped together, and the assembly is in the finished area.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "inner_shell_1",
+     "b": "outer_case_1",
+     "mode": "volume"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "foam_insert_1",
+     "b": {
+      "ranges": [
+       0.14,
+       0.07,
+       0.35,
+       0.3
+      ],
+      "z_range": [
+       0.012,
+       0.12
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "outer_case_1",
+     "b": {
+      "ranges": [
+       -0.17,
+       0.07,
+       0.015,
+       0.31
+      ],
+      "z_range": [
+       0.012,
+       0.13
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "cup",
+      "finished_case_01",
+      "finished_case_02",
+      "finished_case_03",
+      "finished_case_04",
+      "finished_case_05",
+      "finished_case_06",
+      "inner_shell_1",
+      "left_packed_shell_00",
+      "left_packed_shell_01",
+      "left_packed_shell_02",
+      "left_packed_shell_03",
+      "left_packed_shell_04",
+      "left_packed_shell_05",
+      "left_packed_shell_06",
+      "left_packed_shell_07",
+      "left_packed_shell_08",
+      "left_packed_shell_09",
+      "right_packed_shell_00",
+      "right_packed_shell_01",
+      "right_packed_shell_02",
+      "right_packed_shell_03",
+      "right_packed_shell_04",
+      "right_packed_shell_05",
+      "right_packed_shell_06",
+      "right_packed_shell_07",
+      "right_packed_shell_08",
+      "right_packed_shell_09",
+      "spare_shell_1",
+      "spare_shell_2",
+      "spare_shell_3"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine in this batch. Target starts on the third source stack instead of in human hands. TPU and all twenty foam pieces are free FEM bodies. Both filled sleeves use the shipped BagSpec and bag solver with a custom expanded panel rest geometry. Shell counts are inferred from occluded stacks; 10 per package. Regions are in the work-surface frame.",
+ "level2_checks_tri1": [
+  {
+   "predicate": "case_snap_snapped",
+   "clause": "snap the rigid inner shell into the case",
+   "checks": [
+    {
+     "measure": "mechanism_state",
+     "args": {
+      "a": "case_snap"
+     },
+     "op": "==",
+     "value": "snapped",
+     "hold_s": 1.0,
+     "holds_at_start": false,
+     "level2_tri1": "moved from Level 1 unchanged: the snapped case_snap state cannot rest in Isaac (snapped soft/rigid pair self-propels; fxhard1, tri1 n84_os 2026-11-17); certified at Level 2"
+    }
+   ],
+   "note": "certified at Level 2, never dropped (task simplification, user-approved, coordinator brief 2026-11-19T01:35Z)"
+  }
+ ],
+ "native_coverage_tri1": {
+  "snap the rigid inner shell into the case (case_snap is snapped)": "Level 1 success.checks[0]: inner_shell_1 seated in outer_case_1 (containment mode volume in outer_case_1's authored seating cavity, twin_info_overrides.json) >= 0.9; the snap state itself: Level 2 level2_checks_tri1[case_snap_snapped] (unchanged)",
+  "Foam is on the upper-right foam pile": "Level 1 success.checks[1] (unchanged)",
+  "The assembled case rests with the finished units in the upper-left work area": "Level 1 success.checks[2] (unchanged)"
+ },
+ "tri1_task_edit_20261119": "user-approved task simplification (coordinator brief 2026-11-19T01:35Z): L1 check mechanism_state(case_snap == snapped) replaced by the geometric check 'inner_shell_1 seated in outer_case_1' = containment(a inner_shell_1, b outer_case_1, mode volume) >= 0.9, hold 1 s, in the case's seating cavity (case local frame x +-0.037, y +-0.077, z 0.002-0.010 = the TPU case's inner wall faces, floor top and rim top from assets/outer.npz; declared in twin_info_overrides.json, 7ea35b0d precedent; the cavity follows the soft case's points). Snap check moved unchanged to level2_checks_tri1.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "shell snap proxied by volume containment in case.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

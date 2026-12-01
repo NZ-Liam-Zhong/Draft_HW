@@ -1,0 +1,141 @@
+{
+ "scene_id": "egoinfinity__b32cd410e9914b2bbe59bd3ad10e8e2c",
+ "clip_id": "egoinfinity:b32cd410e9914b2bbe59bd3ad10e8e2c",
+ "instruction": "Use the green towel to sweep all five orange chip fragments off the glass tabletop and leave the towel resting on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "approach",
+   "description": "Hands approach the bunched towel and chip cluster."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 2.0,
+   "action": "grasp",
+   "description": "Right hand gathers the towel; left hand cups at the edge."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 4.5,
+   "action": "sweep",
+   "description": "Sweep the main cluster toward and over the table edge."
+  },
+  {
+   "t_start": 4.5,
+   "t_end": 7.5,
+   "action": "sweep",
+   "description": "Make a second pass to clear the remaining chip fragment."
+  },
+  {
+   "t_start": 7.5,
+   "t_end": 9.87,
+   "action": "release",
+   "description": "Leave the towel bunched on the cleared table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "chip_fragment_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_fragment_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_fragment_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_fragment_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_fragment_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "green_towel",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "All five orange chip fragments are on the glass tabletop in a compact cluster.",
+  "The green terry towel is loosely folded and bunched beside the fragments."
+ ],
+ "final_state": [
+  "All five fragments have been swept off the glass tabletop.",
+  "The green towel rests on the tabletop."
+ ],
+ "success": {
+  "description": "Every chip has left the tabletop and fallen below it; the towel remains resting on the table.",
+  "checks": [
+   {
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "chip_fragment_1",
+      "chip_fragment_2",
+      "chip_fragment_3",
+      "chip_fragment_4",
+      "chip_fragment_5"
+     ],
+     "check": {
+      "measure": "height",
+      "args": {},
+      "op": "<",
+      "value": 0.7
+     }
+    },
+    "op": ">=",
+    "value": 5
+   }
+  ]
+ },
+ "notes": "Bimanual human reception is adapted to sweeping off the edge; in-hand closure is not scored. No robot routine is requested. Height measures are world z; cell void has world-aligned coordinates. The five clearing checks are false initially. Towel retention checks are invariants and may hold initially. End-state checks cannot prove that the towel caused the sweep; evaluator must inspect contact history. Camera intrinsics and first pose come from ref/camera.json; camera height above tabletop is assumed 0.60 m. Initial measurements and validation are updated in REPORT.md. The camera pose file spans 19.70 s although the supplied video is 9.87 s; action timings follow the actual supplied video, while calibration uses only pose 0. Towel retention uses tabletop_region, a named scene region spanning the glass and z=0.745..0.85 m; initial measured containment is 1.0. Final visual limitation: the cloth main fold is more rolled and orderly, and its tail less gathered, than the clip; FIDELITY.md keeps that shape unmatched. All 5,402 cloth particles have positive mass; all five chip specs are non-static. Final measured towel mean speed is 0.0004413 m/s, so the 0.02 m/s retention check holds initially. Final native check, linter and independent Isaac strict rest/USD validation all pass; evidence is in run/final_check.json, run/final_lint.json and run/final_isaac_check.json.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "green_towel",
+    "b": "tabletop_region"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "settle_rule_folded": [
+  {
+   "measure": "speed",
+   "args": {
+    "a": "green_towel"
+   }
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "5 chip fragments counted off the glass (height<0.7 = below tabletop); towel resting on table named CORE (holds at start).",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

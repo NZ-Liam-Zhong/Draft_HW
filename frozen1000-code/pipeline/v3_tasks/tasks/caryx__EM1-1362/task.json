@@ -1,0 +1,139 @@
+{
+ "scene_id": "caryx__EM1-1362",
+ "clip_id": "caryx:EM1-1362",
+ "instruction": "Use the small brush to sweep the crumpled paper from the marble tabletop into the white dustpan, then set the dustpan on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.67,
+   "action": "approach",
+   "description": "Approach the empty dustpan and the crumpled paper on the tabletop."
+  },
+  {
+   "t_start": 0.67,
+   "t_end": 1.2,
+   "action": "grasp",
+   "description": "One hand grasps the dustpan handle."
+  },
+  {
+   "t_start": 1.2,
+   "t_end": 2.4,
+   "action": "reposition",
+   "description": "Lift and reposition the dustpan beyond the paper, keeping its mouth facing the paper."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 3.13,
+   "action": "align",
+   "description": "Lower the dustpan lip onto the table while the other hand brings the brush behind the paper."
+  },
+  {
+   "t_start": 3.13,
+   "t_end": 3.73,
+   "action": "sweep",
+   "description": "Push the paper across the tabletop and over the dustpan lip with the brush bristles."
+  },
+  {
+   "t_start": 3.73,
+   "t_end": 4.2,
+   "action": "gather",
+   "description": "Complete a short gathering stroke so that the paper is collected in the dustpan, then withdraw the brush."
+  },
+  {
+   "t_start": 4.2,
+   "t_end": 5.333,
+   "action": "release",
+   "description": "Leave the loaded dustpan on the tabletop and withdraw the hands."
+  }
+ ],
+ "objects": [
+  {
+   "name": "paper",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "dustpan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "brush",
+   "role": "tool",
+   "material": "soft"
+  },
+  {
+   "name": "marble_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "One irregular crumpled paper piece lies on the tabletop outside the empty dustpan.",
+  "The dustpan is upright, with its open front facing the paper and its handle pointing away from it.",
+  "The brush starts outside the reference camera view; the twin stages it bristles-up on a side shelf."
+ ],
+ "final_state": [
+  "The crumpled paper is gathered inside the dustpan, with a small loose edge allowed to overlap its front lip.",
+  "No paper remains loose on the marble tabletop outside the dustpan.",
+  "The dustpan rests open-side-up on the table and the brush and hands have withdrawn from the collection area."
+ ],
+ "success": {
+  "description": "Collect the paper in the dustpan so that the table is clear of loose paper; allow the small paper tail visible over the lip in the final frame.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paper",
+     "b": "dustpan"
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Times are encoded-video seconds: 80 frames at 15 fps give 5.333 s. The Record3D source metadata spans about 10.60 s; use frame index, rather than its source timestamp, when aligning poses to this accelerated video. Evaluate containment on the deformable paper particles in the moving dustpan's bowl interior, excluding its handle. At the final scale a conservative bowl-local volume is x=[-0.080,0.080], y=[-0.004,0.115], z=[-0.001,0.060] metres, with the rounded rear corners respected; permit up to 20% lip overhang. The initial fraction was measured by ctl eval and is zero. The brush uses robosimstudio_materials.brush with elastic segmented bristles and a free rigid plastic grip; the schema's soft category describes those bristles. The paper is a precreased membrane, not a rigid lump. No robot routine or final-state demonstration is provided in this scene-only batch. Metric scale is estimated from the calibrated camera trajectory and stationary marble features, with residual scale uncertainty documented in REPORT.md. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "dustpan",
+    "b": "marble_table"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

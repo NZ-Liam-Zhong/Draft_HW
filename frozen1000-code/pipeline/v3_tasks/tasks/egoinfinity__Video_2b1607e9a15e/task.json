@@ -1,0 +1,292 @@
+{
+ "scene_id": "egoinfinity__Video_2b1607e9a15e",
+ "clip_id": "egoinfinity:Video_2b1607e9a15e",
+ "instruction": "Use the wrench and screwdriver to loosen the stool fasteners, remove its four seat retainers, and separate the white seat from the leg frames.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "grasp",
+   "description": "Lift and steady the upright stool to reach the underside."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 15.0,
+   "action": "unscrew",
+   "description": "Use the ring wrench to loosen the central fastener beneath the crossed rails."
+  },
+  {
+   "t_start": 15.0,
+   "t_end": 20.0,
+   "action": "reorient",
+   "description": "Turn the stool upside down on the desk."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 40.0,
+   "action": "unscrew",
+   "description": "Use the blue screwdriver and fingers to release the first two white seat retainers."
+  },
+  {
+   "t_start": 40.0,
+   "t_end": 67.0,
+   "action": "unscrew",
+   "description": "Release the remaining two seat retainers and place them on the desk."
+  },
+  {
+   "t_start": 67.0,
+   "t_end": 80.0,
+   "action": "detach",
+   "description": "Free the crossed rails from the seat mounting positions."
+  },
+  {
+   "t_start": 80.0,
+   "t_end": 88.53,
+   "action": "separate",
+   "description": "Move the detached seat to the left and handle the still-connected leg frames."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retainer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retainer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retainer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retainer_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_right",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "White stool assembled upright on the desk.",
+  "Eight-hole seat retained on two crossed bent-tube frames by four white retainers.",
+  "Four seat_screw mechanisms seated; four rail_capture mechanisms snapped.",
+  "Central bolt connects the two frames; wrench and screwdriver available on the desk."
+ ],
+ "final_state": [
+  "Four white retainers removed onto the desktop.",
+  "Seat detached and placed to the left of the leg frames.",
+  "Leg frames remain joined at their centre in the last visible frame."
+ ],
+ "success": {
+  "description": "All four seat retainers are unscrewed, their rail captures released, and the seat is spatially separated from the leg frames.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "rail_capture_1"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "rail_capture_2"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "rail_capture_3"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "rail_capture_4"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "seat",
+     "b": "leg_frame_a"
+    },
+    "op": ">",
+    "value": 0.5,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "central_bolt",
+      "leg_frame_a",
+      "leg_frame_b",
+      "retainer_1",
+      "retainer_2",
+      "retainer_3",
+      "retainer_4",
+      "screwdriver",
+      "seat",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The dataset description suggests complete disassembly, but the supplied clip ends while the two frames are still centrally connected. The observed seat-removal end state is scored. Rail captures are finite-force snap proxies for screw-clamp retention and are not automatically interlocked with screw state. central_thread is assumed loosened but still threaded at the end; central_capture remains snapped, an invariant that already holds at the start. Full central bolt extraction is not visible and is not required. No robot routine is supplied. Scale, screw pitch and torque are estimated from visual evidence. The distance measure uses entity origins: its initial value is about 0.445 m; require above 0.50 m together with seat height below 0.78 m. Native MuJoCo CPU at 1000 Hz supports the rigid task parts. Four unhandled background device leads are omitted after failed rod stability attempts; see REPORT.md. Robot remains YAM bimanual in a retracted initial pose.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "seat"
+   },
+   "op": "<",
+   "value": 0.78,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "central_thread"
+   },
+   "op": "==",
+   "value": "threaded",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "central_capture"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,374 @@
+{
+ "task": "Pick twelve black plastic impeller parts one at a time from the cardboard box and pack them upright into the first three compartments of the yellow storage tray.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "impeller_part_1",
+      "impeller_part_2",
+      "impeller_part_3",
+      "impeller_part_4",
+      "impeller_part_5",
+      "impeller_part_6",
+      "impeller_part_7",
+      "impeller_part_8",
+      "impeller_part_9",
+      "impeller_part_10",
+      "impeller_part_11",
+      "impeller_part_12"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "yellow_tray"
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 12
+   },
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "impeller_part_1",
+      "impeller_part_2",
+      "impeller_part_3",
+      "impeller_part_4",
+      "impeller_part_5",
+      "impeller_part_6",
+      "impeller_part_7",
+      "impeller_part_8",
+      "impeller_part_9",
+      "impeller_part_10",
+      "impeller_part_11",
+      "impeller_part_12"
+     ],
+     "check": {
+      "measure": "upright",
+      "args": {
+       "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.4226
+     }
+    },
+    "op": ">=",
+    "value": 12,
+    "note": "fix4: upright for these flat discs/hubs/components = standing on edge (as b646/7ef6, FIX3): thin axis (local +z) within 25 deg of horizontal, |cos| <= 0.4226 (rubric 'upright <= 25 deg'); the old '<= 25 deg' meant lying flat, and every goal in this family stands the parts on edge"
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "native_coverage_fixer2": {
+  "Inside(impeller_part_1,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_1_of]",
+  "Upright(impeller_part_1)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_1_of]",
+  "Inside(impeller_part_2,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_1_of]",
+  "Upright(impeller_part_2)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_1_of]",
+  "Inside(impeller_part_3,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_1_of]",
+  "Upright(impeller_part_3)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_1_of]",
+  "Inside(impeller_part_4,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_2_of]",
+  "Upright(impeller_part_4)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_2_of]",
+  "Inside(impeller_part_5,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_2_of]",
+  "Upright(impeller_part_5)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_2_of]",
+  "Inside(impeller_part_6,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_2_of]",
+  "Upright(impeller_part_6)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_2_of]",
+  "Inside(impeller_part_7,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_2_of]",
+  "Upright(impeller_part_7)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_2_of]",
+  "Inside(impeller_part_8,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_2_of]",
+  "Upright(impeller_part_8)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_2_of]",
+  "Inside(impeller_part_9,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_3_of]",
+  "Upright(impeller_part_9)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_3_of]",
+  "Inside(impeller_part_10,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_3_of]",
+  "Upright(impeller_part_10)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_3_of]",
+  "Inside(impeller_part_11,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_3_of]",
+  "Upright(impeller_part_11)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_3_of]",
+  "Inside(impeller_part_12,yellow_tray)": "1 check(s): containment(hold 1.0s)[packed_upright_in_compartment_3_of]",
+  "Upright(impeller_part_12)": "1 check(s): upright(hold 1.0s)[packed_upright_in_compartment_3_of]",
+  "clause: impeller_part_1, impeller_part_2, and impeller_part_3 are packed upright inside the first compartment of yellow_tray alongside the two initially present parts (five parts total in compartment 1).": "restates native predicates; checked by containment(hold 1.0s)(impeller_part_1,yellow_tray); containment(hold 1.0s)(impeller_part_10,yellow_tray); containment(hold 1.0s)(impeller_part_11,yellow_tray); containment(hold 1.0s)(impeller_part_12,yellow_tray); containment(hold 1.0s)(impeller_part_2,yellow_tray); containment(hold 1.0s)(impeller_part_3,yellow_tray); containment(hold 1.0s)(impeller_part_4,yellow_tray); containment(hold 1.0s)(impeller_part_5,yellow_tray); containment(hold 1.0s)(impeller_part_6,yellow_tray); containment(hold 1.0s)(impeller_part_7,yellow_tray); containment(hold 1.0s)(impeller_part_8,yellow_tray); containment(hold 1.0s)(impeller_part_9,yellow_tray); upright(hold 1.0s)(impeller_part_1); upright(hold 1.0s)(impeller_part_2); upright(hold 1.0s)(impeller_part_3)",
+  "clause: impeller_part_4, impeller_part_5, impeller_part_6, impeller_part_7, and impeller_part_8 are packed upright inside the second compartment of yellow_tray (five parts total in compartment 2).": "restates native predicates; checked by containment(hold 1.0s)(impeller_part_1,yellow_tray); containment(hold 1.0s)(impeller_part_10,yellow_tray); containment(hold 1.0s)(impeller_part_11,yellow_tray); containment(hold 1.0s)(impeller_part_12,yellow_tray); containment(hold 1.0s)(impeller_part_2,yellow_tray); containment(hold 1.0s)(impeller_part_3,yellow_tray); containment(hold 1.0s)(impeller_part_4,yellow_tray); containment(hold 1.0s)(impeller_part_5,yellow_tray); containment(hold 1.0s)(impeller_part_6,yellow_tray); containment(hold 1.0s)(impeller_part_7,yellow_tray); containment(hold 1.0s)(impeller_part_8,yellow_tray); containment(hold 1.0s)(impeller_part_9,yellow_tray); upright(hold 1.0s)(impeller_part_4); upright(hold 1.0s)(impeller_part_5); upright(hold 1.0s)(impeller_part_6); upright(hold 1.0s)(impeller_part_7); upright(hold 1.0s)(impeller_part_8)",
+  "clause: impeller_part_9, impeller_part_10, impeller_part_11, and impeller_part_12 are packed upright inside the third compartment of yellow_tray (four parts total in compartment 3).": "restates native predicates; checked by containment(hold 1.0s)(impeller_part_1,yellow_tray); containment(hold 1.0s)(impeller_part_10,yellow_tray); containment(hold 1.0s)(impeller_part_11,yellow_tray); containment(hold 1.0s)(impeller_part_12,yellow_tray); containment(hold 1.0s)(impeller_part_2,yellow_tray); containment(hold 1.0s)(impeller_part_3,yellow_tray); containment(hold 1.0s)(impeller_part_4,yellow_tray); containment(hold 1.0s)(impeller_part_5,yellow_tray); containment(hold 1.0s)(impeller_part_6,yellow_tray); containment(hold 1.0s)(impeller_part_7,yellow_tray); containment(hold 1.0s)(impeller_part_8,yellow_tray); containment(hold 1.0s)(impeller_part_9,yellow_tray); upright(hold 1.0s)(impeller_part_10); upright(hold 1.0s)(impeller_part_11); upright(hold 1.0s)(impeller_part_12); upright(hold 1.0s)(impeller_part_9)",
+  "clause: All twelve transferred parts and the two pre-existing parts remain stably seated inside yellow_tray with no parts dropped outside.": "restates native predicates; checked by containment(hold 1.0s)(impeller_part_1,yellow_tray); containment(hold 1.0s)(impeller_part_10,yellow_tray); containment(hold 1.0s)(impeller_part_11,yellow_tray); containment(hold 1.0s)(impeller_part_12,yellow_tray); containment(hold 1.0s)(impeller_part_2,yellow_tray); containment(hold 1.0s)(impeller_part_3,yellow_tray); containment(hold 1.0s)(impeller_part_4,yellow_tray); containment(hold 1.0s)(impeller_part_5,yellow_tray); containment(hold 1.0s)(impeller_part_6,yellow_tray); containment(hold 1.0s)(impeller_part_7,yellow_tray); containment(hold 1.0s)(impeller_part_8,yellow_tray); containment(hold 1.0s)(impeller_part_9,yellow_tray)"
+ },
+ "replaced_by_compartment_fixer2": [
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_1",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0102,
+     -0.0262,
+     0.0102,
+     0.0262
+    ],
+    "z_range": [
+     -0.0299,
+     -0.0149
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_2",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0116,
+     -0.0276,
+     0.0116,
+     0.0276
+    ],
+    "z_range": [
+     -0.0299,
+     -0.0149
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_3",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0096,
+     -0.0256,
+     0.0096,
+     0.0256
+    ],
+    "z_range": [
+     -0.0299,
+     -0.0149
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_4",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0099,
+     -0.0259,
+     0.0099,
+     0.0259
+    ],
+    "z_range": [
+     -0.0299,
+     -0.0149
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_5",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0096,
+     -0.0256,
+     0.0096,
+     0.0256
+    ],
+    "z_range": [
+     -0.0299,
+     -0.0149
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_6",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0096,
+     -0.0256,
+     0.0096,
+     0.0256
+    ],
+    "z_range": [
+     -0.0299,
+     -0.0149
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_7",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0104,
+     -0.0264,
+     0.0104,
+     0.0264
+    ],
+    "z_range": [
+     -0.0256,
+     -0.0106
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_8",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0097,
+     -0.0257,
+     0.0097,
+     0.0257
+    ],
+    "z_range": [
+     -0.0256,
+     -0.0106
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_9",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0096,
+     -0.0256,
+     0.0096,
+     0.0256
+    ],
+    "z_range": [
+     -0.0299,
+     -0.0149
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_10",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0098,
+     -0.0258,
+     0.0098,
+     0.0258
+    ],
+    "z_range": [
+     -0.0299,
+     -0.0149
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_11",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0098,
+     -0.0258,
+     0.0098,
+     0.0258
+    ],
+    "z_range": [
+     -0.0299,
+     -0.0149
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "impeller_part_12",
+    "yellow_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0001/authored/base_link",
+    "xy_ranges": [
+     -0.0096,
+     -0.0256,
+     0.0096,
+     0.0256
+    ],
+    "z_range": [
+     -0.0262,
+     -0.0112
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  }
+ ],
+ "instruction": "Pick twelve black plastic impeller parts one at a time from the cardboard box and pack them upright into the first three compartments of the yellow storage tray.",
+ "scene_id": "eval_1__d7a1059019d84201b88324c72c0efb75",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "core_outcomes_missing_or_unmodelled": [
+  "per-compartment split 3/5/4 into the first three compartments: compartment boxes not named in the package; whole-tray count of 12 upright parts used"
+ ],
+ "fix4": [
+  "fix4: upright for these flat discs/hubs/components = standing on edge (as b646/7ef6, FIX3): thin axis (local +z) within 25 deg of horizontal, |cos| <= 0.4226 (rubric 'upright <= 25 deg'); the old '<= 25 deg' meant lying flat, and every goal in this family stands the parts on edge"
+ ]
+}

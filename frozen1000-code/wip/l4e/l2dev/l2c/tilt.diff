@@ -1,0 +1,95 @@
+--- base/rss/isaac_doab/level2/primitives.py	2026-11-14 00:00:00.000000000 +0000
++++ ov_tilt/rss/isaac_doab/level2/primitives.py	2026-11-15 00:36:11.627401412 +0000
+@@ -1102,6 +1102,50 @@
+     return m
+ 
+ 
++def _press_pose_search(g, world, b, d, contact, back=0.01, clear_excl=None, first_side=None, tilts=(0.0,)):
++    """Closed-fingertip press pose on part b along d: the gripper's roll about d (the housing is long along its jaw
++    axis) and the contact spot on b's face (centre, then +-30 % of the face) whose press pose and 4 cm pre-pose are
++    clear of the scene and reachable (_travel, which moves the gripper there). `tilts` (deg): the fingers may also
++    lean down from d by these angles (gripper body above, e.g. a part lying on the table pushed sideways along it);
++    the fingertip still sits on the contact and moves along d. Returns (side, contact offset, finger axis) or None."""
++    e1, e2 = _perp_basis(d)
++    p, q = world.pose(b)
++    lo, hi = world.local_extent(b)
++    half = [(h - l) / 2 for l, h in zip(lo, hi)]
++    axes = [_rot(q, e) for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
++
++    def ext(u):
++        return sum(abs(_dot(u, ax)) * h for ax, h in zip(axes, half))
++    offs = [(0.0, 0.0)] + [(s1 * 0.3, s2 * 0.3) for s1, s2 in ((1, 0), (-1, 0), (0, 1), (0, -1))]
++    tried = 0
++    dn = _sub((0.0, 0.0, -1.0), _mul(d, -d[2]))
++    dn_len = math.sqrt(_dot(dn, dn))
++    for o1, o2, tilt in [(o1, o2, t) for t in tilts for (o1, o2) in offs]:
++        if tilt and dn_len < 1e-3:
++            continue
++        tr = math.radians(tilt)
++        fa = _norm(_add(_mul(d, math.cos(tr)), _mul(dn, math.sin(tr) / dn_len))) if tilt else d
++        c_off = _add(_mul(e1, o1 * ext(e1)), _mul(e2, o2 * ext(e2)))
++        cp = _add(contact, c_off)
++        for k in range(12):
++            ang = math.radians(15.0 * k)
++            side = _add(_mul(e1, math.cos(ang)), _mul(e2, math.sin(ang)))
++            if k == 0 and o1 == o2 == 0.0 and first_side is not None:
++                side = first_side
++            tcp, qq = _fingertip_pose(cp, fa, side, back=0.0)
++            tcp = _add(tcp, _mul(d, -back))
++            pre = _add(tcp, _mul(fa, -0.04))
++            first = (o1, o2, k, tilt) == (0.0, 0.0, 0, tilts[0])   # the original pose: tried exactly as before (pre-pose travel only)
++            if not first and not (_clear(world, tcp, qq, 0.0, clear_excl or (b,)) and _clear(world, pre, qq, 0.0, (b,))):
++                continue
++            tried += 1
++            if tried > 8:
++                return None
++            if _travel(g, world, pre, qq, 0.0, (b,)):
++                return side, c_off, fa
++    return None
++
++
+ def snap(g, world, name, seat=None, max_sim_s=60.0, press_depth=0.004):
+     """Bring the mechanism's part onto its mated pose and press until the runtime reports it joined (snapped/closed).
+ 
+@@ -1149,15 +1193,23 @@
+             return _res(world, t0, "no_engage", f"part is {dist * 1000:.0f} mm from its seat: place it first", **info)
+         d = _norm(off) if dist > 5e-4 else _norm(_rot(world.pose(a)[1], (0, 0, -1)))
+         contact, _ = _push_point(world, b, d)
+-        side = _perp_basis(d)[0]
+-        tcp, q = _fingertip_pose(contact, d, side, back=0.01)
+         if it == 0:
+             g.close(force=15, wait=0.3)
+-            if not _travel(g, world, _add(tcp, _mul(d, -0.04)), q, 0.0, (b,)):
++            sel = _press_pose_search(g, world, b, d, contact, tilts=(0.0, 25.0, 45.0, 60.0) if abs(d[2]) < 0.8 else (0.0,))
++            if sel is None:
+                 return _res(world, t0, "no_engage", "no clear path to the press pose", **info)
++            side, c_off, fa = sel
++            info["press_pose"] = {"roll_deg": int(round(math.degrees(math.atan2(_dot(side, _perp_basis(d)[1]),
++                                                                            _dot(side, _perp_basis(d)[0]))))),
++                                  "off_mm": round(1000 * math.sqrt(_dot(c_off, c_off)), 1),
++                                  "tilt_deg": round(math.degrees(math.acos(max(-1.0, min(1.0, _dot(fa, d))))))}
++        contact = _add(contact, c_off)
++        tcp_c, q = _fingertip_pose(contact, fa, side, back=0.0)
++        tcp = _add(tcp_c, _mul(d, -0.01))
++        if it == 0:
+             g.move_to(tcp, q, speed=0.03)
+         push = min(dist + press_depth, 0.012)
+-        tcp2, _ = _fingertip_pose(contact, d, side, back=-push)
++        tcp2 = _add(tcp_c, _mul(d, push))
+         g.move_to(tcp2, q, speed=0.01)
+         world.wait(0.2)
+         why = guard.check()
+@@ -1200,8 +1252,12 @@
+     if not _clear(world, tcp, q, 0.0, (b, a)):
+         side = _cross(axis, side)
+         tcp, q = _fingertip_pose(contact, axis, side, back=0.008)
+-    if not _travel(g, world, _add(tcp, _mul(axis, -0.04)), q, 0.0, (b,)):
++    sel = _press_pose_search(g, world, b, axis, contact, back=0.008, clear_excl=(b, a), first_side=side)
++    if sel is None:
+         return _res(world, t0, "no_engage", "no clear path to the button")
++    side, c_off, _fa = sel
++    contact = _add(contact, c_off)
++    tcp, q = _fingertip_pose(contact, axis, side, back=0.008)
+     g.move_to(tcp, q, speed=0.03)
+     got = False
+     for k in range(1, 6):

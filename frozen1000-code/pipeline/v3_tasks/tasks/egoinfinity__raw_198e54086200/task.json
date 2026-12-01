@@ -1,0 +1,638 @@
+{
+ "scene_id": "egoinfinity__raw_198e54086200",
+ "clip_id": "egoinfinity:raw_198e54086200",
+ "instruction": "Attach three elastic hair ties to three backing cards, insert each into a clear plastic sleeve, and pack all three packets into the cardboard box.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2,
+   "action": "place",
+   "description": "Finish arranging an existing packet in the carton."
+  },
+  {
+   "t_start": 2,
+   "t_end": 8,
+   "action": "attach",
+   "description": "Pick an elastic hair tie and stretch it onto the first backing card."
+  },
+  {
+   "t_start": 8,
+   "t_end": 13,
+   "action": "insert",
+   "description": "Open a clear sleeve and insert the first card and hair tie."
+  },
+  {
+   "t_start": 13,
+   "t_end": 17,
+   "action": "pack",
+   "description": "Place the first new packet in the carton and separate another sleeve."
+  },
+  {
+   "t_start": 17,
+   "t_end": 25,
+   "action": "attach",
+   "description": "Select and attach the second hair tie to a backing card."
+  },
+  {
+   "t_start": 25,
+   "t_end": 31,
+   "action": "insert",
+   "description": "Insert the second card and hair tie into a clear sleeve."
+  },
+  {
+   "t_start": 31,
+   "t_end": 34,
+   "action": "pack",
+   "description": "Place the second packet in the carton."
+  },
+  {
+   "t_start": 34,
+   "t_end": 42,
+   "action": "attach",
+   "description": "Select and attach the third hair tie to a backing card."
+  },
+  {
+   "t_start": 42,
+   "t_end": 48,
+   "action": "insert",
+   "description": "Insert the third card and hair tie into a clear sleeve."
+  },
+  {
+   "t_start": 48,
+   "t_end": 49.03,
+   "action": "pack",
+   "description": "Lower the third packet into the carton."
+  }
+ ],
+ "objects": [
+  {
+   "name": "hair_tie_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "backing_card_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "plastic_sleeve_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "hair_tie_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "backing_card_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "plastic_sleeve_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "hair_tie_3",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "backing_card_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "plastic_sleeve_3",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "cardboard_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Three target hair ties are loose in the coloured-loop stock.",
+  "Three target paper backing cards are outside the carton.",
+  "Three target sleeves are empty and outside the carton.",
+  "The carton is open and already contains stock packets unrelated to the targets."
+ ],
+ "final_state": [
+  "Each target tie is held around its own backing card.",
+  "Each card and tie is inside its own clear sleeve.",
+  "All three new packets rest inside the open carton."
+ ],
+ "success": {
+  "description": "All three assigned tie/card/sleeve sets are assembled and contained in the carton for one second.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "backing_card_1",
+      "backing_card_2",
+      "backing_card_3"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "plastic_sleeve_1",
+        "plastic_sleeve_2",
+        "plastic_sleeve_3"
+       ]
+      },
+      "op": ">=",
+      "value": 0.9
+     }
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "hair_tie_1",
+     "b": "backing_card_1"
+    },
+    "op": "<=",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "note": "tie attached to its card (per-pair; card 62x64 mm, deformable centroid distance)"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "hair_tie_2",
+     "b": "backing_card_2"
+    },
+    "op": "<=",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "note": "tie attached to its card (per-pair; card 62x64 mm, deformable centroid distance)"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "hair_tie_3",
+     "b": "backing_card_3"
+    },
+    "op": "<=",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "note": "tie attached to its card (per-pair; card 62x64 mm, deformable centroid distance)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.109,
+         -0.453,
+         0.199,
+         -0.117
+        ],
+        "z_range": [
+         0.005,
+         0.165
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "backing_card_1",
+      "backing_card_2",
+      "backing_card_3"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "hair_tie_1",
+      "hair_tie_2",
+      "hair_tie_3",
+      "packed_tie_00",
+      "packed_tie_01",
+      "packed_tie_02",
+      "packed_tie_03",
+      "packed_tie_04",
+      "packed_tie_05",
+      "packed_tie_06",
+      "packed_tie_07",
+      "packed_tie_08",
+      "packed_tie_09",
+      "packed_tie_10",
+      "packed_tie_11",
+      "phone",
+      "stock_tie_01",
+      "stock_tie_02",
+      "stock_tie_03",
+      "stock_tie_04",
+      "stock_tie_05",
+      "stock_tie_06",
+      "stock_tie_07",
+      "stock_tie_08",
+      "stock_tie_09",
+      "stock_tie_10",
+      "stock_tie_11",
+      "stock_tie_12",
+      "stock_tie_13",
+      "stock_tie_14",
+      "stock_tie_15",
+      "stock_tie_16",
+      "stock_tie_17",
+      "stock_tie_18",
+      "stock_tie_19",
+      "stock_tie_20",
+      "stock_tie_21",
+      "stock_tie_22",
+      "stock_tie_23",
+      "stock_tie_24",
+      "stock_tie_25",
+      "stock_tie_26",
+      "stock_tie_27",
+      "stock_tie_28",
+      "stock_tie_29",
+      "stock_tie_30",
+      "stock_tie_31",
+      "stock_tie_32",
+      "stock_tie_33",
+      "stock_tie_34",
+      "stock_tie_35",
+      "stock_tie_36",
+      "stock_tie_37",
+      "stock_tie_38",
+      "stock_tie_39",
+      "stock_tie_40",
+      "stock_tie_41",
+      "stock_tie_42",
+      "stock_tie_43",
+      "stock_tie_44",
+      "stock_tie_45",
+      "stock_tie_46",
+      "stock_tie_47",
+      "stock_tie_48",
+      "stock_tie_49",
+      "stock_tie_50",
+      "stock_tie_51",
+      "stock_tie_52",
+      "stock_tie_53",
+      "stock_tie_54",
+      "stock_tie_55",
+      "stock_tie_56",
+      "stock_tie_57",
+      "thread_spool"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine in this batch. Closed elastic SuperDex rods avoid the earlier rigid-torus failure. Distance plus sleeve/carton containment are necessary proxies: they do not prove topological attachment to paper; review the tie wrapping visually. Box region coordinates are in the bench work-surface frame. The clip does not resolve adhesive closure reliably, so no seal mechanism or seal goal is invented. Stock counts, material constants and dimensions are estimates. All 15 goals were measured false on generation 6; values are in run/final_initial_checks.json and REPORT.md. The last frame still includes the hands lowering packet three; release is inferred. Final physics uses closed elastic rods, paper cards and bag shells; decorations on the real ties are not modelled. See REPORT.md for current gate and Isaac status. Delivery limitation: generation 6 live rest fails on stock_card_15 at 4.10 mm (2 mm gate); independent Isaac rest has not completed.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "backing_card_1",
+    "b": "plastic_sleeve_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "backing_card_2",
+    "b": "plastic_sleeve_2"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "backing_card_3",
+    "b": "plastic_sleeve_3"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "hair_tie_1",
+    "b": "backing_card_1"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "hair_tie_2",
+    "b": "backing_card_2"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "hair_tie_3",
+    "b": "backing_card_3"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "backing_card_1",
+    "b": {
+     "ranges": [
+      -0.109,
+      -0.453,
+      0.199,
+      -0.117
+     ],
+     "z_range": [
+      0.005,
+      0.165
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "backing_card_2",
+    "b": {
+     "ranges": [
+      -0.109,
+      -0.453,
+      0.199,
+      -0.117
+     ],
+     "z_range": [
+      0.005,
+      0.165
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "backing_card_3",
+    "b": {
+     "ranges": [
+      -0.109,
+      -0.453,
+      0.199,
+      -0.117
+     ],
+     "z_range": [
+      0.005,
+      0.165
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hair_tie_1",
+    "b": {
+     "ranges": [
+      -0.109,
+      -0.453,
+      0.199,
+      -0.117
+     ],
+     "z_range": [
+      0.005,
+      0.165
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "plastic_sleeve_1",
+    "b": {
+     "ranges": [
+      -0.109,
+      -0.453,
+      0.199,
+      -0.117
+     ],
+     "z_range": [
+      0.005,
+      0.165
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hair_tie_2",
+    "b": {
+     "ranges": [
+      -0.109,
+      -0.453,
+      0.199,
+      -0.117
+     ],
+     "z_range": [
+      0.005,
+      0.165
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "plastic_sleeve_2",
+    "b": {
+     "ranges": [
+      -0.109,
+      -0.453,
+      0.199,
+      -0.117
+     ],
+     "z_range": [
+      0.005,
+      0.165
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hair_tie_3",
+    "b": {
+     "ranges": [
+      -0.109,
+      -0.453,
+      0.199,
+      -0.117
+     ],
+     "z_range": [
+      0.005,
+      0.165
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "plastic_sleeve_3",
+    "b": {
+     "ranges": [
+      -0.109,
+      -0.453,
+      0.199,
+      -0.117
+     ],
+     "z_range": [
+      0.005,
+      0.165
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "band_tension"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

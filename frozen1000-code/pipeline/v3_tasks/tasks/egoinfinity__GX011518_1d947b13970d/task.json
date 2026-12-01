@@ -1,0 +1,774 @@
+{
+ "scene_id": "egoinfinity__GX011518_1d947b13970d",
+ "clip_id": "egoinfinity:GX011518_1d947b13970d",
+ "instruction": "Pick the two white paper tags from the source stack one at a time and place them flat at separate positions on the green worktable.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 0.55,
+   "action": "grasp",
+   "description": "Take the first tag from the source stack."
+  },
+  {
+   "t_start": 0.55,
+   "t_end": 1.3,
+   "action": "place",
+   "description": "Place the first tag left of the stack."
+  },
+  {
+   "t_start": 1.3,
+   "t_end": 1.9,
+   "action": "grasp",
+   "description": "Take the second tag."
+  },
+  {
+   "t_start": 1.9,
+   "t_end": 2.6,
+   "action": "place",
+   "description": "Place the second tag nearer the wearer, separated from the first."
+  },
+  {
+   "t_start": 2.6,
+   "t_end": 3.9,
+   "action": "release",
+   "description": "Leave both tags flat while the other hand holds the unused stamp."
+  }
+ ],
+ "objects": [
+  {
+   "name": "paper_tag_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_tag_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_stack",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "tag_stack_01",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "tag_stack_02",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "tag_stack_03",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "tag_stack_04",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "tag_stack_05",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "tag_stack_06",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "tag_stack_07",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "manual_0_00",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_0_01",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_0_02",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_0_03",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_0_04",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_0_05",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_0_06",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_0_07",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_0_08",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_1_00",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_1_01",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_1_02",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_1_03",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_1_04",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_1_05",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_1_06",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_1_07",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_1_08",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_2_00",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_2_01",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_2_02",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_2_03",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_2_04",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_2_05",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_2_06",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "manual_2_07",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "green_worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "red_stamp",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "clear_tag_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "metal_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "stamp_cap",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "red_pen",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "stamp_test_sheet",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_00",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_01",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_02",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_03",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_04",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_05",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_06",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_07",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_08",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_09",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_10",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_11",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_12",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_13",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_14",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_15",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_16",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_17",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_18",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tray_tag_19",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_00",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_01",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_02",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_03",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_04",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_05",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_06",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_07",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_08",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_09",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_10",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_11",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_12",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_13",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_14",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_15",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_16",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_17",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_18",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_19",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_20",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_21",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_22",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "bag_tag_23",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "mesh_pouch_0",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "mesh_pouch_1",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "mesh_pouch_2",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "mesh_pouch_3",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "mesh_pouch_4",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "mesh_pouch_5",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "mesh_pouch_6",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "mesh_pouch_7",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "navy_case_00",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "navy_case_01",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "navy_case_02",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "navy_case_03",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "navy_case_04",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "navy_case_05",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "navy_case_06",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "navy_case_07",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "navy_case_08",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "navy_case_09",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "rubber_band_0",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "rubber_band_1",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "loose_stamped_tag_0",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "loose_stamped_tag_1",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "loose_stamped_tag_2",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "loose_stamped_tag_3",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "loose_stamped_tag_4",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "loose_dark_tag_0",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "loose_dark_tag_1",
+   "role": "fixture",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "Both targets are the top two separate deformable sheets of the source stack.",
+  "The red stamp is parked upright, unpressed, on the bench."
+ ],
+ "final_state": [
+  "Both target tags lie flat on the table, clear of the source stack and of each other."
+ ],
+ "success": {
+  "description": "Both tags lie flat within the tabletop region, with centroids at least 9 cm from the stack and each other.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "paper_tag_1",
+     "b": "paper_tag_2"
+    },
+    "op": ">",
+    "value": 0.09,
+    "units": "m",
+    "hold_s": 1,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.31,
+         -0.7,
+         0.3,
+         0.7
+        ],
+        "z_range": [
+         -0.002,
+         0.007
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "paper_tag_1",
+      "paper_tag_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Stamp",
+      "red_pen",
+      "rubber_band_0",
+      "rubber_band_1",
+      "stamp_cap"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is requested. Region coordinates are in the bench work-surface frame. Paper containment means the fraction of vertices in the region. Separation checks must all be false at reset; initial readings pending. The stamp remains rigid and articulated. Expanded background uses actual sewn bag shells. Initial flags on success checks are design expectations until measured. Full-scene and Isaac validation must be consulted in REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_tag_1",
+    "b": {
+     "ranges": [
+      -0.31,
+      -0.7,
+      0.3,
+      0.7
+     ],
+     "z_range": [
+      -0.002,
+      0.007
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_tag_2",
+    "b": {
+     "ranges": [
+      -0.31,
+      -0.7,
+      0.3,
+      0.7
+     ],
+     "z_range": [
+      -0.002,
+      0.007
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "paper_tag_1",
+    "b": "tag_stack"
+   },
+   "op": ">",
+   "value": 0.09,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "paper_tag_2",
+    "b": "tag_stack"
+   },
+   "op": ">",
+   "value": 0.09,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

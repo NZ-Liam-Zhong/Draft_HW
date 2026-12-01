@@ -1,0 +1,321 @@
+diff -ruN -x 'convert*.log' -x 'goal_c*.json' /home/test/rss/fixes/E_pkgs/eval_4__raw_b8f1b53fb677/doab/b8f1_goal4.py /home/test/rss/fixes2/raw_b8f1b53fb677/staged/doab/b8f1_goal4.py
+--- /home/test/rss/fixes/E_pkgs/eval_4__raw_b8f1b53fb677/doab/b8f1_goal4.py	1970-01-01 00:00:00.000000000 +0000
++++ /home/test/rss/fixes2/raw_b8f1b53fb677/staged/doab/b8f1_goal4.py	2026-11-13 05:49:52.919946089 +0000
+@@ -0,0 +1,28 @@
++"""b8f1_goal4.py BOX_AXES OUT : the five fan boxes in one aligned row along the shipping box's +y ("top") inner wall
++(fixer2, 2026-11-13). Facts used: every fan box is the same 92 x 180 x 64 mm carton, but each mesh sits rotated inside
++its body frame (7: -26 deg, 6: -21, 5: -6, 4: -2, 3: -3 about z); box_axes.py finds its true axes. The actual PhysX
++collision of the shipping box (physx_rays.py): +y inner wall y = 0.1953 - 0.068 x (yaw -3.5 deg), floor top z 0.016,
++flat to y 0.165 (a fillet rises behind). Row parallel to the wall, back faces on the flat floor's rear edge, every box
++the same way up: lying on a long side (92 mm up), 64 mm along the row, 180 mm across; order 7,5,6,4,3 (the next_to
++chain), 4 mm gaps -> 0.336 m of the 0.43 m inner length. Origins 0.062 high: inside every converted Inside z band."""
++import json, math, sys
++import numpy as np
++from scipy.spatial.transform import Rotation as R
++ax = json.load(open(sys.argv[1]))
++th = math.atan(-0.0612); c, s = math.cos(th), math.sin(th)
++u = np.array([c, s, 0.]); v = np.array([-s, c, 0.]); up = np.array([0, 0, 1.])
++gap, x_start, y_back0, floor = 0.004, -0.170, 0.163, 0.016
++B0 = np.array([x_start, y_back0, 0.]); pos_u = 0.0; poses = {}
++for name in ("fan_box_7", "fan_box_5", "fan_box_6", "fan_box_4", "fan_box_3"):
++    Q = np.array(ax[name]["R_body_from_box"]); h = np.array(ax[name]["half"])
++    i_up, i_row, i_dep = int(np.argmin(np.abs(h - 0.046))), int(np.argmin(h)), int(np.argmax(h))
++    D = np.zeros((3, 3)); D[:, i_up] = up; D[:, i_row] = u; D[:, i_dep] = v
++    if np.linalg.det(D) < 0: D[:, i_dep] = -v
++    Rw = D @ Q.T
++    hw, hd, hu = h[i_row], h[i_dep], h[i_up]
++    cu = pos_u + hw; pos_u += 2 * hw + gap
++    p = B0 + cu * u - hd * v; p[2] = floor + hu + 0.002
++    poses[name] = [round(float(x), 5) for x in p] + [round(float(x), 6) for x in R.from_matrix(Rw).as_quat()]
++    print(name, [round(float(x), 4) for x in p], "up/row/depth halves", hu, hw, hd)
++print("row end x %.3f" % (B0 + pos_u * u)[0])
++json.dump({"poses": poses, "joints": {}, "mechanisms": {}}, open(sys.argv[2], "w"), indent=1)
+diff -ruN -x 'convert*.log' -x 'goal_c*.json' /home/test/rss/fixes/E_pkgs/eval_4__raw_b8f1b53fb677/doab/box_axes.json /home/test/rss/fixes2/raw_b8f1b53fb677/staged/doab/box_axes.json
+--- /home/test/rss/fixes/E_pkgs/eval_4__raw_b8f1b53fb677/doab/box_axes.json	1970-01-01 00:00:00.000000000 +0000
++++ /home/test/rss/fixes2/raw_b8f1b53fb677/staged/doab/box_axes.json	2026-11-13 05:49:52.919946089 +0000
+@@ -0,0 +1,172 @@
++{
++ "fan_box_7": {
++  "R_body_from_box": [
++   [
++    0.898794046299167,
++    0.43837114678907746,
++    0.0
++   ],
++   [
++    -0.43837114678907746,
++    0.898794046299167,
++    -0.0
++   ],
++   [
++    -0.0,
++    0.0,
++    1.0
++   ]
++  ],
++  "half": [
++   0.046,
++   0.09,
++   0.032
++  ],
++  "centre_body": [
++   0.0,
++   0.0,
++   0.0
++  ],
++  "euler_deg": [
++   0.0,
++   0.0,
++   -26.0
++  ]
++ },
++ "fan_box_5": {
++  "R_body_from_box": [
++   [
++    0.9945218953682732,
++    0.10452846326765347,
++    0.0
++   ],
++   [
++    -0.10452846326765347,
++    0.9945218953682732,
++    -0.0
++   ],
++   [
++    -0.0,
++    0.0,
++    0.9999999999999999
++   ]
++  ],
++  "half": [
++   0.046,
++   0.09,
++   0.032
++  ],
++  "centre_body": [
++   -0.0,
++   -0.0,
++   -0.0
++  ],
++  "euler_deg": [
++   0.0,
++   0.0,
++   -6.0
++  ]
++ },
++ "fan_box_6": {
++  "R_body_from_box": [
++   [
++    0.9335804264972019,
++    0.3583679495453003,
++    0.0
++   ],
++   [
++    -0.3583679495453003,
++    0.9335804264972019,
++    -0.0
++   ],
++   [
++    -0.0,
++    0.0,
++    1.0
++   ]
++  ],
++  "half": [
++   0.0468,
++   0.0904,
++   0.032
++  ],
++  "centre_body": [
++   -0.0,
++   -0.0,
++   -0.0
++  ],
++  "euler_deg": [
++   0.0,
++   0.0,
++   -21.0
++  ]
++ },
++ "fan_box_4": {
++  "R_body_from_box": [
++   [
++    0.9993908270190958,
++    0.03489949670250097,
++    0.0
++   ],
++   [
++    -0.03489949670250097,
++    0.9993908270190958,
++    -0.0
++   ],
++   [
++    -0.0,
++    0.0,
++    1.0
++   ]
++  ],
++  "half": [
++   0.0462,
++   0.0322,
++   0.09
++  ],
++  "centre_body": [
++   -0.0,
++   -0.0,
++   -0.0
++  ],
++  "euler_deg": [
++   0.0,
++   0.0,
++   -2.0
++  ]
++ },
++ "fan_box_3": {
++  "R_body_from_box": [
++   [
++    0.9986295347545738,
++    0.052335956242943835,
++    0.0
++   ],
++   [
++    -0.052335956242943835,
++    0.9986295347545738,
++    -0.0
++   ],
++   [
++    -0.0,
++    0.0,
++    0.9999999999999999
++   ]
++  ],
++  "half": [
++   0.046,
++   0.032,
++   0.09
++  ],
++  "centre_body": [
++   0.0,
++   -0.0,
++   -0.0
++  ],
++  "euler_deg": [
++   0.0,
++   0.0,
++   -3.0
++  ]
++ }
++}
+\ No newline at end of file
+diff -ruN -x 'convert*.log' -x 'goal_c*.json' /home/test/rss/fixes/E_pkgs/eval_4__raw_b8f1b53fb677/doab/goal_fixer2.json /home/test/rss/fixes2/raw_b8f1b53fb677/staged/doab/goal_fixer2.json
+--- /home/test/rss/fixes/E_pkgs/eval_4__raw_b8f1b53fb677/doab/goal_fixer2.json	1970-01-01 00:00:00.000000000 +0000
++++ /home/test/rss/fixes2/raw_b8f1b53fb677/staged/doab/goal_fixer2.json	2026-11-13 05:46:07.195557606 +0000
+@@ -0,0 +1,51 @@
++{
++ "poses": {
++  "fan_box_7": [
++   -0.14356,
++   0.07121,
++   0.064,
++   0.683801,
++   -0.180043,
++   0.693522,
++   -0.137937
++  ],
++  "fan_box_5": [
++   -0.07568,
++   0.06706,
++   0.064,
++   0.704677,
++   -0.058567,
++   0.706939,
++   -0.015412
++  ],
++  "fan_box_6": [
++   -0.00784,
++   0.06251,
++   0.0648,
++   0.691004,
++   -0.150045,
++   0.698879,
++   -0.107554
++  ],
++  "fan_box_4": [
++   0.06026,
++   0.05874,
++   0.0642,
++   0.523422,
++   0.475425,
++   0.506511,
++   -0.493403
++  ],
++  "fan_box_3": [
++   0.12833,
++   0.05457,
++   0.064,
++   0.527551,
++   0.47084,
++   0.502186,
++   -0.497804
++  ]
++ },
++ "joints": {},
++ "mechanisms": {}
++}
+\ No newline at end of file
+diff -ruN -x 'convert*.log' -x 'goal_c*.json' /home/test/rss/fixes/E_pkgs/eval_4__raw_b8f1b53fb677/doab/goal_row.json /home/test/rss/fixes2/raw_b8f1b53fb677/staged/doab/goal_row.json
+--- /home/test/rss/fixes/E_pkgs/eval_4__raw_b8f1b53fb677/doab/goal_row.json	2026-11-13 02:48:19.566786300 +0000
++++ /home/test/rss/fixes2/raw_b8f1b53fb677/staged/doab/goal_row.json	1970-01-01 00:00:00.000000000 +0000
+@@ -1,51 +0,0 @@
+-{
+- "poses": {
+-  "fan_box_5": [
+-   -0.004579170862735599,
+-   -0.04390113979678367,
+-   0.052,
+-   0,
+-   0,
+-   -0.03052,
+-   0.99953
+-  ],
+-  "fan_box_6": [
+-   -0.1569713630758695,
+-   -0.16858566069843872,
+-   0.052,
+-   0,
+-   0,
+-   -0.03052,
+-   0.99953
+-  ],
+-  "fan_box_7": [
+-   0.1482,
+-   0.0811,
+-   0.052,
+-   0,
+-   0,
+-   -0.03052,
+-   0.99953
+-  ],
+-  "fan_box_4": [
+-   -0.272910166496527,
+-   -0.26344468167897667,
+-   0.069,
+-   0.02158,
+-   0.70678,
+-   -0.02158,
+-   0.70678
+-  ],
+-  "fan_box_3": [
+-   -0.3479066287893288,
+-   -0.32480542355490544,
+-   0.069,
+-   0.02158,
+-   0.70678,
+-   -0.02158,
+-   0.70678
+-  ]
+- },
+- "joints": {},
+- "mechanisms": {}
+-}
+\ No newline at end of file

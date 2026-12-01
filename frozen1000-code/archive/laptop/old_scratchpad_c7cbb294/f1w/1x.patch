@@ -1,0 +1,6 @@
+1027a1028,1032
+>             # fixer1x: the flap topology (layers by mid-plane offset, the mouth, the flap past it) from the flat REST shape, as
+>             # mouth_roll does (was: deform_ref = the export START, whose sagged layers interleave: both reached u 0.17 on 6dd5c6df)
+>             _Sr = np.asarray(stage.GetPrimAtPath(dps[fb]).GetAttribute("omniphysics:restShapePoints").Get(), float)
+>             if _Sr.shape == S.shape:
+>                 S = _Sr

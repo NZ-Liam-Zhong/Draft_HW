@@ -1,0 +1,403 @@
+{
+ "scene_id": "egoinfinity__GX014850_72af91923557",
+ "clip_id": "egoinfinity:GX014850_72af91923557",
+ "instruction": "Place the foam carrier holding ten wrapped glass jars into the open cardboard carton.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 40.0,
+   "action": "prepare",
+   "description": "Hold the empty carton open while the neighbouring worker finishes the loaded carrier."
+  },
+  {
+   "t_start": 40.0,
+   "t_end": 44.0,
+   "action": "grasp",
+   "description": "Release the carton and receive the loaded foam carrier with both hands."
+  },
+  {
+   "t_start": 44.0,
+   "t_end": 51.5,
+   "action": "place",
+   "description": "Carry the loaded carrier over the carton and lower it between the walls."
+  },
+  {
+   "t_start": 51.5,
+   "t_end": 55.0,
+   "action": "cover",
+   "description": "Place a loose foam cover over the first packed layer."
+  },
+  {
+   "t_start": 55.0,
+   "t_end": 68.27,
+   "action": "repeat",
+   "description": "Prepare another empty carton and insert a second loaded carrier."
+  }
+ ],
+ "objects": [
+  {
+   "name": "carton",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "foam_carrier",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "jar_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wrap_00",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "wrap_01",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "wrap_02",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "wrap_03",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "wrap_04",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "wrap_05",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "wrap_06",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "wrap_07",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "wrap_08",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "wrap_09",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "packing_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Empty open carton on the green packing table.",
+  "Ten individually wrapped jars arranged in two rows of five in a foam carrier to the right of the carton."
+ ],
+ "final_state": [
+  "The loaded foam carrier is inside the carton.",
+  "All ten jars remain inside the carton."
+ ],
+ "success": {
+  "description": "The carrier and all ten jars are inside the carton for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "foam_carrier",
+     "b": "carton_interior"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "carton_interior"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "jar_00",
+      "jar_01",
+      "jar_02",
+      "jar_03",
+      "jar_04",
+      "jar_05",
+      "jar_06",
+      "jar_07",
+      "jar_08",
+      "jar_09"
+     ]
+    },
+    "op": ">=",
+    "value": 10,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Carton",
+      "bottle",
+      "duster_handle",
+      "jar_00",
+      "jar_01",
+      "jar_02",
+      "jar_03",
+      "jar_04",
+      "jar_05",
+      "jar_06",
+      "jar_07",
+      "jar_08",
+      "jar_09",
+      "neighbour_jar_00",
+      "neighbour_jar_01",
+      "neighbour_jar_02",
+      "neighbour_jar_03",
+      "neighbour_jar_04",
+      "neighbour_jar_05",
+      "neighbour_jar_06",
+      "neighbour_jar_07",
+      "neighbour_jar_08",
+      "neighbour_jar_09",
+      "phone",
+      "rear_jar_0",
+      "rear_jar_1",
+      "rear_jar_2",
+      "rear_jar_3",
+      "rear_jar_4",
+      "rear_jar_5",
+      "tape_roll"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Evaluates one packing cycle from a clip that contains two. Both carriers are prepared at the start; the neighbouring worker finishes packing during the reference. The primary carrier and ten primary jars must enter the named carton_interior region, which follows the free carton and excludes its flaps. The secondary carrier and rear stock are background. Each jar has a hollow visual skin and one refined cylindrical exterior collider; insertion inside jars is outside this task. Foam carrier, covers and stock are volumetric EPS; wrapping is flexible membrane film. No robot routine is supplied. All eleven initial containment readings were measured as 0.0; native carton and jar velocities were explicitly finite. Repair: the named 100-step native gate passes. An extended 1000-step test stays finite but exceeds its strict 2 mm rest bar, with all rigid drifts below 8 mm and soft maximum drift below 26 mm. The repaired Isaac export validates; its independent physics check remains pending at 04:05 CST; see REPORT.md, Repair, for final results and limitations.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "jar_00",
+    "b": "carton_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "jar_01",
+    "b": "carton_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "jar_02",
+    "b": "carton_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "jar_03",
+    "b": "carton_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "jar_04",
+    "b": "carton_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "jar_05",
+    "b": "carton_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "jar_06",
+    "b": "carton_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "jar_07",
+    "b": "carton_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "jar_08",
+    "b": "carton_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "jar_09",
+    "b": "carton_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wrap"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

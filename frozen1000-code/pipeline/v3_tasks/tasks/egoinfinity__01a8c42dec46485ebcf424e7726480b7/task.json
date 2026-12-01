@@ -1,0 +1,258 @@
+{
+ "scene_id": "egoinfinity__01a8c42dec46485ebcf424e7726480b7",
+ "clip_id": "egoinfinity:01a8c42dec46485ebcf424e7726480b7",
+ "instruction": "Use the mug on the table to scoop one cup of brown rice from the round rice container, pour the rice into the saucepan, and place the empty mug back on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.0,
+   "action": "approach",
+   "description": "the right hand reaches for the empty mug standing on the table beside the saucepan and the full rice container"
+  },
+  {
+   "t_start": 1.0,
+   "t_end": 2.5,
+   "action": "grasp",
+   "description": "the hand grasps mug_1 round its body and carries it over rice_container_1"
+  },
+  {
+   "t_start": 2.5,
+   "t_end": 4.0,
+   "action": "scoop",
+   "description": "the mug is tipped rim-first into brown_rice_1, scoops a cupful and is lifted out upright"
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 5.7,
+   "action": "pour",
+   "description": "the full mug is carried over saucepan_1 and tilted; the rice pours into the saucepan"
+  },
+  {
+   "t_start": 5.7,
+   "t_end": 7.3,
+   "action": "place",
+   "description": "the empty mug is set upright back on table_1 at its place and released"
+  }
+ ],
+ "objects": [
+  {
+   "name": "brown_rice_1",
+   "role": "manipulated",
+   "material": "granular"
+  },
+  {
+   "name": "mug_1",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "rice_container_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "saucepan_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "rug_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "chair_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "floor_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "room_walls",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "brown_rice_1 (34,668 MPM grains) fills the top of rice_container_1, ~3 cm under its rim",
+  "saucepan_1 is empty",
+  "mug_1 stands empty and upright on table_1 between the saucepan and the rice container"
+ ],
+ "final_state": [
+  "a scooped portion of brown_rice_1 rests inside saucepan_1",
+  "mug_1 stands empty and upright on table_1 at its place",
+  "saucepan_1 and rice_container_1 stand upright on table_1; no bulk rice outside the containers"
+ ],
+ "success": {
+  "description": "At least 8% of the rice grains lie inside the saucepan; no rice lies in the mug's spot (the mug is empty); the mug is back on the table at its place, upright and still; saucepan and rice container upright; >=97% of the rice stays over the containers' area.",
+  "checks": [
+   {
+    "measure": "fill_fraction",
+    "args": {
+     "a": "brown_rice_1",
+     "b": {
+      "ranges": [
+       -0.2733,
+       0.0715,
+       -0.1413,
+       0.2035
+      ],
+      "z_range": [
+       0.004,
+       0.09
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.08,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "note": "a scooped portion in the saucepan: >= 8% of the grains (~2,800 grains, ~75 ml); 0 at the start"
+   },
+   {
+    "measure": "fill_fraction",
+    "args": {
+     "a": "brown_rice_1",
+     "b": {
+      "ranges": [
+       -0.1198,
+       0.0966,
+       0.0002,
+       0.2166
+      ],
+      "z_range": [
+       0.0,
+       0.11
+      ]
+     }
+    },
+    "op": "<=",
+    "value": 0.01,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "note": "the mug, back on its spot, holds no rice (<=1% of the grains inside the mug's footprint on the table)"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "mug_1",
+     "b": "table_1"
+    },
+    "op": "<=",
+    "value": 0.006,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": true
+   }
+  ]
+ },
+ "notes": "Rice is a Newton implicit-MPM granular heap (34,668 particles at 3 mm spacing, settled as a ~2.5 cm layer on the pot's raised 50 mm base; particles, not elongated grains). Regions are in the work-surface frame (table top z=0). The saucepan and rice container are static (their walls are invisible rss.slab rings the grains collide with), so their upright checks are keep-conditions that hold by construction. 'Mug empty' is measured as no grains inside the mug's footprint on the table where the clip returns it; a mug put back elsewhere is caught by the mug containment check. The fail conditions (rice dumped back into the container or onto the table) fail the saucepan fill and/or spill checks.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "mug_1",
+    "b": {
+     "ranges": [
+      -0.1298,
+      0.0866,
+      0.0102,
+      0.2266
+     ],
+     "z_range": [
+      -0.005,
+      0.12
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "note": "mug returned to its place on the table (the clip ends with it back where it started)"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "mug_1"
+   },
+   "op": ">=",
+   "value": 0.97,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "saucepan_1"
+   },
+   "op": ">=",
+   "value": 0.97,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "rice_container_1"
+   },
+   "op": ">=",
+   "value": 0.97,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "fill_fraction",
+   "args": {
+    "a": "brown_rice_1",
+    "b": {
+     "ranges": [
+      -0.29,
+      0.06,
+      -0.02,
+      0.48
+     ],
+     "z_range": [
+      0.0,
+      0.12
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.97,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "note": "no major spillage: >=97% of the grains stay over the pot/saucepan area (inside the containers or the mug's spot)"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_MEASURE:scooped_with_mug",
+   "args": {
+    "a": "mug_1",
+    "source": "rice_container_1"
+   },
+   "op": "==",
+   "value": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

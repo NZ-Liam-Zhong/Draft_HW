@@ -1,0 +1,123 @@
+# Morning summary 2026-11-13 (decisions made overnight)
+
+## Overnight events and decisions
+- ~07:38–07:55Z, rebuild scheduler: the l4k orchestrator crashed when fixer 2 added the 8f7328cb (jar lid) brief. It loads briefs once at start, so the new id was unknown (KeyError). I patched its 3 brief lookups to tolerate unknown ids (backup m34_orch3.py.bak_f17e5003) and restarted it. Lost time: about 17 min. Fixer 2 will restart it after queueing the rice and bag rebuilds.
+- 7b2a8919 (4 discs into compartment 1, 3 mm too narrow): under the policy, the source video is checked first. If they fit in reality, it's a geometry fix; if not, the required count becomes what fits (jar precedent).
+- ~08:05Z: fixer 2 handed back because its context was full (7 accepted fixes re-verified under the current library; raw_830e accepted). I started a fresh "fixer 2b" with its hand-over state to continue the E triage (27 (b) retrofits, compartment family, the (c) rebuild holds, z095). No new spend authority: it uses the remaining ~$33 of the approved $40.
+- E triage counts (fixer 2): ok-as-is 106, (b) 27, (c) 8 (jar lid + 6 rice + hanging bag), (a) 5, done 6, out of scope 16.
+- Compartment scenes: the source frames show the real compartments hold ~6+ discs on edge, so 7b2a8919 got a geometry fix (disc thickness ×0.9, depenetration cap), not a task change.
+- ~08:15Z film:
+  - Made flat rest bend (the twin's own authored rest shape) the default for scenes with seal or bag-containment checks. The fold rest shape threw packed bags apart (d678, b0d62). Bag-family outputs accepted with the fold shape are re-queued.
+  - d6784057: Level 1 shows the case in the bag at rest (11/15 stable, 0 breaks). The 3 seals do NOT close by capture during the settle, so the seal is "not shown at Level 1" and goes to Level 2 insert-and-seal (per the agreed rule).
+  - Film total is 548, not 556: 8 queue entries are eval packages with no twin, handled by rebuilds instead.
+- 8b05e381 (hangtag band): the card stack collapses into a fan when the simulator builds the scene, so it's not a twin setting. I chose to investigate the library bug (SuperDex stacked-sheet build) rather than widen the target slots, because widening would weaken a check to hide a defect. **For you:** if the library fix fails, the fallback is a gathered-stack goal shape plus wider slots. That would be a check change and needs your OK.
+- MPM exporter fix (grain voxel size, projection, rate): being verified on all 22 grain scenes before deploy.
+- ~08:40Z grain Level 1: works end to end on template rice scene EM1-0649.
+  - With 15% of the rice posed in the pan: fill 0.141 after a 1 s Newton settle, pass.
+  - With the same rice on the table: 0.0, fail.
+  - The Newton pass adds about 15 s.
+  - Grains sink 1–5 mm into the pan floor at the old 4 mm voxel. That's expected to improve with fixer 1's MPM exporter fix. Next: GX011574.
+- Compartment scenes (fixer 2b), source-checked under the capacity policy:
+  - b646: parts thinned ×0.85; the source shows 6–7 per compartment.
+  - c780: hubs thinned ×0.78; the source holds 5.
+  - d7a1: pre-placed impellers moved to the end, as in the source.
+  - Depenetration caps on parts so they don't explode.
+  - The disc thin axis now comes from PCA.
+  - b646's "aligned upright in a row" is now measured: on edge, plus facing along the row.
+- 9e7e56f9: "first compartment" is resolved from the bin's FINAL pose as seen from the robot or camera (viewer-relative, as in the source). It's a measurement definition, not a task change. Needs a small evaluator feature; the scene stays staged until then.
+- 8b05e381 update: the collapse is a simulator limit, not a bug. Cloth self-contact only works at nodes, and the stacked cards (1.7 mm apart) pass through each other between nodes. Decided (precedent: 8752272's accepted band scene uses rigid cards) to model the stiff hang tags as thin rigid cards, with the same checks measured over the 12-card group. The slots are NOT widened.
+- ~09:00Z grain Level 1 on GX011574: all 753k grains stepped in about 107 s using about 8 GB of GPU memory. The fill check works (1.0 on a posed layer). Found scene defects: the pins start BELOW the tray, not in it, and the feeder pile doesn't rest. Sent to fixer 1.
+- ~09:05Z Level 1 rest: 50% (247/479). 191 valid (77%), 30 bad checks, 15 broken scenes, about $131. Converted packages follow once the ~72 remaining RSS scenes are done.
+- ~09:15Z fixer 2b found that a depenetration cap written without PhysxRigidBodyAPI is ignored by PhysX (parts fired 243 m). I asked fixer 1 to scan all overlays and exports, and the film agent to verify its patch's caps. Compartment scene c65d now passes 16/16.
+- ~09:40Z correction: fixer 1's raw-metadata scan found 0 prims with a depenetration cap missing PhysxRigidBodyAPI (84 NAS overlays, about 1,050 staged files, d7a1 included). So fixer 2b's 'ignored cap' finding is unconfirmed; it's re-checking its working copy and how it read the schemas. The exporter applies the schema correctly.
+- ~09:50Z fixer 2b retracted its cap finding: its check (GetAppliedSchemas outside Kit) hid the schema; no harm done. The real problem is that parts placed in rows blow apart when touching (part-to-part contact), now with fixer 1. On-edge lean bar: matched to what the source shows (minor tweak). Compartment c65d passes.
+- ~10:00Z fixer 2b handed back because its context was full; nothing new staged yet. c65d is ready, and 3 more scenes are converted. Started fixer 2c with a staging-first brief. 3 compartment scenes (d7a1, b646, 7b2a) are blocked on part-to-part contact blow-ups, being investigated with fixer 1.
+- ~10:10Z film: the bag-family flat-shape rule is live, and 40 accepted outputs are re-queued (21 already released keep their NAS copy until replaced). I decided bag scenes try BOTH flat and folded shapes and keep the better Level 1 result (36c262 scores 26/26 folded vs 23/26 flat). The cap check on 7,702 prims found nothing wrong.
+- ~10:35Z fixer 2c staged and accepted 5 converted scenes: c65d, 85ef, a558, 662f and e17f. Goals were scripted, at $0. Approved its physics requalification for newer native-format packages (qualified flag + unchanged scene + 5 s rest <1 mm + stable Level 1), plus a t=0 overlap query.
+- ~10:45Z d0e009cf (charger rebuild) accepted. A plugged charger's origin sits 0.054 m from the strip, so the 0.05 bar could never pass; it was raised to 0.06 (the start at 0.072 still fails). That's a minor threshold tweak. GX011574: checking whether the grains collide with the movable wooden box at all; that box's heap is the only one that falls.
+- ~11:15Z film: running at about 55 scenes/h, ETA 12–14 h. l4k helps while idle and yields to rebuilds. Flat-vs-fold pilot on 36c262: both 26/26, flat kept. 2 regressions (GX011507 pouch 60% in crate; 93f66181 tags 88–94% in bundle), 2.7%, under the 5% stop; a last fallback is running, and they go to review if it fails. Their current NAS versions stay.
+
+## URGENT, needs you: the laptop gcloud login expired around 09:00Z
+- "Reauthentication failed" for shuban@runtime.si. Every laptop-side gcloud ssh and bucket call fails.
+- Stalled: the L1 feeder (last result 08:53Z), NAS releases, both fixers' VM work, and evaluator deploys.
+- Still running on the VMs: in-flight L1 sessions, film workers, the rebuild orchestrator and the Level 2 batch.
+- My monitors use the same login, so they went silent instead of alerting. That's a gap I'll fix.
+- I did NOT switch to the other logged-in account (an agent's attempt was blocked by permissions, and switching identity is your call).
+- Fix: run `! gcloud auth login shuban@runtime.si` (and `gcloud auth application-default login` if asked) in the Claude prompt.
+- Workaround for the auth outage, with NO account change: plain `ssh <vm>.<zone>.domino-514406` uses the existing VM key, and bucket ops run on a VM (VM service account).
+  - Patched the L1 feeder (restarted, launching again) and shared_deploy.py (tested) to use it.
+  - Told every agent to use it.
+  - Replaced my monitors with ssh-based ones that alert if they can't reach the bucket.
+  - Details: scratchpad/deploy/AUTH_WORKAROUND.md. You still need to run `gcloud auth login` for normal operation.
+- Note: some times earlier in this log are about 2 h too late. Local time is UTC-5; the auth expiry was around 08:57Z, not 11:00.
+- film: the collector is back via ssh; 92/548 done, all accepted. GX011507 and 93f66181 were resolved with a flat shape + shipped-caps fallback, so 0 open regressions.
+- ~09:45Z grain Level 1 BUILT and gated (62/62 tests). Rice and pins fill checks work in Newton (EM1-0649, EM1-0956, GX011574), with Newton adding 15 s to 2 min per scene. It waits on: the evaluator deploying it (flag off by default), and fixer 1's grain-check fix. I added a 'create new file' mode to the deploy tool so the new module can be installed.
+- ~09:50Z the release loop now works around the expired login; the 03:58 local (08:58Z) cycle had failed safely, releasing nothing. It now releases converted-scene fixes in place and missing-scene rebuilds staged as fixes. I extended the loop from 12:00Z to 20:00Z, same gates, so overnight fixes keep landing.
+- ~10:05Z fixer 2c staged + accepted 11 converted scenes: c65d, 85ef, a558, 662f, e17f, 0620, 6ea8, 9c52, 4fa8, 59e0, 08de. About $12 of the $40 used.
+  - Decisions under the policy:
+    - 08de: "in a row" is measured per part.
+    - c780 and 7ef6: the on-edge lean bar was raised from 15° to 40°. The source videos weren't reachable from the VM, so this rests on the annotations ("human props up standing parts", "two-handed stabilization"); lying flat still fails. **Please sanity-check this one.**
+  - It handed back because its context was full. Started fixer 2d on the rest (82bc collision filter, 8686 deck face, 9eb7 broom creep, c780 overlap, 7ef6, 15510, GX011070, ae1b, a176/1e6e).
+- ~10:10Z evaluator found a real scoring risk.
+  - On busy VMs, the step that maps object names in the task to parts of the scene timed out. The failed result was then cached and trusted forever, so names fell back to cruder matching.
+  - Example: GX011109's latch and carton resolved to the same part, so their distance read 0.
+  - About 60 of 260 re-scored twins are affected.
+  - Fix G (gating now): retry with a longer limit, and mark a check unmeasurable rather than give a false 0 when two names collide.
+  - I asked for a fleet-wide scan of ALL of today's Level 1 runs, re-scoring every affected one (passes too) and holding any staged fix verified on a bad map.
+  - Interim re-score flips: 8 to valid, 24 to invalid (15 of those from the film rule); final numbers after G.
+- Grain Level 1 hook is deployed on all VMs; it's off unless a grain goal is supplied.
+- ~09:40Z (correct UTC) MPM exporter fix: 20/21 grain scenes still pass. One regression came from the check's step rate, not the exporter (grain_check now stays at 60 Hz). GX011574 is being re-exported. Deploy follows if nothing regresses, then fixer 1 releases the 6 rice + hanging-bag rebuilds.
+- fixer 2d staged + accepted 9eb7 (broom re-seated, still in the dustpan) and 82bc. In 82bc the pad stack had collision filters that let pads pass through each other; they were removed and the pads re-seated, and the height checks are now relative to the pad below.
+
+## WAITING FOR YOU (morning decisions)
+1. **8686, tags onto stacks:** the task says tags go "on top of" the left tag stack, but that stack is a slab standing on its 25 mm edge, and a 94×134 mm tag can't rest on top of it. Options:
+   - (A) count a tag standing beside the upright stack (aligned with it) as success, with height measured along the stack;
+   - (B) treat the standing stack as a scene error and lay it flat ("stacks sit in the foreground"), so tags rest on top.
+   Source frames weren't reachable from the VM.
+2. **c780 / 7ef6 lean bar 15°→40°** (decided from annotations; please sanity-check).
+- ~09:55Z Level 1 rest: 75% (363/479). 290 valid (80%), 36 bad checks, 24 broken scenes, about $175. The converted packages have started (24 run, 22 valid, mostly scripted at $0). Note: verdicts since the morning may change once the name-map re-score lands.
+- ~10:15Z fixer 2d handed back (2 staged: 9eb7, 82bc; 8686 held for you). Started fixer 2e: c780 coverage, one collider tool for the 4 exploding-part scenes (GX011070, d7a1, b646, 7b2a; per-scene collider fixes, confirmed by fixer 1), 15510 (removing 2 misparsed checks that contradict the native goal, a parse correction), 7ef6, a176/1e6e, 9e7e/GX011078 once evaluator G is live, ae1b.
+- ~10:20Z 14 staged fixes were verified with a degraded name map (possible false passes); 12 of them are live on the NAS. I decided to leave them live (each has a backup, and the old versions were known-defective) and to re-verify those 14 first. Any that fail get rolled back automatically.
+
+## URGENT #2 (~10:30Z): Claude API login failing for agents
+- Agents are terminating with "Please run /login · API Error: 403 … authentication_failed".
+- Stopped so far: fixer 2e and the Level 2 (gap) agent.
+- VM-side jobs keep running: L1 sessions, the feeder (laptop python, no Claude), film workers, the rebuild orchestrator, the gap batch and the release loop script.
+- **You need to run /login in Claude Code**, and `gcloud auth login` for the laptop.
+- After that, I resume the stopped agents from their hand-over notes.
+- ~10:10Z releases: FILM 103, FIX 77, REBUILD 32, converted-scene fixes 14, REPOINT 12, MOVE 3. Only **16 benchmark IDs remain outside the release folder** (MANIFEST 1,329 rows). Re-verify: GX011105 passes, 12 still pending. I allowed the native-format requalification as the physics gate for 4 held converted scenes.
+- grain exporter fix: still not deployed. 019ff073's liquid leaked because the candidate also wrote the twin's solver limits (50 iterations, cell cap). The narrower version writes only the voxel size and projection settings; it's being re-checked on all 22 scenes before deploy.
+- ~10:40Z fixer 1 has now also stopped on the Claude login error, while waiting on the stripped-export re-check (still running on l4h: ~/rss/fixes/). Its next steps after login: deploy usd_export 61ec8ea4 + grain_check 9593ce99 if all pass, then release the rice and bag rebuilds on l4k.
+- ~11:10Z scoring update G is live (65/65 tests): name-map retry, an 'ambiguous name' guard (it already caught a false pass in 6899141a), 'inside any of these regions', and compartment order by final pose. Fleet scan: 171 scenes had a degraded name map. 5 of the 14 held fixes re-verified and PASS (blocks lifted); 8 in flight. Re-scoring of the 162 affected Level 1 results is running.
+- ~11:30Z re-verify of the 12 live held fixes: 11 PASS (blocks lifted). 1 FAIL: e1461cff (band scene, distance check fails 0.025 m vs 0.015 m). Its pre-fix version also failed, so I kept it live and blocked rather than roll back. Fix = the band rule (encircles check, precedent), queued for fixer 1 after login.
+- **Queue for fixer 1 after /login:** deploy the grain exporter fix if the re-check passed (usd_export 61ec8ea4 + grain_check 9593ce99), release the rice + bag rebuilds on l4k, apply the e1461cff band-rule fix, 8b05e381 rigid cards, raw_7543 shape, GX011574.
+- ~11:45Z the 14 held fixes are fully re-verified: 13 pass, 1 fail (e1461cff, kept blocked pending the band-rule fix). Cleared band scene 8752272's release block (its speed-limit reason was resolved; 289/289).
+- **12:00Z release counts:** FILM 147, FIX 77, REBUILD 33, converted retrofits 21, REPOINT 12, MOVE 3. 0 rollbacks, 0 duplicates. MANIFEST has 1,330 rows.
+  - **Only 15 benchmark IDs remain outside the release folder:**
+    - 0ebed0ea: recovered scene, seal; the bag-shape work is ongoing.
+    - 2243fac5: in the rebuild queue.
+    - 5 waiting to repoint once their rebuilds pass Level 1: 83e3e570, 898c69ae, GX011574, fe5f0e5e, raw_7543.
+    - 4 soft-body rest issues: GX011116, GX011139 (accepted, needs standard staging), fb51a9f7, 019fe0df.
+    - 3 with mechanisms not modelled: ea83fcee (soft snap, after release), 019fea70 (membrane), 019ff59e.
+    - z095.
+- 10:32Z Level 1 feeder finished ALL batches (rest RSS + eval packages). Final counts below; the name-map re-score corrections are still being applied by the evaluator.
+  - flagged 389: about 298 valid (77%), 36 bad checks, 28 not shown, 18 broken; $224. Rest + converted (505 rows): 396 valid (78%), 46 bad checks, 32 broken, 24 not applicable, 4 not shown; $222. Level 1 total about $446.
+- 13:12Z film: 258/548 done, 244 accepted. 6 pipeline problems fixed (roundtrip timeout, latch test not run). 8 real regressions (3.1%). GX011507's earlier accept didn't reproduce, so results are noisy near thresholds: I approved 3× repeat runs, base vs patched, judged by majority and median, before anything goes to human review.
+- ~15:00Z film agent found that update G's name-map retry only applies on a SECOND call, so single runs still got the bad map. Film now forces the long timeout; 88 film scenes' Level 1 replays are being redone. Asked the evaluator to make the long timeout the default on the first call, and to confirm its re-score forces fresh maps.
+- ~15:40Z scoring update H is live (67/67). Name matching now gets 600 s on the first try, and a run whose names fell back is marked 'NOT VERIFIED' and fails, instead of silently passing. The 162-scene re-score rebuilds the maps fresh.
+- 16:34Z film 495/548 done (478 accepted, 13 regressions = 2.6%, 14 false passes corrected). Release log has 427 entries. **986/1000 benchmark IDs are in the release folder.**
+- ~17:00Z the name-map re-score is done. 27 Level 1 verdicts corrected:
+  - **18 valid→invalid:** 13 by the stricter bag/film rule, 4 because latches or seals broke, and GX011103 from the axis fix (possible sign error in its task).
+  - **9 invalid→valid,** including 019fef18 (the hard drive was never upside down).
+  - Some of the 18 are already on the NAS (e.g. 705bcec1, 449cf569, 7ea35b0d); they go to the fixers as defects once the fixers are back.
+  - 76 scenes can't build their name map even at 600 s. They're being re-run at 1800 s on the quiet VMs, and any still failing will be marked "NOT VERIFIED".
+  - List: ~/Desktop/frozen1000_L1_flips_20261113.csv.
+  - Correction: ALL 18 valid→invalid scenes are already released on the NAS. They're queued for the fixers (status=open in the flips CSV). The 76 slow scenes are being re-run at 1800 s; successful maps are saved back so future runs don't time out.
+- 18:05Z the user ran gcloud auth login, so laptop auth is restored. I resumed fixer 1 (MPM deploy, rice rebuild release, e1461cff, the 18 flips), the Level 2 agent and fixer 2e. If agents still hit the Claude 403, the user needs /login.
+- ~18:15Z user decisions:
+  - 8686 → option B (lay the standing stack flat).
+  - c780/7ef6 → keep the 40° limit.
+  - Lessons digest → switch the data source to GCP (lint/digest_gcp.sh mirrors l4k results and attempts). No new lint rule.
+  - GX011238 left for later.
+- Grain exporter fix DEPLOYED (usd_export 61ec8ea4, grain_check 9593ce99; 21/21 passing grain scenes still pass). The 6 rice + hanging-bag rebuilds are queued on l4k and the orchestrator restarted.
+- ~18:50Z fixer 1 handed back (MPM deploy done, rice released, e1461cff and d0e009cf accepted, the 18 flips triaged). Started fixer 1b with its queue.

@@ -1,0 +1,150 @@
+--- base/rss_isaac_export/usd_export.py	2026-11-07 08:15:35.655453950 +0800
++++ dev/rss_isaac_export/usd_export.py	2026-11-07 14:54:38.625503986 +0800
+@@ -1362,6 +1362,18 @@
+     """A seal's strip in the stage [kg]: a zip track's few grams."""
+     SEAL_STRIP_HALF_THICKNESS = 7.5e-4
+     SEAL_ZIP_IN_S = 0.2
++    SEAL_COUPLING = "hub"
++    """How a closed seal is held (dev/seal 2026-11-07): ``pairs`` -- one breakable tie per lip node pair, break_force
++    split over the point's pairs, as RoboSimStudio ties them (seal_ties.py); ``strips`` -- the earlier two rigid strips
++    per point and one FixedJoint. RSS_SEAL_COUPLING overrides."""
++    SEAL_STRIP_COLLIDES = False
++    """A seal's strips carry no collider (dev/seal 2026-11-07): their box is a visual guide, mass and inertia authored.
++    PhysX's breakForce counts every constraint force on the closed joint, contact pushes included, and the strips are
++    pinned to the lips by attachments: strip boxes (two node rows deep + 1 mm, tilted with the lips) that started inside
++    a neighbour pouch's strips (stacked pouches, up to 4.1 mm) or inside the table (3.3 mm) were pushed out against
++    their lips and the 1.5 N joints broke at rest (egoinfinity__043d8f03: 5 of 8 closed seals, 2.7-7.3 mm; rest loads of
++    3-6+ N by a breakForce sweep). RoboSimStudio's seal has no bodies (node ties): the bag's cloth carries the contact,
++    as there. RSS_SEAL_STRIP_COLLIDE=1 restores colliding strips."""
+ 
+     # PhysX defaults for unauthored solver position iteration counts (PhysxArticulationAPI / PhysxRigidBodyAPI)
+     ARTICULATION_POSITION_ITERATIONS = 32
+@@ -1499,6 +1511,12 @@
+         q = _mat_to_quat_xyzw(rot)
+         closed = spec.initial_state == spec.joined_state
+         half_t = self.SEAL_STRIP_HALF_THICKNESS
++        import os as _os
++        collides = bool(int(_os.environ.get("RSS_SEAL_STRIP_COLLIDE", "1" if self.SEAL_STRIP_COLLIDES else "0") or 0))
++        coupling = (_os.environ.get("RSS_SEAL_COUPLING", self.SEAL_COUPLING) or self.SEAL_COUPLING).strip().lower()
++        if coupling in ("pairs", "hub"):
++            self._seal_pair_ties(m, scope, bag, local_of, tops, bots, rot, closed, coupling)
++            return
+         UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(bag))
+         filtered = UsdPhysics.FilteredPairsAPI(self.stage.GetPrimAtPath(bag)).CreateFilteredPairsRel()
+         joints, point_params, attachments = [], [], []
+@@ -1518,14 +1536,24 @@
+                 UsdPhysics.RigidBodyAPI.Apply(prim)
+                 mass = UsdPhysics.MassAPI.Apply(prim)
+                 mass.CreateMassAttr(self.SEAL_STRIP_MASS)
++                # the box's own inertia, authored: without a collider PhysX has no shape to derive it from
++                m_s = float(self.SEAL_STRIP_MASS)
++                ha, hb, hc = (float(v) for v in half)
++                mass.CreateDiagonalInertiaAttr(Gf.Vec3f(m_s / 3.0 * (hb * hb + hc * hc), m_s / 3.0 * (ha * ha + hc * hc),
++                                                        m_s / 3.0 * (ha * ha + hb * hb)))
++                mass.CreateCenterOfMassAttr(Gf.Vec3f(0.0, 0.0, 0.0))
++                mass.CreatePrincipalAxesAttr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
+                 prim.AddAppliedSchema("PhysxRigidBodyAPI")
+                 prim.CreateAttribute("physxRigidBody:enableCCD", Sdf.ValueTypeNames.Bool).Set(False)
+                 cube = UsdGeom.Cube.Define(self.stage, f"{body}/collider")
+                 cube.CreateSizeAttr(2.0)
+                 cube.AddScaleOp().Set(Gf.Vec3f(*map(float, half)))
+                 cube.CreateDisplayColorAttr([Gf.Vec3f(0.22, 0.24, 0.27)])
+-                UsdPhysics.CollisionAPI.Apply(cube.GetPrim())
+-                filtered.AddTarget(Sdf.Path(body))
++                if collides:
++                    UsdPhysics.CollisionAPI.Apply(cube.GetPrim())
++                    filtered.AddTarget(Sdf.Path(body))
++                else:
++                    self.counts["seal_strips_without_collider"] += 1
+                 vtx = [local_of[int(g)] for g in nodes]
+                 attachments.append(self._attachment(f"{body}_attachment", bag, body, vtx, local))
+                 body_paths[(k, side)] = body
+@@ -1533,8 +1561,9 @@
+                 self.counts["seal_strips"] += 1
+             # a zip's two tracks interlock: the pair does not collide (the joint holds it), so a top strip pressed
+             # back askew is not caught on the edge of its bottom one
+-            UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(body_paths[(k, "top")])).CreateFilteredPairsRel(
+-            ).AddTarget(Sdf.Path(body_paths[(k, "bottom")]))
++            if collides:
++                UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(body_paths[(k, "top")])).CreateFilteredPairsRel(
++                ).AddTarget(Sdf.Path(body_paths[(k, "bottom")]))
+             pb, pt = poses[(k, "bottom")], poses[(k, "top")]
+             qi = _quat_conj(pb[3:7])
+             rel = np.concatenate([_quat_rotate(qi, pt[:3] - pb[:3]), _quat_mul(qi, pt[3:7])])
+@@ -1562,7 +1591,7 @@
+             "bag": bag,
+             "points": point_params,
+             "attachments": attachments,
+-            "strip": {"mass_kg": self.SEAL_STRIP_MASS, "half_thickness_m": half_t},
++            "strip": {"mass_kg": self.SEAL_STRIP_MASS, "half_thickness_m": half_t, "collides": collides},
+             "zip_in_s": self.SEAL_ZIP_IN_S,
+         }
+         descriptor = spec.descriptor(
+@@ -1578,7 +1607,66 @@
+         self.notes.append(
+             f"seal {spec.name!r}: RoboSimStudio ties the bag's lips node to node; here {len(points)} pairs of "
+             f"{self.SEAL_STRIP_MASS * 1e3:g} g strips are attached to the lips, each pair a FixedJoint breaking at "
+-            f"{spec.break_force} N (re-closed by the rss_mechanisms controller)")
++            f"{spec.break_force} N (re-closed by the rss_mechanisms controller)"
++            + ("" if collides else "; the strips have no collider (the bag's cloth carries the contact)"))
++
++    def _seal_pair_ties(self, m, scope: str, bag: str, local_of: dict, tops, bots, rot, closed: bool,
++                        coupling: str = "pairs") -> None:
++        """A seal as RoboSimStudio holds it, node pair by node pair: ``pairs`` (seal_ties.build_pair_ties, a breakable
++        tie per pair at break_force / pairs) or ``hub`` (seal_ties.build_hub_ties: hold-N/m springs from each node to
++        a hub per lip, the two hubs one joint breaking at break_force -- the pairs' pull summed)."""
++        from pxr import UsdPhysics
++
++        from .seal_ties import TIE_MASS_KG, build_hub_ties, build_pair_ties
++
++        spec = m.spec
++        points = list(m.points)
++        vt = [[local_of[int(g)] for g in p.a_nodes] for p in points]
++        vb = [[local_of[int(g)] for g in p.b_nodes] for p in points]
++        if coupling == "hub":
++            joints, point_params, attachments, first, n_bodies = build_hub_ties(
++                self.stage, scope, bag, tops, bots, vt, vb, rot, closed, spec.break_force,
++                hold_n_per_m=float(getattr(spec, "hold", None) or 500.0))
++        else:
++            joints, point_params, attachments, first, n_bodies = build_pair_ties(
++                self.stage, scope, bag, tops, bots, vt, vb, rot, closed, spec.break_force)
++        # the bag never collides with its own ties (they have no collider; kept for a strips/ties mix)
++        UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(bag))
++        self.counts["seal_tie_bodies"] += n_bodies
++        self.counts["mechanism_attachments"] += len(attachments)
++        self.counts["mechanism_joints"] += len(joints)
++        self.counts[f"seal_coupling_{coupling}"] += 1
++        extra = {
++            "bag": bag,
++            "coupling": coupling,
++            "points": point_params,
++            "attachments": attachments,
++            "tie": {"mass_kg": TIE_MASS_KG, "collides": False},
++            "zip_in_s": self.SEAL_ZIP_IN_S,
++        }
++        descriptor = spec.descriptor(
++            bodies=first,
++            joints={spec.joined_state: joints, spec.free_state: []},
++            rel_pose=None,
++            extra_params=extra,
++        )
++        descriptor["params"]["rel_pose"] = point_params[0]["rel_pose"]
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        npairs = sum(p["nodes"] for p in point_params)
++        if coupling == "hub":
++            self.notes.append(
++                f"seal {spec.name!r}: tied as RoboSimStudio ties it: {npairs} lip node pairs over {len(points)} points, "
++                f"each node a {TIE_MASS_KG * 1e3:g} g tie body (no collider) drawn by a "
++                f"{point_params[0]['link_stiffness_n_per_m']:g} N/m spring to its lip's hub; the two hubs of a point one "
++                f"FixedJoint breaking at {spec.break_force} N (the pairs' pull summed)")
++            return
++        self.notes.append(
++            f"seal {spec.name!r}: tied as RoboSimStudio ties it, lip node to lip node: {npairs} pairs over "
++            f"{len(points)} points, each pair two {TIE_MASS_KG * 1e3:g} g tie bodies (no collider) on its nodes and a "
++            f"FixedJoint breaking at break_force / pairs ({point_params[0]['pair_break_force_n']} N; a point pulled "
++            f"evenly opens at {spec.break_force} N)")
+ 
+     def _stick(self, m, scope: str, sheet: str, local_of: dict) -> None:
+         spec = m.spec

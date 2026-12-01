@@ -1,0 +1,259 @@
+{
+ "scene_id": "openaoe__raw_019fe71c-d6fc-4148-98ae-1f582975c3eb_seg_1__t0248",
+ "clip_id": "openaoe:raw_019fe71c-d6fc-4148-98ae-1f582975c3eb_seg_1",
+ "instruction": "Align the circuit board with the open optical drive, try seating it, then remove it, inspect both sides, and lay it on the table to the right of the drive.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.4,
+   "action": "align",
+   "description": "The left hand steadies the open chassis while the right hand aligns the populated circuit board over its mounting area."
+  },
+  {
+   "t_start": 3.4,
+   "t_end": 8.7,
+   "action": "insert",
+   "description": "Both hands change the board angle and press it toward the chassis mounting slot."
+  },
+  {
+   "t_start": 8.7,
+   "t_end": 11.0,
+   "action": "withdraw",
+   "description": "The right hand lifts the board out of the mounting area for another attempt while the left hand holds the chassis."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 20.6,
+   "action": "align",
+   "description": "The hands repeatedly realign and press the board along the right side of the open drive."
+  },
+  {
+   "t_start": 20.6,
+   "t_end": 25.7,
+   "action": "adjust",
+   "description": "Both hands continue checking the board fit and lifting its edge without fastening it."
+  },
+  {
+   "t_start": 25.7,
+   "t_end": 28.7,
+   "action": "inspect",
+   "description": "Both hands lift the board clear of the chassis and examine its populated face."
+  },
+  {
+   "t_start": 28.7,
+   "t_end": 31.1,
+   "action": "flip",
+   "description": "The hands turn the board over to expose and inspect its solder side and serial label."
+  },
+  {
+   "t_start": 31.1,
+   "t_end": 36.6,
+   "action": "inspect",
+   "description": "The board is held above the drive and turned again while its edges and reverse face are examined."
+  },
+  {
+   "t_start": 36.6,
+   "t_end": 40.0,
+   "action": "place",
+   "description": "The right hand lowers the board onto the table immediately right of the chassis while the left hand adjusts the exposed mechanism and flex lead."
+  }
+ ],
+ "objects": [
+  {
+   "name": "circuit_board",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "drive_chassis",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "front_bezel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_flex_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "lower_flex_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "loose_screw_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_6",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "lighter",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "citrus",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "snack_packet",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "candy_wrapper",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "purple_cloth",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "water_bottle",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_carton",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The optical drive is open on the white worktop, with its mechanism exposed and its detached metal cover farther to the right.",
+  "The unsecured circuit board lies diagonally across the chassis mounting ledges with its populated face upward; this replaces the person's slightly raised hand-held first pose.",
+  "The front bezel and seven small loose screws lie on the table to the left of the drive.",
+  "The screwdriver rests behind and left of the drive instead of being held in the absent person's right hand.",
+  "The circuit board is outside board_setdown_region and approximately 0.059 m from the chassis centre."
+ ],
+ "final_state": [
+  "The circuit board lies on the worktop immediately to the right of the drive and outside its mounting area.",
+  "The drive remains open, its internal mechanism exposed, and its detached cover remains farther to the right.",
+  "No circuit-board screws have been installed or tightened during this segment."
+ ],
+ "success": {
+  "description": "The board has been removed from the chassis and set down in the right-side table region, at least 105 mm from the chassis centre, for one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "circuit_board",
+     "b": "board_setdown_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.718
+     },
+     "statistic": "fraction",
+     "items": [
+      "circuit_board",
+      "drive_chassis",
+      "lower_flex_cable",
+      "screwdriver",
+      "upper_flex_cable"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.718 m = floor z -0.748 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This segment shows fit attempts, withdrawal and inspection, despite the longer recording's screwing_fastening label. The phase times follow the contact sheet approximately; the actual setdown occurs near 37 s rather than the coarse annotation's 35 s. The native board_setdown_region uses surface-frame ranges x=[0.105,0.200], y=[-0.100,0.090], z=[0,0.025] m. This custom frame has xy at the initial drive centre and z at the 0.75 m tabletop. Rigid containment evaluates the board reference point. Endpoint checks do not establish that inspection flips or retries occurred, nor do they enforce the board's final face orientation. The PCB, chassis and tool are free rigid bodies; stationary clutter is static. Flat-flex cables are unconnected compliant round-rod approximations. No robot routine or scripted object motion is supplied. Initial check values are recorded by live eval in run/initial_measurements.json. Camera K is supplied, but poses and absolute scale are estimated.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "circuit_board",
+    "b": "drive_chassis"
+   },
+   "op": ">=",
+   "value": 0.105,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "try seating",
+  "inspect sides"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,2908 @@
+{
+ "scene_id": "openaoe__raw_019fe477-8f08-41a0-a34e-6ecc721606b1_seg_2__t0068",
+ "clip_id": "openaoe:raw_019fe477-8f08-41a0-a34e-6ecc721606b1_seg_2",
+ "instruction": "Place the finished chain on the left pile, flatten that pile, then pick metal clips from the right pile and press their open ends together to extend a new chain.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.7,
+   "action": "place",
+   "description": "Place the previously assembled chain onto the left pile."
+  },
+  {
+   "t_start": 1.7,
+   "t_end": 4.0,
+   "action": "spread",
+   "description": "Use both hands to spread and flatten the left pile of clips."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 9.0,
+   "action": "grasp",
+   "description": "Start a new assembly and select a loose clip from the right pile."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 12.5,
+   "action": "align",
+   "description": "Hold the growing chain in the left hand and align a loose clip with its end using the right hand."
+  },
+  {
+   "t_start": 12.5,
+   "t_end": 15.2,
+   "action": "press",
+   "description": "Press the folded ends together and push the new link into the chain."
+  },
+  {
+   "t_start": 15.2,
+   "t_end": 20.8,
+   "action": "assemble",
+   "description": "Pick another right-pile clip, align it, and press it onto the chain."
+  },
+  {
+   "t_start": 20.8,
+   "t_end": 28.9,
+   "action": "assemble",
+   "description": "Repeat the pick, align, press, and push cycle while the left hand supports the chain."
+  },
+  {
+   "t_start": 28.9,
+   "t_end": 31.5,
+   "action": "grasp",
+   "description": "Reach into the right pile for another small clip."
+  },
+  {
+   "t_start": 31.5,
+   "t_end": 42.03,
+   "action": "assemble",
+   "description": "Continue extending the chain between both hands; the final connection is still held near the fingertips."
+  }
+ ],
+ "objects": [
+  {
+   "name": "left_pile",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_pile",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stray_pile",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chain_seed",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "next_clip",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "assembly_clip_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "assembly_clip_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "assembly_clip_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "assembly_clip_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "red_worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_parts_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "patterned_purse",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "prior_chain",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "finished_chain_00",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "finished_chain_01",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "finished_chain_02",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "finished_chain_03",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "finished_chain_04",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "finished_chain_05",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "finished_chain_06",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "finished_chain_07",
+   "role": "manipulated",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "A small left pile and a much larger right pile of separate folded steel clips lie on the red tabletop.",
+  "The previously assembled chain rests near the central work area in the twin because the person who holds it in the reference is omitted.",
+  "The six designated assembly links are separate; chain_seed rests in the work area and the other five lie at the right pile.",
+  "Eight completed chains lie in rows on the far right, outside the first-frame camera crop."
+ ],
+ "final_state": [
+  "The previously completed chain has been deposited onto the flattened left pile.",
+  "Several right-pile clips have been joined into a new extended chain supported by the left hand.",
+  "The right hand presses another link at the end of the growing chain."
+ ],
+ "success": {
+  "description": "Deposit the prior chain in the left-pile region and extend a new chain using the six designated rigid links, with consecutive folded ends seated together and stable for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "prior_chain",
+     "b": "left_deposit_region"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     },
+     "items": [
+      "new_chain_snap_01",
+      "new_chain_snap_02",
+      "new_chain_snap_03",
+      "new_chain_snap_04",
+      "new_chain_snap_05"
+     ]
+    },
+    "op": ">=",
+    "value": 5,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "chain_seed",
+     "b": "next_clip"
+    },
+    "op": "<=",
+    "value": 0.0095,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "next_clip",
+     "b": "assembly_clip_02"
+    },
+    "op": "<=",
+    "value": 0.0095,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "assembly_clip_02",
+     "b": "assembly_clip_03"
+    },
+    "op": "<=",
+    "value": 0.0095,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "assembly_clip_03",
+     "b": "assembly_clip_04"
+    },
+    "op": "<=",
+    "value": 0.0095,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "assembly_clip_04",
+     "b": "assembly_clip_05"
+    },
+    "op": "<=",
+    "value": 0.0095,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.722
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.722 m = floor z -0.752 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The first four seconds tidy a chain from the preceding recording segment. Evaluation checks focus on the new assembly. Each pile is a named collection containing independent free rigid steel clips, not a fused object or granular heap. All rigid clips and the robot share MuJoCo contacts; both bags remain SuperDex membranes. The repair reseats existing collision shapes without changing clip dimensions, mass or friction. Consecutive centre distances <=9.5 mm are only a geometric assembly proxy: they do not establish snap retention, correct tab orientation or elastic engagement. The source does not resolve spring steel thickness, snap force, exact count of links added or hidden finger contacts. A six-link target is an evaluation assumption; an evaluator allowing alternate links must generalize the designated-link checks. The reference ends with the chain held, so hands_clear is inappropriate. No robot routine or final-state motion is scripted. Initial task truth values are inferred from the declared placements, not measured. Existing completed chains have passive hinges with +/-1.25 rad limits and no actuators; new snap joints are not created. The deposit check uses left_deposit_region in the work-surface frame and should evaluate all links of prior_chain. See REPORT.md, Repair, for current physical validation; earlier reconstruction validation statements there are historical. Retrofit: new_chain_snap_01..05 retain the five newly pressed connections; prior_chain_snap_01..11 and finished_chain_00..07_snap_01..31 retain the existing strips. Each chain link now has its own free joint. Snap checks supplement the original proximity checks. Every snap breaks at 5 N and re-forms within the standard 2 mm / 0.05 rad tolerance. The new-chain mated pose is (0.0064,0,0,0,0,0,1) in the preceding clip frame; exact seating and retention force remain reference-informed assumptions. The earlier statements about absent snaps and passive hinges are superseded by the Retrofit section of REPORT.md. All 264 initial mechanism truth values were read live through sim.mechanisms and recorded in run/retrofit_initial_states.json. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_01"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_02"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_03"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_04"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_05"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_06"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_07"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_08"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_09"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_10"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "prior_chain_snap_11"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_01"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_02"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_03"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_04"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_05"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_06"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_07"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_08"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_09"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_10"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_11"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_12"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_13"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_14"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_15"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_16"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_17"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_18"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_19"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_20"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_21"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_22"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_23"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_24"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_25"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_26"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_27"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_28"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_29"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_30"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_00_snap_31"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_01"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_02"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_03"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_04"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_05"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_06"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_07"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_08"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_09"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_10"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_11"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_12"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_13"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_14"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_15"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_16"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_17"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_18"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_19"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_20"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_21"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_22"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_23"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_24"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_25"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_26"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_27"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_28"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_29"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_30"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_01_snap_31"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_01"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_02"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_03"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_04"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_05"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_06"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_07"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_08"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_09"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_10"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_11"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_12"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_13"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_14"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_15"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_16"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_17"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_18"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_19"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_20"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_21"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_22"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_23"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_24"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_25"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_26"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_27"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_28"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_29"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_30"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_02_snap_31"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_01"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_02"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_03"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_04"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_05"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_06"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_07"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_08"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_09"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_10"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_11"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_12"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_13"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_14"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_15"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_16"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_17"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_18"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_19"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_20"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_21"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_22"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_23"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_24"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_25"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_26"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_27"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_28"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_29"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_30"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_03_snap_31"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_01"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_02"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_03"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_04"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_05"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_06"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_07"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_08"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_09"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_10"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_11"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_12"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_13"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_14"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_15"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_16"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_17"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_18"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_19"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_20"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_21"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_22"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_23"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_24"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_25"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_26"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_27"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_28"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_29"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_30"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_04_snap_31"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_01"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_02"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_03"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_04"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_05"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_06"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_07"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_08"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_09"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_10"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_11"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_12"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_13"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_14"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_15"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_16"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_17"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_18"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_19"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_20"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_21"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_22"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_23"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_24"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_25"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_26"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_27"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_28"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_29"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_30"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_05_snap_31"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_01"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_02"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_03"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_04"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_05"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_06"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_07"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_08"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_09"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_10"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_11"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_12"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_13"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_14"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_15"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_16"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_17"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_18"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_19"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_20"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_21"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_22"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_23"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_24"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_25"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_26"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_27"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_28"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_29"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_30"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_06_snap_31"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_01"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_02"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_03"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_04"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_05"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_06"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_07"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_08"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_09"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_10"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_11"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_12"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_13"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_14"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_15"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_16"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_17"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_18"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_19"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_20"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_21"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_22"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_23"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_24"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_25"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_26"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_27"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_28"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_29"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_30"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_chain_07_snap_31"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "respell2_notes": [
+  "check 2: from the batch interim checks (no predicate: chain_pairs,max_dist)"
+ ]
+}

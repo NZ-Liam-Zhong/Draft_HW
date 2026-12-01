@@ -1,0 +1,78 @@
+{
+  "scene_id": "eval (removed from NAS)__0ebed0ea016d4819a9b14222c9d2e3db",
+  "instruction": "Pick seven empty clear ziplock bags one by one from the right container, open each bag, insert one metal ring from the center gray tray into each bag, seal the bags, and place all seven sealed bags into the left white bin.",
+  "source": "task_definition.json (native package; no measure checks stored)",
+  "success": {
+    "description": "Pick seven empty clear ziplock bags one by one from the right container, open each bag, insert one metal ring from the center gray tray into each bag, seal the bags, and place all seven sealed bags into the left white bin.",
+    "checks": [
+      {
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "ring_1",
+            "ring_2",
+            "ring_3",
+            "ring_4",
+            "ring_5",
+            "ring_6",
+            "ring_7"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": [
+                "bag_1",
+                "bag_2",
+                "bag_3",
+                "bag_4",
+                "bag_5",
+                "bag_6",
+                "bag_7"
+              ]
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 7
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "output_bin"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "bag_1",
+            "bag_2",
+            "bag_3",
+            "bag_4",
+            "bag_5",
+            "bag_6",
+            "bag_7"
+          ]
+        },
+        "op": ">=",
+        "value": 7
+      }
+    ]
+  },
+  "detail_checks": [],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "seal"
+  ],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "seal not modelled; 7 rings in 7 bags and 7 bags in left bin counted; native package, no stored checks; resolved via Restored_Frozen1000 (not in Usable_Scenes_1278)",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

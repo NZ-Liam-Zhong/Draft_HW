@@ -1,0 +1,183 @@
+{
+ "scene_id": "egoinfinity__GX011480_82f8c8ce4563",
+ "clip_id": "egoinfinity:GX011480_82f8c8ce4563",
+ "instruction": "Open the green cloth pouch, remove the folded shovel, and place the shovel and empty pouch separately on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.2,
+   "action": "grasp",
+   "description": "Both hands take the filled green pouch."
+  },
+  {
+   "t_start": 1.2,
+   "t_end": 3.0,
+   "action": "orient",
+   "description": "Turn the pouch so its flap is accessible."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 7.2,
+   "action": "open",
+   "description": "Hold the pouch and peel back its hook-and-loop flap."
+  },
+  {
+   "t_start": 7.2,
+   "t_end": 9.6,
+   "action": "extract",
+   "description": "Hold the mouth open and draw out the folded shovel."
+  },
+  {
+   "t_start": 9.6,
+   "t_end": 11.4,
+   "action": "place",
+   "description": "Set the empty pouch on the right side of the table."
+  },
+  {
+   "t_start": 11.4,
+   "t_end": 13.2,
+   "action": "place",
+   "description": "Set the folded shovel on the table to the left of the pouch."
+  },
+  {
+   "t_start": 13.2,
+   "t_end": 15.37,
+   "action": "release",
+   "description": "Release both objects and withdraw both hands."
+  }
+ ],
+ "objects": [
+  {
+   "name": "pouch",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "shovel",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "table_right",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "coiled_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "chair_seat",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The folded shovel is enclosed between the two sewn cloth layers of the green pouch.",
+  "The pouch flap is folded over its mouth.",
+  "The filled pouch rests near the middle of the desk; the shovel has not been removed."
+ ],
+ "final_state": [
+  "The shovel is completely outside the pouch and remains folded.",
+  "The empty pouch lies on the desk to the right of the shovel.",
+  "Both objects have been released and are supported by the desk."
+ ],
+ "success": {
+  "description": "Remove the folded shovel from the pouch and leave the two objects separately on the desk.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "shovel",
+     "b": "pouch"
+    },
+    "op": ">=",
+    "value": 0.26,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "articulation",
+      "coiled_cable"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Distance uses the shovel root and pouch particle centroid. The pouch_landing region is on the desk right of the starting pouch. Both numeric checks must hold together. Evaluate table support, complete extraction, folded hinge state and hands clear as well. Hook-and-loop release and the threaded shovel locking collar are approximated; no robot demonstration is authored. See REPORT.md for measured initial state and physics verification. The authored-geometry audit gives 0.0255136 m initial separation and 0.0 initial landing-region containment. The final post-settle scene and gate were not verified because the live RTX call blocked further rebuilds; holds_at_start is based on authored geometry, not a completed post-settle live audit.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pouch",
+    "b": "pouch_landing"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "on",
+   "args": {
+    "a": "shovel",
+    "b": "table"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE"
+  },
+  {
+   "measure": "on",
+   "args": {
+    "a": "pouch",
+    "b": "table"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "pouch_flap_fold",
+  "velcro_release"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

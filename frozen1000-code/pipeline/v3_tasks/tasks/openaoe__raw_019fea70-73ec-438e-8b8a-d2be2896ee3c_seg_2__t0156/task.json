@@ -1,0 +1,198 @@
+{
+ "scene_id": "openaoe__raw_019fea70-73ec-438e-8b8a-d2be2896ee3c_seg_2__t0156",
+ "clip_id": "openaoe:raw_019fea70-73ec-438e-8b8a-d2be2896ee3c_seg_2",
+ "instruction": "Set down the screwdriver, transfer the clear keyboard membrane from the right to the grey base, and repeatedly align and lift its connector end to adjust the fit.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.2,
+   "action": "release",
+   "description": "The screwdriver is left on the bench behind the grey base; it is already down in the first sampled frame."
+  },
+  {
+   "t_start": 1.2,
+   "t_end": 3.2,
+   "action": "grasp",
+   "description": "The right hand reaches to the separate black upper frame and both hands pick up the clear membrane."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 5.2,
+   "action": "place",
+   "description": "Both hands lift and rotate the flexible membrane, then lower it over the grey base."
+  },
+  {
+   "t_start": 5.2,
+   "t_end": 10.8,
+   "action": "align",
+   "description": "The left hand holds the connector edge while the right hand flexes and aligns the printed membrane over the base."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 12.2,
+   "action": "lift",
+   "description": "Both hands raise and turn the membrane to change its orientation."
+  },
+  {
+   "t_start": 12.2,
+   "t_end": 21.0,
+   "action": "align",
+   "description": "The membrane is laid back on the base; the hands press and align its holes and connector tabs."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 23.2,
+   "action": "reposition",
+   "description": "The membrane is lifted, turned and placed back over the grey base."
+  },
+  {
+   "t_start": 23.2,
+   "t_end": 27.4,
+   "action": "align",
+   "description": "The left connector end is held and adjusted while the right hand presses the membrane near its edge."
+  },
+  {
+   "t_start": 27.4,
+   "t_end": 29.04,
+   "action": "lift",
+   "description": "The connector end and membrane are raised again above the base for further adjustment; the clip ends during this lift."
+  }
+ ],
+ "objects": [
+  {
+   "name": "membrane",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "keyboard_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_frame",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The grey lower keyboard housing lies open, interior upward, on the counter.",
+  "The transparent membrane lies flat on the counter to the front/right of the grey base, clear of the separate black upper frame.",
+  "The silver screwdriver rests behind the base; loose keycaps lie behind it."
+ ],
+ "final_state": [
+  "The membrane has been brought over the grey base and repeatedly reseated for alignment.",
+  "At the last frame the hands hold the flexible membrane raised above the base, with the connector end being adjusted.",
+  "The lower housing remains open and the screwdriver remains on the counter."
+ ],
+ "success": {
+  "description": "Transfer the membrane into the work area above the grey base and hold it raised for the final connector-end adjustment. Intermediate hole and tab alignment is judged visually; the final frame does not establish a completed snap fit.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "membrane",
+     "b": "keyboard_base"
+    },
+    "op": "<=",
+    "value": 0.18,
+    "units": "m",
+    "hold_s": 0.2,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.036
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.036 m = floor z 0.006 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The membrane uses the cloth membrane-shell kind for elastic PET film, not textile fabric. For distance use the membrane particle centroid and the base body origin; for height use the centroid z minus the base body-origin z. The initial right-hand position is partly occluded and inferred; the sheet is placed on bare counter clear of the black frame for a stable start. The dense cap pile is spread into one layer, with all caps still free. Thresholds are estimated from the visible final lifted state, not from an executed robot demonstration. No hands_clear condition applies: the person is still holding the sheet at the end. The provided camera file contains intrinsics only, so phase times are read from the contact sheet and the fixed simulation camera matches only the start. Dataset note timestamps differ from the observed sampled frames. Final initial-state measurement: centroid distance 0.485916 m and relative height 0.000761 m; both predicates are false. The delivered build has an unresolved rest-gate failure: cable drift 4.08 mm and shopping-bag drift 3.01 mm in 100 steps (2 mm limit).",
+ "check_edits_tri2": [
+  {
+   "op": "to_level2",
+   "original_index": 1,
+   "check": {
+    "measure": "height",
+    "args": {
+     "a": "membrane",
+     "b": "keyboard_base"
+    },
+    "op": ">=",
+    "value": 0.025,
+    "units": "m",
+    "hold_s": 0.2,
+    "holds_at_start": false
+   },
+   "why": "height(membrane, keyboard_base) >= 0.025 is the hand-held lift of the clip's last frame; the membrane (0.421x0.121 m) is smaller than the base interior and rests on its floor at +3.5 mm, so no let-go state reaches 25 mm -> held clause, Level 2 (precedent fixer1i 019ffb05; fixer1b FIX.md for this scene already rules it a held clause). Moved unchanged."
+  }
+ ],
+ "level2_checks_tri2": [
+  {
+   "predicate": "held_raised",
+   "clause": "At the last frame the hands hold the flexible membrane raised above the base, with the connector end being adjusted.",
+   "check": {
+    "measure": "height",
+    "args": {
+     "a": "membrane",
+     "b": "keyboard_base"
+    },
+    "op": ">=",
+    "value": 0.025,
+    "units": "m",
+    "hold_s": 0.2,
+    "holds_at_start": false,
+    "level2_tri2": "height(membrane, keyboard_base) >= 0.025 is the hand-held lift of the clip's last frame; the membrane (0.421x0.121 m) is smaller than the base interior and rests on its floor at +3.5 mm, so no let-go state reaches 25 mm -> held clause, Level 2 (precedent fixer1i 019ffb05; fixer1b FIX.md for this scene already rules it a held clause). Moved unchanged."
+   },
+   "note": "moved from Level 1 by tri2 2026-11-14 (held-clause precedent); certified at Level 2, never dropped"
+  }
+ ],
+ "detail_checks": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "screwdriver",
+    "b": "table"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "repeated align/lift connector (process)"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

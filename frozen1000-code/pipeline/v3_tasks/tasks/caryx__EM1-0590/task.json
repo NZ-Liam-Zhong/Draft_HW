@@ -1,0 +1,160 @@
+{
+ "scene_id": "caryx__EM1-0590",
+ "clip_id": "caryx:EM1-0590",
+ "instruction": "Pick up the green bottle and place it upright inside the white square bowl.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.35,
+   "action": "prepare",
+   "description": "the capped green bottle stands to the right of the empty bowl"
+  },
+  {
+   "t_start": 3.35,
+   "t_end": 4.15,
+   "action": "reach",
+   "description": "the right hand approaches the bottle from the right"
+  },
+  {
+   "t_start": 4.15,
+   "t_end": 4.8,
+   "action": "grasp",
+   "description": "the right thumb and fingers close around opposite sides of the bottle body"
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 5.6,
+   "action": "lift",
+   "description": "the right hand lifts the upright bottle clear of the glass table"
+  },
+  {
+   "t_start": 5.6,
+   "t_end": 6.6,
+   "action": "transport",
+   "description": "the right hand carries the bottle leftward over the bowl"
+  },
+  {
+   "t_start": 6.6,
+   "t_end": 7.3,
+   "action": "align",
+   "description": "the bottle is held upright above the bowl interior"
+  },
+  {
+   "t_start": 7.3,
+   "t_end": 9.1,
+   "action": "place",
+   "description": "the right hand lowers the bottle until its base rests inside the front half of the bowl"
+  },
+  {
+   "t_start": 9.1,
+   "t_end": 10.5,
+   "action": "release",
+   "description": "the right hand opens its fingers and releases the standing bottle"
+  },
+  {
+   "t_start": 10.5,
+   "t_end": 12.6382,
+   "action": "withdraw",
+   "description": "the right hand withdraws and the bottle remains upright inside the bowl"
+  }
+ ],
+ "objects": [
+  {
+   "name": "green_bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "green_bottle is upright, capped, and resting on glass_table to the right of white_bowl",
+  "white_bowl is empty and stationary on glass_table",
+  "green_bottle is outside bowl_interior"
+ ],
+ "final_state": [
+  "green_bottle is upright and resting inside the front half of white_bowl",
+  "the cap remains closed",
+  "the hand has released the bottle and withdrawn",
+  "the bottle and bowl are stationary"
+ ],
+ "success": {
+  "description": "The capped green bottle stands unsupported by the hand inside the white bowl and remains there after release.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "green_bottle",
+     "b": "bowl_interior"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "green_bottle"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Starting state only; no robot routine or take was created. The clip uses only the right hand. bowl_interior is a named goal region in the white_bowl frame: x,y in [-0.090,0.090] m and z in [0.002,0.130] m. It extends above the shallow rim to include the tall upright bottle. Containment was measured as the fraction of bottle visual-mesh vertices in this region; the distance check uses 3D body-origin distance, not nearest-surface distance. Live initial measurements: containment 0.000, distance 0.172352 m; both checks are false. Reconstructing the end silhouette with the final supplied camera pose predicts containment 1.000 and distance 0.071108 m; this is a reference estimate, not a simulated execution. Upright orientation, low speed and hand clearance already hold at the start, so they are described in the final state rather than added as initially-true transition checks. The cap is part of the rigid bottle; opening it is outside this task. The bowl is static. Scale is estimated from camera poses and image geometry, with roughly 5-10% uncertainty; phase boundaries are approximate to 0.3-0.5 s. The table uses a polished opaque wood/glass optical approximation.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "green_bottle",
+    "b": "white_bowl"
+   },
+   "op": "<=",
+   "value": 0.085,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "green_bottle"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

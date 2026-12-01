@@ -1,0 +1,187 @@
+{
+ "scene_id": "openaoe__raw_019ff587-6976-441c-84f0-a190ddad8ae4_seg_1__t0000",
+ "clip_id": "openaoe:raw_019ff587-6976-441c-84f0-a190ddad8ae4_seg_1",
+ "instruction": "Wipe the top and front of the black rack device with the cloth, then tilt the device to expose and wipe its rear panel.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.1,
+   "action": "prepare",
+   "description": "Operator adjusts the left sleeve; the device rests flat on the worktop."
+  },
+  {
+   "t_start": 1.1,
+   "t_end": 2.4,
+   "action": "grasp",
+   "description": "Left hand picks up the cloth beside the bit tray and passes it into the right hand."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 11.6,
+   "action": "wipe",
+   "description": "Right hand wipes across the top cover while the left hand steadies the chassis."
+  },
+  {
+   "t_start": 11.6,
+   "t_end": 18.2,
+   "action": "wipe",
+   "description": "Left hand lifts and supports the front rack ear while the right hand wipes the front panel."
+  },
+  {
+   "t_start": 18.2,
+   "t_end": 21.6,
+   "action": "rotate",
+   "description": "The operator tilts and turns the assembled device while continuing to wipe the broad case surface."
+  },
+  {
+   "t_start": 21.6,
+   "t_end": 23.0,
+   "action": "wipe",
+   "description": "The rear connector panel is exposed and wiped while the other hand supports the tilted chassis."
+  }
+ ],
+ "objects": [
+  {
+   "name": "device",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wiping_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue_packet",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "foil_pouch",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glasses",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "window_sill",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The assembled device rests horizontally on the worktop with its cover installed and its front panel toward the operator.",
+  "The cloth lies over part of the bit tray to the left of the device.",
+  "The yellow screwdriver lies to the right; the tissue packet and foil pouch are farther left and the phone is farther right.",
+  "No device cover, screw or circuit board has been removed."
+ ],
+ "final_state": [
+  "The top and front surfaces have been wiped with the cloth.",
+  "The assembled device is held tilted, exposing its rear connector panel.",
+  "The cloth is pressed against the rear panel while the opposite hand supports the chassis.",
+  "The cover remains installed; the screwdriver and bit tray have not been used in this segment."
+ ],
+ "success": {
+  "description": "The device has been wiped across the top and front, then raised and tilted to expose its rear panel, with the cloth at that panel.",
+  "checks": [
+   {
+    "measure": "upright",
+    "args": {
+     "a": "device"
+    },
+    "op": "<=",
+    "value": 0.75,
+    "units": "fraction",
+    "hold_s": 0.5,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.719
+     },
+     "statistic": "fraction",
+     "items": [
+      "bit_tray",
+      "device",
+      "glasses",
+      "phone",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.719 m = floor z -0.749 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This 0-23 s segment shows cleaning and reorientation, not the later disassembly mentioned in the full-recording notes. The task ends with the device supported in the hands, not set down. Height is the device body origin's world z (worktop z=0.75 m); upright is the cosine between its local +z and world +z; cloth distance uses the mean of its particles and the device body origin. The three geometric checks are endpoint proxies: cleanliness and coverage require observation of cloth contact over the top, front and rear, since no dirt-removal state is simulated. The cloth and packet are approximate deformables; bit inserts are represented together with their tray. The YAM robot substitutes for the operator, and no robot execution is included. Camera intrinsics are provided, but camera poses are absent; the first camera pose and all dimensions are fitted estimates.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "wiping_cloth",
+    "b": "device"
+   },
+   "op": "<=",
+   "value": 0.24,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "device"
+   },
+   "op": ">=",
+   "value": 0.82,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "wipe effect"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "device tilted (upright<=0.75 means tilted); wipe not modelled; cloth contact PROCESS; height DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

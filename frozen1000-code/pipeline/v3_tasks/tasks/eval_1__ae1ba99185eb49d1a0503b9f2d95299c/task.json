@@ -1,0 +1,641 @@
+{
+  "task": "Pick up each scattered white clothing tag from the upper desk area, orient its hang slot toward the top, and place it onto either the 'BUBBLE FISH JEANS' stack or the rightmost stack according to its visible face.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "on",
+            "args": {
+              "b": "logo_tag_stack"
+            },
+            "op": ">=",
+            "value": 0.5
+          },
+          "items": [
+            "scattered_logo_tag_001",
+            "scattered_logo_tag_002",
+            "scattered_logo_tag_003",
+            "scattered_logo_tag_004"
+          ]
+        },
+        "op": ">=",
+        "value": 4,
+        "hold_s": 1.0,
+        "tier": "CORE"
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "on",
+            "args": {
+              "b": "rightmost_tag_stack",
+              "support_gap_m": 0.012
+            },
+            "op": ">=",
+            "value": 0.5
+          },
+          "items": [
+            "scattered_blank_face_tag_001",
+            "scattered_blank_face_tag_002",
+            "scattered_blank_face_tag_003",
+            "scattered_blank_face_tag_004",
+            "scattered_blank_face_tag_005",
+            "scattered_blank_face_tag_006",
+            "scattered_blank_face_tag_007",
+            "scattered_blank_face_tag_008"
+          ]
+        },
+        "op": ">=",
+        "value": 8,
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "note": "8 tags stacked: support gap scales with the pile (tag thickness x 8 + margin): support_gap_m 0.012"
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "native_coverage_fixer2": {
+    "OnTop(scattered_logo_tag_001,logo_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_logo_tag_002,logo_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_logo_tag_003,logo_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_logo_tag_004,logo_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_blank_face_tag_001,rightmost_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_blank_face_tag_002,rightmost_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_blank_face_tag_003,rightmost_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_blank_face_tag_004,rightmost_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_blank_face_tag_005,rightmost_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_blank_face_tag_006,rightmost_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_blank_face_tag_007,rightmost_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "OnTop(scattered_blank_face_tag_008,rightmost_tag_stack)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "clause: All 4 scattered_logo_tags are stacked neatly on top of logo_tag_stack with hang slots oriented at the top.": "restates native predicates; checked by containment(hold 1.0s)(scattered_logo_tag_001,logo_tag_stack); containment(hold 1.0s)(scattered_logo_tag_002,logo_tag_stack); containment(hold 1.0s)(scattered_logo_tag_003,logo_tag_stack); containment(hold 1.0s)(scattered_logo_tag_004,logo_tag_stack); height(hold 1.0s)(scattered_logo_tag_001,logo_tag_stack); height(hold 1.0s)(scattered_logo_tag_002,logo_tag_stack); height(hold 1.0s)(scattered_logo_tag_003,logo_tag_stack); height(hold 1.0s)(scattered_logo_tag_004,logo_tag_stack); upright(hold 1.0s)(scattered_logo_tag_001,logo_tag_stack); upright(hold 1.0s)(scattered_logo_tag_002,logo_tag_stack); upright(hold 1.0s)(scattered_logo_tag_003,logo_tag_stack); upright(hold 1.0s)(scattered_logo_tag_004,logo_tag_stack)",
+    "clause: All 8 scattered_blank_face_tags are stacked neatly on top of rightmost_tag_stack with hang slots oriented at the top.": "restates native predicates; checked by containment(hold 1.0s)(scattered_blank_face_tag_001,rightmost_tag_stack); containment(hold 1.0s)(scattered_blank_face_tag_002,rightmost_tag_stack); containment(hold 1.0s)(scattered_blank_face_tag_003,rightmost_tag_stack); containment(hold 1.0s)(scattered_blank_face_tag_004,rightmost_tag_stack); containment(hold 1.0s)(scattered_blank_face_tag_005,rightmost_tag_stack); containment(hold 1.0s)(scattered_blank_face_tag_006,rightmost_tag_stack); containment(hold 1.0s)(scattered_blank_face_tag_007,rightmost_tag_stack); containment(hold 1.0s)(scattered_blank_face_tag_008,rightmost_tag_stack); height(hold 1.0s)(scattered_blank_face_tag_001,rightmost_tag_stack); height(hold 1.0s)(scattered_blank_face_tag_002,rightmost_tag_stack); height(hold 1.0s)(scattered_blank_face_tag_003,rightmost_tag_stack); height(hold 1.0s)(scattered_blank_face_tag_004,rightmost_tag_stack); height(hold 1.0s)(scattered_blank_face_tag_005,rightmost_tag_stack); height(hold 1.0s)(scattered_blank_face_tag_006,rightmost_tag_stack); height(hold 1.0s)(scattered_blank_face_tag_007,rightmost_tag_stack); height(hold 1.0s)(scattered_blank_face_tag_008,rightmost_tag_stack); upright(hold 1.0s)(scattered_blank_face_tag_001,rightmost_tag_stack); upright(hold 1.0s)(scattered_blank_face_tag_002,rightmost_tag_stack); upright(hold 1.0s)(scattered_blank_face_tag_003,rightmost_tag_stack); upright(hold 1.0s)(scattered_blank_face_tag_004,rightmost_tag_stack); upright(hold 1.0s)(scattered_blank_face_tag_005,rightmost_tag_stack); upright(hold 1.0s)(scattered_blank_face_tag_006,rightmost_tag_stack); upright(hold 1.0s)(scattered_blank_face_tag_007,rightmost_tag_stack); upright(hold 1.0s)(scattered_blank_face_tag_008,rightmost_tag_stack)",
+    "clause: No scattered_logo_tags or scattered_blank_face_tags remain in the upper scattered area of desk.": "restates the containment predicates with stability: checked by all 12 containment checks held >= 1.0 s",
+    "clause: Existing stacks on desk remain intact and unspilled.": "restates the containment predicates with stability: checked by all 12 containment checks held >= 1.0 s"
+  },
+  "instruction": "Pick up each scattered white clothing tag from the upper desk area, orient its hang slot toward the top, and place it onto either the 'BUBBLE FISH JEANS' stack or the rightmost stack according to its visible face.",
+  "scene_id": "eval_1__ae1ba99185eb49d1a0503b9f2d95299c",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7784,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_logo_tag_001",
+        "logo_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0001/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7784,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_logo_tag_002",
+        "logo_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0002/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7784,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_logo_tag_003",
+        "logo_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0003/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7784,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_logo_tag_004",
+        "logo_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7904,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_blank_face_tag_001",
+        "rightmost_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0005/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7904,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_blank_face_tag_002",
+        "rightmost_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0006/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7904,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_blank_face_tag_003",
+        "rightmost_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0007/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7904,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_blank_face_tag_004",
+        "rightmost_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0008/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7904,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_blank_face_tag_005",
+        "rightmost_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0009/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7904,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_blank_face_tag_006",
+        "rightmost_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0010/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7904,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_blank_face_tag_007",
+        "rightmost_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0011/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.7904,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "scattered_blank_face_tag_008",
+        "rightmost_tag_stack"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_logo_tag_001",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0001/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_logo_tag_002",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0002/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_logo_tag_003",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0003/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_logo_tag_004",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_blank_face_tag_001",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0005/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_blank_face_tag_002",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0006/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_blank_face_tag_003",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0007/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_blank_face_tag_004",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0008/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_blank_face_tag_005",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0009/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_blank_face_tag_006",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0010/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_blank_face_tag_007",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0011/authored/base_link",
+        "local_axis": [
+          0,
+          0,
+          1
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "f2i": true,
+      "predicate": "face_up",
+      "pred_args": [
+        "scattered_blank_face_tag_008",
+        "front"
+      ],
+      "source": "fixer2i: correct face up: the tag front (+z, readable print; -z shows it mirrored) points up within 15 deg",
+      "tier": "DETAIL"
+    },
+    {
+      "hold_s": 1.0,
+      "tier": "DETAIL",
+      "measure": "count",
+      "args": {
+        "items": [
+          "scattered_logo_tag_001",
+          "scattered_logo_tag_002",
+          "scattered_logo_tag_003",
+          "scattered_logo_tag_004",
+          "scattered_blank_face_tag_001",
+          "scattered_blank_face_tag_002",
+          "scattered_blank_face_tag_003",
+          "scattered_blank_face_tag_004",
+          "scattered_blank_face_tag_005",
+          "scattered_blank_face_tag_006",
+          "scattered_blank_face_tag_007",
+          "scattered_blank_face_tag_008"
+        ],
+        "check": {
+          "measure": "upright",
+          "args": {},
+          "op": "<=",
+          "value": 30,
+          "units": "deg"
+        }
+      },
+      "op": ">=",
+      "value": 12,
+      "note": "tags flat (tilt <= 30 deg); hang-slot-to-top YAW has no measure -> not modelled"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "hang_slot orientation (yaw of each tag; no measure)"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

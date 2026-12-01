@@ -1,0 +1,38 @@
+# caryx__EM1-1358
+
+## What still differs from the reference
+
+The delivered scene is the initial state: an empty white dustpan, three crumpled tissue pieces, and the brush staged beyond the first-frame view. No manipulation routine or take is included, as requested for this batch. The person is omitted; the starter `yam_bimanual` remains beside the work area.
+
+The tissues are irregular, creased paper surfaces rather than a reconstruction of every hidden overlapping ply. Their exact folds and relief differ. The brush uses a capsule grip over a rectangular sole and 80 flexible tufts; the reference's asymmetric handle and dense individual hairs are simplified. The pan's curved shell and low rim are approximated by a single free rigid body with compound contacts.
+
+The marble has the reference's type of fractured cream grain, but its exact vein positions differ. Floor, two chairs, ribbed sideboard and table supports are built in 3D. Their hidden dimensions are estimates. The small pale background edge at the bottom right is omitted. The round lamp reflection, dark rectangular room reflection, blue window reflection, warm light direction and exact shadows remain unmatched; the renderer uses a neutral dome and overhead panel.
+
+## Shortcuts and departures from the reference
+
+- No object trajectory, grasp latch, attachment to the robot, added finger collider, pinned tissue particle or task animation is used. Initial settling advances physics only. Paper remains deformable and the pan, brush and incidental cable remain free.
+- The reset state of the paper is saved after 180 normal simulation steps during construction. This removes initial relaxation without prescribing an object path. `scene.py` binds the resulting `sim`, as the live-page contract permits.
+- The pan has flat box collision proxies for its floor bands, side/back walls and real handle. Its visual skin does not also collide. The rounded table has one rectangular box contact surface; this fills the rounded corners outside the task area. Chair cushions use box proxies. These are collision approximations, not grasp aids.
+- Tissue rest meshes are traced from their own first-frame silhouettes, with shallow creases added. Their connectivity is assumed: three visible groups are treated as three disconnected pieces.
+- The YAM is mounted on a separate stand at work-frame `(-0.70,-0.14,0)`. The stand clears the table and sideboard. Its placement and the brush's offscreen initial staging are assumptions. Contact manipulation has not been tested.
+- `assets/marble_grain.png` comes from **only the stone's own surface patch** in `ref/t000.00.jpg`, pixel box `(80,220)-(430,730)`. Vein classification is extracted; photographed colours and illumination are discarded, a neutral/cream palette is regenerated, and patches are quilted in the table's own UV coordinates. It contains no hand, tissue, pan, scene projection, baked shadow or reflection. The oak texture is procedural. No other photograph texture is used.
+
+## Readings judged
+
+Reference review: `ref/contact.jpg`, the eight timestamped anchors in `ref/timeline.json`, and `ref/contact_details.jpg` establish the grasp, two sweeps, brush withdrawal and released loaded pan. No take or strip exists, per the batch instructions.
+
+Camera evidence: `run/camera_matches.jpg` and `run/camera_fit.json`. Seven frame pairs have 1,027–4,978 marble-feature inliers. The raw camera orientation, without a quarter-turn, fits substantially better than the three rotated alternatives. Estimated perpendicular camera/table distances are 0.4359–0.4774 m; the scene uses 0.465 m. The supplied focal length is 1468.513 px, principal point `(696.242,970.344)`, raster 1440×1920 and vertical FOV 66.347°. ARKit gravity is mapped to simulation +z, and the recorded final pose supplies `phone_end`.
+
+Completed visual readings: `run/cmp_004_beside.png`, `run/cmp_004_look.png`, and side view `run/snap_002.png`. The comparison exposed a one-sided outline-tracer issue: paper faces pointed downward, so the render showed them but the outline tracer missed them. Their winding is corrected in the delivered meshes. Pan overlap on that earlier calibrated candidate was 0.85, with centre 8 px right and 3 px low. The final candidate additionally lowers its rim and refines the texture and contacts.
+
+Latest completed pre-final gate (`run/check.json`, log entry 9): builds PASS; finite PASS; camera PASS; named objects PASS; penetration PASS, worst overlap 0.00 mm against 1 mm; rest FAIL, tissue_1 15.85 mm against 2 mm over 60 steps; finite_after PASS. Other drifts were pan 3.80 mm, brush 1.10 mm, cable 1.60 mm, tissue_2 10.34 mm, tissue_3 10.61 mm, robot 0.00 mm. This rest failure motivated the delivered construction settle and pan box contacts.
+
+Final build: generation 11 landed successfully at 14:21 UTC in 83.75 s, finite, with no routines. The final comparison request timed out after **600 s** at 14:31 UTC; the page continued to report that same render as busy. At 14:33 UTC it was still busy after 718 s, and no `cmp_005` images had been written. The final gate request expired **without running** because the page remained occupied. The particle-containment readback and read-only IK queries likewise could not start by delivery. Therefore **the delivered build is verified to build and be finite, but its final visual comparison and rest gate are not verified**. The earlier 15.85 mm rest failure is not represented as a final PASS. The page was not restarted, in accordance with the batch rule.
+
+## Assumptions
+
+- The encoded video is 84 frames at 15 fps, **5.6 s**, despite the approximately **11.17 s** camera/source timeline and dataset duration. Task phases use video time; poses correspond by frame index, approximately twice the video timestamp.
+- Absolute tabletop height is assumed 0.75 m. The camera's 0.465 m height above it is inferred from recorded metric motion and planar feature homographies, with about ±0.03 m spread. World camera eye is approximately `(-0.399,0.028,1.215)` m. Table dimensions are approximately 0.68×1.10×0.036 m, with 0.17 m corners and 4.5° yaw. The pan lip's calibrated endpoints imply about 180 mm width; the model is about 181 mm wide with approximately 142 mm bowl depth and 240 mm overall length.
+- Tissues use `robosimstudio_materials.paper`: 35 g/m² areal density, copy-paper-derived thin membrane, reduced bending stiffness 0.03, plastic yield angle 0.18 rad, friction 0.55. These mechanical values are not measured from the clip. Their meshes have 687, 277 and 459 vertices, respectively; every vertex is referenced by positive-area triangles, so all have positive mass and no vertex is an implicit pin.
+- Pan mass 115 g and friction 0.55 are assumed. Brush uses the shipped brush/rod kind, nylon tufts of 22 mm length and 1.2 mm effective radius, and a light plastic grip/sole; each tuft represents several hairs. The white chair cord uses the shipped rod kind as a loose cable, 1.3 mm radius, with no clamp or grasp latch. Its hidden continuation and plug details are not reconstructed.
+- `dustpan_inside` is a body-attached rectangular interior approximation: x/y `[-0.084,-0.064,0.084,0.064]` m, z `[0.001,0.075]` m. Task success requires at least 90% of each paper's particles inside it for one second. Rounded rear corners, brush trajectory, exact final pan placement and hand clearance need separate inspection. All containment conditions are false at the reference start; the live numeric readback could not start behind the final render, so the flags in `task.json` are assessed from the initial geometry/reference rather than claimed as a completed final readback.

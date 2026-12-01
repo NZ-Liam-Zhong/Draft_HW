@@ -1,0 +1,390 @@
+--- a/robosimstudio/scene/build/imports.py
++++ b/robosimstudio/scene/build/imports.py
+@@ -172,6 +172,71 @@
+     return [str(root.GetPath())]
+ 
+ 
++def detach_bodies(stage: Any, names: Iterable[str], *, verbose: bool = False) -> dict[str, list[str]]:
++    """Cut each named body loose from the joints that hold it: it imports as a free part of its own.
++
++    A screw (``rss.screw``) whose part is a link of the asset -- a terminal screw on a revolute spindle, a bolt
++    jointed into a lid -- is a free body to the screw mechanism: its rows lock the four off-axis freedoms and walk
++    the axial one along the helix, and a crack or an unthreading lets it come out. A joint left holding the link
++    pins its axial travel (no helix, no unthreading, no loose state, no thread friction) and, exported, closes a
++    second loop around the screw's own joints that PhysX fights (2026-11-07, 019fe064: the screw turned 0.86 rad
++    and the device moved 12 mm at rest in Isaac). Each such joint is deactivated on the session layer, so
++    :func:`split_articulations` makes the body its own tree -- a loose part of the asset, as a jar's lid is --
++    placed with the asset.
++
++    ``names`` match a rigid body's whole path or its prim name, as
++    :func:`~robosimstudio.scene.mechanisms.resolve_part` matches a label.
++
++    Returns:
++        ``{"detached_joints": [joint path, ...], "detached_bodies": [body path, ...]}``.
++
++    Raises:
++        ValueError: A name matches no rigid body or several, or a joint to cut is an instance proxy.
++    """
++    from pxr import Sdf, Usd, UsdPhysics
++
++    changed: dict[str, list[str]] = {"detached_joints": [], "detached_bodies": []}
++    names = [str(n) for n in names if str(n)]
++    if not names:
++        return changed
++    prims = list(Usd.PrimRange(stage.GetPseudoRoot(), Usd.TraverseInstanceProxies()))
++    bodies = [p for p in prims if p.HasAPI(UsdPhysics.RigidBodyAPI)]
++    is_body = {str(p.GetPath()) for p in bodies}
++    targets: set[str] = set()
++    for name in names:
++        hits = [str(p.GetPath()) for p in bodies if str(p.GetPath()) == name or p.GetName() == name]
++        if len(hits) != 1:
++            raise ValueError(
++                f"{stage.GetRootLayer().identifier}: {len(hits)} rigid bodies called {name!r} to cut loose for a "
++                f"screw; its bodies are {sorted(p.GetName() for p in bodies)}"
++            )
++        targets.add(hits[0])
++
++    def owner(paths) -> str:
++        path = Sdf.Path(paths[0]) if paths else Sdf.Path.emptyPath
++        while not path.isEmpty and path != Sdf.Path.absoluteRootPath:
++            if str(path) in is_body:
++                return str(path)
++            path = path.GetParentPath()
++        return ""
++
++    for prim in prims:
++        if not prim.IsA(UsdPhysics.Joint):
++            continue
++        joint = UsdPhysics.Joint(prim)
++        ends = {owner(joint.GetBody0Rel().GetTargets()), owner(joint.GetBody1Rel().GetTargets())}
++        if not ends & targets:
++            continue
++        if prim.IsInstanceProxy():
++            raise ValueError(f"{prim.GetPath()} holds a screw's part but is inside an instance; it cannot be cut loose")
++        prim.SetActive(False)
++        changed["detached_joints"].append(str(prim.GetPath()))
++    changed["detached_bodies"] = sorted(targets)
++    if verbose and changed["detached_joints"]:
++        print(f"[usd] cut loose for screws: {changed['detached_bodies']} (joints {changed['detached_joints']})")
++    return changed
++
++
+ def split_articulations(stage: Any, *, fix_one_tree: bool = False, verbose: bool = False) -> dict[str, list[str]]:
+     """Make each articulation the stage declares a tree Newton can build.
+ 
+@@ -436,6 +501,7 @@
+     engine_variant: str | None = "Newton",
+     articulate: bool = True,
+     material_subsets: bool = False,
++    detach: Iterable[str] = (),
+     verbose: bool = False,
+     **kwargs: Any,
+ ) -> dict[str, Any]:
+@@ -473,6 +539,8 @@
+             in several separate trees, the heaviest is the one fixed.
+         material_subsets: Draw a mesh collider bound to several materials in
+             one visual shape per material (:func:`draw_material_subsets`).
++        detach: Rigid bodies to cut loose from their joints first, each to import
++            as a free part (:func:`detach_bodies`): a screw's part that is a link.
+         verbose: Forwarded to the import and the re-key.
+         **kwargs: Forwarded to :meth:`newton.ModelBuilder.add_usd`.
+ 
+@@ -487,6 +555,8 @@
+     changed: dict[str, list[str]] = {}
+     if engine_variant:
+         changed["variant"] = select_engine_variant(stage, engine_variant, verbose=verbose)
++    detached = detach_bodies(stage, detach, verbose=verbose) if detach else {}
++    changed.update(detached)
+     if articulate:
+         changed["articulation_root"] = _articulate(stage, verbose=verbose)
+         changed.update(split_articulations(stage, fix_one_tree=kwargs.get("floating") is False, verbose=verbose))
+@@ -538,6 +608,9 @@
+             if int(joint) in remap
+         }
+         results["collapse_results"] = collapse
++    if detached:
++        results["detached_joints"] = list(detached.get("detached_joints", ()))
++        results["detached_bodies"] = list(detached.get("detached_bodies", ()))
+     if material_subsets:
+         results["material_subset_shapes"] = draw_material_subsets(
+             builder, stage, range(shapes_before, builder.shape_count)
+--- a/robosimstudio/domains/articulated/entity.py
++++ b/robosimstudio/domains/articulated/entity.py
+@@ -96,6 +96,12 @@
+         self.parts: dict[str, int] = {}
+         self.joints: dict[str, int] = {}
+         """Joint name -> template joint index, the prismatic and revolute ones."""
++        self.screw_links: dict[str, str] = {}
++        """Set by the compiler before the build: part -> host (``""`` when the host is not this asset's) for each
++        ``rss.screw`` whose part is one of this asset's bodies. Each is cut loose from its joints at import
++        (:func:`~robosimstudio.scene.build.imports.detach_bodies`) and is a loose part, placed on its host."""
++        self.detached_joints: dict[str, str] = {}
++        """Joint name -> the stage path of each joint cut loose for a screw (its JointSpec, if any, is moot)."""
+         self.built_q: dict[str, float] = {}
+         """Each joint's start coordinate as built: the spec's, else the asset's."""
+         self._declared = np.concatenate(
+@@ -146,7 +152,8 @@
+         placed = self._placed(episode_pose(spec.name, self.declared_q, episode))
+         xform = wp.transform(tuple(float(v) for v in placed[:3]), wp.quat(*(float(v) for v in placed[3:7])))
+         bodies_before, joints_before = builder.body_count, builder.joint_count
+-        add_usd_stage(
++        links = dict(getattr(self, "screw_links", None) or {})
++        imported = add_usd_stage(
+             builder,
+             path,
+             xform=xform,
+@@ -154,7 +161,11 @@
+             enable_self_collisions=spec.self_collide,
+             material_subsets=True,
+             skip_mesh_approximation=spec.asset.skip_mesh_approximation,
++            detach=tuple(links),
+         )
++        self.detached_joints = {
++            joint_name(str(p)): str(p) for p in (imported or {}).get("detached_joints", ()) if links
++        }
+         if spec.asset.approximate:
+             from robosimstudio.scene.build.bodies import approximate_imported_colliders
+ 
+@@ -214,6 +225,8 @@
+             }
+             for j in roots[1:]
+         ]
++        if links:
++            self._place_on_hosts(builder, links, bodies_before)
+ 
+         self.parts = {}
+         for body in range(bodies_before, builder.body_count):
+@@ -237,6 +250,36 @@
+         for name in self._driven:
+             builder.joint_target_q[self._coords[name]] = self.built_q[name]
+ 
++    def _place_on_hosts(self, builder: newton.ModelBuilder, links: dict[str, str], first: int) -> None:
++        """A screw's part cut loose from a link rides that link: placed at reset where the host link stands.
++
++        Its pose in the host's frame is the asset's (both as imported). A host that is the root part needs
++        nothing more -- the asset's offset is that already -- so only a part on another link is marked
++        (``host``, ``rel``) for :meth:`reset` to place after the host's joints are set.
++        """
++        from robosimstudio.core.mechanisms import relative_pose
++
++        def body_of(name: str) -> int:
++            hits = [
++                b
++                for b in range(first, builder.body_count)
++                if builder.body_label[b] == name or builder.body_label[b].split("/")[-1] == name
++            ]
++            return hits[0] if len(hits) == 1 else -1
++
++        for part in self._loose:
++            child = int(builder.joint_child[part["joint"]])
++            name = next((n for n in links if body_of(n) == child), None)
++            if name is None:
++                continue
++            part["screw"] = name
++            host = body_of(links[name]) if links[name] else -1
++            if host >= 0 and host != self.body:
++                part["host"] = int(host)
++                part["rel"] = relative_pose(
++                    np.asarray(builder.body_q[host], dtype=np.float64), np.asarray(builder.body_q[child], dtype=np.float64)
++                )
++
+     def _apply_joint_specs(self, builder: newton.ModelBuilder) -> None:
+         """Write each :class:`~robosimstudio.specs.JointSpec`'s overrides onto the joint it names."""
+         self._travel = {
+@@ -244,6 +287,14 @@
+             for name, d in ((name, int(builder.joint_qd_start[j])) for name, j in self.joints.items())
+         }
+         for joint in self.spec.joints:
++            if joint.name not in self.joints and joint.name in self.detached_joints:
++                # The joint held a screw's part and was cut loose for it: the screw mechanism turns it now.
++                warnings.warn(
++                    f"articulated {self.spec.name!r}: joint {joint.name!r} holds a screw's part and was cut loose "
++                    "for the rss.screw; its JointSpec is ignored (the screw's thread friction turns it)",
++                    stacklevel=2,
++                )
++                continue
+             if joint.name not in self.joints:
+                 raise ValueError(
+                     f"articulated {self.spec.name!r} has no joint {joint.name!r}; it has {sorted(self.joints)}"
+@@ -472,6 +523,24 @@
+                 values[self._coords[name] - q0] = starts[name]
+             block.assign(values)
+         self._forward(model, pipeline, world)
++        if any("host" in part for part in self._loose):
++            self._ride_hosts(pipeline, world, q0, shift_q)
++
++    def _ride_hosts(self, pipeline, world: int, q0: int, shift_q: int) -> None:
++        """Put each screw part cut loose from a link where its host link stands now, then FK again."""
++        hosts = pipeline.state_0.body_q.numpy()
++        for state in (pipeline.state_0, pipeline.state_1):
++            if state is None:
++                continue
++            for part in self._loose:
++                if "host" not in part:
++                    continue
++                b = self.worlds.body(part["host"], world) if self.worlds is not None else part["host"]
++                host = np.asarray(hosts[b], dtype=np.float64)
++                c = part["coord"] + shift_q
++                block = state.joint_q[c : c + 7]
++                block.assign(compose_xforms(host, part["rel"])[:7].astype(np.float32))
++        self._forward(self.stepping_model or self.model, pipeline, world)
+ 
+     def _forward(self, model, pipeline, world: int) -> None:
+         """This world's articulation's forward kinematics, into both states."""
+--- a/robosimstudio/scene/mechanisms.py
++++ b/robosimstudio/scene/mechanisms.py
+@@ -107,6 +107,27 @@
+ force sinks it a 128th of its trigger depth into its stop."""
+ 
+ 
++def screw_links(specs: Sequence[Any]) -> dict[str, dict[str, str]]:
++    """Entity name -> {part body -> host body} for every ``rss.screw`` whose part names a body (``"entity/body"``).
++
++    Such a part may be a link of an articulated asset (a terminal screw on its spindle joint); the asset cuts
++    it loose from its joints at import, so the screw holds a free body (:func:`~robosimstudio.scene.build.imports.
++    detach_bodies`). The host is the body ``into`` names when it is in the same asset (``""`` otherwise, or for
++    the asset's root), so a part cut loose from a link rides that link. An asset that is not articulated, or a
++    body that is already free, is unaffected (nothing holds it).
++    """
++    out: dict[str, dict[str, str]] = {}
++    for spec in specs:
++        if getattr(spec, "type", "") != "screw":
++            continue
++        entity, _, body = str(spec.b).partition("/")
++        if not body:
++            continue
++        host_entity, _, host_body = str(spec.a or "").partition("/")
++        out.setdefault(entity, {})[body] = host_body if host_entity == entity else ""
++    return out
++
++
+ def device_mounts(specs: Sequence[Any]) -> dict[str, Any]:
+     """Part name -> the button or switch that puts it on a joint; refuses a part two of them name."""
+     out: dict[str, Any] = {}
+@@ -558,6 +579,48 @@
+     return np.asarray(builder.body_q[body], dtype=np.float64).reshape(7)
+ 
+ 
++def _start_pose(builder: newton.ModelBuilder, body: int) -> np.ndarray | None:
++    """``body``'s pose at the coordinates its joints start at: a link's, through its revolute, prismatic and fixed
++    joints from the first free (or world) ancestor -- where the reset's forward kinematics puts it.
++
++    ``builder.body_q`` is a link's pose as the asset authored it, not where its JointSpec starts it: a screw into
++    a hinged lid built open (2026-11-07) would take its seat against the closed lid, and the first step's weld
++    would drag it there. A body with no such joint (free, or any other kind on the way) keeps ``body_q``.
++    """
++    if body < 0:
++        return None
++    from robosimstudio.core.math import compose_xforms
++    from robosimstudio.core.math import quat_from_axis_angle
++
++    kinds = {int(newton.JointType.REVOLUTE), int(newton.JointType.PRISMATIC), int(newton.JointType.FIXED)}
++    parent_joint = {int(c): j for j, c in enumerate(builder.joint_child)}
++    chain, b = [], int(body)
++    while b >= 0 and b in parent_joint:
++        j = parent_joint[b]
++        if int(builder.joint_type[j]) not in kinds:
++            break
++        chain.append(j)
++        b = int(builder.joint_parent[j])
++    if not chain or (b >= 0 and b in parent_joint and int(builder.joint_type[parent_joint[b]]) != int(newton.JointType.FREE)):
++        return _body_pose(builder, body)
++    pose = _body_pose(builder, b) if b >= 0 else np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
++    for j in reversed(chain):
++        x_p = np.asarray(builder.joint_X_p[j], dtype=np.float64).reshape(7)
++        x_c = np.asarray(builder.joint_X_c[j], dtype=np.float64).reshape(7)
++        motion = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
++        kind = int(builder.joint_type[j])
++        if kind != int(newton.JointType.FIXED):
++            q = float(builder.joint_q[int(builder.joint_q_start[j])])
++            axis = np.asarray(builder.joint_axis[int(builder.joint_qd_start[j])], dtype=np.float64).reshape(3)
++            if kind == int(newton.JointType.REVOLUTE):
++                motion[3:7] = quat_from_axis_angle(axis, q)
++            else:
++                motion[:3] = axis * q
++        inv_c = relative_pose(x_c, None)
++        pose = compose_xforms(compose_xforms(compose_xforms(pose, x_p), motion), inv_c)
++    return pose
++
++
+ def add_mechanism_rows(
+     builder: newton.ModelBuilder,
+     entities: Sequence[Any],
+@@ -648,7 +711,15 @@
+                 f"mechanism {spec.name!r}: both {spec.a!r} and {spec.b!r} are static, so there is nothing for "
+                 "it to hold; make at least one of them a free part"
+             )
+-        rel = relative_pose(_body_pose(builder, a), _body_pose(builder, b))
++        if getattr(spec, "type", "") == "screw":
++            # a host (or screw) that is a link stands where its joints start it, not where the asset drew it;
++            # a screw part cut loose from a link rides it, so it keeps the asset's pose relative to it
++            rel = relative_pose(_start_pose(builder, a), _start_pose(builder, b))
++            ride = _rides(entities, spec, a)
++            if ride is not None:
++                rel = ride
++        else:
++            rel = relative_pose(_body_pose(builder, a), _body_pose(builder, b))
+         if getattr(spec, "mated", None) is not None:  # parts built apart: the pose they join at, b in a's frame
+             rel = np.asarray(spec.mated, dtype=np.float64)
+         if getattr(spec, "type", "") == "screw":
+@@ -1009,6 +1080,17 @@
+     return make
+ 
+ 
++def _rides(entities: Sequence[Any], spec: Any, a: int) -> np.ndarray | None:
++    """A screw part cut loose from a link, on that link: its pose in the host's frame as the asset drew it (the
++    entity places it there, :meth:`EntityArticulated._place_on_hosts`); ``None`` for any other screw."""
++    name = str(spec.b).partition("/")[0]
++    entity = next((e for e in entities if getattr(e, "name", None) == name), None)
++    for part in getattr(entity, "_loose", None) or ():
++        if part.get("host") == int(a) and part.get("screw") == str(spec.b).partition("/")[2]:
++            return np.asarray(part["rel"], dtype=np.float64)
++    return None
++
++
+ def _filter_screw_host(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any, a: int, b: int) -> None:
+     """No contacts between a screw and its host (2026-11-06): seated or threaded, the screw's shank lies inside the
+     host's bore, and a host collider without a bore (a box shell, a convex hull) would push it out, so it could
+--- a/robosimstudio/scene/compiler.py
++++ b/robosimstudio/scene/compiler.py
+@@ -61,7 +61,7 @@
+ from .entity import Entity
+ from .frames import in_surface, surface_frame
+ from .handles import ArmHandle, RegionHandle, SceneHandles
+-from .mechanisms import add_mechanism_rows, device_mounts, mounting, order_for_mounts
++from .mechanisms import add_mechanism_rows, device_mounts, mounting, order_for_mounts, screw_links
+ from .physics import PhysicsProgram, register_custom_attributes
+ from .physics import compose as _compose
+ from .registry import get_cell
+@@ -207,6 +207,15 @@
+ here would close the cycle that moving the entities out was meant to open."""
+ 
+ 
++def _tell_screw_links(entity: Entity, request, dynamics: bool) -> None:
++    """An articulated asset hears which of its bodies an ``rss.screw`` turns (``EntityArticulated.screw_links``):
++    it cuts each loose from its joints at import, so the screw holds a free part rather than a link."""
++    if not dynamics or not hasattr(entity, "screw_links"):
++        return
++    links = screw_links(getattr(request, "mechanisms", ()) or ())
++    entity.screw_links = dict(links.get(getattr(entity, "name", None), {}))
++
++
+ def _make_entity(spec, arrangement=None, *, gripper_span: float = 0.08) -> Entity:
+     """The entity a spec names, for the engine that will integrate it.
+ 
+@@ -705,6 +714,7 @@
+         )
+         entity = _make_entity(spec, arrangement)
+         entity.frame = frame
++        _tell_screw_links(entity, request, dynamics)
+         if replicated and hasattr(entity, "replicated"):
+             entity.replicated = True
+             if _takes_per_world_body(entity):
+@@ -815,6 +825,7 @@
+         entity = _make_entity(spec, arrangement, gripper_span=gripper_span)
+         entity.frame = frame
+         entity.embodiment = embodiment
++        _tell_screw_links(entity, request, dynamics)
+         # Told here as well as at step 1, because a *fixture* that is not a
+         # ``StaticSpec`` builds in this loop: a gear-meshing board is an ``extras``
+         # entity whose plate, pegs, pinion and button are the model's own

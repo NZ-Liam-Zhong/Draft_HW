@@ -1,0 +1,289 @@
+{
+ "scene_id": "egoinfinity__GX011137_55b8d7edeba0",
+ "clip_id": "egoinfinity:GX011137_55b8d7edeba0",
+ "instruction": "Open the plastic pouch, remove both segmented wrist weights, and fasten one around each wrist.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "grasp",
+   "description": "Bring both hands to the loaded pouch and pinch its mouth."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 4.5,
+   "action": "open",
+   "description": "Separate the two lips of the plastic pouch."
+  },
+  {
+   "t_start": 4.5,
+   "t_end": 7.8,
+   "action": "extract",
+   "description": "Hold the pouch with one hand and pull out both stacked wrist weights with the other."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 10.5,
+   "action": "separate",
+   "description": "Separate the weights and prepare the first black fastening strap."
+  },
+  {
+   "t_start": 10.5,
+   "t_end": 22.5,
+   "action": "fasten",
+   "description": "Wrap one segmented weight around the right wrist and press its black fastening ends together."
+  },
+  {
+   "t_start": 22.5,
+   "t_end": 27.5,
+   "action": "prepare",
+   "description": "Lift and straighten the second weight and expose its fastening ends."
+  },
+  {
+   "t_start": 27.5,
+   "t_end": 34.5,
+   "action": "fasten",
+   "description": "Wrap the other weight around the left wrist and press its black fastening ends together."
+  },
+  {
+   "t_start": 34.5,
+   "t_end": 36.5,
+   "action": "inspect",
+   "description": "Check the fit of both wrist weights; the empty pouch remains on the counter."
+  }
+ ],
+ "objects": [
+  {
+   "name": "left_weight",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "right_weight",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "pouch",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "counter",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_mailer",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "bubble_mailer",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "pink_sample",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "right_retail_pouch_back",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "right_retail_pouch_front",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "small_carton",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_retail_box",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "mailer_backing",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "right_display_mat",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "shelf_back",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Two straight, segmented white wrist weights are stacked inside the frosted plastic pouch on the near-middle of the counter.",
+  "The black fastening ends are unjoined; the pouch mouth rests nearly closed.",
+  "Neither weight occupies a wrist goal region.",
+  "The mailers, cartons, phone and display merchandise surround the work area."
+ ],
+ "final_state": [
+  "Both wrist weights have been removed completely from the pouch.",
+  "One weight is wrapped around the right wrist with its black fastening ends overlapped and secured.",
+  "The other weight is wrapped around the left wrist with its black fastening ends overlapped and secured.",
+  "The empty pouch lies on the counter."
+ ],
+ "success": {
+  "description": "Both weights are outside the pouch and fastened one around each wrist; the numeric checks verify extraction and placement in separate wrist goal volumes.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "left_weight",
+     "b": "pouch"
+    },
+    "op": ">",
+    "value": 0.18,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "note": "weights removed from the pouch (>0.18 m): the named outcome; wrist fastening is not modelled (wrist zones are floating volumes, no wrist body)"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "right_weight",
+     "b": "pouch"
+    },
+    "op": ">",
+    "value": 0.18,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "note": "weights removed from the pouch (>0.18 m): the named outcome; wrist fastening is not modelled (wrist zones are floating volumes, no wrist body)"
+   }
+  ]
+ },
+ "notes": "The human body is intentionally absent. left_wrist_zone and right_wrist_zone are noncolliding semantic regions in the work-surface frame, approximating final wrist locations; they do not hold or move anything. Containment means the fraction of a band's particles inside its named region, and distance means Euclidean distance between particle centroids. The numeric checks are necessary geometric proxies, not a measurement of hook-and-loop engagement or of a wrist passing through a loop. A complete evaluator must additionally confirm encirclement of distinct wrists and overlap of each band's black ends. The two visually identical weights are interchangeable: accept either assignment to the two wrists. Their left/right scene labels are bookkeeping. The bands are weighted, ribbed cloth membranes rather than separate rigid metal cores on elastic; fastening adhesion and a resealable pouch zipper are not simulated. No robot routine or task execution is included in this batch. The actual video duration is 36.5 s; the last extracted frame is at 36.46 s.",
+ "check_edits_tri2": [
+  {
+   "op": "to_level2",
+   "original_index": 1,
+   "check": {
+    "measure": "containment",
+    "args": {
+     "a": "left_weight",
+     "b": "left_wrist_zone"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "containment(left_weight, left_wrist_zone) >= 0.9 places the band in a non-colliding semantic zone 7-30 cm above the counter where the (intentionally absent) human wrist would hold it (task notes: zones 'do not hold or move anything'); a band at rest can only lie on the counter (top z <= 0.815 even on edge), so the clause is a held/worn clause -> Level 2 (held-clause precedent, fixer1i 019ffb05). Moved unchanged."
+  },
+  {
+   "op": "to_level2",
+   "original_index": 3,
+   "check": {
+    "measure": "containment",
+    "args": {
+     "a": "right_weight",
+     "b": "right_wrist_zone"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "same as worn_left_wrist: band held in right_wrist_zone by the absent wrist -> held/worn clause, Level 2, moved unchanged."
+  }
+ ],
+ "level2_checks_tri2": [
+  {
+   "predicate": "worn_left_wrist",
+   "clause": "The other weight is wrapped around the left wrist with its black fastening ends overlapped and secured.",
+   "check": {
+    "measure": "containment",
+    "args": {
+     "a": "left_weight",
+     "b": "left_wrist_zone"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri2": "containment(left_weight, left_wrist_zone) >= 0.9 places the band in a non-colliding semantic zone 7-30 cm above the counter where the (intentionally absent) human wrist would hold it (task notes: zones 'do not hold or move anything'); a band at rest can only lie on the counter (top z <= 0.815 even on edge), so the clause is a held/worn clause -> Level 2 (held-clause precedent, fixer1i 019ffb05). Moved unchanged."
+   },
+   "note": "moved from Level 1 by tri2 2026-11-14 (held-clause precedent); certified at Level 2, never dropped"
+  },
+  {
+   "predicate": "worn_right_wrist",
+   "clause": "One weight is wrapped around the right wrist with its black fastening ends overlapped and secured.",
+   "check": {
+    "measure": "containment",
+    "args": {
+     "a": "right_weight",
+     "b": "right_wrist_zone"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri2": "same as worn_left_wrist: band held in right_wrist_zone by the absent wrist -> held/worn clause, Level 2, moved unchanged."
+   },
+   "note": "moved from Level 1 by tri2 2026-11-14 (held-clause precedent); certified at Level 2, never dropped"
+  }
+ ],
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "left_weight",
+    "b": "left_wrist_zone"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "right_weight",
+    "b": "right_wrist_zone"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "velcro_fastening_effect",
+  "pouch_open",
+  "wrist fastening (wrist zones are non-physical floating volumes; no wrist body)"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

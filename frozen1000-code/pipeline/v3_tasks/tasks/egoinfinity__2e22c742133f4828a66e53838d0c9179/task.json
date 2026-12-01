@@ -1,0 +1,331 @@
+{
+ "scene_id": "egoinfinity__2e22c742133f4828a66e53838d0c9179",
+ "clip_id": "egoinfinity:2e22c742133f4828a66e53838d0c9179",
+ "instruction": "Wake the printer and return it to sleep with the control panel button, load the paper stack into the first paper tray and close it, then replace the installed black toner cartridge with the replacement on the ledge and close the front door.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 6,
+   "action": "approach",
+   "description": "Support and inspect the printer control panel."
+  },
+  {
+   "t_start": 6,
+   "t_end": 11,
+   "action": "press",
+   "description": "Press the blue sleep/wake button to wake the printer."
+  },
+  {
+   "t_start": 11,
+   "t_end": 22,
+   "action": "press",
+   "description": "Wait for the panel to wake, then press the button again to return to sleep."
+  },
+  {
+   "t_start": 22,
+   "t_end": 32,
+   "action": "grasp",
+   "description": "Take the paper stack from the window ledge."
+  },
+  {
+   "t_start": 32,
+   "t_end": 38,
+   "action": "pull",
+   "description": "Pull the first, uppermost paper cassette forward."
+  },
+  {
+   "t_start": 38,
+   "t_end": 58,
+   "action": "insert",
+   "description": "Place the paper stack flat between the cassette guides; orientation retries are omitted."
+  },
+  {
+   "t_start": 58,
+   "t_end": 63,
+   "action": "push",
+   "description": "Push the loaded first paper cassette fully closed."
+  },
+  {
+   "t_start": 63,
+   "t_end": 72,
+   "action": "approach",
+   "description": "Locate the replacement black toner cartridge on the window ledge."
+  },
+  {
+   "t_start": 72,
+   "t_end": 81,
+   "action": "open",
+   "description": "Pull the printer front toner door down to expose the four toner bottles."
+  },
+  {
+   "t_start": 81,
+   "t_end": 86,
+   "action": "remove",
+   "description": "Grasp the leftmost black toner bottle and remove it from the printer."
+  },
+  {
+   "t_start": 86,
+   "t_end": 88.77,
+   "action": "grasp",
+   "description": "Handle the black cartridge at the ledge; the supplied clip ends during this exchange."
+  }
+ ],
+ "objects": [
+  {
+   "name": "paper_stack",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_core",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_tray",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "toner_door",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "printer_housing",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "window_ledge",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "eth_card_holder",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_cyan_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_magenta_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_yellow_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_cyan_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_yellow_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_toner_carton",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_toner_carton_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_toner_carton_2",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Printer asleep with a dark control panel; the sleep_button joint is unpressed.",
+  "All four paper cassettes and the front toner door are closed.",
+  "The first paper tray is empty; the paper stack is on the window ledge.",
+  "The original black toner occupies the leftmost toner bay.",
+  "Replacement black, cyan and yellow toner cartridges lie on the window ledge."
+ ],
+ "final_state": [
+  "Printer returned to sleep after a wake/sleep button cycle.",
+  "Paper stack lies flat inside the first paper cassette, which is closed.",
+  "Replacement black toner occupies the leftmost toner bay.",
+  "Original black toner rests on the window ledge.",
+  "Front toner door is closed and hands are clear."
+ ],
+ "success": {
+  "description": "Load the paper into the first cassette and exchange the two black toner cartridges, with the drawer and toner door subsequently closed and the printer asleep.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paper_stack",
+     "b": "loaded_paper_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "replacement_black_toner",
+     "b": "black_toner_socket"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "installed_black_toner",
+     "b": "used_toner_ledge_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "/root/Robots/Root_2",
+     "joint": "drawer_slide"
+    },
+    "op": ">=",
+    "value": -0.005,
+    "note": "fix4: joint 'drawer_slide' was unmeasurable via 'paper_tray' (grader: name resolves to /root/Robots/Root; the manifest joint is /root/Robots/Root_2/drawer_slide) -> a = that articulation path"
+   },
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "toner_door",
+     "joint": "door_hinge"
+    },
+    "op": "<=",
+    "value": 0.05
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Root_4",
+      "box",
+      "box_2",
+      "box_3",
+      "cartridge",
+      "cartridge_2",
+      "cartridge_3",
+      "cartridge_4",
+      "cartridge_5",
+      "cartridge_6",
+      "cartridge_7",
+      "paper_stack_core",
+      "placard"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The supplied 88.77 s extract ends while a black cartridge is being handled at the ledge; installation and final door closure are completion states inferred from the dataset task notes, not visible endpoints. Regions are named rss.RegionSpec objects in the floor/work-surface frame. Containment means the share of a paper sheet's particles or a rigid object's sampled volume inside the region. All four geometric checks are false at the reset start. Closing joints and the sleep state match the start and therefore cannot be represented by a start-false static predicate: an evaluator must separately require drawer_slide and door_hinge within 0.02 m and 0.035 rad of zero after the loading/exchange events, and observe the wake/sleep sequence. The screen is an authored sleeping-state graphic; electronic state changes and toner lock rotation/snap retention are not simulated. A free rigid 18 mm ream core plus one independent unpinned rss.paper sheet approximates the paper stack; both must be loaded. Cartridges are free compound rigid bodies with flat supporting spines, never attached to the printer. No robot routine is supplied. The sleep/wake key is a balanced passive rocker (\u00b110 degrees), not a translating spring-return key; this is a mechanical approximation. The printer electronics are not evaluated by the four geometric containment checks. Targeted retrofit 2026-11-06: the existing control_panel sleep_button revolute joint is retained under rule 1. Two joint_position bounds require its final released pose within +/-0.035 rad of zero for 1 s. This tolerance is an assumption (about 2 degrees); both bounds hold at reset. They certify only the final mechanical key position, not the two earlier presses or the electronic asleep state; sequence observation remains required. The prior statements that toner snap retention is omitted and cartridges are never attached are historical: installed_black_toner_snap and replacement_black_toner_snap already model retention at 35 N, with their existing mechanism_state checks unchanged. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "installed_black_toner_snap"
+   },
+   "op": "==",
+   "value": "separate"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "replacement_black_toner_snap"
+   },
+   "op": "==",
+   "value": "snapped"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_core",
+    "b": "loaded_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_power",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "fix4": [
+  "fix4: joint 'drawer_slide' was unmeasurable via 'paper_tray' (grader: name resolves to /root/Robots/Root; the manifest joint is /root/Robots/Root_2/drawer_slide) -> a = that articulation path",
+  "the off-surface check (now floor + 0.03 m) was updated upstream 2026-11-28 23:47 after the last run; the old run failed only on it (paper_stack_core 0.453 < old 0.658)"
+ ]
+}

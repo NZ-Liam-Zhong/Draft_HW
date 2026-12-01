@@ -1,0 +1,346 @@
+{
+ "scene_id": "egoinfinity__GX011301_881f1c39373a",
+ "clip_id": "egoinfinity:GX011301_881f1c39373a",
+ "instruction": "Move the three designated camshafts one at a time from the left group of the third rack row to its right section, leaving them upright.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 1.8,
+   "action": "grasp",
+   "description": "Grasp the rightmost large camshaft in the left group of row three."
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 6.6,
+   "action": "inspect",
+   "description": "Lift and rotate the first camshaft in both hands; omitted from the robot task."
+  },
+  {
+   "t_start": 6.6,
+   "t_end": 7.9,
+   "action": "place",
+   "description": "Place camshaft_1 upright at the far right of row three."
+  },
+  {
+   "t_start": 7.9,
+   "t_end": 9.3,
+   "action": "grasp",
+   "description": "Grasp the next camshaft in the left group."
+  },
+  {
+   "t_start": 9.3,
+   "t_end": 14.6,
+   "action": "inspect",
+   "description": "Inspect and rotate camshaft_2; omitted from the robot task."
+  },
+  {
+   "t_start": 14.6,
+   "t_end": 15.7,
+   "action": "place",
+   "description": "Place camshaft_2 beside the first on the right."
+  },
+  {
+   "t_start": 15.7,
+   "t_end": 17,
+   "action": "grasp",
+   "description": "Pick up camshaft_3 from the left group."
+  },
+  {
+   "t_start": 17,
+   "t_end": 19,
+   "action": "place",
+   "description": "Move camshaft_3 to the right section of the same row."
+  }
+ ],
+ "objects": [
+  {
+   "name": "camshaft_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "camshaft_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "camshaft_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "storage_rack",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "card_sign",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "card_separator",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "side_trolley",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "packing_bag_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "packing_bag_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "packing_bag_3",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "parts_bin_bottom",
+   "role": "container",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Three designated rigid camshafts stand in the left group of the third rack row, supported by their gear flanges.",
+  "The destination region on the right contains none of the designated shafts."
+ ],
+ "final_state": [
+  "All three designated camshafts are upright in the right section of the third row, resting on the rack bars."
+ ],
+ "success": {
+  "description": "All three designated shafts occupy the right section of row three and remain upright and at rest after release.",
+  "checks": [
+   {
+    "note": "leaving them upright",
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "camshaft_1",
+      "camshaft_2",
+      "camshaft_3"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         0.4,
+         -0.24,
+         0.87,
+         -0.08
+        ],
+        "z_range": [
+         0.595,
+         0.625
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "bin_cam_01",
+      "bin_cam_02",
+      "bin_cam_03",
+      "bin_cam_04",
+      "bin_cam_05",
+      "bin_cam_06",
+      "bin_cam_07",
+      "bin_cam_08",
+      "bin_cam_09",
+      "bin_cam_10",
+      "bin_cam_11",
+      "bin_cam_12",
+      "camshaft_1",
+      "camshaft_2",
+      "camshaft_3",
+      "row1_cam_01",
+      "row1_cam_02",
+      "row1_cam_03",
+      "row1_cam_04",
+      "row1_cam_05",
+      "row1_cam_06",
+      "row1_cam_07",
+      "row1_cam_08",
+      "row1_cam_09",
+      "row1_cam_10",
+      "row1_cam_11",
+      "row1_cam_12",
+      "row1_cam_13",
+      "row1_cam_14",
+      "row2_cam_01",
+      "row2_cam_02",
+      "row2_cam_03",
+      "row2_cam_04",
+      "row2_cam_05",
+      "row2_cam_06",
+      "row2_cam_07",
+      "row2_short_01",
+      "row2_short_02",
+      "row2_short_03",
+      "row2_short_04",
+      "row2_short_05",
+      "row2_short_06",
+      "row2_short_07",
+      "row2_short_08",
+      "row3_short_01",
+      "row3_short_02",
+      "row3_short_03",
+      "row3_short_04",
+      "row3_stock_01",
+      "row3_stock_02",
+      "row3_stock_03",
+      "row3_stock_04",
+      "row3_stock_05",
+      "row3_stock_06",
+      "row4_cam_01",
+      "row4_cam_02",
+      "row4_short_01",
+      "row4_short_02",
+      "row4_short_03",
+      "row4_short_04",
+      "row4_short_05",
+      "row4_short_06",
+      "row4_short_07"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Fresh reconstruction. The corrected brief establishes that all camshafts are rigid steel, overriding the stale soft-fallback instruction. No robot routine is requested. Dimensions are estimated from the video. All three containment checks are false initially; upright and speed are prerequisite conditions already true initially. Region is expressed in the void cell/world frame, covering the right-hand third-row slot. Cardboard and background bags remain genuinely deformable. No task-operated joins or other mechanisms occur in the clip. Gear, shaft and cams are one rigid assembly. All camshafts, cardboard pieces and packing bags remain free. Background bin inventory is estimated; its hidden packing is more orderly than the video. The robot task omits inspection and has no authored routine. Final live gate and independent Isaac strict rest check pass, including all five deformable items. Fidelity limitations remain in REPORT.md and FIDELITY.md. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "camshaft_1",
+    "b": {
+     "ranges": [
+      0.4,
+      -0.24,
+      0.87,
+      -0.08
+     ],
+     "z_range": [
+      0.595,
+      0.625
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "camshaft_2",
+    "b": {
+     "ranges": [
+      0.4,
+      -0.24,
+      0.87,
+      -0.08
+     ],
+     "z_range": [
+      0.595,
+      0.625
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "camshaft_3",
+    "b": {
+     "ranges": [
+      0.4,
+      -0.24,
+      0.87,
+      -0.08
+     ],
+     "z_range": [
+      0.595,
+      0.625
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "note": "leaving them upright",
+   "measure": "count",
+   "args": {
+    "items": [
+     "camshaft_1",
+     "camshaft_2",
+     "camshaft_3"
+    ],
+    "check": {
+     "measure": "upright",
+     "args": {},
+     "op": ">=",
+     "value": 0.9
+    }
+   },
+   "op": ">=",
+   "value": 3,
+   "tier": "CORE",
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

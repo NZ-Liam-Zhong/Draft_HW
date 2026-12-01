@@ -1,0 +1,193 @@
+{
+ "scene_id": "openaoe__raw_019ff3a2-e6a5-47b6-8349-228b599fcd75_seg_3__t0035",
+ "clip_id": "openaoe:raw_019ff3a2-e6a5-47b6-8349-228b599fcd75_seg_3",
+ "instruction": "Align and twist three white stems into their matching bases, then place the assembled components in the white tray.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "place",
+   "description": "Deposit the component already held at the segment boundary."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 8.0,
+   "action": "grasp",
+   "description": "Select a base and stem from the pile."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 15.0,
+   "action": "assemble",
+   "description": "Align and twist the first stem into its base; place it in the tray."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 32.0,
+   "action": "assemble",
+   "description": "Select, align and twist the second pair, then deposit it."
+  },
+  {
+   "t_start": 34.0,
+   "t_end": 69.0,
+   "action": "assemble",
+   "description": "Carefully align and twist the final pair."
+  },
+  {
+   "t_start": 69.0,
+   "t_end": 71.03,
+   "action": "place",
+   "description": "Put the final assembled component in the tray."
+  }
+ ],
+ "objects": [
+  {
+   "name": "base_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stem_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stem_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stem_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_mat",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Three designated base/stem pairs are apart at the front of the pile.",
+  "The white tray contains previously completed components."
+ ],
+ "final_state": [
+  "All three designated stems are seated in their matching bases.",
+  "All three completed components are in the white tray."
+ ],
+ "success": {
+  "description": "Each designated pair is screwed together and rests inside the tray.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "assembly_0"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "assembly_1"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "assembly_2"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.372,
+         -0.162,
+         -0.132,
+         0.152
+        ],
+        "z_range": [
+         0.756,
+         0.83
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "base_0",
+      "base_1",
+      "base_2"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "count",
+    "why": "three assembled bases in white tray"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The segment annotations describe assembly, despite the whole-recording disassembly label. Scale and thread parameters are assumptions. The initial hand-held component is represented among tray contents because no human or routine is included. Designated loose pairs are spread at the front of the dense pile for access. Tray containment uses a region in the void-cell world/work-surface frame. Initial mechanism and tray-region checks were read from the built scene and are saved in run/task_initial_readings.json. The scene still fails the strict local cloth rest gate (blue_mat 6.33 mm versus 2 mm); rigid rest and penetration pass. Independent Isaac rest has not returned a result.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

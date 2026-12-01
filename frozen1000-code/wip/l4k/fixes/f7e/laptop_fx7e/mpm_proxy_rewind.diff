@@ -1,0 +1,95 @@
+--- mpm.base.py	2026-11-14 02:46:14.557478044 -0500
++++ mpm.py	2026-11-14 02:46:41.763857732 -0500
+@@ -160,6 +160,7 @@
+         self._was_capturing = False
+         self._held_wrenches: dict[int, wp.array] = {}
+         self._harvested_at: dict[int, int] = {}
++        self._rewind_maps: dict[int, wp.array] = {}
+ 
+     # ----------------------------------------------------------------- rate
+     @property
+@@ -221,6 +222,7 @@
+         self._steps += 1
+         self._step_dt = step_dt
+         asked = {} if observables is None else {"observables": observables}  # a pre-1.7 parent takes no such keyword
++        self._rewind_held_wrenches(state_in, step_dt)
+         super().step(state_in, state_out, control, contacts, step_dt, **asked)
+         if self.project_outside_after_step:
+             self.project_outside(state_out, state_out, step_dt, gap=self.project_gap)
+@@ -245,6 +247,47 @@
+         super().reset(state, world_mask=world_mask, flags=flags)
+ 
+     # ------------------------------------------------------------- coupling
++    def coupling_rewind_proxy_body(self, body_local_to_proxy_global, state, coupling_forces, body_gravity_acceleration, dt):
++        """Taken over by :meth:`_rewind_held_wrenches`, on the call this solver steps, by the wrench it last harvested.
++
++        A free proxied body (a tray, a cup) that the rigid island holds still has, at the start of an MPM step, the
++        end-of-step velocity the rigid solver gave it *after* answering the particles' last harvested wrench with
++        its own contacts. Newton's lagged-impulse scheme then removes that wrench from the proxy's velocity, so the
++        MPM's own collider impulses bring the proxy back to the rigid result instead of past it. Two things kept
++        that from happening here (fixer 7e, 2026-11-14, GX011574): the proxy coupler's ``staggered`` mode -- the
++        arrangements' -- zeroes the wrench before it asks for the rewind, and the rewind it asks for spans the
++        coupled step's ``dt``, one stride-th of the MPM step whose impulse it should undo. So inside every MPM step
++        a resting container was pushed down by ``W step_dt / (mass_scale m)``; its pose came back from the rigid
++        solver next step and the particles kept the displacement: GX011574's 13.3 kg pin heap in its 0.58 kg free
++        tray (scale 1000, 60 Hz) sank into the floor at 3.7 mm/s and compacted onto it (after 4 s, 20,140 of
++        45,240 pins within 2 mm of the floor and the mean height 9.9 mm lower than in the same tray made static).
++
++        So this records which proxies the coupler rewinds and does nothing else; the step rewinds them by the held
++        wrench over its own length. ``RSS_MPM_PROXY_REWIND=0`` restores Newton's call."""
++        import os
++
++        if os.environ.get("RSS_MPM_PROXY_REWIND", "1") == "0":
++            return super().coupling_rewind_proxy_body(
++                body_local_to_proxy_global, state, coupling_forces, body_gravity_acceleration, dt)
++        self._rewind_maps[coupling_forces.ptr] = body_local_to_proxy_global
++        return None
++
++    def _rewind_held_wrenches(self, state: newton.State, step_dt: float) -> None:
++        """Remove each held proxy wrench over ``step_dt`` from the proxies' velocities, before the MPM step."""
++        if state.body_qd is None or state.body_q is None:
++            return
++        for ptr, local_to_global in self._rewind_maps.items():
++            held = self._held_wrenches.get(ptr)
++            if held is None or local_to_global.shape[0] == 0:
++                continue
++            wp.launch(
++                _rewind_proxy_bodies,
++                dim=local_to_global.shape[0],
++                inputs=[float(step_dt), local_to_global, held, state.body_q, self.model.body_inv_inertia,
++                        self.model.body_inv_mass, state.body_qd],
++                device=self.model.device,
++            )
++
+     def coupling_harvest_proxy_wrenches(self, body_local_to_proxy_global, out_body_f, *, dt: float, **kwargs) -> None:
+         """The collider impulses as wrenches over the *step* this solver took, held through the skipped calls.
+ 
+@@ -288,6 +331,28 @@
+         wp.copy(held, out_body_f)
+ 
+ 
++@wp.kernel(enable_backward=False)
++def _rewind_proxy_bodies(
++    dt: float,
++    body_local_to_proxy_global: wp.array(dtype=int),
++    wrenches: wp.array(dtype=wp.spatial_vector),
++    body_q: wp.array(dtype=wp.transform),
++    body_inv_inertia: wp.array(dtype=wp.mat33),
++    body_inv_mass: wp.array(dtype=float),
++    body_qd: wp.array(dtype=wp.spatial_vector),
++):
++    """``body_qd -= dt M^-1 f`` for each proxied body (Newton's MPM proxy rewind, at the MPM step's length)."""
++    local_body = wp.tid()
++    proxy_global = body_local_to_proxy_global[local_body]
++    if proxy_global < 0:
++        return
++    f = wrenches[proxy_global]
++    rot = wp.transform_get_rotation(body_q[local_body])
++    delta_v = dt * body_inv_mass[local_body] * wp.spatial_top(f)
++    delta_w = dt * wp.quat_rotate(rot, body_inv_inertia[local_body] * wp.quat_rotate_inv(rot, wp.spatial_bottom(f)))
++    body_qd[local_body] = body_qd[local_body] - wp.spatial_vector(delta_v, delta_w)
++
++
+ # ------------------------------------------------------------ cell lookup
+ # Module scope and no ``from __future__ import annotations`` in this file: Warp
+ # reads a function's annotations as objects, and the nested functions below

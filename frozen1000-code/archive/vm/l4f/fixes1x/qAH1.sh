@@ -1,0 +1,4 @@
+cd ~/rss/fixes1x
+./f1ah_exp.sh egoinfinity__39fc7ea2ff37451cbf281fb23d3f42a8 s600 egoinfinity__39fc7ea2ff37451cbf281fb23d3f42a8/f1ah/tw_s600
+./f1ah_exp.sh egoinfinity__b9f270766e6b4618bb9c15c7273aa4b2 s600 egoinfinity__b9f270766e6b4618bb9c15c7273aa4b2/f1ah/tw_s600
+echo ALL_AH1

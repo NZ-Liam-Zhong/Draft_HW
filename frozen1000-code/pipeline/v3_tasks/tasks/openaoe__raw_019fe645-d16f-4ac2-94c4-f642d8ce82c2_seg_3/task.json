@@ -1,0 +1,391 @@
+{
+ "scene_id": "openaoe__raw_019fe645-d16f-4ac2-94c4-f642d8ce82c2_seg_3",
+ "clip_id": "openaoe:raw_019fe645-d16f-4ac2-94c4-f642d8ce82c2_seg_3",
+ "instruction": "Remove the accessible screws from the green-board hard drive, park it at the back of the bench, and remove the exposed screws from the second hard drive on the blue panels.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.4,
+   "action": "unscrew",
+   "description": "The left hand stabilizes drive_a while the right hand turns the precision driver in the first side screw."
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 7.3,
+   "action": "extract_and_place",
+   "description": "The right hand withdraws the loosened screw and deposits it beside the existing screws in the white panel opening."
+  },
+  {
+   "t_start": 7.3,
+   "t_end": 10.8,
+   "action": "regrasp",
+   "description": "The operator adjusts the small screw and driver and returns the tip to the next side fastener."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 18.3,
+   "action": "unscrew",
+   "description": "The right hand repeatedly rotates the driver at the next case screw while the left hand braces drive_a."
+  },
+  {
+   "t_start": 18.3,
+   "t_end": 20.3,
+   "action": "extract_and_place",
+   "description": "The loosened screw is lifted free and moved to the screw collection area."
+  },
+  {
+   "t_start": 20.3,
+   "t_end": 22.2,
+   "action": "park",
+   "description": "The operator lifts the green-board drive_a and sets it on the rear worktop, controller facing upward."
+  },
+  {
+   "t_start": 22.2,
+   "t_end": 24.8,
+   "action": "exchange",
+   "description": "The left hand picks up drive_b from the rear left, reorients it, and sets it in the blue-panel work area."
+  },
+  {
+   "t_start": 24.8,
+   "t_end": 30.8,
+   "action": "unscrew_and_extract",
+   "description": "The right hand works the first exposed face fastener on drive_b, then withdraws toward the screw collection opening."
+  },
+  {
+   "t_start": 30.8,
+   "t_end": 43.4,
+   "action": "unscrew",
+   "description": "The left hand holds drive_b flat while the right hand makes repeated precision-driver rotations at another exposed fastener."
+  },
+  {
+   "t_start": 43.4,
+   "t_end": 44.16,
+   "action": "extract_and_place",
+   "description": "The right hand withdraws the driver and moves the last loosened screw toward the collection opening; the drive cover remains on."
+  }
+ ],
+ "objects": [
+  {
+   "name": "drive_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "drive_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cover_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cover_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "controller_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_a_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_a_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_b_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_b_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "precision_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_2",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_3",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_4",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_5",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_6",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_7",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_8",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "collected_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "collected_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "collected_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "collected_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "collected_screw_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "optical_drive_stack",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cooling_fan",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "fan_plug",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_basket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "antistatic_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "fan_lead",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "drive_a is centered on the blue panels with its populated green controller facing upward.",
+  "drive_b waits on the rear-left white worktop with its black ribbed face upward.",
+  "screw_a_1 and screw_a_2 are seated horizontally in the right side of drive_a; screw_b_1 and screw_b_2 are seated in the exposed face of drive_b.",
+  "cover_a and cover_b lie closed beneath their castings; controller_a rests on drive_a.",
+  "Five previously collected screws lie in a white handhold opening to the right.",
+  "precision_driver rests on the panel to the right of drive_a; in the reference it is already held at the first screw."
+ ],
+ "final_state": [
+  "The four representative removable screws are outside the drives and collected in screw_tray.",
+  "drive_a is parked in rear_parking with the green controller still facing upward.",
+  "drive_b lies face upward in work_area on the blue panels.",
+  "The covers remain present; no fully removed cover is visible before the clip ends.",
+  "The driver is withdrawn toward the collection area."
+ ],
+ "success": {
+  "description": "Collect the four modeled fasteners in screw_tray, leave drive_a in rear_parking, and leave drive_b in work_area; the covers need not be removed.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "loose"
+     },
+     "items": [
+      "screw_a_1_joint",
+      "screw_a_2_joint",
+      "screw_b_1_joint",
+      "screw_b_2_joint"
+     ]
+    },
+    "op": ">=",
+    "value": 4,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "drive_a",
+     "b": "rear_parking"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "antistatic_lead",
+      "collected_screw_1",
+      "collected_screw_2",
+      "collected_screw_3",
+      "collected_screw_4",
+      "collected_screw_5",
+      "controller_a",
+      "cover_a",
+      "cover_b",
+      "drive_a",
+      "drive_b",
+      "fan_lead",
+      "precision_driver",
+      "screw_a_1",
+      "screw_a_2",
+      "screw_b_1",
+      "screw_b_2"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip exchanges two drives around 20-25 s; it does not visibly remove a cover. The file measures 44.2 s at 28 fps, although the batch notes estimate 43 s. Two side screws on drive_a and two face screws on drive_b represent the visible removal cycles; exact fastener identities and count are partly occluded. Threads, preload and screw locking are omitted: the four free rigid screws slide from smooth enlarged bores, and the covers/controller are independent contact-supported rigid bodies. These checks evaluate object placement, not torque, number of turns, action order or genuine thread disengagement. work_area, rear_parking and screw_tray are named RegionSpecs in scene.py, in the void cell work-surface/world frame; their z ranges include the 0.750 m tabletop. All six initial containment fractions were measured as 0.0 at sim time 0.0 in run/initial_measures.json. No routine or take is supplied, and end conditions have not been executed in simulation. The rear drive starts 30 mm behind its closest visual fit to clear the panel rims; the human-held driver starts lower on a supporting panel. Background leads use the deformable rod cable material; the blue work panels are rigid plastic.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "screw_a_1",
+    "b": "screw_tray"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "screw_a_2",
+    "b": "screw_tray"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "screw_b_1",
+    "b": "screw_tray"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "screw_b_2",
+    "b": "screw_tray"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "drive_b",
+    "b": "work_area"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

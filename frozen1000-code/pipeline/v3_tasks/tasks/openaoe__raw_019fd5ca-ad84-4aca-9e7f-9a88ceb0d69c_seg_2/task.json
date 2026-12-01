@@ -1,0 +1,283 @@
+{
+ "scene_id": "openaoe__raw_019fd5ca-ad84-4aca-9e7f-9a88ceb0d69c_seg_2",
+ "clip_id": "openaoe:raw_019fd5ca-ad84-4aca-9e7f-9a88ceb0d69c_seg_2",
+ "instruction": "Fit the yellow hair band and its bear charm onto the purple display card, insert them into the clear sleeve, and place the package in the white tray.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.7,
+   "action": "press",
+   "description": "The right hand presses the purple card while the left hand steadies its edge."
+  },
+  {
+   "t_start": 1.7,
+   "t_end": 4.3,
+   "action": "grasp",
+   "description": "The left hand selects a yellow hair band with a decorative charm while the right hand supports the card."
+  },
+  {
+   "t_start": 4.3,
+   "t_end": 8.7,
+   "action": "stretch",
+   "description": "The hands pull the elastic around the card and adjust the charm on the printed face."
+  },
+  {
+   "t_start": 8.7,
+   "t_end": 12.6,
+   "action": "insert",
+   "description": "The left hand opens a clear sleeve and the right hand guides the decorated card inside."
+  },
+  {
+   "t_start": 12.6,
+   "t_end": 14.8,
+   "action": "press",
+   "description": "Both hands flatten the sleeve and press its flap over the package."
+  },
+  {
+   "t_start": 14.8,
+   "t_end": 16.5,
+   "action": "place",
+   "description": "The package is placed in the white receiving tray on the right."
+  },
+  {
+   "t_start": 16.5,
+   "t_end": 32.0,
+   "action": "repeat",
+   "description": "Another purple card is fitted with an elastic accessory, sleeved, and put in the tray."
+  },
+  {
+   "t_start": 32.0,
+   "t_end": 65.0,
+   "action": "repeat",
+   "description": "A rainbow printed card is fitted with an accessory, adjusted, sleeved, and transferred to the tray."
+  },
+  {
+   "t_start": 65.0,
+   "t_end": 84.0,
+   "action": "repeat",
+   "description": "The operator packages another purple card and places it in the tray."
+  },
+  {
+   "t_start": 84.0,
+   "t_end": 102.0,
+   "action": "repeat",
+   "description": "The operator fits an accessory to a pink card, sleeves it, and places it in the tray."
+  },
+  {
+   "t_start": 102.0,
+   "t_end": 112.8,
+   "action": "repeat",
+   "description": "The operator packages a further pink card and transfers it to the tray."
+  },
+  {
+   "t_start": 112.8,
+   "t_end": 114.67,
+   "action": "release",
+   "description": "The hands withdraw and the camera pans over the remaining stock and completed packages."
+  }
+ ],
+ "objects": [
+  {
+   "name": "display_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "yellow_hair_band",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "left_charm_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_sleeve",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "receiving_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "card_stack_0_4",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "card_stack_1_4",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "card_stack_2_4",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "foam_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "green_cloth",
+   "role": "support",
+   "material": "cloth"
+  }
+ ],
+ "initial_state": [
+  "display_card rests unbanded on the central card stack; the human holding it in the clip is omitted.",
+  "yellow_hair_band and left_charm_04 are loose in the left stock pile and are independent physical objects.",
+  "clear_sleeve is empty in the sleeve stock in front of the cards.",
+  "receiving_tray contains six background cards, sleeves, loops, and charms."
+ ],
+ "final_state": [
+  "yellow_hair_band encircles display_card and its charm is retained on the card face.",
+  "display_card and left_charm_04 are inside clear_sleeve.",
+  "clear_sleeve and yellow_hair_band lie inside receiving_tray and the hands have released the package."
+ ],
+ "success": {
+  "description": "The purple card, yellow elastic, and bear charm form a sleeved package resting inside the white tray for at least one second after release.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "yellow_hair_band",
+     "b": "display_card"
+    },
+    "op": "<=",
+    "value": 0.035,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "display_card",
+     "b": "clear_sleeve"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "left_charm_04",
+     "b": "clear_sleeve"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "clear_sleeve",
+     "b": "receiving_tray"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "units": "fraction"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The checks score one representative first-cycle package; later repeated cycles remain contextual phases. Phase times are approximate visual anchors. The elastic is a closed deformable rod, represented as rope in this schema. left_charm_04 is the free rigid moulding at the chosen yellow loop; the real attachment is not modeled. The card was lowered onto the stack because no human or robot action is built. Sleeve containment must use its full physical two-layer shell, with a virtual cap at the open mouth for measurement, not the display-only seam skin. Region coordinates are metres in the void cell work-surface frame, equal to world coordinates; the tray floor is z=0.762. Centroid distance is a proximity proxy and does not prove elastic winding or retention; inspect those separately. No adhesive seal is modeled. SuperDex feedback to rigid bodies is disabled; manipulation performance is unverified. All provided checks are false at reset: measured band-card centroid distance is 0.315037 m, card/sleeve AABB overlap containment is zero, the charm is outside the sleeve, and both scored tray-region fractions are zero. Background packages must not satisfy the scored-object checks.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clear_sleeve",
+    "b": {
+     "ranges": [
+      0.311,
+      -0.025,
+      0.619,
+      0.313
+     ],
+     "z_range": [
+      0.762,
+      0.826
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "yellow_hair_band",
+    "b": {
+     "ranges": [
+      0.311,
+      -0.025,
+      0.619,
+      0.313
+     ],
+     "z_range": [
+      0.762,
+      0.826
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "package-in-tray uses receiving_tray instead of hard-coded box; old region checks DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

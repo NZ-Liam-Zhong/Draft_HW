@@ -1,0 +1,27 @@
+--- a/twin/scene.py
++++ b/twin/scene.py
+@@ -27,17 +27,21 @@
+ SMALL_FILM=replace(FILM, thickness=.00035, particle_radius=.0008, areal_density=.16)
+ free_names=[]
+ 
+-def pouch(name,x,y,z=.004,angle=0,size=(.16,.085),color=(.72,.76,.96),printed=True):
++def pouch(name,x,y,z=.004,angle=0,size=(.16,.085),color=(.72,.76,.96),printed=True,cells=(12,8)):
+     q=(0,0,math.sin(angle/2),math.cos(angle/2))
+     tex=Finish(roughness=.28,texture=str(ROOT/'assets/blue_pouch.png'),uv_scale=(1/size[0],1/size[1])) if printed else Finish(roughness=.28)
+-    ref=scene.add(rss.bag(name=name,size=size,cells=(12,8),at=(x,y,z),quat=q,
++    ref=scene.add(rss.bag(name=name,size=size,cells=cells,at=(x,y,z),quat=q,
+         lip=.008,lip_angle=.1,material=FILM,color=color,finish=tex,
+         settle_frames=100,mass_damping=12))
+     free_names.append(name)
+     return ref
+ 
+ # Main empty pouch is next to the loose supply pile, mouth facing the operator.
+-blue_pouch = pouch('blue_pouch',.052,.055,angle=-math.pi/2)
++# fixer1ah (coordinator-approved 2026-11-14, resolution increase only): the task pouch's film is meshed at (24,16) cells
++# (6.7 x 5.3 mm) instead of (12,8) (13.3 x 10.6 mm). At 12x8 the film particles are farther apart than the 12 mm wide nail
++# files are wide, so the film settles between particles around a file (L1: both files end above all pouch film). Same size,
++# material, lip, seal and settle; the other pouches are unchanged.
++blue_pouch = pouch('blue_pouch',.052,.055,angle=-math.pi/2,cells=(24,16))
+ scene.add(rss.seal('blue_pouch_seal', 'blue_pouch', break_force=2.0, points=3, state='open'))
+ # Blue pouches already sorted along the tray's left side, with separated layers.
+ for i in range(4):

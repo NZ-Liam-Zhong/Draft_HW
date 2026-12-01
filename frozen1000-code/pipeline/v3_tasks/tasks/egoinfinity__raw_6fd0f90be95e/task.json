@@ -1,0 +1,215 @@
+{
+  "scene_id": "egoinfinity__raw_6fd0f90be95e",
+  "clip_id": "egoinfinity:raw_6fd0f90be95e",
+  "instruction": "Place part_1 upright in the fourth compartment of the yellow tray, then take part_2 and part_3 from the cardboard box and place them upright in the fifth compartment.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 3,
+      "action": "place",
+      "description": "Guide the initially held part toward the fourth compartment."
+    },
+    {
+      "t_start": 3,
+      "t_end": 10.5,
+      "action": "insert",
+      "description": "Seat part_1 upright alongside the existing row in compartment four."
+    },
+    {
+      "t_start": 10.5,
+      "t_end": 16.25,
+      "action": "grasp",
+      "description": "Reach into the cardboard box and pick part_2."
+    },
+    {
+      "t_start": 16.25,
+      "t_end": 23,
+      "action": "insert",
+      "description": "Set part_2 upright in the fifth compartment."
+    },
+    {
+      "t_start": 23,
+      "t_end": 25.5,
+      "action": "grasp",
+      "description": "Pick part_3 from the cardboard box."
+    },
+    {
+      "t_start": 25.5,
+      "t_end": 34.5,
+      "action": "insert",
+      "description": "Place part_3 upright beside part_2 in compartment five."
+    }
+  ],
+  "objects": [
+    {
+      "name": "part_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_3",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "yellow_tray",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "cardboard_box",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "lap_support",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "cream_paper_0",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "cream_paper_1",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "cream_paper_2",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "clear_film_left",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "clear_film_right",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "clear_film_back",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "blue_packaging",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "cardboard_offcut_0",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "cardboard_offcut_1",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "packing_pouch",
+      "role": "fixture",
+      "material": "bag"
+    }
+  ],
+  "initial_state": [
+    "Compartment four has six upright black parts; compartment five is empty.",
+    "part_1 rests by the right box flap, replacing its unsupported position in the person\u2019s right hand.",
+    "part_2 and part_3 lie inside the cardboard box.",
+    "The yellow tray rests freely on a rigid lap-height support."
+  ],
+  "final_state": [
+    "part_1 is contained in compartment_4.",
+    "part_2 and part_3 are upright in compartment_5."
+  ],
+  "success": {
+    "description": "All three designated parts are in the correct compartments, with the two final parts upright.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "part_1",
+          "b": "compartment_4"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "part_2",
+          "b": "compartment_5"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "part_3",
+          "b": "compartment_5"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "upright",
+        "args": {
+          "a": "part_2"
+        },
+        "op": ">=",
+        "value": 0.9,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "upright",
+        "args": {
+          "a": "part_3"
+        },
+        "op": ">=",
+        "value": 0.9,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "upright",
+        "args": {
+          "a": "part_1"
+        },
+        "op": ">=",
+        "value": 0.9,
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "Compartment numbers run left to right along yellow_tray local +x. compartment_4 and compartment_5 are RegionSpec volumes attached to the dynamic tray. Containment uses part center in the corresponding region; upright is the dot product of local +z with world +z (circular axis is local y). All containment checks are false at start: part_1 rests at the box flap and part_2/3 on the box floor. Their initial upright dot product is approximately zero. The video holds part_1 and the tray; a lap-height rigid support and a rest staging position replace the absent wearer. No task routine is requested. Approximate dimensions and hidden stock counts are in REPORT.md. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa | paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+  "detail_checks": [],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

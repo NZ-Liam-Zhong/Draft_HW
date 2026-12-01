@@ -1,0 +1,397 @@
+{
+ "scene_id": "openaoe__raw_019fe9be-e888-441d-9d6e-f2a27ec3f194_seg_1__t0143",
+ "clip_id": "openaoe:raw_019fe9be-e888-441d-9d6e-f2a27ec3f194_seg_1",
+ "instruction": "Fit the 6 and F5 keycaps onto their switch mechanisms and press them into their matching keyboard sockets.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.2,
+   "action": "separate",
+   "description": "Separate a small keycap from its switch mechanism between both hands."
+  },
+  {
+   "t_start": 2.2,
+   "t_end": 5.4,
+   "action": "select",
+   "description": "Set down and select loose keycaps and switch parts beside the keyboard."
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 8.8,
+   "action": "inspect",
+   "description": "Inspect the F5 keycap and the other loose cap and stem components."
+  },
+  {
+   "t_start": 8.8,
+   "t_end": 10.8,
+   "action": "insert",
+   "description": "Press the 6 keycap into the number-row switch position while holding the remaining parts in the other hand."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 16.5,
+   "action": "assemble",
+   "description": "Align the F5 cap with its scissor mechanism and press the components together."
+  },
+  {
+   "t_start": 16.5,
+   "t_end": 23.5,
+   "action": "insert",
+   "description": "Align and press the assembled F5 key into the function row while the left hand steadies the keyboard and adjacent keys."
+  },
+  {
+   "t_start": 23.5,
+   "t_end": 26.0,
+   "action": "inspect",
+   "description": "Leave F5 seated and pick up the next Alt keycap for inspection."
+  }
+ ],
+ "objects": [
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "f5_keycap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "six_keycap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "scissor_stem",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "j_keycap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "alt_keycap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "f2_keycap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "f5_socket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "six_socket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_knife",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "packaging_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "parts_spool_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_spool_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_0",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "paper_1",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "torn_backing",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "loose_cap_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_11",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The foreground keyboard is partly stripped, with the 6, F2 and F5 positions open.",
+  "The F5 and 6 caps and a representative scissor mechanism are separate free bodies resting on the workbench.",
+  "J, Alt, F2 and other loose caps lie beside the keyboard; the rear round-key keyboard and rear cover remain in place.",
+  "The clip initially holds parts in human hands; the reconstruction instead supports them on the bench."
+ ],
+ "final_state": [
+  "The 6 cap is seated in its number-row socket.",
+  "The F5 cap and scissor stem are assembled and seated in the F5 function-row socket.",
+  "The operator has moved on to inspecting an Alt cap; that next assembly is outside the scored goal."
+ ],
+ "success": {
+  "description": "Both the 6 key and the assembled F5 key remain in their matching sockets for one second, with the F5 cap and stem close enough to form one seated assembly.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "f5_cap_to_stem"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "f5_stem_to_socket"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "six_cap_to_socket"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "f5_keycap",
+     "b": "f5_socket"
+    },
+    "op": "<=",
+    "value": 0.01,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "six_keycap",
+     "b": "six_socket"
+    },
+    "op": "<=",
+    "value": 0.01,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "f5_keycap",
+     "b": "scissor_stem"
+    },
+    "op": "<=",
+    "value": 0.006,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "Asset_2",
+      "cap",
+      "cap_10",
+      "cap_11",
+      "cap_12",
+      "cap_13",
+      "cap_14",
+      "cap_15",
+      "cap_16",
+      "cap_2",
+      "cap_3",
+      "cap_4",
+      "cap_5",
+      "cap_6",
+      "cap_7",
+      "cap_8",
+      "cap_9",
+      "cover",
+      "frame",
+      "keyboard_cable_edge_body_0",
+      "keyboard_cable_edge_body_1",
+      "keyboard_cable_edge_body_10",
+      "keyboard_cable_edge_body_11",
+      "keyboard_cable_edge_body_12",
+      "keyboard_cable_edge_body_13",
+      "keyboard_cable_edge_body_14",
+      "keyboard_cable_edge_body_15",
+      "keyboard_cable_edge_body_16",
+      "keyboard_cable_edge_body_17",
+      "keyboard_cable_edge_body_18",
+      "keyboard_cable_edge_body_19",
+      "keyboard_cable_edge_body_2",
+      "keyboard_cable_edge_body_20",
+      "keyboard_cable_edge_body_21",
+      "keyboard_cable_edge_body_22",
+      "keyboard_cable_edge_body_23",
+      "keyboard_cable_edge_body_24",
+      "keyboard_cable_edge_body_25",
+      "keyboard_cable_edge_body_26",
+      "keyboard_cable_edge_body_27",
+      "keyboard_cable_edge_body_28",
+      "keyboard_cable_edge_body_29",
+      "keyboard_cable_edge_body_3",
+      "keyboard_cable_edge_body_30",
+      "keyboard_cable_edge_body_31",
+      "keyboard_cable_edge_body_32",
+      "keyboard_cable_edge_body_33",
+      "keyboard_cable_edge_body_34",
+      "keyboard_cable_edge_body_35",
+      "keyboard_cable_edge_body_4",
+      "keyboard_cable_edge_body_5",
+      "keyboard_cable_edge_body_6",
+      "keyboard_cable_edge_body_7",
+      "keyboard_cable_edge_body_8",
+      "keyboard_cable_edge_body_9",
+      "phone",
+      "spool",
+      "spool_2",
+      "tool"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The exact switch is visually under-resolved: a free outer frame and one passive hinge approximate the scissor mechanism, and microscopic snap barbs and elastic retention are absent. The two socket names are RegionSpec regions attached to the free keyboard chassis, not extra rigid bodies; distance to a region means distance to its transformed centre. The F5 region centre is (-0.087, 0.056, 0.020) m in the keyboard frame, and the 6 region centre is (-0.0897, 0.029, 0.020) m. Distance checks establish geometric seating, not a retention-force test or electrical function. The 6 insertion near 9.5 s is visible on review in addition to the dataset-noted F5 insertion. Adjacent F2 handling is not scored. Initial false values follow authored geometry: cap-to-F5 seat 0.205682 m, stem-to-F5 seat 0.194576 m, cap-to-stem 0.035000 m, and 6-to-seat 0.206891 m. Live ctl eval and the dynamics gate were unavailable after the supplied server stopped accepting connections; no simulated measurement is claimed. No routine, take, attachment or object motor is supplied. Retrofit: f5_cap_to_stem, f5_stem_to_socket and six_cap_to_socket now model reversible snap retention and are required to be snapped for one second. All three start separate; socket retention acts on the existing free keyboard/chassis body, whose socket geometry and RegionSpec markers are unchanged. The 6 switch seat is part of that chassis rather than an additional body. The original validation limitations above describe the pre-retrofit delivery; see REPORT.md, Retrofit, for current validation. Electrical actuation remains outside the model.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "scissor_stem",
+    "b": "f5_socket"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

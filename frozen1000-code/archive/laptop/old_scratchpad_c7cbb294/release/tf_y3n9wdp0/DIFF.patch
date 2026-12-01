@@ -1,0 +1,65 @@
+--- a/twin/task.json
++++ b/twin/task.json
+@@ -79,18 +79,6 @@
+         "measure": "containment",
+         "args": {
+           "a": "black_device",
+-          "b": "plastic_bag"
+-        },
+-        "op": ">=",
+-        "value": 0.9,
+-        "units": "fraction",
+-        "hold_s": 1.0,
+-        "holds_at_start": false
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "black_device",
+           "b": "product_box"
+         },
+         "op": ">=",
+@@ -125,5 +113,27 @@
+       }
+     ]
+   },
+-  "notes": "First-frame reconstruction, with no routine by batch instruction. The product box is a rigid hollow sleeve with passive end-flap, tuck and dust-tab hinges. The box interior is x +/-0.093, y +/-0.123, z 0.002..0.048 in its root frame. Bag containment must use its deforming pocket, not only its AABB. The usb_cable entity includes the flexible rss.rod capsule chain AND both rigid connector shapes, integrated into its end bodies; no separate loose plugs and no world anchors. Camera scale is inferred from a typical USB-A connector; no measured calibration supplied. All packing and closure checks must be false initially. Final caveats: protective bag rests freely on the table rather than being held in the first frame; RTX displays the correctly declared clear film grey. Background prints and device maker lettering are simplified. Readings at reset confirm all success checks are false: closure about +0.008 rad versus a -1.45 rad threshold, device and cable outside box, device below and outside the bag footprint."
+-}
++  "notes": "First-frame reconstruction, with no routine by batch instruction. The product box is a rigid hollow sleeve with passive end-flap, tuck and dust-tab hinges. The box interior is x +/-0.093, y +/-0.123, z 0.002..0.048 in its root frame. Bag containment must use its deforming pocket, not only its AABB. The usb_cable entity includes the flexible rss.rod capsule chain AND both rigid connector shapes, integrated into its end bodies; no separate loose plugs and no world anchors. Camera scale is inferred from a typical USB-A connector; no measured calibration supplied. All packing and closure checks must be false initially. Final caveats: protective bag rests freely on the table rather than being held in the first frame; RTX displays the correctly declared clear film grey. Background prints and device maker lettering are simplified. Readings at reset confirm all success checks are false: closure about +0.008 rad versus a -1.45 rad threshold, device and cable outside box, device below and outside the bag footprint.",
++  "level2_checks_fixer2": [
++    {
++      "predicate": "bagged_in_box",
++      "clause": "The black device is placed in the clear plastic bag, and the bagged device is packed in the product box.",
++      "check": {
++        "measure": "containment",
++        "args": {
++          "a": "black_device",
++          "b": "plastic_bag"
++        },
++        "op": ">=",
++        "value": 0.9,
++        "units": "fraction",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      "also": "device in bag AND bag in box together (the bag folded around the device inside the snug carton)"
++    }
++  ],
++  "native_coverage_fixer2": {
++    "The black device is placed in the clear plastic bag, and the bagged device is packed in the product box.": "Level 2: level2_checks_fixer2[bagged_in_box] (containment black_device in plastic_bag >= 0.9, hold 1 s, unchanged). user decision 2026-11-14: film folds are Level 2; bagged-in-box needs film folds (fixer1ag analysis: source t000/t006/t012 -- the bag is ~1.35x the device and goes with it into a carton that fits the device snugly (twin interior 186x246 mm vs device 181x241 mm, 2.5 mm/side), so the bag must fold around the device inside the box). Level 1 keeps the rigid part: device and cable in the box, box closure; the bag is left unpacked."
++  }
++}
+\ No newline at end of file
+--- a/twin/scene.py
++++ b/twin/scene.py
+@@ -34,7 +34,9 @@
+ # A polyethylene protective pocket, not a rigid transparent stand-in.
+ film=ClothMaterialSpec(shell='membrane',thickness=50e-6,areal_density=.046,
+                       shell_young=2e8,shell_poisson=.45,particle_radius=.0016,friction=.3)
+-scene.add(rss.bag(name='plastic_bag',entity='protective_bag',size=(.23,.22),cells=(30,28),at=(.19,.185,TOP+.0035),
++# fixer1ag (coordinator ruling, GX011422): bag 230x220 -> 330x300 mm, the source ratio (t006: bag ~1.35x the device it
++# encloses; the 181x241 mm device did not fit a 230 mm pocket). Capacity geometry fix (6dd5c6df precedent); cells kept.
++scene.add(rss.bag(name='plastic_bag',entity='protective_bag',size=(.33,.30),cells=(30,28),at=(.19,.188,TOP+.0035),
+                   material=film,lip=.015,lip_angle=.3,color=(.98,.99,1.),opacity=.045,
+                   finish=Finish(roughness=.10,opacity=.045,ior=1.46),settle_frames=100))
+ # A planar two-loop bundle, with a natural curved rest shape and a PVC jacket.

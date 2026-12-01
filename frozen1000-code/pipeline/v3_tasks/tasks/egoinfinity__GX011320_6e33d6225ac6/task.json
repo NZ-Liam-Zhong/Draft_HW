@@ -1,0 +1,231 @@
+{
+ "scene_id": "egoinfinity__GX011320_6e33d6225ac6",
+ "clip_id": "egoinfinity:GX011320_6e33d6225ac6",
+ "instruction": "Plug the charger adapter into the wall outlet, connect its charging cable to the massage gun, and leave the gun resting on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.4,
+   "action": "grasp",
+   "description": "Orient the adapter while holding the charging cable."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 5.6,
+   "action": "insert",
+   "description": "Align the two flat pins and insert the adapter into the wall outlet."
+  },
+  {
+   "t_start": 5.6,
+   "t_end": 8.8,
+   "action": "grasp",
+   "description": "Lift and turn the massage gun to expose its rear charging port."
+  },
+  {
+   "t_start": 8.8,
+   "t_end": 12.0,
+   "action": "insert",
+   "description": "Insert the small cable connector into the massage gun's rear port."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 18.2,
+   "action": "place",
+   "description": "Turn the gun over and lower it onto the desk with the cable connected."
+  }
+ ],
+ "objects": [
+  {
+   "name": "charger_adapter",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "charging_connector",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "charging_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "massage_gun",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_outlet",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "fork_attachment",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bullet_attachment",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "flat_attachment",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "speaker",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "travel_cup",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "cup_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "instruction_leaflet",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "cat_ornament",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Both adapter_in_outlet and cable_in_gun are unplugged.",
+  "Massage gun and attachments rest on the desk.",
+  "Adapter and cable connector rest apart on the front-left desk; the hand-held adapter is lowered onto the support for a stable unattended start."
+ ],
+ "final_state": [
+  "Adapter pins seated in the wall outlet and adapter_in_outlet is plugged.",
+  "Charging connector seated in the gun and cable_in_gun is plugged.",
+  "Massage gun rests on the desk."
+ ],
+ "success": {
+  "description": "Both mechanical connector retention states are plugged, and the massage gun is stationary on the desk.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "adapter_in_outlet"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "cable_in_gun"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "charger_adapter",
+     "b": "wall_outlet"
+    },
+    "op": "<=",
+    "value": 0.1,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "note": "mated geometry; calibrate",
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "charging_connector",
+     "b": "massage_gun"
+    },
+    "op": "<=",
+    "value": 0.1,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "note": "mated geometry; calibrate",
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "bullet_attachment",
+      "cat_ornament",
+      "charger_adapter",
+      "charging_cable",
+      "charging_connector",
+      "cup_lid",
+      "flat_attachment",
+      "fork_attachment",
+      "massage_gun",
+      "speaker",
+      "travel_cup"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The void cell uses floor/world coordinates; desk top z=0.75 m. Success requires the conjunction, and both insertion goals are false at build. The cable is a SuperDex deformable rod; its endpoints are currently not physically coupled to the MuJoCo connector bodies. Thus connector insertion and retention are simulated, but cable tension transfer and electrical charging are not. No robot routine is supplied, as requested. Dimensions and retention forces are estimates from the video. Gun barrel and handle have flat support collision proxies beneath their curved visual surfaces. Connector diagnostic initially did not engage after immediate reset; re-arming diagnostic pending. Reference-derived texture is restricted to the leaflet print.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "massage_gun"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE"
+  }
+ ],
+ "not_modelled": [
+  "charging_power"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

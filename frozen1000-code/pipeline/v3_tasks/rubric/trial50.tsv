@@ -1,0 +1,524 @@
+n	scene	list	idx	measure	a	b	op	value	tier	tol_change	flags	start_state	note
+1	eval_4__raw_343c4d385157	L1	0	containment	scene_0/asset_part_1/base_link	scene_0/asset_yellow_bin_1/base_link	>=	1.0	CORE	respell: origin inside the bin cavity (any compartment), floor..rim	FLAG-W	measured fail:0.0	tiny pocket box at bin origin, not the cavity
+1	eval_4__raw_343c4d385157	L1	1	containment	scene_0/asset_part_2/base_link	scene_0/asset_yellow_bin_1/base_link	>=	1.0	CORE	respell: origin inside the bin cavity (any compartment), floor..rim	FLAG-W	measured fail:0.0	tiny pocket box at bin origin, not the cavity
+1	eval_4__raw_343c4d385157	L1	2	containment	scene_0/asset_part_3/base_link	scene_0/asset_yellow_bin_1/base_link	>=	1.0	CORE	respell: origin inside the bin cavity (any compartment), floor..rim	FLAG-W	measured fail:0.0	tiny pocket box at bin origin, not the cavity
+1	eval_4__raw_343c4d385157	L1	3	distance	scene_0/asset_part_3/base_link	scene_0/asset_part_2/base_link	<=	0.0849	DETAIL			measured fail:0.1568	next_to is from the video, not the instruction
+1	eval_4__raw_343c4d385157	(missing)							CORE (add)	add	FLAG-S	n/a (check to be written; must fail at start)	each part upright (tilt <= 25 deg) -- "arrange them upright" not checked
+2	egoinfinity__Video_9d2bba046225	L1	0	mechanism_state	ring_thread_1		==	loose	CORE	keep		measured fail:seated	
+2	egoinfinity__Video_9d2bba046225	L1	1	mechanism_state	ring_thread_2		==	loose	CORE	keep		measured fail:seated	
+2	egoinfinity__Video_9d2bba046225	L1	2	mechanism_state	ring_thread_3		==	loose	CORE	keep		measured fail:seated	
+2	egoinfinity__Video_9d2bba046225	L1	3	mechanism_state	ring_thread_4		==	loose	CORE	keep		measured fail:seated	
+2	egoinfinity__Video_9d2bba046225	L1	4	mechanism_state	upper_thread		==	loose	CORE	keep		measured fail:seated	
+2	egoinfinity__Video_9d2bba046225	L1	5	mechanism_state	lower_thread		==	loose	CORE	keep		measured fail:seated	
+2	egoinfinity__Video_9d2bba046225	L1	6	mechanism_state	ring_clamp_a		==	separate	CORE	keep (snap state is pose-verified)		measured fail:snapped	
+2	egoinfinity__Video_9d2bba046225	L1	7	mechanism_state	ring_clamp_b		==	separate	CORE	keep (snap state is pose-verified)		measured fail:snapped	
+2	egoinfinity__Video_9d2bba046225	L1	8	mechanism_state	cross_clamp		==	separate	CORE	keep (snap state is pose-verified)		measured fail:snapped	
+2	egoinfinity__Video_9d2bba046225	L1	9	distance	frame_a	frame_b	>=	0.15	DETAIL			measured fail:0.0	same meaning as cross_clamp separate
+2	egoinfinity__Video_9d2bba046225	L1	10	containment	tray	parts_on_desk	>=	1.0	CORE	keep		measured fail:0.0	
+2	egoinfinity__Video_9d2bba046225	L1	11	containment	support_ring	parts_on_desk	>=	1.0	CORE	keep		measured fail:0.0	
+2	egoinfinity__Video_9d2bba046225	L1	12	containment	frame_a	parts_on_desk	>=	1.0	CORE	keep		measured fail:0.0	
+2	egoinfinity__Video_9d2bba046225	L1	13	containment	frame_b	parts_on_desk	>=	1.0	CORE	keep		measured fail:0.0	
+2	egoinfinity__Video_9d2bba046225	L1	14	containment	ring_bolt_1	parts_on_desk	>=	1.0	CORE	keep		measured fail:0.0	
+2	egoinfinity__Video_9d2bba046225	L1	15	containment	ring_bolt_2	parts_on_desk	>=	1.0	CORE	keep		measured fail:0.0	
+2	egoinfinity__Video_9d2bba046225	L1	16	containment	ring_bolt_3	parts_on_desk	>=	1.0	CORE	keep		measured fail:0.0	
+2	egoinfinity__Video_9d2bba046225	L1	17	containment	ring_bolt_4	parts_on_desk	>=	1.0	CORE	keep		measured fail:0.0	
+2	egoinfinity__Video_9d2bba046225	L1	18	containment	upper_bolt	parts_on_desk	>=	1.0	CORE	keep		measured fail:0.0	
+2	egoinfinity__Video_9d2bba046225	L1	19	containment	lower_bolt	parts_on_desk	>=	1.0	CORE	keep		measured fail:0.0	
+3	eval_4__bbd1e0eb94ea4e59b30ba8752a8935b4	native_pred	0	OnTop	OnTop(gum_bottle,plate)				CORE	keep		native source_initial: false at start	
+3	eval_4__bbd1e0eb94ea4e59b30ba8752a8935b4	native_pred	1	Upright	Upright(gum_bottle)				CORE	5 deg -> 25 deg		not measured; true at start by construction (qualifier/preservation)	
+3	eval_4__bbd1e0eb94ea4e59b30ba8752a8935b4	native_pred	2	Upright	Upright(gum_bottle) #2				DUP			not measured; true at start by construction (qualifier/preservation)	duplicate predicate
+3	eval_4__bbd1e0eb94ea4e59b30ba8752a8935b4	native_pred	3	OnTop	OnTop(gum_bottle,plate) #2				DUP			native source_initial: false at start	duplicate predicate
+3	eval_4__bbd1e0eb94ea4e59b30ba8752a8935b4	native_pred	4	OnTop	OnTop(plate,table)				DETAIL			not measured; true at start by construction (qualifier/preservation)	preservation
+4	egoinfinity__26d5f0149cbb4564b69b189133dd4c96	L1	0	containment	ring	ring_box	>=	0.95	CORE	keep		measured fail:0.0	
+4	egoinfinity__26d5f0149cbb4564b69b189133dd4c96	L1	1	joint_position	ring_box	hinge	<=	0.12	CORE	keep (hinge geometry)		measured fail:3.1416	
+4	egoinfinity__26d5f0149cbb4564b69b189133dd4c96	L1	2	mechanism_state	box_latch		==	snapped	DETAIL			measured fail:separate	second check of "closed"; hinge angle is the geometric one
+4	egoinfinity__26d5f0149cbb4564b69b189133dd4c96	L1	3	containment	ring_box	work_bag	>=	0.95	CORE	keep		measured fail:0.0	
+4	egoinfinity__26d5f0149cbb4564b69b189133dd4c96	L1	4	containment	work_bag	left_bin	>=	0.95	CORE	centroid in bin + >=0.8 of film vertices		measured fail:0.0	film edges overhang
+4	egoinfinity__26d5f0149cbb4564b69b189133dd4c96	(missing)							CORE (add)	add	FLAG-T	n/a (check to be written; must fail at start)	bag mouth sealed (lip-gap rule) -- seal removed: loaded bag ejects rigid contents
+5	egoinfinity__977511c0dd0349febb5f6300eb32929a	L1	0	containment	crumpled_tissue	dustpan	>=	0.9	CORE	keep (soft, >=0.9 points)		measured fail:0.0	
+5	egoinfinity__977511c0dd0349febb5f6300eb32929a	L1	1	height	dustpan	table	<=	0.045	CORE	keep		measured pass:0.0	named secondary clause; true at start, paired with tissue check
+5	egoinfinity__977511c0dd0349febb5f6300eb32929a	L1	2	height	handheld_broom	table	<=	0.035	CORE	keep		measured pass:0.0	named secondary clause; true at start, paired with tissue check
+5	egoinfinity__977511c0dd0349febb5f6300eb32929a	L1	3	speed	dustpan		<=	0.01	SETTLE			measured pass:0.0	at rest = generic settle rule
+5	egoinfinity__977511c0dd0349febb5f6300eb32929a	L1	4	speed	handheld_broom		<=	0.01	SETTLE			measured pass:0.0	at rest = generic settle rule
+6	openaoe__raw_019fe71c-3f9c-401f-9d1d-a0f5d75daec6_seg_3__t0000	L1	0	distance	black_bezel	main_circuit_board	<=	0.105	CORE	keep; margin to start is 21 mm	FLAG-N(weak)	static(manifest) 0.1257; author holds_at_start=False	start 0.1257 m
+6	openaoe__raw_019fe71c-3f9c-401f-9d1d-a0f5d75daec6_seg_3__t0000	L1	1	mechanism_state	carrier_chassis_snap		==	snapped	DETAIL			static(manifest) snapped; author holds_at_start=True	carrier returned = start state; lift is PROCESS
+6	openaoe__raw_019fe71c-3f9c-401f-9d1d-a0f5d75daec6_seg_3__t0000	L1	2	mechanism_state	bezel_carrier_snap		==	separate	DETAIL			static(manifest) separate; author holds_at_start=True	trial fit is PROCESS
+6	openaoe__raw_019fe71c-3f9c-401f-9d1d-a0f5d75daec6_seg_3__t0000	(missing)							PROCESS	add		n/a (check to be written; must fail at start)	inspect / lift carrier / trial fit -- L2 only
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	0	containment	ring_1	case_1	>=	0.95	CORE	keep		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	4	containment	ring_2	case_2	>=	0.95	CORE	keep		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	8	containment	ring_3	case_3	>=	0.95	CORE	keep		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	12	containment	ring_4	case_4	>=	0.95	CORE	keep		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	1	containment	case_1	bag_1	>=	0.95	CORE	keep		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	5	containment	case_2	bag_2	>=	0.95	CORE	keep		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	9	containment	case_3	bag_3	>=	0.95	CORE	keep		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	13	containment	case_4	bag_4	>=	0.95	CORE	keep		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	2	containment	bag_1	left_tray_region	>=	0.95	CORE	centroid in tray + >=0.8 film vertices		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	6	containment	bag_2	left_tray_region	>=	0.95	CORE	centroid in tray + >=0.8 film vertices		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	10	containment	bag_3	left_tray_region	>=	0.95	CORE	centroid in tray + >=0.8 film vertices		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	14	containment	bag_4	left_tray_region	>=	0.95	CORE	centroid in tray + >=0.8 film vertices		measured fail:0.0	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	3	mechanism_state	case_snap_1		==	snapped	CORE	keep (snap is pose-verified: lid within 5 mm/5 deg)		measured fail:separate	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	7	mechanism_state	case_snap_2		==	snapped	CORE	keep (snap is pose-verified: lid within 5 mm/5 deg)		measured fail:separate	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	11	mechanism_state	case_snap_3		==	snapped	CORE	keep (snap is pose-verified: lid within 5 mm/5 deg)		measured fail:separate	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	15	mechanism_state	case_snap_4		==	snapped	CORE	keep (snap is pose-verified: lid within 5 mm/5 deg)		measured fail:separate	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	L1	16	mechanism_state	timer_silence		==	silenced	CORE	keep		measured fail:ringing	
+7	egoinfinity__eb65af8acfa441f2a281ef207dfb53aa	(missing)							CORE (add)	add	FLAG-T	n/a (check to be written; must fail at start)	4 bag mouths sealed -- seals removed from twin
+8	eval_1__6a56e9ab28b14b029c57a17ddff77969	L1	0	containment	base_link/softbody_mesh	asset_0003/authored/base_link	>=	0.9	CORE	keep		measured fail:0.0	
+8	eval_1__6a56e9ab28b14b029c57a17ddff77969	L1	1	containment	base_link/softbody_mesh	asset_0003/authored/base_link	>=	0.9	CORE	keep		measured fail:0.0	
+8	eval_1__6a56e9ab28b14b029c57a17ddff77969	L1	2	containment	base_link/softbody_mesh	asset_0003/authored/base_link	>=	0.9	CORE	keep		measured fail:0.0	
+8	eval_1__6a56e9ab28b14b029c57a17ddff77969	L1	3	containment	asset_0003/authored/base_link	asset_0006/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	dustpan on table: preservation
+8	eval_1__6a56e9ab28b14b029c57a17ddff77969	L1	4	height	asset_0003/authored/base_link		>=	0.429	DETAIL			measured pass:0.4404	dustpan on table: preservation
+8	eval_1__6a56e9ab28b14b029c57a17ddff77969	L1	5	containment	asset_0004/authored/base_link	asset_0006/authored/base_link	>=	1.0	CORE	keep		measured pass:1.0	broom back on table: named, true at start (qualifier)
+8	eval_1__6a56e9ab28b14b029c57a17ddff77969	L1	6	height	asset_0004/authored/base_link		>=	0.4215	CORE	keep		measured pass:0.4325	broom back on table: named, true at start (qualifier)
+8	eval_1__6a56e9ab28b14b029c57a17ddff77969	(missing)							CORE (add)	add		n/a (check to be written; must fail at start)	broom next to dustpan (within ~1 broom width) -- named in instruction
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	0	containment	batch1_clasp_01	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	1	containment	batch1_clasp_02	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	2	containment	batch1_clasp_03	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	3	containment	batch1_clasp_04	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	4	containment	batch1_clasp_05	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	5	containment	batch1_clasp_06	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	6	containment	batch1_clasp_07	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	7	containment	batch1_clasp_08	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	8	containment	batch1_clasp_09	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	9	containment	batch1_clasp_10	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	10	containment	batch1_clasp_11	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	11	containment	batch1_clasp_12	empty_bag_01	>=	0.95	CORE	keep (the weighed batch is a defined set)		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	12	containment	empty_bag_01	packed_pile	>=	0.95	CORE	centroid in pile + >=0.8 film vertices		measured fail:0.0	
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	13	containment	loose_clasp_13	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	14	containment	loose_clasp_14	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	15	containment	loose_clasp_15	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	16	containment	loose_clasp_16	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	17	containment	loose_clasp_17	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	18	containment	loose_clasp_18	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	19	containment	loose_clasp_19	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	20	containment	loose_clasp_20	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	21	containment	loose_clasp_21	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	22	containment	loose_clasp_22	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	23	containment	loose_clasp_23	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	L1	24	containment	loose_clasp_24	weigh_zone	>=	0.95	CORE	any 12 loose clasps in weigh_zone (count, not names)	FLAG-W	measured fail:0.0	arbitrary designation of loose_clasp_13..24
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	(missing)							CORE (add)	add	FLAG-U	n/a (check to be written; must fail at start)	bag rolled closed (mouth closed, lip-gap or roll metric) -- no roll metric in vocabulary
+9	egoinfinity__8be6936c868c4f9294a44baab587d3e3	(missing)							CORE (add)	add	FLAG-T	n/a (check to be written; must fail at start)	(note) idle-gate instability claim -- stale or real: check
+10	eval_3__5cf4ad716e294974927ab964bb589ccc	native_pred	0	Inside	Inside(gum_container,white_bowl)				CORE	keep		native source_initial: false at start	
+10	eval_3__5cf4ad716e294974927ab964bb589ccc	native_pred	1	Upright	Upright(gum_container)				CORE	5 deg -> 25 deg		not measured; true at start by construction (qualifier/preservation)	
+10	eval_3__5cf4ad716e294974927ab964bb589ccc	native_pred	2	Upright	Upright(white_bowl)				DETAIL			not measured; true at start by construction (qualifier/preservation)	preservation
+10	eval_3__5cf4ad716e294974927ab964bb589ccc	native_pred	3	OnTop	OnTop(white_bowl,table)				DETAIL			not measured; true at start by construction (qualifier/preservation)	preservation
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	0	fill_fraction	rice	inline	>=	0.08	CORE	keep (>=8% = one scoop)		measured fail:0.0	
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	1	fill_fraction	rice	inline	<=	0.01	DETAIL		FLAG-W(mild)	measured pass:0.0	world-fixed box at the mug start spot, not the mug cavity
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	2	containment	mug	inline	>=	1.0	DETAIL			measured pass:1.0	exact spot
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	3	height	mug	table	<=	0.004	CORE	keep		measured pass:0.0	mug back on table
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	4	upright	mug		>=	0.97	CORE	0.97 -> cos 25 deg (0.906)		measured pass:1.0	mug placed back implies upright
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	5	speed	mug		<=	0.01	SETTLE			measured pass:0.0	
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	6	upright	pot		>=	0.97	DETAIL			measured pass:1.0	pot/pan preservation
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	7	height	pot	table	<=	0.004	DETAIL			measured pass:0.0	pot/pan preservation
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	8	upright	frying_pan		>=	0.97	DETAIL			measured pass:1.0	pot/pan preservation
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	9	height	frying_pan	table	<=	0.004	DETAIL			measured pass:0.0001	pot/pan preservation
+11	egoinfinity__08dbb2f20681410fbbb36beb44f3ab73	L1	10	fill_fraction	rice	inline	<=	0.03	DETAIL			measured pass:0.0	spill <=3% = how
+12	reka__87721617-f096-41f3-8f18-6fb3bb3f5327__t0106	L1	0	joint_position	feed_machine	table_feed	>=	0.018	DETAIL			author holds_at_start=False	same meaning as 1
+12	reka__87721617-f096-41f3-8f18-6fb3bb3f5327__t0106	L1	1	distance	workpiece	feed_target	<=	0.003	CORE	keep 3 mm		author holds_at_start=False	
+12	reka__87721617-f096-41f3-8f18-6fb3bb3f5327__t0106	(missing)							PROCESS	add		n/a (check to be written; must fail at start)	turn wheel / stop feed
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	0	containment	asset_0002/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	count per compartment (rows of 5), interchangeable spools	FLAG-W,FLAG-S	measured fail:0.0	named spools pinned to ordinals; 10 of 12
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	2	containment	asset_0003/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	count per compartment (rows of 5), interchangeable spools	FLAG-W,FLAG-S	measured fail:0.0	named spools pinned to ordinals; 10 of 12
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	4	containment	asset_0004/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	count per compartment (rows of 5), interchangeable spools	FLAG-W,FLAG-S	measured fail:0.0	named spools pinned to ordinals; 10 of 12
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	6	containment	asset_0005/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	count per compartment (rows of 5), interchangeable spools	FLAG-W,FLAG-S	measured fail:0.0	named spools pinned to ordinals; 10 of 12
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	8	containment	asset_0006/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	count per compartment (rows of 5), interchangeable spools	FLAG-W,FLAG-S	measured fail:0.0	named spools pinned to ordinals; 10 of 12
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	10	containment	asset_0007/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	count per compartment (rows of 5), interchangeable spools	FLAG-W,FLAG-S	measured fail:0.0	named spools pinned to ordinals; 10 of 12
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	12	containment	asset_0008/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	count per compartment (rows of 5), interchangeable spools	FLAG-W,FLAG-S	measured fail:0.0	named spools pinned to ordinals; 10 of 12
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	14	containment	asset_0009/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	count per compartment (rows of 5), interchangeable spools	FLAG-W,FLAG-S	measured fail:0.0	named spools pinned to ordinals; 10 of 12
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	16	containment	asset_0010/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	count per compartment (rows of 5), interchangeable spools	FLAG-W,FLAG-S	measured fail:0.0	named spools pinned to ordinals; 10 of 12
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	18	containment	asset_0011/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	count per compartment (rows of 5), interchangeable spools	FLAG-W,FLAG-S	measured fail:0.0	named spools pinned to ordinals; 10 of 12
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	1	upright	asset_0002/authored/base_link		<=	0.2588	CORE	upright 15 deg -> 25 deg		measured fail:0.9985	
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	3	upright	asset_0003/authored/base_link		<=	0.2588	CORE	upright 15 deg -> 25 deg		measured fail:0.9982 / fail:0.9984	
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	5	upright	asset_0004/authored/base_link		<=	0.2588	CORE	upright 15 deg -> 25 deg		measured fail:0.9986	
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	7	upright	asset_0005/authored/base_link		<=	0.2588	CORE	upright 15 deg -> 25 deg		measured fail:0.9988	
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	9	upright	asset_0006/authored/base_link		<=	0.2588	CORE	upright 15 deg -> 25 deg		measured fail:0.9989 / fail:0.9991	
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	11	upright	asset_0007/authored/base_link		<=	0.2588	CORE	upright 15 deg -> 25 deg		measured fail:0.9988	
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	13	upright	asset_0008/authored/base_link		<=	0.2588	CORE	upright 15 deg -> 25 deg		measured fail:0.999	
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	15	upright	asset_0009/authored/base_link		<=	0.2588	CORE	upright 15 deg -> 25 deg		measured fail:0.9987	
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	17	upright	asset_0010/authored/base_link		<=	0.2588	CORE	upright 15 deg -> 25 deg		measured fail:0.9983 / fail:0.9984	
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	19	upright	asset_0011/authored/base_link		<=	0.2588	CORE	upright 15 deg -> 25 deg		measured fail:0.8766 / fail:0.8775	
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	20	containment	asset_0014/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	21	upright	asset_0014/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	22	containment	asset_0015/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	23	upright	asset_0015/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	24	containment	asset_0016/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	25	upright	asset_0016/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	26	containment	asset_0017/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	27	upright	asset_0017/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	28	containment	asset_0018/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	29	upright	asset_0018/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	30	containment	asset_0019/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	31	upright	asset_0019/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	32	containment	asset_0020/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	33	upright	asset_0020/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	34	containment	asset_0021/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	35	upright	asset_0021/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	36	containment	asset_0022/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	37	upright	asset_0022/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	38	containment	asset_0023/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	39	upright	asset_0023/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	40	containment	asset_0024/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	41	upright	asset_0024/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0203	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	42	containment	asset_0025/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	43	upright	asset_0025/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	44	containment	asset_0026/authored/base_link	asset_0001/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	45	upright	asset_0026/authored/base_link		<=	0.2588	DETAIL			measured pass:0.0067	prepacked preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	46	upright	asset_0002/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0415 / fail:0.0423	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	47	upright	asset_0003/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0453 / fail:0.0474	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	48	upright	asset_0004/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0138 / fail:0.0197	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	49	upright	asset_0005/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0431 / fail:0.0433	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	50	upright	asset_0006/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0351 / fail:0.0383	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	51	upright	asset_0007/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0294 / fail:0.0302	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	52	upright	asset_0008/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0264 / fail:0.0265	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	53	upright	asset_0009/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0312	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	54	upright	asset_0010/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0529 / fail:0.0556	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	55	upright	asset_0011/authored/base_link		>=	0.9659	DETAIL			measured fail:0.1765 / fail:0.1773	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	56	upright	asset_0024/authored/base_link		>=	0.9659	DETAIL			measured pass:0.9996	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	57	upright	asset_0025/authored/base_link		>=	0.9659	DETAIL			measured pass:0.9995	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	58	upright	asset_0026/authored/base_link		>=	0.9659	DETAIL			measured pass:0.9995	aligned rows = neat
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	59	containment	asset_0027/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	60	containment	asset_0028/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	61	containment	asset_0029/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	62	containment	asset_0030/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	63	containment	asset_0031/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	64	containment	asset_0032/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	65	containment	asset_0033/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	66	containment	asset_0034/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	67	containment	asset_0035/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	68	containment	asset_0036/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	69	containment	asset_0037/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	70	containment	asset_0038/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	71	containment	asset_0001/authored/base_link	inline	<=	0.0	DETAIL			measured pass:0.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	L1	72	upright	asset_0000/authored/base_link		>=	0.7071	DETAIL			measured pass:1.0	not on floor = preservation
+13	eval_1__c5a56d60b76b446bb2d54b5832b5f32d	(missing)							CORE (add)	add	FLAG-S	n/a (check to be written; must fail at start)	fifth compartment full (needs spools 11-12) -- instruction says 12 / all full; checks cap at 10
+14	eval_1__a751cc7a83f6469eab0708bd99310ebc	L1	0	containment	asset_0000/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	keep		measured fail:0.0	
+14	eval_1__a751cc7a83f6469eab0708bd99310ebc	L1	1	height	asset_0000/authored/base_link		>=	0.779	DETAIL			measured pass:0.7845	redundant with the region z band
+14	eval_1__a751cc7a83f6469eab0708bd99310ebc	L1	2	upright	asset_0000/authored/base_link		>=	0.99619	CORE	5 deg -> 25 deg		measured pass:1.0	
+14	eval_1__a751cc7a83f6469eab0708bd99310ebc	L1	3	containment	asset_0001/authored/base_link	asset_0002/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	plate preservation
+14	eval_1__a751cc7a83f6469eab0708bd99310ebc	L1	4	height	asset_0001/authored/base_link		>=	0.7398	DETAIL			measured pass:0.7498	plate preservation
+15	egoinfinity__GX011080_907a6c41d2ed	L1	0	containment	sprite_box_3	left_lower	>=	0.99	CORE	stack rule: any 2 cartons on shelf, each with 1 carton supported on it (>=50% footprint); slot fill = DETAIL	FLAG-W	measured fail:0.0	names + exact slots
+15	egoinfinity__GX011080_907a6c41d2ed	L1	1	containment	sprite_box_4	left_upper	>=	0.99	CORE	stack rule: any 2 cartons on shelf, each with 1 carton supported on it (>=50% footprint); slot fill = DETAIL	FLAG-W	measured fail:0.0	names + exact slots
+15	egoinfinity__GX011080_907a6c41d2ed	L1	2	containment	sprite_box_1	right_lower	>=	0.99	CORE	stack rule: any 2 cartons on shelf, each with 1 carton supported on it (>=50% footprint); slot fill = DETAIL	FLAG-W	measured fail:0.0	names + exact slots
+15	egoinfinity__GX011080_907a6c41d2ed	L1	3	containment	sprite_box_2	right_upper	>=	0.99	CORE	stack rule: any 2 cartons on shelf, each with 1 carton supported on it (>=50% footprint); slot fill = DETAIL	FLAG-W	measured fail:0.0	names + exact slots
+16	egoinfinity__9b0e9e45016c4820a312c21cd75c7577	L1	0	mechanism_state	printer_sleep		==	asleep	PROCESS		FLAG-N	measured pass:asleep / pending:asleep	asleep holds at start; history args deferred
+16	egoinfinity__9b0e9e45016c4820a312c21cd75c7577	L1	1	mechanism_state	old_toner_seat		==	separate	DETAIL			measured fail:snapped	implied by replacement seated in the same bay
+16	egoinfinity__9b0e9e45016c4820a312c21cd75c7577	L1	2	mechanism_state	replacement_toner_seat		==	snapped	CORE	keep (pose-verified snap)		measured fail:separate	
+16	egoinfinity__9b0e9e45016c4820a312c21cd75c7577	L1	3	containment	black_toner_old	cabinet_drop_region	>=	0.95	CORE	keep		measured fail:0.0	
+16	egoinfinity__9b0e9e45016c4820a312c21cd75c7577	L1	4	containment	paper_1	loaded_paper_region	>=	0.95	CORE	keep		measured fail:0.0	
+16	egoinfinity__9b0e9e45016c4820a312c21cd75c7577	L1	5	containment	paper_2	loaded_paper_region	>=	0.95	CORE	keep		measured fail:0.0	
+16	egoinfinity__9b0e9e45016c4820a312c21cd75c7577	L1	6	containment	paper_3	loaded_paper_region	>=	0.95	CORE	keep		measured fail:0.0	
+16	egoinfinity__9b0e9e45016c4820a312c21cd75c7577	L1	7	joint_position	printer	front_cover_hinge	<=	0.035	CORE	keep (hinge geometry)		measured pass:0.0	qualifier, true at start
+16	egoinfinity__9b0e9e45016c4820a312c21cd75c7577	L1	8	joint_position	printer	paper_drawer_4	>=	-0.015	CORE	keep		measured pass:-0.0	qualifier
+16	egoinfinity__9b0e9e45016c4820a312c21cd75c7577	L1	9	mechanism_state	front_cover_latch		==	snapped	DETAIL			measured fail:separate / pass:snapped	second check of cover closed
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	0	containment	asset_0000/authored/base_link	asset_0007/authored/base_link	>=	1.0	CORE	keep		measured fail:0.0	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	1	containment	asset_0001/authored/base_link	asset_0007/authored/base_link	>=	1.0	CORE	keep		measured fail:0.0	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	2	containment	asset_0002/authored/base_link	asset_0007/authored/base_link	>=	1.0	CORE	keep		measured fail:0.0	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	3	containment	asset_0003/authored/base_link	asset_0007/authored/base_link	>=	1.0	CORE	keep		measured fail:0.0	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	4	containment	asset_0004/authored/base_link	asset_0007/authored/base_link	>=	1.0	CORE	keep		measured fail:0.0	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	5	containment	asset_0005/authored/base_link	asset_0007/authored/base_link	>=	1.0	CORE	keep		measured fail:0.0	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	6	upright	asset_0001/authored/base_link		<=	0.2588	CORE	15 deg -> 25 deg		measured fail:0.7986	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	8	upright	asset_0000/authored/base_link		<=	0.2588	CORE	15 deg -> 25 deg		measured fail:0.9968 / fail:0.997	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	10	upright	asset_0002/authored/base_link		<=	0.2588	CORE	15 deg -> 25 deg		measured fail:0.9962	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	12	upright	asset_0003/authored/base_link		<=	0.2588	CORE	15 deg -> 25 deg		measured fail:0.9978	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	14	upright	asset_0004/authored/base_link		<=	0.2588	CORE	15 deg -> 25 deg		measured fail:0.7208 / fail:0.7267	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	16	upright	asset_0005/authored/base_link		<=	0.2588	CORE	15 deg -> 25 deg		measured fail:0.9977 / fail:0.9989	
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	7	upright	asset_0001/authored/base_link		>=	0.9659	DETAIL			measured fail:0.3281 / fail:0.3414	row alignment = neat
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	9	upright	asset_0000/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0642 / fail:0.0681	row alignment = neat
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	11	upright	asset_0002/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0821 / fail:0.0822	row alignment = neat
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	13	upright	asset_0003/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0494 / fail:0.0532	row alignment = neat
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	15	upright	asset_0004/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0078	row alignment = neat
+17	eval_1__b646bcb9783e46a495a89cfa5e4ceeb3	L1	17	upright	asset_0005/authored/base_link		>=	0.9659	DETAIL			measured fail:0.0422 / fail:0.0485	row alignment = neat
+18	eval_4__a9d3f25194694c9297c12598a0ab6121	native_pred	0	OnTop	OnTop(gum_bottle_1,plate_1)				CORE	keep		native source_initial: false at start	
+18	eval_4__a9d3f25194694c9297c12598a0ab6121	native_pred	1	Upright	Upright(gum_bottle_1)				CORE	5 deg -> 25 deg		not measured; true at start by construction (qualifier/preservation)	
+18	eval_4__a9d3f25194694c9297c12598a0ab6121	native_pred	2	Upright	Upright(gum_bottle_1) #2				DUP			not measured; true at start by construction (qualifier/preservation)	
+18	eval_4__a9d3f25194694c9297c12598a0ab6121	native_pred	3	OnTop	OnTop(gum_bottle_1,plate_1) #2				DUP			native source_initial: false at start	
+18	eval_4__a9d3f25194694c9297c12598a0ab6121	native_pred	4	OnTop	OnTop(plate_1,table_1)				DETAIL			not measured; true at start by construction (qualifier/preservation)	
+19	egoinfinity__d6ccbd7667bf4d5192e1a7d1826efe2d	L1	0	containment	crumpled_tissue_1	dustpan_interior	>=	0.9	CORE	keep		measured fail:0.0	
+19	egoinfinity__d6ccbd7667bf4d5192e1a7d1826efe2d	L1	1	containment	crumpled_tissue_2	dustpan_interior	>=	0.9	CORE	keep		measured fail:0.0	
+19	egoinfinity__d6ccbd7667bf4d5192e1a7d1826efe2d	L1	2	speed	hand_broom_1		<=	0.01	SETTLE			measured pass:0.0	
+19	egoinfinity__d6ccbd7667bf4d5192e1a7d1826efe2d	L1	3	speed	dustpan_1		<=	0.01	SETTLE			measured pass:0.0	
+19	egoinfinity__d6ccbd7667bf4d5192e1a7d1826efe2d	L1	4	height	hand_broom_1	marble_table_1	<=	0.045	CORE	keep		measured pass:0.0004	named clause, qualifier
+19	egoinfinity__d6ccbd7667bf4d5192e1a7d1826efe2d	L1	5	height	dustpan_1	marble_table_1	<=	0.045	CORE	keep		measured pass:0.0	named clause, qualifier
+19	egoinfinity__d6ccbd7667bf4d5192e1a7d1826efe2d	L1	6	hands_clear	yam_bimanual	hand_broom_1	>=	0.03	SETTLE			measured pass:0.5013	released
+19	egoinfinity__d6ccbd7667bf4d5192e1a7d1826efe2d	L1	7	hands_clear	yam_bimanual	dustpan_1	>=	0.03	SETTLE			measured pass:0.5013	released
+20	egoinfinity__GX011083_ab9e8732125a	L1	0	containment	tin_1	display_right	>=	0.98	CORE	count: any 2 tins in right, any 3 in left	FLAG-W	measured fail:0.0	named interchangeable tins
+20	egoinfinity__GX011083_ab9e8732125a	L1	1	containment	tin_2	display_right	>=	0.98	CORE	count: any 2 tins in right, any 3 in left	FLAG-W	measured fail:0.0	named interchangeable tins
+20	egoinfinity__GX011083_ab9e8732125a	L1	2	containment	tin_3	display_left	>=	0.98	CORE	count: any 2 tins in right, any 3 in left	FLAG-W	measured fail:0.0	named interchangeable tins
+20	egoinfinity__GX011083_ab9e8732125a	L1	3	containment	tin_4	display_left	>=	0.98	CORE	count: any 2 tins in right, any 3 in left	FLAG-W	measured fail:0.0	named interchangeable tins
+20	egoinfinity__GX011083_ab9e8732125a	L1	4	containment	tin_5	display_left	>=	0.98	CORE	count: any 2 tins in right, any 3 in left	FLAG-W	measured fail:0.0	named interchangeable tins
+21	egoinfinity__GX011145_1fdd67b368b4	L1	0	distance	wristband_first	wristband_second	<=	0.12	CORE	keep		measured fail:0.2085	
+21	egoinfinity__GX011145_1fdd67b368b4	(missing)							CORE (add)	add		n/a (check to be written; must fail at start)	both bands on the work mat (region) -- named
+21	egoinfinity__GX011145_1fdd67b368b4	(missing)							PROCESS	add		n/a (check to be written; must fail at start)	second band folded -- FLAG-N: folded at start, end state cannot measure it
+21	egoinfinity__GX011145_1fdd67b368b4	(missing)							PROCESS	add		n/a (check to be written; must fail at start)	both bands wiped -- coverage history
+22	egoinfinity__9b910aa3bfdd482faac19d53429aa36a	L1	0	mechanism_state	printer_power		==	asleep	PROCESS			measured fail:pending	press sequence, latch reads pending at start
+22	egoinfinity__9b910aa3bfdd482faac19d53429aa36a	L1	1	containment	paper_to_load	loaded_paper_region	>=	0.98	CORE	keep		measured fail:0.0	
+22	egoinfinity__9b910aa3bfdd482faac19d53429aa36a	(missing)							CORE (add)	add		n/a (check to be written; must fail at start)	upper cassette closed (drawer joint) -- named; qualifier if closed at start
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	0	containment	tag_01_black	bundle_left	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	1	containment	tag_01_clear	bundle_left	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	4	containment	tag_02_black	bundle_left	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	5	containment	tag_02_clear	bundle_left	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	8	containment	tag_05_black	bundle_left	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	9	containment	tag_05_clear	bundle_left	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	12	containment	tag_06_black	bundle_left	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	13	containment	tag_06_clear	bundle_left	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	16	containment	tag_07_black	bundle_right	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	17	containment	tag_07_clear	bundle_right	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	20	containment	tag_08_black	bundle_right	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	21	containment	tag_08_clear	bundle_right	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	24	containment	tag_09_black	bundle_right	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	25	containment	tag_09_clear	bundle_right	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	28	containment	tag_10_black	bundle_right	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	29	containment	tag_10_clear	bundle_right	>=	0.95	CORE	count: any 4 aligned pairs per bundle region	FLAG-W	measured fail:0.0	representative pair names
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	2	containment	tag_01_string	bundle_left	>=	0.95	DETAIL			measured fail:0.0	string in bundle
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	6	containment	tag_02_string	bundle_left	>=	0.95	DETAIL			measured fail:0.0	string in bundle
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	10	containment	tag_05_string	bundle_left	>=	0.95	DETAIL			measured fail:0.0	string in bundle
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	14	containment	tag_06_string	bundle_left	>=	0.95	DETAIL			measured fail:0.0	string in bundle
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	18	containment	tag_07_string	bundle_right	>=	0.95	DETAIL			measured fail:0.0	string in bundle
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	22	containment	tag_08_string	bundle_right	>=	0.95	DETAIL			measured fail:0.0	string in bundle
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	26	containment	tag_09_string	bundle_right	>=	0.95	DETAIL			measured fail:0.0	string in bundle
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	30	containment	tag_10_string	bundle_right	>=	0.95	DETAIL			measured fail:0.0	string in bundle
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	3	distance	tag_01_clear	tag_01_black	<=	0.003	CORE	keep 3 mm	FLAG-N(weak)	measured fail:0.0124	tag_05 4.4 mm, tag_09 5.6 mm at start: cannot loosen past ~4 mm
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	7	distance	tag_02_clear	tag_02_black	<=	0.003	CORE	keep 3 mm	FLAG-N(weak)	measured fail:0.0083	tag_05 4.4 mm, tag_09 5.6 mm at start: cannot loosen past ~4 mm
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	11	distance	tag_05_clear	tag_05_black	<=	0.003	CORE	keep 3 mm	FLAG-N(weak)	measured fail:0.0044	tag_05 4.4 mm, tag_09 5.6 mm at start: cannot loosen past ~4 mm
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	15	distance	tag_06_clear	tag_06_black	<=	0.003	CORE	keep 3 mm	FLAG-N(weak)	measured fail:0.0113	tag_05 4.4 mm, tag_09 5.6 mm at start: cannot loosen past ~4 mm
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	19	distance	tag_07_clear	tag_07_black	<=	0.003	CORE	keep 3 mm	FLAG-N(weak)	measured fail:0.009	tag_05 4.4 mm, tag_09 5.6 mm at start: cannot loosen past ~4 mm
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	23	distance	tag_08_clear	tag_08_black	<=	0.003	CORE	keep 3 mm	FLAG-N(weak)	measured fail:0.0151	tag_05 4.4 mm, tag_09 5.6 mm at start: cannot loosen past ~4 mm
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	27	distance	tag_09_clear	tag_09_black	<=	0.003	CORE	keep 3 mm	FLAG-N(weak)	measured fail:0.0056	tag_05 4.4 mm, tag_09 5.6 mm at start: cannot loosen past ~4 mm
+23	egoinfinity__93f66181c93549319faa84a602ae937b	L1	31	distance	tag_10_clear	tag_10_black	<=	0.003	CORE	keep 3 mm	FLAG-N(weak)	measured fail:0.0132	tag_05 4.4 mm, tag_09 5.6 mm at start: cannot loosen past ~4 mm
+23	egoinfinity__93f66181c93549319faa84a602ae937b	(missing)							CORE (add)	add	FLAG-W	n/a (check to be written; must fail at start)	strings/eyelets at the top edge (landmark order) -- named; currently unmeasured
+24	egoinfinity__e1461cffa5a54a17b30c3ea12fa7b0b7	L1	0	containment	stack_first	destination_first	>=	0.95	CORE	region beside the array (either slot)		measured fail:0.0	
+24	egoinfinity__e1461cffa5a54a17b30c3ea12fa7b0b7	L1	1	containment	stack_second	destination_second	>=	0.95	CORE	region beside the array (either slot)		measured fail:0.0	
+24	egoinfinity__e1461cffa5a54a17b30c3ea12fa7b0b7	L1	2	encircles	rubber_band_1	stack_first	>=	0.9	CORE	keep		measured fail:0.0	
+24	egoinfinity__e1461cffa5a54a17b30c3ea12fa7b0b7	L1	3	encircles	rubber_band_2	stack_second	>=	0.9	CORE	keep		measured fail:0.0	
+25	openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000	L1	0	distance	phone_cover	phone_body	>=	0.08	CORE	respell: separated AND right of phone	FLAG-W	static(manifest) 0.0075; author holds_at_start=False	direction missing
+25	openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000	L1	1	distance	case_sleeve	bit_tray	>=	0.08	CORE	keep		static(manifest) 0.0012; author holds_at_start=False	case opened
+25	openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000	L1	2	distance	selected_bit	bit_tray	>=	0.07	DETAIL			static(manifest) 0.0464; author holds_at_start=False	bit lifted = implied by insert
+25	openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000	L1	3	distance	selected_bit	screwdriver_handle	<=	0.012	DETAIL			static(manifest) 0.0156; author holds_at_start=False	same meaning as 8
+25	openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000	L1	4	mechanism_state	phone_cover_snap		==	separate	DETAIL			static(manifest) snapped; author holds_at_start=False	"separate" = >5 mm off mated pose; distance is the geometric check
+25	openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000	L1	5	mechanism_state	case_sleeve_snap		==	separate	DETAIL			static(manifest) snapped; author holds_at_start=False	"separate" = >5 mm off mated pose; distance is the geometric check
+25	openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000	L1	6	mechanism_state	selected_bit_tray_snap		==	separate	DETAIL			static(manifest) snapped; author holds_at_start=False	"separate" = >5 mm off mated pose; distance is the geometric check
+25	openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000	L1	7	mechanism_state	handle_tray_snap		==	separate	DETAIL			static(manifest) snapped; author holds_at_start=False	
+25	openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000	L1	8	mechanism_state	bit_handle_snap		==	snapped	CORE	keep (pose-verified)		static(manifest) separate; author holds_at_start=False	bit inserted
+25	openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000	(missing)							CORE (add)	add		n/a (check to be written; must fail at start)	cover right of phone -- see L1.0 respell
+26	eval_1__93721b0e12f84290b436cc8a55f2c06a	L1	0	mechanism_state	adapter_in_outlet		==	plugged	CORE	keep		measured fail:unplugged	
+26	eval_1__93721b0e12f84290b436cc8a55f2c06a	L1	1	height	power_adapter		>=	0.2	DETAIL			measured fail:0.0165	off floor implied
+26	eval_1__93721b0e12f84290b436cc8a55f2c06a	L1	2	distance	power_adapter	outlet_slot_lower_0	<=	0.035	DETAIL			measured fail:0.3309	same meaning as 0
+26	eval_1__93721b0e12f84290b436cc8a55f2c06a	L1	3	mechanism_state	cable_in_adapter		==	plugged	DETAIL			measured pass:plugged	cable preservation
+26	eval_1__93721b0e12f84290b436cc8a55f2c06a	L1	4	hands_clear	power_adapter		>=	0.08	SETTLE			measured pass:0.4916	released
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	0	encircles	rubber_band_1	gathered_stack	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	1	distance	rubber_band_1	tag_stack_1_06	<=	0.012	DETAIL			measured fail:0.0951	round its middle
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	2	containment	tag_stack_1_00	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	3	containment	tag_stack_1_01	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	4	containment	tag_stack_1_02	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	5	containment	tag_stack_1_03	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	6	containment	tag_stack_1_04	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	7	containment	tag_stack_1_05	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	8	containment	tag_stack_1_06	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	9	containment	tag_stack_1_07	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	10	containment	tag_stack_1_08	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	11	containment	tag_stack_1_09	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	12	containment	tag_stack_1_10	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	13	containment	tag_stack_1_11	inline	>=	0.9	CORE	keep		measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	14	distance	tag_stack_1_00	tag_stack_1_06	<=	0.012	DETAIL			measured pass:0.0048	together; implied by band
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	15	distance	tag_stack_1_11	tag_stack_1_06	<=	0.012	DETAIL			measured pass:0.004	together; implied by band
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	16	containment	rubber_band_1	inline	>=	0.9	DETAIL			measured fail:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	17	speed	tag_stack_1_06		<=	0.01	SETTLE			measured pass:0.0	
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	18	encircles	bundled_tag_stack_001_band	bundled_tag_stack_001_gathered	>=	0.9	DETAIL			measured pass:1.0	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	19	containment	bundled_tag_stack_001_tag_00	inline	>=	0.9	DETAIL			measured pass:1.0	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	20	containment	bundled_tag_stack_001_tag_11	inline	>=	0.9	DETAIL			measured pass:1.0	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	21	distance	bundled_tag_stack_001_tag_11	bundled_tag_stack_001_tag_00	<=	0.02	DETAIL			measured pass:0.0088	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	22	encircles	bundled_tag_stack_002_band	bundled_tag_stack_002_gathered	>=	0.9	DETAIL			measured pass:1.0	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	23	containment	bundled_tag_stack_002_tag_00	inline	>=	0.9	DETAIL			measured pass:1.0	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	24	containment	bundled_tag_stack_002_tag_11	inline	>=	0.9	DETAIL			measured pass:1.0	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	25	distance	bundled_tag_stack_002_tag_11	bundled_tag_stack_002_tag_00	<=	0.02	DETAIL			measured pass:0.0088	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	26	encircles	bundled_tag_stack_003_band	bundled_tag_stack_003_gathered	>=	0.9	DETAIL			measured pass:1.0	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	27	containment	bundled_tag_stack_003_tag_00	inline	>=	0.9	DETAIL			measured pass:1.0	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	28	containment	bundled_tag_stack_003_tag_11	inline	>=	0.9	DETAIL			measured pass:1.0	existing bundles preservation
+27	eval_1__d0f2729536564397b44cf4f5f9d7b982	L1	29	distance	bundled_tag_stack_003_tag_11	bundled_tag_stack_003_tag_00	<=	0.02	DETAIL			measured pass:0.0088	existing bundles preservation
+28	egoinfinity__GX011214_9122f3c3922c	L1	0	mechanism_state	pin_snap		==	snapped	CORE	keep		measured fail:separate	
+28	egoinfinity__GX011214_9122f3c3922c	L1	1	distance	tape_measure	wrist_form	<=	0.1	DETAIL		FLAG-W	measured fail:0.3225	proxy for "around the wrist"
+28	egoinfinity__GX011214_9122f3c3922c	L1	2	height	tape_measure		>=	0.15	DETAIL		FLAG-W	measured fail:0.026	proxy for "around the wrist"
+28	egoinfinity__GX011214_9122f3c3922c	(missing)							CORE (add)	add	FLAG-W	n/a (check to be written; must fail at start)	encircles(measuring_tape, wrist_form) >= 0.9 -- rod encircles exists in grader
+29	openaoe__raw_019ff5e9-ff56-4360-96a5-670c544f2f42_seg_1__t0000	L1	0	distance	smartphone	phone_chassis	>=	0.091	CORE	respell: phone left of chassis by >= one phone width	FLAG-W,FLAG-N(weak)	static(manifest) 0.085; author holds_at_start=False	start 0.085 m
+29	openaoe__raw_019ff5e9-ff56-4360-96a5-670c544f2f42_seg_1__t0000	L1	1	distance	case_cover	screwdriver_case	>=	0.055	CORE	keep		author holds_at_start=False	set opened
+29	openaoe__raw_019ff5e9-ff56-4360-96a5-670c544f2f42_seg_1__t0000	L1	2	distance	selected_bit	screwdriver_case	>=	0.05	CORE	keep		author holds_at_start=False	bit removed
+29	openaoe__raw_019ff5e9-ff56-4360-96a5-670c544f2f42_seg_1__t0000	(missing)							CORE (add)	add		n/a (check to be written; must fail at start)	cloth moved aside (out of the work region) -- named
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	0	mechanism_state	seat_dome_1		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	1	mechanism_state	seat_dome_2		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	2	mechanism_state	seat_dome_3		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	3	mechanism_state	seat_dome_4		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	4	mechanism_state	seat_dome_5		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	5	mechanism_state	seat_dome_6		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	6	mechanism_state	seat_dome_7		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	7	mechanism_state	seat_dome_8		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	8	mechanism_state	seat_dome_9		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	9	mechanism_state	seat_dome_10		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	10	mechanism_state	seat_dome_11		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	11	mechanism_state	seat_dome_12		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	12	mechanism_state	seat_dome_13		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	13	mechanism_state	seat_dome_14		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+30	egoinfinity__61bf74b6dc4243efbb294e09c580ce5f	L1	14	mechanism_state	seat_dome_15		==	snapped	CORE	any dome seated in each target socket	FLAG-W	measured fail:separate	identical domes pinned to sockets
+31	egoinfinity__Video_1a85c6ebe916	L1	0	mechanism_state	new_toner_seat		==	snapped	CORE	keep		measured fail:separate	
+31	egoinfinity__Video_1a85c6ebe916	L1	1	mechanism_state	old_toner_seat		==	separate	DETAIL			measured fail:snapped	implied by replacement seated
+31	egoinfinity__Video_1a85c6ebe916	L1	2	containment	paper_stack	inline	>=	0.95	CORE	keep		measured fail:0.0	
+31	egoinfinity__Video_1a85c6ebe916	L1	3	joint_position	toner_cover	hinge	>	1.2	DETAIL		FLAG-W	measured fail:0.0002	video-incidental state gated
+31	egoinfinity__Video_1a85c6ebe916	L1	4	mechanism_state	printer_sleep		==	asleep	PROCESS		FLAG-N	measured pass:asleep	asleep true at start
+31	egoinfinity__Video_1a85c6ebe916	(missing)							CORE (add)	add		n/a (check to be written; must fail at start)	first drawer closed (joint) -- named
+32	eval_1__6222d7f1d70a4625a535435059f25a65	L1	0	containment	asset_0000/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	keep		measured fail:0.0	
+32	eval_1__6222d7f1d70a4625a535435059f25a65	L1	1	height	asset_0000/authored/base_link		>=	0.7636	DETAIL			measured pass:0.7694	
+32	eval_1__6222d7f1d70a4625a535435059f25a65	L1	2	containment	asset_0001/authored/base_link	asset_0002/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	plate preservation
+32	eval_1__6222d7f1d70a4625a535435059f25a65	L1	3	height	asset_0001/authored/base_link		>=	0.7506	DETAIL			measured pass:0.7602	plate preservation
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	0	mechanism_state	install_00		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	1	mechanism_state	install_01		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	2	mechanism_state	install_02		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	3	mechanism_state	install_03		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	4	mechanism_state	install_04		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	5	mechanism_state	install_05		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	6	mechanism_state	install_06		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	7	mechanism_state	install_07		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	8	mechanism_state	install_08		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	9	mechanism_state	install_09		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	10	mechanism_state	install_10		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	11	mechanism_state	install_11		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	12	mechanism_state	install_12		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	13	mechanism_state	install_13		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	14	mechanism_state	install_14		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	15	mechanism_state	install_15		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	16	mechanism_state	install_16		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	17	mechanism_state	install_17		==	snapped	CORE	keep		measured fail:separate	
+33	egoinfinity__6e218b94986e440b917048eafa4a2095	L1	18	mechanism_state	install_18		==	snapped	CORE	keep		measured fail:separate	
+34	eval_2__GX011519_24339eb3df01	L1	0	distance	card_1	stamped_pile_1	<=	0.035	CORE	keep (pile + height = on pile)		static(manifest) 0.4067; author holds_at_start=False	
+34	eval_2__GX011519_24339eb3df01	L1	1	distance	card_2	stamped_pile_1	<=	0.035	CORE	keep (pile + height = on pile)		static(manifest) 0.4137; author holds_at_start=False	
+34	eval_2__GX011519_24339eb3df01	L1	2	height	card_1		>=	0.7521	CORE	keep (paired with 0-1)		static(manifest) 0.7505; author holds_at_start=False	card_2 height true at start (on unstamped stack)
+34	eval_2__GX011519_24339eb3df01	L1	3	height	card_2		>=	0.7521	CORE	keep (paired with 0-1)		static(manifest) 0.759; author holds_at_start=True	card_2 height true at start (on unstamped stack)
+34	eval_2__GX011519_24339eb3df01	L1	4	distance	card_2	unstamped_stack_1_08	>=	0.06	DETAIL			static(manifest) 0.0016; author holds_at_start=False	
+34	eval_2__GX011519_24339eb3df01	L1	5	height	stamp_1		>=	0.78	CORE	keep		static(manifest) 0.797; author holds_at_start=True	stamp on workbench; qualifier
+34	eval_2__GX011519_24339eb3df01	L1	6	height	stamp_1		<=	0.81	CORE	keep		static(manifest) 0.797; author holds_at_start=True	stamp on workbench; qualifier
+34	eval_2__GX011519_24339eb3df01	L1	7	upright	stamp_1		>=	0.95	DETAIL			static(manifest) 1.0; author holds_at_start=True	
+34	eval_2__GX011519_24339eb3df01	L1	8	speed	stamp_1		<=	0.02	SETTLE			author holds_at_start=True	
+34	eval_2__GX011519_24339eb3df01	L1	9	hands_clear	stamp_1		>=	0.08	SETTLE			author holds_at_start=True	
+34	eval_2__GX011519_24339eb3df01	L1	10	mechanism_state	stamp_press		==	released	DETAIL			static(manifest) released; author holds_at_start=True	
+34	eval_2__GX011519_24339eb3df01	level2_checks_tri1	0	mechanism_state	stamp_impressions		==	True	CORE	return to L1 as a per-card stamped state	FLAG-U		CORE outcome held in L2; L1 goal cannot set it
+34	eval_2__GX011519_24339eb3df01	level2_checks_tri1	1	mechanism_state	stamp_impressions		==	True	CORE	return to L1 as a per-card stamped state	FLAG-U		CORE outcome held in L2; L1 goal cannot set it
+35	eval_1__7a27c4321cc5422f9dbbcb629c97dceb	L1	0	containment	asset_0000/authored/base_link	asset_0001/authored/base_link	>=	1.0	CORE	keep		measured fail:0.0	
+35	eval_1__7a27c4321cc5422f9dbbcb629c97dceb	L1	1	containment	asset_0001/authored/base_link	asset_0002/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	
+35	eval_1__7a27c4321cc5422f9dbbcb629c97dceb	L1	2	height	asset_0001/authored/base_link		>=	0.767	DETAIL			measured pass:0.777	
+35	eval_1__7a27c4321cc5422f9dbbcb629c97dceb	L1	3	upright	asset_0001/authored/base_link		>=	0.99619	DETAIL			measured pass:1.0	bowl upright: preservation
+36	caryx__EM1-1129	L1	0	distance	middle_adapter	power_strip	>=	0.065	CORE	respell: clear of strip AND left of it	FLAG-W	measured fail:0.0114	direction missing
+36	caryx__EM1-1129	L1	1	height	middle_adapter	tabletop	<=	0.018	CORE	keep		measured fail:0.0212	
+36	caryx__EM1-1129	L1	2	mechanism_state	middle_adapter_plug		==	unplugged	CORE	keep (pose-verified)		measured fail:plugged	
+36	caryx__EM1-1129	L1	3	mechanism_state	upper_adapter_plug		==	plugged	CORE	keep		measured pass:plugged	"leaving the other adapters inserted" named
+36	caryx__EM1-1129	L1	4	mechanism_state	black_adapter_plug		==	plugged	CORE	keep		measured pass:plugged	"leaving the other adapters inserted" named
+36	caryx__EM1-1129	(missing)							CORE (add)	add		n/a (check to be written; must fail at start)	adapter left of strip -- see L1.0
+37	openaoe__raw_019fd55c-05f0-4447-9d8f-6bd5c9a4c041_seg_2__t0000	L1	0	distance	screw_1	screw_seat_1	<=	0.006	DETAIL			author holds_at_start=False	same meaning as 3-5
+37	openaoe__raw_019fd55c-05f0-4447-9d8f-6bd5c9a4c041_seg_2__t0000	L1	1	distance	screw_2	screw_seat_2	<=	0.006	DETAIL			author holds_at_start=False	same meaning as 3-5
+37	openaoe__raw_019fd55c-05f0-4447-9d8f-6bd5c9a4c041_seg_2__t0000	L1	2	distance	screw_3	screw_seat_3	<=	0.006	DETAIL			author holds_at_start=False	same meaning as 3-5
+37	openaoe__raw_019fd55c-05f0-4447-9d8f-6bd5c9a4c041_seg_2__t0000	L1	3	mechanism_state	screw_joint_1		==	seated	CORE	any screw seated per hole	FLAG-W	static(manifest) loose; author holds_at_start=False	interchangeable screws
+37	openaoe__raw_019fd55c-05f0-4447-9d8f-6bd5c9a4c041_seg_2__t0000	L1	4	mechanism_state	screw_joint_2		==	seated	CORE	any screw seated per hole	FLAG-W	static(manifest) loose; author holds_at_start=False	interchangeable screws
+37	openaoe__raw_019fd55c-05f0-4447-9d8f-6bd5c9a4c041_seg_2__t0000	L1	5	mechanism_state	screw_joint_3		==	seated	CORE	any screw seated per hole	FLAG-W	static(manifest) loose; author holds_at_start=False	interchangeable screws
+37	openaoe__raw_019fd55c-05f0-4447-9d8f-6bd5c9a4c041_seg_2__t0000	(missing)							CORE (add)	add		n/a (check to be written; must fail at start)	fourth screw out of the green bowl -- clip ends mid-action: CORE follows instruction
+38	caryx__EM1-0616	L1	0	containment	green_bottle	plate_goal	>=	0.99	CORE	keep		measured fail:0.0	
+38	caryx__EM1-0616	L1	1	distance	green_bottle	white_plate	<=	0.012	DETAIL			measured fail:0.1762	same meaning as 0
+38	caryx__EM1-0616	L1	2	distance	green_bottle	white_plate	<=	0.012	CORE	respell to tilt <= 25 deg		measured fail:0.1762	top-landmark = upright
+38	caryx__EM1-0616	L1	3	height	green_bottle	white_plate	<=	0.0015	DETAIL			measured fail:0.0049 / fail:0.005	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	0	distance	fastener_1	pad_backing	<=	0.003	CORE	keep 3 mm (flush is named), any bijection	FLAG-W	measured fail:0.194 / fail:0.1945	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	2	distance	fastener_2	pad_backing	<=	0.003	CORE	keep 3 mm (flush is named), any bijection	FLAG-W	measured fail:0.314 / fail:0.3144	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	4	distance	fastener_3	pad_backing	<=	0.003	CORE	keep 3 mm (flush is named), any bijection	FLAG-W	measured fail:0.1852 / fail:0.1853 / fail:0.1854	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	6	distance	fastener_4	pad_backing	<=	0.003	CORE	keep 3 mm (flush is named), any bijection	FLAG-W	measured fail:0.3473 / fail:0.3479	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	8	distance	fastener_5	pad_backing	<=	0.003	CORE	keep 3 mm (flush is named), any bijection	FLAG-W	measured fail:0.2167 / fail:0.2171	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	10	distance	fastener_6	pad_backing	<=	0.003	CORE	keep 3 mm (flush is named), any bijection	FLAG-W	measured fail:0.2747 / fail:0.275 / fail:0.2774	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	1	upright	fastener_1	pad_backing	>=	0.98	DETAIL			measured fail:-1.0	implied by snap pose
+39	egoinfinity__GX011103_e02b3d733f7c	L1	3	upright	fastener_2	pad_backing	>=	0.98	DETAIL			measured fail:-1.0	implied by snap pose
+39	egoinfinity__GX011103_e02b3d733f7c	L1	5	upright	fastener_3	pad_backing	>=	0.98	DETAIL			measured fail:-1.0	implied by snap pose
+39	egoinfinity__GX011103_e02b3d733f7c	L1	7	upright	fastener_4	pad_backing	>=	0.98	DETAIL			measured fail:-1.0	implied by snap pose
+39	egoinfinity__GX011103_e02b3d733f7c	L1	9	upright	fastener_5	pad_backing	>=	0.98	DETAIL			measured fail:-1.0	implied by snap pose
+39	egoinfinity__GX011103_e02b3d733f7c	L1	11	upright	fastener_6	pad_backing	>=	0.98	DETAIL			measured fail:-1.0	implied by snap pose
+39	egoinfinity__GX011103_e02b3d733f7c	L1	12	distance	fastener_1	seat_shell	<=	0.003	DETAIL			measured fail:0.194 / fail:0.1944	same targets via shell
+39	egoinfinity__GX011103_e02b3d733f7c	L1	13	distance	fastener_2	seat_shell	<=	0.003	DETAIL			measured fail:0.3139 / fail:0.3144	same targets via shell
+39	egoinfinity__GX011103_e02b3d733f7c	L1	14	distance	fastener_3	seat_shell	<=	0.003	DETAIL			measured fail:0.185 / fail:0.1852	same targets via shell
+39	egoinfinity__GX011103_e02b3d733f7c	L1	15	distance	fastener_4	seat_shell	<=	0.003	DETAIL			measured fail:0.3472 / fail:0.3477	same targets via shell
+39	egoinfinity__GX011103_e02b3d733f7c	L1	16	distance	fastener_5	seat_shell	<=	0.003	DETAIL			measured fail:0.2166 / fail:0.2167	same targets via shell
+39	egoinfinity__GX011103_e02b3d733f7c	L1	17	distance	fastener_6	seat_shell	<=	0.003	DETAIL			measured fail:0.2745 / fail:0.2748 / fail:0.2773	same targets via shell
+39	egoinfinity__GX011103_e02b3d733f7c	L1	18	mechanism_state	fastener_1_backing_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	19	mechanism_state	fastener_1_shell_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	20	mechanism_state	fastener_2_backing_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	21	mechanism_state	fastener_2_shell_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	22	mechanism_state	fastener_3_backing_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	23	mechanism_state	fastener_3_shell_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	24	mechanism_state	fastener_4_backing_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	25	mechanism_state	fastener_4_shell_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	26	mechanism_state	fastener_5_backing_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	27	mechanism_state	fastener_5_shell_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	28	mechanism_state	fastener_6_backing_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+39	egoinfinity__GX011103_e02b3d733f7c	L1	29	mechanism_state	fastener_6_shell_snap		==	snapped	CORE	keep, any bijection	FLAG-W	measured fail:separate	
+40	eval_1__0620b475aaf7430fa3159cd207313e77	L1	0	containment	base_link/softbody_mesh	asset_0004/authored/base_link	>=	0.9	CORE	keep		measured fail:0.0	
+40	eval_1__0620b475aaf7430fa3159cd207313e77	L1	1	containment	base_link/softbody_mesh	asset_0004/authored/base_link	>=	0.9	CORE	keep		measured fail:0.0	
+40	eval_1__0620b475aaf7430fa3159cd207313e77	L1	2	containment	base_link/softbody_mesh	asset_0004/authored/base_link	>=	0.9	CORE	keep		measured fail:0.0	
+40	eval_1__0620b475aaf7430fa3159cd207313e77	L1	3	containment	asset_0004/authored/base_link	asset_0005/authored/base_link	>=	1.0	DETAIL			measured pass:1.0	
+40	eval_1__0620b475aaf7430fa3159cd207313e77	L1	4	height	asset_0004/authored/base_link		>=	0.7619	DETAIL			measured pass:0.7731	
+40	eval_1__0620b475aaf7430fa3159cd207313e77	L1	5	containment	asset_0003/authored/base_link	asset_0005/authored/base_link	>=	1.0	CORE	keep		measured pass:1.0	named, qualifier
+40	eval_1__0620b475aaf7430fa3159cd207313e77	L1	6	height	asset_0003/authored/base_link		>=	0.75	CORE	keep		measured pass:0.7616	named, qualifier
+40	eval_1__0620b475aaf7430fa3159cd207313e77	L1	7	upright	asset_0004/authored/base_link		>=	0.99619	DETAIL			measured pass:1.0	
+41	openaoe__raw_019ff59e-953c-4dcc-83ee-732f60b95f2d_seg_1__t0160	L1	0	distance	screw_2	front_right_hole	<=	0.005	DETAIL			author holds_at_start=False	same meaning as 4
+41	openaoe__raw_019ff59e-953c-4dcc-83ee-732f60b95f2d_seg_1__t0160	L1	1	distance	screw_3	front_left_bracket	<=	0.025	CORE	keep		author holds_at_start=False	clip ends mid-action
+41	openaoe__raw_019ff59e-953c-4dcc-83ee-732f60b95f2d_seg_1__t0160	L1	2	distance	screwdriver	front_left_bracket	<=	0.14	CORE	keep		author holds_at_start=False	named
+41	openaoe__raw_019ff59e-953c-4dcc-83ee-732f60b95f2d_seg_1__t0160	L1	3	mechanism_state	bracket_screw_joint		==	seated	PROCESS		FLAG-N	static(manifest) seated; author holds_at_start=True	seated at start
+41	openaoe__raw_019ff59e-953c-4dcc-83ee-732f60b95f2d_seg_1__t0160	L1	4	mechanism_state	front_right_screw_joint		==	seated	CORE	keep		static(manifest) loose; author holds_at_start=False	
+42	egoinfinity__Video_8f49bc4cd77a	L1	0	mechanism_state	ring_left_thread		==	loose	CORE	keep		measured fail:seated	
+42	egoinfinity__Video_8f49bc4cd77a	L1	1	mechanism_state	ring_right_thread		==	loose	CORE	keep		measured fail:seated	
+42	egoinfinity__Video_8f49bc4cd77a	L1	2	mechanism_state	cross_upper_thread		==	loose	CORE	keep		measured fail:seated	
+42	egoinfinity__Video_8f49bc4cd77a	L1	3	mechanism_state	cross_lower_thread		==	loose	CORE	keep		measured fail:seated	
+42	egoinfinity__Video_8f49bc4cd77a	L1	4	containment	frame_a	inline	>=	1.0	CORE	desk region (left region = DETAIL)		measured fail:0.0	
+42	egoinfinity__Video_8f49bc4cd77a	L1	5	containment	frame_b	inline	>=	1.0	CORE	keep		measured fail:0.0	
+42	egoinfinity__Video_8f49bc4cd77a	L1	6	containment	tray	inline	>=	1.0	CORE	keep		measured fail:0.0	
+42	egoinfinity__Video_8f49bc4cd77a	L1	7	containment	support_ring	inline	>=	1.0	CORE	keep		measured fail:0.0	
+42	egoinfinity__Video_8f49bc4cd77a	L1	8	containment	ring_left	inline	>=	1.0	CORE	keep		measured fail:0.0	
+42	egoinfinity__Video_8f49bc4cd77a	L1	9	containment	ring_right	inline	>=	1.0	CORE	keep		measured fail:0.0	
+42	egoinfinity__Video_8f49bc4cd77a	L1	10	containment	cross_upper	inline	>=	1.0	CORE	keep		measured fail:0.0	
+42	egoinfinity__Video_8f49bc4cd77a	L1	11	containment	cross_lower	inline	>=	1.0	CORE	keep		measured fail:0.0	
+42	egoinfinity__Video_8f49bc4cd77a	L1	12	distance	frame_a	frame_b	>	0.4	CORE	respell: frames not touching (min gap >= 10 mm)	FLAG-W	measured fail:0.263	origin distance, 0.4 m from video
+43	openaoe__raw_019fe130-c77b-4567-8909-afb4235f445c_seg_1__t0000	L1	0	containment	pink_card	clear_sleeve	>=	0.95	CORE	keep (pocket test)		measured fail:0.0	
+43	openaoe__raw_019fe130-c77b-4567-8909-afb4235f445c_seg_1__t0000	L1	1	distance	pink_card	clear_sleeve	<=	0.015	DETAIL			measured fail:0.2	centring
+43	openaoe__raw_019fe130-c77b-4567-8909-afb4235f445c_seg_1__t0000	(missing)							PROCESS	add		n/a (check to be written; must fail at start)	align cards / open sleeve / press flat
+44	openaoe__raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_2__t0029	L1	0	distance	laser_pickup	chassis	>	0.1	CORE	keep		static(manifest) 0.0229; author holds_at_start=False	
+44	openaoe__raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_2__t0029	L1	1	distance	pickup_ribbon	chassis	>	0.09	DETAIL			author holds_at_start=False	same meaning as 6
+44	openaoe__raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_2__t0029	L1	2	distance	screw_1	chassis	>	0.12	CORE	respell: outside the chassis footprint	FLAG-N(weak)	static(manifest) 0.0923; author holds_at_start=False	start 0.087-0.115 m
+44	openaoe__raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_2__t0029	L1	3	distance	screw_2	chassis	>	0.12	CORE	respell: outside the chassis footprint	FLAG-N(weak)	static(manifest) 0.0867; author holds_at_start=False	start 0.087-0.115 m
+44	openaoe__raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_2__t0029	L1	4	distance	screw_3	chassis	>	0.12	CORE	respell: outside the chassis footprint	FLAG-N(weak)	static(manifest) 0.1011; author holds_at_start=False	start 0.087-0.115 m
+44	openaoe__raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_2__t0029	L1	5	distance	retaining_tab	chassis	>	0.13	CORE	respell: outside the chassis footprint	FLAG-N(weak)	static(manifest) 0.1148; author holds_at_start=False	start 0.087-0.115 m
+44	openaoe__raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_2__t0029	L1	6	mechanism_state	pickup_ribbon_connector		==	unplugged	CORE	keep		static(manifest) plugged; author holds_at_start=False	
+44	openaoe__raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_2__t0029	L1	7	mechanism_state	pickup_carriage_retention		==	separate	DETAIL			static(manifest) snapped; author holds_at_start=False	same meaning as 0
+44	openaoe__raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_2__t0029	(missing)							PROCESS	add		n/a (check to be written; must fail at start)	rotate for inspection
+45	openaoe__raw_019ff587-6976-441c-84f0-a190ddad8ae4_seg_1__t0000	L1	0	height	device		>=	0.82	PROCESS		FLAG-W	static(manifest) 0.772; author holds_at_start=False	transient held pose; fails a policy that sets the device down
+45	openaoe__raw_019ff587-6976-441c-84f0-a190ddad8ae4_seg_1__t0000	L1	1	upright	device		<=	0.75	PROCESS		FLAG-W	static(manifest) 1.0; author holds_at_start=False	transient held pose; fails a policy that sets the device down
+45	openaoe__raw_019ff587-6976-441c-84f0-a190ddad8ae4_seg_1__t0000	L1	2	distance	wiping_cloth	device	<=	0.24	PROCESS		FLAG-W	author holds_at_start=False	transient held pose; fails a policy that sets the device down
+45	openaoe__raw_019ff587-6976-441c-84f0-a190ddad8ae4_seg_1__t0000	(missing)							CORE (add)	add	FLAG-U	n/a (check to be written; must fail at start)	top/front/rear wiped (coverage accumulator, wiped_with) -- no dirt state; L1 goal cannot set coverage
+46	egoinfinity__raw_df2bca5499d8	L1	0	containment	active_card	completed_bin	>=	0.8	CORE	keep		measured fail:0.0	
+46	egoinfinity__raw_df2bca5499d8	L1	1	containment	blank_card_09	clip_bin	>=	0.8	CORE	any blank card	FLAG-W	measured fail:0.0	
+46	egoinfinity__raw_df2bca5499d8	L1	2	distance	task_clip_0	active_card	<=	0.055	CORE	needs a clip-on-card state	FLAG-W,FLAG-U	measured fail:0.1545	proximity is not attachment
+46	egoinfinity__raw_df2bca5499d8	L1	3	distance	task_clip_1	blank_card_09	<=	0.055	CORE	needs a clip-on-card state	FLAG-W,FLAG-U	measured fail:0.454	proximity is not attachment
+46	egoinfinity__raw_df2bca5499d8	L1	4	distance	task_clip_2	blank_card_09	<=	0.055	CORE	needs a clip-on-card state	FLAG-W,FLAG-U	measured fail:0.4353 / fail:0.4354	proximity is not attachment
+46	egoinfinity__raw_df2bca5499d8	L1	5	distance	task_clip_3	blank_card_09	<=	0.055	CORE	needs a clip-on-card state	FLAG-W,FLAG-U	measured fail:0.4174	proximity is not attachment
+46	egoinfinity__raw_df2bca5499d8	(missing)							CORE (add)	add	FLAG-U	n/a (check to be written; must fail at start)	clips clamped on the card slit -- clip-to-paper attachment unsupported
+47	egoinfinity__GX011421_d2b9940a8f35	L1	0	joint_position	product_box	opening_flap	<	-0.8	CORE	keep		measured fail:-0.0014	
+47	egoinfinity__GX011421_d2b9940a8f35	L1	1	distance	trainer	product_box	>	0.16	CORE	respell: not inside box/bag and not touching (gap > 0)		measured fail:0.0238	video gaps 0.09-0.16 m
+47	egoinfinity__GX011421_d2b9940a8f35	L1	2	distance	charging_cable	product_box	>	0.09	CORE	respell: not inside box/bag and not touching (gap > 0)		measured fail:0.062	video gaps 0.09-0.16 m
+47	egoinfinity__GX011421_d2b9940a8f35	L1	3	distance	plastic_bag	product_box	>	0.12	CORE	respell: not inside box/bag and not touching (gap > 0)		measured fail:0.0235	video gaps 0.09-0.16 m
+47	egoinfinity__GX011421_d2b9940a8f35	L1	4	distance	trainer	plastic_bag	>	0.12	CORE	respell: not inside box/bag and not touching (gap > 0)		measured fail:0.0365	video gaps 0.09-0.16 m
+47	egoinfinity__GX011421_d2b9940a8f35	L1	5	distance	charging_cable	plastic_bag	>	0.1	CORE	respell: not inside box/bag and not touching (gap > 0)		measured fail:0.0527	video gaps 0.09-0.16 m
+47	egoinfinity__GX011421_d2b9940a8f35	L1	6	distance	trainer	charging_cable	>	0.1	CORE	respell: not inside box/bag and not touching (gap > 0)		measured fail:0.0843	video gaps 0.09-0.16 m
+47	egoinfinity__GX011421_d2b9940a8f35	L1	7	containment	trainer	inline	>=	0.95	DETAIL			measured fail:0.0	video layout; keep "on table" as CORE z band
+47	egoinfinity__GX011421_d2b9940a8f35	L1	8	containment	charging_cable	inline	>=	0.95	DETAIL			measured fail:0.2917	video layout; keep "on table" as CORE z band
+47	egoinfinity__GX011421_d2b9940a8f35	L1	9	containment	plastic_bag	inline	>=	0.95	DETAIL			measured fail:0.0	video layout; keep "on table" as CORE z band
+48	eval_2__1f6dace3620f43c8ad486ff72d380197	L1	0	mechanism_state	charger_plug		==	plugged	CORE	any open outlet	FLAG-W	static(manifest) unplugged; author holds_at_start=False	single mated socket
+48	eval_2__1f6dace3620f43c8ad486ff72d380197	L1	1	distance	white_charger	power_strip	<=	0.05	DETAIL			static(manifest) 0.0843; author holds_at_start=False	
+48	eval_2__1f6dace3620f43c8ad486ff72d380197	L1	2	hands_clear	white_charger		>=	0.05	SETTLE			author holds_at_start=True	
+48	eval_2__1f6dace3620f43c8ad486ff72d380197	L1	3	mechanism_state	top_adapter_plug		==	plugged	DETAIL			static(manifest) plugged; author holds_at_start=True	preservation
+48	eval_2__1f6dace3620f43c8ad486ff72d380197	L1	4	mechanism_state	black_adapter_plug		==	plugged	DETAIL			static(manifest) plugged; author holds_at_start=True	preservation
+48	eval_2__1f6dace3620f43c8ad486ff72d380197	L1	5	upright	power_strip		>=	0.95	DETAIL			static(manifest) 1.0; author holds_at_start=True	
+48	eval_2__1f6dace3620f43c8ad486ff72d380197	L1	6	height	power_strip		>=	0.755	DETAIL			static(manifest) 0.765; author holds_at_start=True	
+49	caryx__EM1-0725	L1	0	distance	lid	jar	>=	0.14	DETAIL			measured fail:0.1148	video distance
+49	caryx__EM1-0725	L1	1	height	lid	table	<=	0.025	CORE	keep		measured fail:0.1148	flat on table
+49	caryx__EM1-0725	L1	2	containment	lid	lid_rest_region	>=	1.0	CORE	respell: left half-plane of jar on table		measured fail:0.0	
+49	caryx__EM1-0725	L1	3	mechanism_state	lid_screw		==	loose	CORE	keep		measured fail:seated	
+50	caryx__EM1-0378	L1	0	containment	action_camera	bowl_interior	>=	1.0	CORE	keep		measured fail:0.0	
+50	caryx__EM1-0378	L1	1	distance	action_camera	white_bowl	<=	0.065	DETAIL			measured fail:0.2094	
+50	caryx__EM1-0378	(missing)							CORE (add)	add		n/a (check to be written; must fail at start)	camera face-up (lens axis tilt <= 25 deg) -- named

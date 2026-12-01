@@ -1,0 +1,304 @@
+{
+ "scene_id": "egoinfinity__Video_8424706877e3",
+ "clip_id": "egoinfinity:Video_8424706877e3",
+ "instruction": "Wake the printer, return it to Energy Saver mode using its touchscreen, and load the paper from the top feeder into lower paper tray 3, closing the tray afterward.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 10.0,
+   "action": "approach",
+   "description": "Turn from the wall to the copier and inspect its dark display."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 23.0,
+   "action": "press",
+   "description": "Press the console wake key and wait for the touchscreen to illuminate."
+  },
+  {
+   "t_start": 23.0,
+   "t_end": 37.0,
+   "action": "press",
+   "description": "Select Energy Saver and confirm the touchscreen dialog; the display becomes dark."
+  },
+  {
+   "t_start": 37.0,
+   "t_end": 49.0,
+   "action": "grasp",
+   "description": "Lift the small stack of blank paper from the automatic document feeder."
+  },
+  {
+   "t_start": 49.0,
+   "t_end": 60.0,
+   "action": "open",
+   "description": "Carry the paper down and pull lower-left paper tray 3 outward."
+  },
+  {
+   "t_start": 60.0,
+   "t_end": 64.0,
+   "action": "place",
+   "description": "Lay the paper flat between the guides of tray 3."
+  },
+  {
+   "t_start": 64.0,
+   "t_end": 68.17,
+   "action": "close",
+   "description": "Push the loaded tray home and leave the copier."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "console",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wake_cap",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "sleep_touch_cap",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "paper_00",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_01",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_02",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_03",
+   "role": "manipulated",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "Printer asleep with dark display; electronic press history empty.",
+  "Four unpinned paper sheets stacked on the left side of the top feeder.",
+  "Tray 3 empty and closed; the other trays closed."
+ ],
+ "final_state": [
+  "Printer asleep after an awake-then-asleep sequence.",
+  "All four sheets inside lower-left tray 3, which is pushed home."
+ ],
+ "success": {
+  "description": "Require two electronic transitions and at least 95 percent of every paper sheet inside the closed tray 3 region.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.29,
+         -0.28,
+         -0.025,
+         0.26
+        ],
+        "z_range": [
+         0.155,
+         0.255
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "paper_00",
+      "paper_01",
+      "paper_02",
+      "paper_03"
+     ]
+    },
+    "op": ">=",
+    "value": 4,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "sleep_touch_cap",
+      "wake_cap"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Paper count and dimensions are inferred: four letter-size sheets (216 x 279 mm), separated by 1.15 mm for contact stability. Printer is a custom hollow articulated asset; tray3_slide has passive travel -0.43 to 0 m. Touchscreen Energy Saver selection and confirmation are represented by one spring contact patch setting the library electronic latch asleep; the display is untextured and changes between dark asleep and cyan awake. No robot routine. The wall-only opening view and later printer view have separate cameras. Containment region is in the void cell work frame and includes the closed tray interior. The supplemental closed-tray check holds at start by design; the composite goal does not, because all paper containment checks and the electronic history check are false. Printer labels and background text are redrawn graphics, not photographs. Other trays 1, 2 and 4 also have passive prismatic joints. A neighboring printer, two wall notices, a blue wall poster and an orange collection station are reconstructed background fixtures. The exact molded casing profiles and background wording remain approximate; see FIDELITY.md. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_00",
+    "b": {
+     "ranges": [
+      -0.29,
+      -0.28,
+      -0.025,
+      0.26
+     ],
+     "z_range": [
+      0.155,
+      0.255
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_01",
+    "b": {
+     "ranges": [
+      -0.29,
+      -0.28,
+      -0.025,
+      0.26
+     ],
+     "z_range": [
+      0.155,
+      0.255
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_02",
+    "b": {
+     "ranges": [
+      -0.29,
+      -0.28,
+      -0.025,
+      0.26
+     ],
+     "z_range": [
+      0.155,
+      0.255
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_03",
+    "b": {
+     "ranges": [
+      -0.29,
+      -0.28,
+      -0.025,
+      0.26
+     ],
+     "z_range": [
+      0.155,
+      0.255
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_power",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "tray3_slide"
+   },
+   "op": ">=",
+   "value": -0.008,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

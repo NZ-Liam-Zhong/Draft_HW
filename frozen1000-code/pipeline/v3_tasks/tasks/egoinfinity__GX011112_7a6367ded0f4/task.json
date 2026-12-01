@@ -1,0 +1,243 @@
+{
+ "scene_id": "egoinfinity__GX011112_7a6367ded0f4",
+ "clip_id": "egoinfinity:GX011112_7a6367ded0f4",
+ "instruction": "Tape the bottom of the cardboard carton, place both bags of hardware from the supply box inside it, and close and tape its top flaps.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3,
+   "action": "prepare",
+   "description": "Hold the upside-down empty carton with its bottom flaps closed and take the tape dispenser."
+  },
+  {
+   "t_start": 3,
+   "t_end": 13,
+   "action": "tape",
+   "description": "Draw a first strip of packing tape along the bottom seam."
+  },
+  {
+   "t_start": 13,
+   "t_end": 27,
+   "action": "tape",
+   "description": "Press the tape down and reinforce the bottom seam."
+  },
+  {
+   "t_start": 27,
+   "t_end": 34,
+   "action": "open",
+   "description": "Turn the carton upright and open its top flaps."
+  },
+  {
+   "t_start": 34,
+   "t_end": 37,
+   "action": "pack",
+   "description": "Take the first bag of hardware from the supply carton and put it inside."
+  },
+  {
+   "t_start": 37,
+   "t_end": 42,
+   "action": "pack",
+   "description": "Transfer the second bag of hardware into the shipping carton."
+  },
+  {
+   "t_start": 42,
+   "t_end": 51,
+   "action": "fold",
+   "description": "Fold the short and long top flaps closed."
+  },
+  {
+   "t_start": 51,
+   "t_end": 61,
+   "action": "tape",
+   "description": "Apply and press tape along the top seam."
+  },
+  {
+   "t_start": 61,
+   "t_end": 65.17,
+   "action": "finish",
+   "description": "Press the sealed carton and set it down."
+  }
+ ],
+ "objects": [
+  {
+   "name": "shipping_box",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "tape_dispenser",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "concrete_floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "bottom_packing_tape",
+   "role": "manipulated",
+   "material": "tape"
+  },
+  {
+   "name": "bottom_tape_backing",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "top_packing_tape",
+   "role": "manipulated",
+   "material": "tape"
+  },
+  {
+   "name": "top_tape_backing",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hardware_bag_1",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "hardware_parts_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hardware_bag_2",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "hardware_parts_2",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The empty shipping carton is upside down with all flaps folded closed but unsealed.",
+  "Both hardware bags are in the supply carton, outside the shipping carton.",
+  "Both tape strips are separate from the shipping carton."
+ ],
+ "final_state": [
+  "Both hardware bags are contained in the shipping carton.",
+  "The bottom and top seams are held closed by their tape strips, bonded to both major flaps."
+ ],
+ "success": {
+  "description": "Both bags remain inside and both tape backings remain fastened across both major flap seams for one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "shipping_interior"
+      },
+      "op": ">=",
+      "value": 0.8
+     },
+     "items": [
+      "hardware_bag_1",
+      "hardware_bag_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "note": "fix4: soft body in a region/container = >= 0.8 of vertices (rubric v3 tolerance table); hardware bags are deformable ('bag'); control 0.998 each vs the old 1.0"
+   }
+  ]
+ },
+ "notes": "Batch scene only; no robot routine. Tape dispensing/cutting is replaced by two pre-cut flexible sheets on thin free rigid backings. Each backing uses two contact-triggered breakable snap joints as a lumped adhesion approximation; these must start separate. Sheet-to-backing stick bonds are initially present but are not success goals. Shipping-interior is a body-relative region. Hardware in each bag is one rigid aggregate, not individually loose fasteners. Transparency and material properties are approximate. Initial checks await live validation; see REPORT.md for the latest readings.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hardware_bag_1",
+    "b": "shipping_interior"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hardware_bag_2",
+    "b": "shipping_interior"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bottom_adhesion_near"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bottom_adhesion_far"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "top_adhesion_near"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "top_adhesion_far"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "tape_application",
+  "flap_fold_close"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "fix4": [
+  "fix4: soft body in a region/container = >= 0.8 of vertices (rubric v3 tolerance table); hardware bags are deformable ('bag'); control 0.998 each vs the old 1.0"
+ ]
+}

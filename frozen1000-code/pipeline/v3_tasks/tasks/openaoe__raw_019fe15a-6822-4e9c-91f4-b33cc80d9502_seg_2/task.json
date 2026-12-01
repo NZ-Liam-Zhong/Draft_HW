@@ -1,0 +1,251 @@
+{
+ "scene_id": "openaoe__raw_019fe15a-6822-4e9c-91f4-b33cc80d9502_seg_2",
+ "clip_id": "openaoe:raw_019fe15a-6822-4e9c-91f4-b33cc80d9502_seg_2",
+ "instruction": "Wipe the loose black accessory panels with the brown cloth, turning them to clean the reverse faces, then gather them into a stack on the left.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 16.7,
+   "action": "wipe",
+   "description": "Support the first black panel with the left hand and scrub its exposed face with the brown cloth in the right hand."
+  },
+  {
+   "t_start": 16.7,
+   "t_end": 17.5,
+   "action": "reposition",
+   "description": "Reposition the first black panel and cloth, bringing the small white brand mark into view."
+  },
+  {
+   "t_start": 17.5,
+   "t_end": 20.0,
+   "action": "reposition",
+   "description": "Pause with the panel supported, set down and pick up the cloth, and reach briefly to the right side of the bench."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 25.8,
+   "action": "wipe",
+   "description": "Wipe the reverse face of the first panel while the left hand steadies its edge."
+  },
+  {
+   "t_start": 25.8,
+   "t_end": 28.1,
+   "action": "place",
+   "description": "Set the first panel onto the left pile and draw the printed panel from the right into the work area."
+  },
+  {
+   "t_start": 28.1,
+   "t_end": 61.2,
+   "action": "wipe",
+   "description": "Rub the patterned face of the printed panel with repeated short strokes while holding its left edge."
+  },
+  {
+   "t_start": 61.2,
+   "t_end": 63.5,
+   "action": "flip",
+   "description": "Flip the printed panel to expose its plain black reverse."
+  },
+  {
+   "t_start": 63.5,
+   "t_end": 83.8,
+   "action": "wipe",
+   "description": "Wipe the black reverse and its edges, shifting the panel over the left pile."
+  },
+  {
+   "t_start": 83.8,
+   "t_end": 86.2,
+   "action": "reposition",
+   "description": "Place the cleaned printed panel on the left and expose the remaining black panel on the right."
+  },
+  {
+   "t_start": 86.2,
+   "t_end": 100.0,
+   "action": "wipe",
+   "description": "Wipe the exposed face of the remaining panel with the cloth."
+  },
+  {
+   "t_start": 100.0,
+   "t_end": 102.0,
+   "action": "flip",
+   "description": "Lift and turn the remaining panel, bringing it toward the left stack."
+  },
+  {
+   "t_start": 102.0,
+   "t_end": 111.3,
+   "action": "wipe",
+   "description": "Wipe its other face and edge, briefly separating it from the pile to inspect and reposition it."
+  },
+  {
+   "t_start": 111.3,
+   "t_end": 113.5,
+   "action": "stack",
+   "description": "Bring the last panel onto the left pile and continue the final wiping strokes on the upper face."
+  }
+ ],
+ "objects": [
+  {
+   "name": "laptop_sleeve",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "mouse_pad",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "tablet_cover",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "backing_pad",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "wiping_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "table_cover",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "illustrated_mat",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "turquoise_bottle",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_carrier_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "white_charging_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "black_phone_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "yellow_note",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "white_bottle",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_extension",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "green_backboard",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The clip starts during wiping, with the brown cloth on the central black mouse_pad.",
+  "The laptop_sleeve lies to the left, partly under the mouse_pad.",
+  "The printed tablet_cover lies to the right, on top of another black backing_pad.",
+  "The loose panels overlap but have not been gathered into the left stack."
+ ],
+ "final_state": [
+  "The loose panels are gathered above the laptop_sleeve on the left side of the workspace.",
+  "The brown cloth is still in contact with the top panel during the last visible wiping strokes.",
+  "The phone, cables, bottle and perimeter clutter remain around the work area."
+ ],
+ "success": {
+  "description": "Both faces of each loose panel have been wiped with the cloth and the panels have been gathered into the left pile; the geometric checks below score gathering only.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "laptop_sleeve"
+      },
+      "op": "<=",
+      "value": 0.08
+     },
+     "items": [
+      "mouse_pad",
+      "tablet_cover",
+      "backing_pad"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "black_phone_cable",
+      "white_charging_cable"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Object identities follow the dataset notes provisionally; the video most clearly shows several flexible black pads. A fourth panel is inferred when the printed panel is moved at about 28 s and another black panel remains on the right. For distance on bag/cloth objects use the Euclidean distance between their particle centroids in the common world frame. Final centroid distances <= 0.08 m are an assumed stacking tolerance, not a calibrated visual measurement. The clip ends during wiping rather than in a hands-clear resting state. Cleaning, contact coverage, both-face completion, and relative layer order require contact/visual evaluation; no dirt-removal state is simulated. Phase boundaries are read to approximately one second from the moving egocentric view. No robot routine or final-state demonstration is included, as required for this batch. The brief turn around 17 s is ambiguous; the first panel may already have been turned before this segment starts. The printed panel turning to a black reverse around 61–64 s is much clearer. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe (cloth)",
+  "turn panels to clean reverse"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,280 @@
+{
+  "scene_id": "egoinfinity__ae9b57fed79c4c63a6a3f2f330bca223",
+  "clip_id": "egoinfinity:ae9b57fed79c4c63a6a3f2f330bca223",
+  "instruction": "Wake the printer, return it to sleep, load the paper packet into its upper drawer, and replace the old black toner in the leftmost slot with the new cartridge from the cabinet.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 8,
+      "action": "approach",
+      "description": "Approach the sleeping printer."
+    },
+    {
+      "t_start": 8,
+      "t_end": 15,
+      "action": "wake",
+      "description": "Touch the left control area and wake the display."
+    },
+    {
+      "t_start": 15,
+      "t_end": 27,
+      "action": "sleep",
+      "description": "Press the right energy saver key to put the printer to sleep."
+    },
+    {
+      "t_start": 27,
+      "t_end": 34,
+      "action": "open",
+      "description": "Take paper from the cabinet and pull open the upper paper drawer."
+    },
+    {
+      "t_start": 34,
+      "t_end": 46,
+      "action": "load",
+      "description": "Align the paper packet, lay it in the drawer and close the drawer."
+    },
+    {
+      "t_start": 46,
+      "t_end": 64,
+      "action": "grasp",
+      "description": "Pick up the replacement black toner cartridge from the cabinet."
+    },
+    {
+      "t_start": 64,
+      "t_end": 72,
+      "action": "open",
+      "description": "Pull the front access cover down."
+    },
+    {
+      "t_start": 72,
+      "t_end": 84,
+      "action": "remove",
+      "description": "Withdraw the old cartridge from the leftmost black slot and handle the new one."
+    },
+    {
+      "t_start": 84,
+      "t_end": 90.03,
+      "action": "replace",
+      "description": "Stage the old cartridge on the cabinet; the clip cuts during replacement handling."
+    }
+  ],
+  "objects": [
+    {
+      "name": "printer",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "control_panel",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wake_cap",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "sleep_cap",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "wake_request",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "sleep_request",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "paper_stack",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_drawer",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "access_cover",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "cover_catch",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "old_black_toner",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "new_black_toner",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_socket",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "old_toner_seat",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "new_toner_seat",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "cabinet_top",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "cabinet",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "paper_target",
+      "role": "container",
+      "material": "jointed"
+    }
+  ],
+  "initial_state": [
+    "Printer asleep; wake_request and sleep_request pending.",
+    "Paper packet rests on the cabinet top; paper drawer closed.",
+    "Old black cartridge snapped into its bay; replacement rests on cabinet.",
+    "Access cover closed and catch snapped."
+  ],
+  "final_state": [
+    "Wake and sleep requests completed in that order; printer asleep.",
+    "Paper packet contained in upper drawer.",
+    "Old black cartridge separate and placed on cabinet; replacement snapped into black socket."
+  ],
+  "success": {
+    "description": "Both physical control requests have been registered in wake-then-sleep order, paper is loaded, and the two cartridges have exchanged roles.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "old_toner_seat"
+        },
+        "op": "==",
+        "value": "separate",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "new_toner_seat"
+        },
+        "op": "==",
+        "value": "snapped",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "paper_stack",
+          "b": "paper_target"
+        },
+        "op": ">=",
+        "value": 0.9,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "new_black_toner",
+          "b": {
+            "ranges": [
+              -0.223,
+              -0.025,
+              -0.143,
+              0.055
+            ],
+            "z_range": [
+              0.763,
+              0.843
+            ]
+          }
+        },
+        "op": ">=",
+        "value": 0.95,
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "holds_at_start": false,
+        "note": "seated at the mated pose: origin within +-0.04 m of the mate point (-0.183,0.015,0.803) = socket origin + snap mated rel_pose (world frame, cell void); the old check used the thin rear socket box, outside the mated pose"
+      }
+    ]
+  },
+  "notes": "The 90 s crop ends during cartridge handling: fully seated replacement is the intended task-family completion inferred from dataset notes, not visible proof in the last frame. Wake and sleep controls are distinct 3 mm spring buttons with latched request memory; both pending initially, so a sleeping initial printer cannot satisfy the goal. Evaluate wake before sleep; final conjunction alone does not establish order. The rss.latch printer_power holds the awake/asleep state. One deformable paper packet represents a stack; no individual-sheet feeding is modeled. Containment should use the drawer interior. No robot routine is supplied. paper_target is a region carried by paper_drawer, x/y [-0.225,-0.220,0.225,0.220] and z [0.007,0.073] m in its frame. Request states were verified by applied-force diagnostic on the live scene, then reset. Final live and independent Isaac rest checks pass (strict Isaac tolerance and valid USD). Cover catch releases at 0.08 N m or 25 N; toner seat releases at 18 N. Applied-force probes verified wake/sleep, cover opening and old-cartridge release; no complete robot execution was performed.",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "old_black_toner",
+        "b": "cabinet_top"
+      },
+      "op": "<",
+      "value": 0.3,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "CORE",
+      "measure": "upright",
+      "args": {
+        "a": "/root/Objects/new_black_toner",
+        "b": "/root"
+      },
+      "units": "deg",
+      "op": "<=",
+      "value": 10.0,
+      "note": "mated orientation of new_toner_seat (z axes aligned)"
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "printer_power",
+        "sequence": [
+          "awake",
+          "asleep"
+        ],
+        "min_presses": 2
+      },
+      "op": "==",
+      "value": "asleep",
+      "holds_at_start": false
+    }
+  ],
+  "settle_rule_folded": [],
+  "not_modelled": [
+    "power_state"
+  ],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "Old cartridge destination unnamed -> DETAIL.",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

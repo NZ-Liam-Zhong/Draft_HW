@@ -1,0 +1,226 @@
+{
+ "scene_id": "egoinfinity__GX011083_ab9e8732125a",
+ "clip_id": "egoinfinity:GX011083_ab9e8732125a",
+ "instruction": "Remove the five green lozenge tins from the shopping basket and return two to the right open green display box and three to the left open green display box.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.8,
+   "action": "grasp",
+   "description": "The right hand collects the first two tins from the basket while the left hand steadies its rim."
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 2.8,
+   "action": "lift",
+   "description": "Both hands lift and separate the first pair of green tins."
+  },
+  {
+   "t_start": 2.8,
+   "t_end": 5.6,
+   "action": "place",
+   "description": "Return the first two tins one at a time to the right green display box."
+  },
+  {
+   "t_start": 5.6,
+   "t_end": 7.8,
+   "action": "grasp",
+   "description": "Reach back into the basket and gather the remaining three tins."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 9.8,
+   "action": "lift",
+   "description": "Lift the remaining tins and separate them between the hands."
+  },
+  {
+   "t_start": 9.8,
+   "t_end": 15.5,
+   "action": "place",
+   "description": "Return the remaining three tins one at a time to the left green display box."
+  },
+  {
+   "t_start": 15.5,
+   "t_end": 17.17,
+   "action": "withdraw",
+   "description": "Withdraw the hands; all five green tins are out of the basket."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tin_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tin_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tin_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tin_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tin_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "basket",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "display_left",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "display_right",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "noodle_cup",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "noodle_lid",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "green_pack",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "basket_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "target_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "shelf_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "All five manipulated green tins are inside the basket, outside both display interiors.",
+  "tin_1 and tin_2 lie on the closed noodle-cup lid; tin_3 and tin_4 rest on those tins.",
+  "tin_5 lies flat on the green pack in the basket.",
+  "Both open green display boxes already contain separate static shelf stock."
+ ],
+ "final_state": [
+  "Two of the five transferred tins are inside display_right.",
+  "Three of the five transferred tins are inside display_left.",
+  "None of the five transferred tins remains in the basket; the other groceries remain there."
+ ],
+ "success": {
+  "description": "All five transferred tins remain inside the two display interiors for one second, with two in the right box and three in the left box.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "display_right"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "tin_1",
+      "tin_2",
+      "tin_3",
+      "tin_4",
+      "tin_5"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "display_left"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "tin_1",
+      "tin_2",
+      "tin_3",
+      "tin_4",
+      "tin_5"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.033
+     },
+     "statistic": "fraction",
+     "items": [
+      "tin_1",
+      "tin_2",
+      "tin_3",
+      "tin_4",
+      "tin_5"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.033 m = floor z 0.003 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The scene is the initial state; no manipulation routine or scripted object motion is supplied. All five task tins are free 35 g rigid bodies with one box collider each. Other groceries, basket, display boxes and background stock are static. The tins are interchangeable: the explicit checks use the canonical assignment tin_1/tin_2 to the right and tin_3/tin_4/tin_5 to the left; an evaluator supporting equivalent identity permutations should accept any assignment with the same 2/3 counts. Measure containment in each open cavity, not in the solid floor or against the existing shelf stock. Cavity bounds relative to each display origin are min [-0.086,-0.071,0.004], max [0.086,0.071,0.14] m; the origins are display_left [0.46,0.095,1.15] and display_right [0.46,-0.07,1.15] in the void work/world frame. scene.py task_readings(sim) measures this using the tin world bounding box. All five fractions were measured as 0.0 initially. The two-right/three-left split follows the supplied dataset annotation; hand occlusion and similar green products prevent unique identity tracking from the clip alone. Phase boundaries are approximate. Dimensions, masses and friction are estimated. The initial pile is loosened to two two-tin stacks plus a single tin for stability, and a low rigid support replaces the wearer lap. Background sealed packaging and jar contents are simplified rigid visual proxies; the pinhole camera approximates the original distorted wearable-camera image.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

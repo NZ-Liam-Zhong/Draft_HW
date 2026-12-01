@@ -1,0 +1,194 @@
+{
+ "scene_id": "egoinfinity__GX011275_80efd5b18d20",
+ "clip_id": "egoinfinity:GX011275_80efd5b18d20",
+ "instruction": "Pick and lift two black steel rods from the right basket and two from the center basket, one at a time.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 0.7,
+   "action": "reach",
+   "description": "Right hand approaches the right basket."
+  },
+  {
+   "t_start": 0.7,
+   "t_end": 1.7,
+   "action": "grasp",
+   "description": "Grasp and lift the first right-basket stud; transfer to the left hand."
+  },
+  {
+   "t_start": 1.7,
+   "t_end": 3.6,
+   "action": "grasp",
+   "description": "Pick the second right-basket stud and add it to the left hand."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 4.9,
+   "action": "reach",
+   "description": "Move to the center basket while retaining the first two studs."
+  },
+  {
+   "t_start": 4.9,
+   "t_end": 6.3,
+   "action": "grasp",
+   "description": "Lift the first center-basket stud and transfer it to the left hand."
+  },
+  {
+   "t_start": 6.3,
+   "t_end": 9.73,
+   "action": "grasp",
+   "description": "Pick the second center-basket stud; hold all four together."
+  }
+ ],
+ "objects": [
+  {
+   "name": "rod_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rod_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rod_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rod_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_basket",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "center_basket",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "steel_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "rod_1 and rod_2 are inside right_basket, resting in the steel-stud pile.",
+  "rod_3 and rod_4 are inside center_basket, resting in the steel-stud pile.",
+  "All four rods start below the basket rim and are free rigid bodies."
+ ],
+ "final_state": [
+  "Each of the four designated rods has been lifted clear of its source basket."
+ ],
+ "success": {
+  "description": "The four target rods are lifted above their source baskets and held clear for one second.",
+  "checks": [
+   {
+    "note": "two from each basket; lift is a held pose (could be PROCESS)",
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "rod_1",
+      "rod_2",
+      "rod_3",
+      "rod_4"
+     ],
+     "check": {
+      "measure": "height",
+      "args": {},
+      "op": ">",
+      "value": 1.01
+     }
+    },
+    "op": ">=",
+    "value": 4
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The corrected 2026-11-07 brief takes precedence over the stale soft-body fallback text: baskets and steel studs are rigid. World/work frame is void: the tabletop is at z=0.750 m and basket rims at z=0.901 m. Height checks use rod centers and require 109 mm clearance above the rim so a 180 mm rod is clear in any orientation. A later evaluator may accumulate successful individual lifts for the sequential robot adaptation; simultaneous holding is the human demonstration. No robot routine is requested. Dimensions and hidden pile counts are estimates. Measured on the live page after settling: target center heights rod_1=0.816543 m, rod_2=0.822500 m, rod_3=0.812667 m, rod_4=0.820848 m. All four height checks are false at this reconstructed start. Initial poses are stored in assets/settled.json; no object poses are scripted during a task.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "rod_1"
+   },
+   "op": ">",
+   "value": 1.01,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "rod_2"
+   },
+   "op": ">",
+   "value": 1.01,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "rod_3"
+   },
+   "op": ">",
+   "value": 1.01,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "rod_4"
+   },
+   "op": ">",
+   "value": 1.01,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

@@ -1,0 +1,538 @@
+diff -ru '--exclude=__pycache__' /home/test/rss_real2sim_pipeline/rss_isaac_export/roundtrip.py rss_isaac_export/roundtrip.py
+--- /home/test/rss_real2sim_pipeline/rss_isaac_export/roundtrip.py	2026-10-31 16:27:54.690673192 -0400
++++ rss_isaac_export/roundtrip.py	2026-11-03 18:18:10.631935039 -0500
+@@ -53,6 +53,55 @@
+     }
+ 
+ 
++def _rod_chains_as_articulations(stage_file: Path, hz: float):
++    """The stage, with each exported rod chain made an articulation for Newton, in the session layer only.
++
++    A rod is plain rigid capsules on maximal-coordinate joints, as PhysX wants it; Newton's importer refuses joints
++    outside an articulation ("orphan joints") and MuJoCo steps a tree. So, for this check alone, the chain's Xform
++    (``rss:rod_chain``) gets ``ArticulationRootAPI``, and the joints that would close a cycle or tie the chain to
++    something outside it (a band's closing joint, an anchor, a join; ``rss:rod_loop``) are excluded from it: Newton
++    keeps them as loop joints, which MuJoCo holds as equality constraints (but see the start clamp below). The file
++    on disk is not touched.
++    Each rod joint also gets a rotor inertia (``newton:armature``) of ``k dt^2``: MuJoCo integrates a joint spring
++    explicitly, and on a band's capsules (tens of milligrams, a twist inertia of 1e-10 kg m^2) the springs ring at
++    k/I ~ 1e7 /s^2; the armature keeps k/(I+A) dt^2 <= 1. PhysX has no armature on a maximal-coordinate joint, so
++    this is the check's alone. Returns the path when the stage has no rod chain."""
++    from pxr import Sdf, Usd, UsdPhysics
++
++    stage = Usd.Stage.Open(str(stage_file))
++    chains = [p for p in stage.Traverse() if p.GetCustomDataByKey("rss:rod_chain")]
++    if not chains:
++        return str(stage_file)
++    stage.SetEditTarget(stage.GetSessionLayer())
++    for p in chains:
++        UsdPhysics.ArticulationRootAPI.Apply(p)
++        for j in Usd.PrimRange(p):
++            # A rod joint's rotations are free in USD (no LimitAPI: driven, not limited), but Newton's importer makes
++            # a DOF only of an axis with a LimitAPI and locks the rest: every rod came in as one rigid piece. Say
++            # "unlimited" explicitly, for Newton.
++            if j.IsA(UsdPhysics.Joint) and j.GetTypeName() == "PhysicsJoint":
++                for tok in ("rotX", "rotY", "rotZ"):
++                    if not j.HasAPI(UsdPhysics.LimitAPI, tok):
++                        lim = UsdPhysics.LimitAPI.Apply(j, tok)
++                        lim.CreateLowAttr(float("-inf"))
++                        lim.CreateHighAttr(float("inf"))
++                ks = [UsdPhysics.DriveAPI(j, tok).GetStiffnessAttr().Get() or 0.0 for tok in ("rotX", "rotY", "rotZ")]
++                k = max(ks) * 180.0 / math.pi  # per degree -> N m/rad
++                j.CreateAttribute("newton:armature", Sdf.ValueTypeNames.Float).Set(float(k / hz ** 2))
++    for p in stage.Traverse():
++        if p.GetCustomDataByKey("rss:rod_loop") and p.IsA(UsdPhysics.Joint):
++            UsdPhysics.Joint(p).CreateExcludeFromArticulationAttr(True)
++    # A rod clamped at its start: that clamp is the chain's root joint (fixed to the world), in the tree, as a robot's
++    # base is. Left a loop joint, Newton hands it to MuJoCo as a weld equality on a free-floating chain, and those
++    # welds did not hold: the CircuitBreaker twin's 17 cables (clamped at both ends) slid 1-59 cm in 1 s; rooted,
++    # they moved 2 mm. A clamp at the end alone stays a loop weld (the chain is rooted at its start capsule).
++    for p in chains:
++        start = p.GetChild("anchor_start")
++        if start and start.IsA(UsdPhysics.Joint):
++            UsdPhysics.Joint(start).CreateExcludeFromArticulationAttr(False)
++    return stage
++
++
+ def roundtrip(out_dir: str | Path, seconds: float = 1.0) -> dict:
+     import newton
+ 
+@@ -62,7 +111,10 @@
+     builder = newton.ModelBuilder(up_axis=newton.Axis.Z)
+     # So the model carries MuJoCo's per-body gravcomp for the gravity switches below.
+     newton.solvers.SolverMuJoCo.register_custom_attributes(builder)
+-    builder.add_usd(str(stage_file), collapse_fixed_joints=False)
++    hz = float(manifest.get("physics_hz") or 500)
++    source = _rod_chains_as_articulations(stage_file, hz)
++    rods = not isinstance(source, str)
++    builder.add_usd(source, collapse_fixed_joints=False)
+     model = builder.finalize(device="cpu")
+ 
+     jlabels = list(getattr(model, "joint_label", None) or getattr(model, "joint_key", []))
+@@ -110,12 +162,20 @@
+     # Generous buffers: MuJoCo drops contacts past nconmax silently, and a
+     # crowded twin (shelves of stock) then falls through its own table.
+     # multiccd as RoboSimStudio uses it: flat cylinder stacks need several contact points.
+-    solver = newton.solvers.SolverMuJoCo(model, nconmax=8192, njmax=16384, enable_multiccd=True)
+-    hz = float(manifest.get("physics_hz") or 500)
++    # A rod chain is a deep tree of light capsules (up to 24 links, three hinges each, a twist inertia 1e-2..1e-3
++    # of the bend one). MuJoCo-Warp (float32) went non-finite on one: an air hose at its first floor contact (step
++    # 11), and with no contact, no springs and no armature in free fall (step 5); only an armature 1e4 times the
++    # k dt^2 one kept it finite. Its CG solver kept the hose but threw a relay 2e8 m. MuJoCo's own C solver (double)
++    # steps every rod stage tried at rest, so it is used when the stage has rods; a stage without keeps the check it
++    # always had.
++    solver = newton.solvers.SolverMuJoCo(model, nconmax=8192, njmax=16384, enable_multiccd=True,
++                                         **({"use_mujoco_cpu": True} if rods else {}))
+     dt = 1.0 / hz
+     for _ in range(int(seconds * hz)):
+         state0.clear_forces()
+-        contacts = model.collide(state0)
++        # MuJoCo finds its own contacts (use_mujoco_contacts): Newton's are not read. On a rod stage they were most
++        # of the time (94 bands: 1.7 s a step on the CPU), so they are skipped there.
++        contacts = None if rods else model.collide(state0)
+         solver.step(state0, state1, control, contacts, dt)
+         state0, state1 = state1, state0
+     end = state0.body_q.numpy()
+@@ -135,6 +195,7 @@
+         "gravcomp_applied_in_check": gc_applied,
+         "finite": finite,
+         "seconds": seconds,
++        "mujoco": "C, double (rod chains)" if rods else "warp",
+         "max_rest_drift_m": max_drift,
+         "worst_drift": [{"body": n, "drift_m": round(d, 5)} for d, n in worst],
+         "pose_ok": bool(pose_err) and max_pose < POSE_TOL_M,
+diff -ru '--exclude=__pycache__' /home/test/rss_real2sim_pipeline/rss_isaac_export/usd_export.py rss_isaac_export/usd_export.py
+--- /home/test/rss_real2sim_pipeline/rss_isaac_export/usd_export.py	2026-11-01 19:52:40.483474119 -0500
++++ rss_isaac_export/usd_export.py	2026-11-03 17:02:59.300085444 -0500
+@@ -176,6 +176,9 @@
+     physics_hz: float | None = None
+     """PhysX steps per second; None takes the sim's own step rate."""
+     file_name: str = "scene.usda"
++    rod_max_segments: int = 24
++    """SuperDex rods (cables, cords, bands) become chains of at most this many rigid capsules: a rod with more
++    centerline elements has consecutive elements merged into one capsule each (drawn element by element still)."""
+     include_lights: bool = True
+     include_scenery: bool = True
+ 
+@@ -822,16 +825,27 @@
+         """A cable joint between two rope capsules: translations locked (the rope does not stretch at these
+         loads; RoboSimStudio's stretch_ke is 2e5 N/m), rotations held by spring drives at the rope's own bend and
+         twist stiffness (Newton N m/rad -> USD per degree). Twist is about the capsule axis, Z."""
++        joint_path = self.names(self.body_path[ctx["child"]].rsplit("/", 1)[0], f"joint_{ctx['name']}", "joint")
++        self._cable_joint(joint_path, self.body_path[ctx["parent"]] if ctx["parent"] >= 0 else None,
++                          self.body_path[ctx["child"]], ctx["xp"], ctx["xc"], bend=bend, twist=twist)
++        self.counts["cable_joints"] += 1
++        self.__dict__.setdefault("rope_bodies", set()).update(
++            self.body_path[b] for b in (ctx["parent"], ctx["child"]) if b in self.body_path)
++
++    def _cable_joint(self, joint_path: str, body0: str | None, body1: str, xp, xc, *,
++                     bend: tuple[float, float], twist: tuple[float, float]):
++        """The joint both rope kinds are exported with: a generic (D6) joint, translations locked, the three
++        rotations held by spring drives targeting the frames' rest pose (``xp``/``xc``: xyz + xyzw quaternion, the
++        joint frame on each body). Bend about the frames' X and Y, twist about Z. Gains in N m/rad (-> per degree)."""
+         from pxr import Gf, Sdf, UsdPhysics
+ 
+-        joint_path = self.names(self.body_path[ctx["child"]].rsplit("/", 1)[0], f"joint_{ctx['name']}", "joint")
+         joint = UsdPhysics.Joint.Define(self.stage, joint_path)
+-        xp, xc = np.asarray(ctx["xp"], float), np.asarray(ctx["xc"], float)
+-        if ctx["parent"] >= 0:
+-            joint.CreateBody0Rel().SetTargets([Sdf.Path(self.body_path[ctx["parent"]])])
++        xp, xc = np.asarray(xp, float), np.asarray(xc, float)
++        if body0:
++            joint.CreateBody0Rel().SetTargets([Sdf.Path(body0)])
+         joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, xp[:3])))
+         joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(xp[3:7]))
+-        joint.CreateBody1Rel().SetTargets([Sdf.Path(self.body_path[ctx["child"]])])
++        joint.CreateBody1Rel().SetTargets([Sdf.Path(body1)])
+         joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, xc[:3])))
+         joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(xc[3:7]))
+         for tok in ("transX", "transY", "transZ"):
+@@ -845,9 +859,7 @@
+             drive.CreateStiffnessAttr(float(k) * per_deg)
+             drive.CreateDampingAttr(float(c) * per_deg)
+             drive.CreateTargetPositionAttr(0.0)
+-        self.counts["cable_joints"] += 1
+-        self.__dict__.setdefault("rope_bodies", set()).update(
+-            self.body_path[b] for b in (ctx["parent"], ctx["child"]) if b in self.body_path)
++        return joint
+ 
+     # .................................................. shapes
+     def _shapes(self) -> None:
+@@ -1036,10 +1048,17 @@
+         return dataclasses.replace(base, texture=file)
+ 
+     def _bind_physics_material(self, prim, s: int) -> None:
+-        from pxr import UsdPhysics, UsdShade
++        from pxr import UsdShade
+ 
+         mu = float(self._np_cached("shape_material_mu")[s])
+         rest = float(self._np_cached("shape_material_restitution")[s])
++        binding = UsdShade.MaterialBindingAPI.Apply(prim)
++        binding.Bind(self._physics_material(mu, rest), UsdShade.Tokens.weakerThanDescendants, "physics")
++
++    def _physics_material(self, mu: float, rest: float):
++        """One shared UsdPhysics material per (friction, restitution)."""
++        from pxr import UsdPhysics, UsdShade
++
+         key = (round(mu, 4), round(rest, 4))
+         mat = self._phys_mats.get(key)
+         if mat is None:
+@@ -1050,8 +1069,7 @@
+             api.CreateDynamicFrictionAttr(mu)
+             api.CreateRestitutionAttr(rest)
+             self._phys_mats[key] = mat
+-        binding = UsdShade.MaterialBindingAPI.Apply(prim)
+-        binding.Bind(mat, UsdShade.Tokens.weakerThanDescendants, "physics")
++        return mat
+ 
+     def _np_cached(self, name: str):
+         cache = self.__dict__.setdefault("_cache", {})
+@@ -1068,7 +1086,9 @@
+           and a surface deformable material (NVIDIA's ``deformableUtils.set_physics_surface_deformable_body``);
+         * sponges and soft bodies (the handle's tetrahedra) -> ``UsdGeom.TetMesh`` with
+           ``OmniPhysicsVolumeDeformableSimAPI`` and a deformable material (``set_physics_volume_deformable_body``);
+-        * rope (a centerline) and particle bodies (grain, liquid, dough) stay visual-only snapshots for now.
++        * rope (a SuperDex rod's centerline: cable, cord, band) -> a chain of rigid capsules on cable joints
++          (``_rod_chain``), as Newton's own capsule ropes are exported;
++        * particle bodies (liquid, dough) stay visual-only snapshots for now; grain heaps are Newton MPM points.
+ 
+         Rest shape: the particles as built (``model.particle_q``); current shape: the sim's state.
+         PhysX simulates deformables on the GPU only, so a stage with any gets GPU dynamics.
+@@ -1097,10 +1117,14 @@
+             kind = self._deformable_kind(h, spec, parts)
+             path = self.names(f"{ROOT}/Deformables", name, "deformable")
+             ok = False
+-            if kind == "rope" and self.counts.get("cable_joints", 0):
+-                # its capsules and cable joints were exported with the bodies: nothing to snapshot
+-                used[parts] = True
+-                self.counts["ropes_as_capsule_chains"] += 1
++            if kind == "rope":
++                # A rope with particles is a SuperDex centerline (Newton's capsule rope has none and was exported
++                # with the bodies): rigid capsules on cable joints, starting where the centerline is now.
++                if self._rod_chain(name, h, spec, parts, pq, rest):
++                    used[parts] = True
++                    self.counts["rods_as_capsule_chains"] += 1
++                else:
++                    self.unsupported[f"rope deformable ({type(spec).__name__ if spec else '?'}): visual-only snapshot"] += 1
+                 continue
+             if kind == "particles" and _is_heap(spec):
+                 ok = self._granular(path, parts, pq, spec)
+@@ -1163,6 +1187,310 @@
+         left = int((~used_before_snapshot).sum())
+         self.unsupported[f"deformable particles not exported as bodies ({left}): visual-only snapshot"] += 1
+ 
++    # .................................................. rods
++    def _rod_nodes(self, name: str, spec, parts, pq, rest) -> tuple[np.ndarray, bool] | None:
++        """The rod's centerline now, in order (a closed rod without its seam particle), and whether it is a loop.
++        A centerline that is non-finite, or that left the scene in the settle, is taken as built."""
++        closed = bool(getattr(spec, "closed", False))
++        idx = np.asarray(parts, np.int64)
++        if closed and len(idx) > 3 and np.linalg.norm(rest[idx[-1]] - rest[idx[0]]) < 1e-6:
++            idx = idx[:-1]  # the seam: node 0 drawn twice
++        nodes, built = np.asarray(pq[idx], np.float64), np.asarray(rest[idx], np.float64)
++        if not np.isfinite(nodes).all() or (np.linalg.norm(nodes - built, axis=1).max() > self.ESCAPE_M) \
++                or nodes[:, 2].min() < self.surface_z - self.ESCAPE_M:
++            if not np.isfinite(built).all():
++                return None
++            self.counts["rods_reset_to_built"] += 1
++            self.notes.append(f"rod {name!r}: its centerline was non-finite or had left the scene in RoboSimStudio's "
++                              "settle; exported as built")
++            nodes = built
++        if len(nodes) < (3 if closed else 2):
++            return None
++        return nodes, closed
++
++    def _rod_chain(self, name: str, h, spec, parts, pq, rest) -> bool:
++        """A SuperDex rod (``RodSpec``: cable, cord, band) as rigid capsules on cable joints.
++
++        * Segments: the rod's own centerline elements, consecutive ones merged into one capsule when there are more
++          than ``rod_max_segments``. Each capsule spans its two end nodes (radius = the rod's), its body frame at the
++          chord's midpoint with Z along it, frames parallel-transported along the rod so neighbours are not twisted.
++        * Start pose: the centerline in the sim's current (settled) state; every joint's frames are taken from that
++          pose and its drives target it, so the stage starts at rest in the shape the rod has now.
++        * Joints: ``_cable_joint`` between consecutive capsules at their shared node (translations locked, bend and
++          twist springs), plus the joint from the last capsule back to the first for a loop (``closed=True``,
++          ``band(...)``). Not an articulation, as Newton's ropes are not.
++        * Stiffness: SuperDex's own section stiffnesses from ``young_modulus``, ``poisson_ratio`` and ``radius``:
++          ``EI = E pi r^4 / 4``, ``GJ = E / 2(1 + nu) * pi r^4 / 2``, over the distance between the two capsules'
++          midpoints ``l``: bend ``EI / l``, twist ``GJ / l`` [N m/rad]. Damping is stiffness-proportional, as
++          SuperDex's: ``stiffness_damping * k``. Stretch is not modelled (translations locked): ``EA`` is far
++          stiffer than anything at rest pulls with.
++        * Mass: ``density * pi r^2 * length``, spread over the capsules by their length; friction
++          ``sqrt(mu_cable)``, as SuperDex reads it.
++        * ``anchors`` weld the end capsule to the world, ``joins`` weld it to the joined body.
++        """
++        from pxr import Gf, Sdf, UsdGeom, UsdPhysics
++
++        got = self._rod_nodes(name, spec, parts, pq, rest)
++        if got is None:
++            return False
++        nodes, closed = got
++        n_el = len(nodes) if closed else len(nodes) - 1
++        k = max(1, min(n_el, int(self.opts.rod_max_segments)))
++        picks = np.unique(np.round(np.linspace(0, n_el, k + 1)).astype(int))  # element boundaries, 0 .. n_el
++        ends = np.vstack([nodes, nodes[:1]]) if closed else nodes  # node index n_el is node 0 again for a loop
++        a, b = ends[picks[:-1]], ends[picks[1:]]
++        seg_len = np.linalg.norm(b - a, axis=1)
++        if not len(seg_len) or seg_len.min() < 1e-6:
++            return False
++        tangents = (b - a) / seg_len[:, None]
++        radius = float(getattr(spec, "radius", 0.0) or getattr(h, "tube_radius", 0.0) or 0.0)
++        if radius <= 0.0:
++            return False
++        young = float(getattr(spec, "young_modulus", 5.0e6) or 5.0e6)
++        poisson = float(getattr(spec, "poisson_ratio", 0.45) or 0.0)
++        density = float(getattr(spec, "density", 350.0) or 350.0)
++        zeta = float(getattr(spec, "stiffness_damping", 1.0e-3) or 0.0)
++        area, i2 = math.pi * radius ** 2, math.pi * radius ** 4 / 4.0
++        ei, gj = young * i2, young / (2.0 * (1.0 + poisson)) * 2.0 * i2
++        length = float(getattr(spec, "length", 0.0) or 0.0) or float(seg_len.sum())
++        masses = density * area * length * seg_len / seg_len.sum()
++        mu = math.sqrt(max(0.0, float(getattr(spec, "mu_cable", 0.25) or 0.25)))
++
++        # Frames: Z along each chord, parallel-transported from one capsule to the next.
++        quats = [_quat_from_two([0.0, 0.0, 1.0], tangents[0])]
++        for i in range(1, len(tangents)):
++            quats.append(_quat_mul(_quat_from_two(tangents[i - 1], tangents[i]), quats[-1]))
++        mids = 0.5 * (a + b)
++
++        UsdGeom.Scope.Define(self.stage, f"{ROOT}/Rods")
++        rod_path = self.names(f"{ROOT}/Rods", name, "rod")
++        rod = UsdGeom.Xform.Define(self.stage, rod_path).GetPrim()
++        # For checks that need the chain as a whole (roundtrip makes it an articulation for Newton's importer).
++        rod.SetCustomDataByKey("rss:rod_chain", True)
++        color = tuple(float(c) for c in (getattr(spec, "color", None) or (0.8, 0.8, 0.8)))[:3]
++        from robosimstudio.core.render.finish import finish_for
++
++        finish = getattr(spec, "finish", None) or finish_for(color)
++        material = self._physics_material(mu, 0.0)
++        merged = len(picks) - 1 < n_el
++        seg_paths: list[str] = []
++        for i, (x, q, ln, m) in enumerate(zip(mids, quats, seg_len, masses)):
++            path = f"{rod_path}/seg_{i:03d}"
++            xf = UsdGeom.Xform.Define(self.stage, path)
++            xf.AddTranslateOp().Set(Gf.Vec3d(*map(float, x)))
++            xf.AddOrientOp().Set(_quat_xyzw_to_gf(q))
++            prim = xf.GetPrim()
++            UsdPhysics.RigidBodyAPI.Apply(prim)
++            mb = UsdPhysics.MassAPI.Apply(prim)
++            mb.CreateMassAttr(float(m))
++            mb.CreateCenterOfMassAttr(Gf.Vec3f(0.0, 0.0, 0.0))
++            ixx = float(m) * (3.0 * radius ** 2 + float(ln) ** 2) / 12.0
++            mb.CreateDiagonalInertiaAttr(Gf.Vec3f(ixx, ixx, 0.5 * float(m) * radius ** 2))
++            prim.AddAppliedSchema("PhysxRigidBodyAPI")
++            # A chain of light links on maximal-coordinate joints needs more solver passes than PhysX's default 4.
++            prim.CreateAttribute("physxRigidBody:solverPositionIterationCount", Sdf.ValueTypeNames.Int).Set(16)
++            if self.opts.max_depenetration_velocity is not None:
++                prim.CreateAttribute("physxRigidBody:maxDepenetrationVelocity", Sdf.ValueTypeNames.Float).Set(
++                    float(self.opts.max_depenetration_velocity))
++            cap = UsdGeom.Capsule.Define(self.stage, f"{path}/collider")
++            cap.CreateRadiusAttr(radius)
++            cap.CreateHeightAttr(float(ln))
++            cap.CreateAxisAttr("Z")
++            cprim = cap.GetPrim()
++            UsdPhysics.CollisionAPI.Apply(cprim)
++            cprim.AddAppliedSchema("PhysxCollisionAPI")
++            cprim.CreateAttribute("physxCollision:restOffset", Sdf.ValueTypeNames.Float).Set(0.0)
++            cprim.CreateAttribute("physxCollision:contactOffset", Sdf.ValueTypeNames.Float).Set(max(2e-3, 2.0 * radius))
++            from pxr import UsdShade
++
++            UsdShade.MaterialBindingAPI.Apply(cprim).Bind(material, UsdShade.Tokens.weakerThanDescendants, "physics")
++            self.counts["colliders"] += 1
++            if merged:
++                UsdGeom.Imageable(cprim).CreatePurposeAttr(UsdGeom.Tokens.guide)
++            else:
++                cap.CreateDisplayColorAttr([Gf.Vec3f(*color)])
++                self.library.bind(cprim, finish)
++            seg_paths.append(path)
++            self.body_poses[path] = [*map(float, x), *map(float, q)]
++        if merged:
++            # Draw the rod as it is: each centerline element a capsule riding the capsule it was merged into.
++            for e in range(n_el):
++                i = int(np.searchsorted(picks, e, side="right") - 1)
++                p0, p1 = ends[e], ends[e + 1]
++                ln = float(np.linalg.norm(p1 - p0))
++                if ln < 1e-9:
++                    continue
++                inv = _quat_conj(quats[i])
++                vis = UsdGeom.Capsule.Define(self.stage, f"{seg_paths[i]}/element_{e:03d}")
++                vis.CreateRadiusAttr(radius)
++                vis.CreateHeightAttr(ln)
++                vis.CreateAxisAttr("Z")
++                g = UsdGeom.Xformable(vis.GetPrim())
++                g.AddTranslateOp().Set(Gf.Vec3d(*map(float, _quat_rotate(inv, 0.5 * (p0 + p1) - mids[i]))))
++                g.AddOrientOp().Set(_quat_xyzw_to_gf(_quat_mul(inv, _quat_from_two([0.0, 0.0, 1.0], p1 - p0))))
++                vis.CreateDisplayColorAttr([Gf.Vec3f(*color)])
++                self.library.bind(vis.GetPrim(), finish)
++            self.counts["rod_elements_merged"] += n_el - len(seg_paths)
++
++        def joint_frames(pa: int, pb: int, node) -> tuple[np.ndarray, np.ndarray]:
++            inv = _quat_conj(quats[pa])
++            xp = np.r_[_quat_rotate(inv, node - mids[pa]), _quat_mul(inv, quats[pb])]
++            xc = np.r_[_quat_rotate(_quat_conj(quats[pb]), node - mids[pb]), [0.0, 0.0, 0.0, 1.0]]
++            return xp, xc
++
++        pairs = [(i, i + 1) for i in range(len(seg_paths) - 1)]
++        if closed:
++            pairs.append((len(seg_paths) - 1, 0))
++        gains = []
++        for pa, pb in pairs:
++            span = 0.5 * float(seg_len[pa] + seg_len[pb])
++            bend, twist = ei / span, gj / span
++            xp, xc = joint_frames(pa, pb, a[pb])
++            joint = self._cable_joint(f"{rod_path}/joint_{pa:03d}_{pb:03d}", seg_paths[pa], seg_paths[pb], xp, xc,
++                                      bend=(bend, zeta * bend), twist=(twist, zeta * twist))
++            if closed and pb == 0:
++                joint.GetPrim().SetCustomDataByKey("rss:rod_loop", True)  # closes the cycle
++            gains.append((bend, twist))
++            self.counts["rod_joints"] += 1
++        if closed:
++            self.counts["rod_loops_closed"] += 1
++        # Contacts within the rod: neighbours are jointed (PhysX skips jointed pairs). The rest are filtered too
++        # unless the rod touches itself in RoboSimStudio, where only capsules two apart are (they overlap at a bend).
++        n = len(seg_paths)
++        self_contact = bool(getattr(spec, "self_contact", False))
++        sim_req = getattr(spec, "sim", None)
++        if sim_req is not None and hasattr(sim_req, "self_contact"):
++            self_contact = bool(sim_req.self_contact)
++        threaded = self._rod_threaded(a, b)
++        for i in range(n):
++            others = []
++            for j in range(n):
++                gap = abs(i - j) if not closed else min(abs(i - j), n - abs(i - j))
++                if j != i and gap > 1 and (not self_contact or gap <= 2):
++                    others.append(Sdf.Path(seg_paths[j]))
++            others += [Sdf.Path(p) for p in threaded.get(i, ())]
++            self.counts["rod_threaded_pairs_filtered"] += len(threaded.get(i, ()))
++            if others:
++                UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(seg_paths[i])).CreateFilteredPairsRel().SetTargets(others)
++        self._rod_ties(name, spec, rod_path, seg_paths, mids, quats)
++        if getattr(h, "_pins", None):
++            self.notes.append(f"rod {name!r} was held by a hand when exported; exported free")
++        self.__dict__.setdefault("rope_bodies", set()).update(seg_paths)
++        self.counts["rod_bodies"] += n
++        self.__dict__.setdefault("rods", {})[name] = {
++            "path": rod_path, "closed": closed, "centerline_elements": n_el, "capsules": n, "radius_m": radius,
++            "mass_kg": round(float(masses.sum()), 8), "bend_ke_nm_per_rad": [round(min(g[0] for g in gains), 9),
++            round(max(g[0] for g in gains), 9)] if gains else [], "twist_ke_nm_per_rad": [round(min(g[1] for g in gains), 9),
++            round(max(g[1] for g in gains), 9)] if gains else [], "friction": round(mu, 4)}
++        return True
++
++    def _hull_planes(self, body: int) -> list[np.ndarray]:
++        """The collision hulls PhysX gives a moving body's mesh and box shapes, as ``[n, 4]`` half-spaces
++        ``(normal, offset)`` in the body frame (inside: ``n . p + d <= 0``)."""
++        cache = self.__dict__.setdefault("_hull_cache", {})
++        if body in cache:
++            return cache[body]
++        from scipy.spatial import ConvexHull
++
++        out = []
++        for s in np.flatnonzero(self.shape_body == body):
++            t, flags = int(self.shape_type[s]), int(self.shape_flags[s])
++            if not flags & _COLLIDE or flags & _SITE:
++                continue
++            sc = np.asarray(self.shape_scale[s], float)[:3]
++            if t == _GEO["BOX"]:
++                pts = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float) * sc
++            elif t in (_GEO["MESH"], _GEO["CONVEX_MESH"]):
++                src = self.shape_source[s] if s < len(self.shape_source) else None
++                if src is None or getattr(src, "vertices", None) is None:
++                    continue
++                pts = np.asarray(src.vertices, float).reshape(-1, 3) * sc
++            else:
++                continue  # analytic shapes collide as themselves: an overlap with one is a real one
++            xf = np.asarray(self.shape_xf[s], float)
++            pts = np.array([xf[:3] + _quat_rotate(xf[3:7], v) for v in pts])
++            try:
++                out.append(ConvexHull(pts).equations)
++            except Exception:  # noqa: BLE001 - flat or degenerate: nothing to be inside of
++                continue
++        cache[body] = out
++        return out
++
++    def _rod_threaded(self, a: np.ndarray, b: np.ndarray) -> dict[int, list[str]]:
++        """Capsule -> moving bodies it is threaded through: a cord through a tag's hole, a band round a handle.
++
++        PhysX collides a moving mesh as its convex hull, which fills the hole; a capsule whose centerline passes
++        through that hull (some of it inside, some outside) starts interpenetrating it and is shoved out (a cord
++        through a hang tag moved 2.4 cm in Isaac, 7.6 cm in the roundtrip). Such pairs are filtered: the rod passes
++        through the body, as it does through the hole. A capsule wholly inside a hull (a cable lying in a tray) is
++        left colliding: filtering it would drop it through the tray's floor."""
++        out: dict[int, list[str]] = {}
++        lo, hi = np.minimum(a, b).min(0), np.maximum(a, b).max(0)
++        samples = np.linspace(0.0, 1.0, 7)
++        for body, path in self.body_path.items():
++            if body in self.static_bodies or body not in self._moving_body_set():
++                continue
++            q = np.asarray(self.body_q[body], float)
++            if np.linalg.norm(q[:3] - 0.5 * (lo + hi)) > 0.5 + 0.5 * float(np.linalg.norm(hi - lo)):
++                continue  # far away
++            planes = self._hull_planes(body)
++            if not planes:
++                continue
++            inv = _quat_conj(q[3:7])
++            for i in range(len(a)):
++                pts = np.array([_quat_rotate(inv, a[i] + t * (b[i] - a[i]) - q[:3]) for t in samples])
++                inside = np.zeros(len(pts), bool)
++                for eq in planes:
++                    inside |= (pts @ eq[:, :3].T + eq[:, 3]).max(axis=1) < 0.0
++                if inside.any() and not inside.all():
++                    out.setdefault(i, []).append(path)
++        return out
++
++    def _moving_body_set(self) -> set[int]:
++        """Bodies exported as moving rigid bodies."""
++        if not hasattr(self, "_moving_bodies"):
++            self._moving_bodies = {b for b, p in self.body_path.items() if p in self.body_poses}
++        return self._moving_bodies
++
++    def _rod_ties(self, name: str, spec, rod_path: str, seg_paths, mids, quats) -> None:
++        """``anchors`` (an end clamped where it is) and ``joins`` (an end moulded into a body) as fixed joints on
++        the end capsule. Marked ``rss:rod_loop``: they tie the chain to something outside it."""
++        from pxr import Gf, Sdf, UsdPhysics
++
++        def weld(end: str, body_path: str | None, label: str) -> None:
++            i = 0 if end == "start" else len(seg_paths) - 1
++            joint = UsdPhysics.FixedJoint.Define(self.stage, f"{rod_path}/{label}_{end}")
++            pose = np.r_[mids[i], quats[i]]
++            if body_path is not None:
++                bq = np.asarray(self.body_q[self._path_body[body_path]], float)
++                inv = _quat_conj(bq[3:7])
++                pose = np.r_[_quat_rotate(inv, mids[i] - bq[:3]), _quat_mul(inv, quats[i])]
++                joint.CreateBody0Rel().SetTargets([Sdf.Path(body_path)])
++            joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, pose[:3])))
++            joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(pose[3:7]))
++            joint.CreateBody1Rel().SetTargets([Sdf.Path(seg_paths[i])])
++            joint.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0))
++            joint.CreateLocalRot1Attr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
++            joint.GetPrim().SetCustomDataByKey("rss:rod_loop", True)
++            self.counts["rod_joints"] += 1
++
++        for end in getattr(spec, "anchors", ()) or ():
++            if end in ("start", "end"):
++                weld(end, None, "anchor")
++                self.counts["rod_ends_anchored"] += 1
++        for end, other, _length in getattr(spec, "joins", ()) or ():
++            if end not in ("start", "end"):
++                continue
++            self.__dict__.setdefault("_path_body", {p: b for b, p in self.body_path.items()})
++            body = next((b for b, lab in enumerate(self.body_label) if str(lab).rsplit("/", 1)[-1] == other
++                         and b in self.body_path), None)
++            if body is None:
++                self.unsupported[f"rod {name!r} joined to {other!r}: body not found, end left free"] += 1
++                continue
++            # A static body has no rigid body to joint to: the end is welded to the world where it is.
++            weld(end, None if body in self.static_bodies else self.body_path[body], "join")
++            self.counts["rod_ends_joined"] += 1
++
+     # helpers for _deformables
+     def _filter_undeclared_contacts(self, path: str, spec) -> None:
+         """A deformable whose declared contacts leave out ``objects`` does not touch free objects in RoboSimStudio
+@@ -1663,6 +1991,7 @@
+             "physics_hz": self.physics_hz,
+             "fully_pinned_deformables": sorted(getattr(self, "fully_pinned", [])),
+             "rope_bodies": sorted(getattr(self, "rope_bodies", set())),
++            "rods": getattr(self, "rods", {}),
+             "joint_targets": getattr(self, "joint_targets", {}),
+             "joint_friction_coefficients": getattr(self, "joint_friction_coefficients", {}),
+             # bodies RoboSimStudio's settle threw out of the scene (exported as built), with how far: a twin defect

@@ -1,0 +1,207 @@
+{
+ "scene_id": "egoinfinity__raw_4036c3800a98",
+ "clip_id": "egoinfinity:raw_4036c3800a98",
+ "instruction": "Fasten the tiny screw into the top-right corner of the open smartphone housing with the precision screwdriver, then place the screwdriver on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "grasp",
+   "description": "The left fingertips present a tiny screw to the precision screwdriver held by the right hand."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 9.0,
+   "action": "align",
+   "description": "The left hand steadies the phone while the right hand aligns the screw and driver with its top-right socket."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 35.5,
+   "action": "screw",
+   "description": "The right hand repeatedly turns the precision screwdriver to seat the screw while the left hand stabilizes the housing."
+  },
+  {
+   "t_start": 35.5,
+   "t_end": 39.5,
+   "action": "withdraw",
+   "description": "The right hand lifts the driver away and adjusts its grip; the screw remains in the phone."
+  },
+  {
+   "t_start": 39.5,
+   "t_end": 42.0,
+   "action": "place",
+   "description": "The right hand places the screwdriver on the desk to the upper right of the phone."
+  },
+  {
+   "t_start": 42.0,
+   "t_end": 54.67,
+   "action": "inspect",
+   "description": "After fastening, the wearer handles the bit tray and lifts the detached display for inspection; this subsequent inspection is outside the primary fastening goal."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tiny_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "smartphone_housing",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "precision_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "display_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "display_glass",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver_rest",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "tissue",
+   "role": "fixture",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "The smartphone housing is open, lies flat on the desk and has an empty threaded socket at its top-right corner.",
+  "The tiny screw is loose on the desk above the phone, separate from its socket.",
+  "The precision screwdriver rests at the front-right of the phone, outside the final placement region; this replaces the hand-held initial pose to satisfy the unattended stability requirement.",
+  "The silver-backed display is detached and lies on separate black display glass to the right of the phone."
+ ],
+ "final_state": [
+  "The screw shaft engages the phone's female thread and its head is seated against the top-right boss.",
+  "The screwdriver is released and rests on the clear desk in screwdriver_rest.",
+  "The smartphone housing remains open on the desk."
+ ],
+ "success": {
+  "description": "The screw is seated upright in the housing's threaded top-right socket and remains seated after tool withdrawal, and the released screwdriver lies in its desk placement region.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "housing_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "precision_screwdriver",
+     "b": "screwdriver_rest"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "bit_tray",
+      "display_glass",
+      "display_panel",
+      "keyboard_cable",
+      "loose_bracket_1",
+      "loose_bracket_2",
+      "loose_bracket_3",
+      "loose_bracket_4",
+      "loose_bracket_5",
+      "loose_bracket_6",
+      "precision_screwdriver",
+      "smartphone_housing",
+      "spare_screw_1",
+      "spare_screw_2",
+      "spare_screw_3",
+      "spare_screw_4",
+      "spare_screw_5",
+      "tiny_screw"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The housing body origin is exactly the empty screw seat, at work-frame (0.0265, 0.0515, 0.0065) m; the screw origin is the underside of its head. Distance therefore measures seating, not distance to the phone centre. Upright means the screw's local +z axis aligned with the housing's local +z axis. screwdriver_rest is a semantic desk region, not an extra visible fixture. Keep all convex helical segments as separate collision shapes: a single convex hull would seal the socket and invalidate this task. Fastening uses explicit right-handed rigid-contact threads, 0.9 mm pitch and 3.6 mm shaft length, with no motor, latch or weld on the screw; the head is enlarged to 5 mm for purchase. Contact gaps are 20 micrometres and rigid substeps are 1 ms. Geometric seating does not measure clamp force or count historical turns: retain the physical thread geometry and judge engagement after release. Temporary mechanical diagnostics and their results are in run/, and are not imported by the scene. Magnetic pickup, human hands and robot execution are not modeled. The later display inspection is represented in the phase annotations but is not an additional success requirement. Dimensions, timing boundaries and friction are estimates; see REPORT.md. Isaac Sim export behavior has not been tested in this live Newton process. Use body-frame origins for distance, not centres of mass or nearest surfaces. The 4 mN pull diagnostic backdrives the head 0.476 mm; it settles 0.152 mm above its seat after unloading. Calibrated preload is outside this model. Driver containment does not independently establish grip release.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tiny_screw",
+    "b": "smartphone_housing"
+   },
+   "op": "<=",
+   "value": 0.0004,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "tiny_screw",
+    "b": "smartphone_housing"
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

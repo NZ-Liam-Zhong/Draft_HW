@@ -1,0 +1,303 @@
+{
+ "scene_id": "egoinfinity__GX011603_c4c0e498b527",
+ "clip_id": "egoinfinity:GX011603_c4c0e498b527",
+ "instruction": "Pick the frontmost metal strip from the source bundle, punch it in the press, and place it on the finished pile.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.0,
+   "action": "punch",
+   "description": "The worker holds an already inserted strip at the near-edge press while supporting the source bundle with the other hand."
+  },
+  {
+   "t_start": 1.0,
+   "t_end": 1.7,
+   "action": "grasp",
+   "description": "Withdraw and deposit the processed strip, then separate the next strip from the source bundle."
+  },
+  {
+   "t_start": 1.7,
+   "t_end": 3.2,
+   "action": "insert",
+   "description": "Guide the selected strip into the press slot, punch it, withdraw it, and add it to the loose finished pile."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 8.8,
+   "action": "repeat",
+   "description": "Repeat separating, inserting, punching, and depositing strips; the other hand continues holding the bundle."
+  },
+  {
+   "t_start": 8.8,
+   "t_end": 15.8,
+   "action": "repeat",
+   "description": "Continue the same short cycles, enlarging the finished pile on the maroon worktop."
+  },
+  {
+   "t_start": 15.8,
+   "t_end": 17.67,
+   "action": "insert",
+   "description": "Select another strip and return it to the press; the clip ends during continued processing, with source stock still remaining."
+  }
+ ],
+ "objects": [
+  {
+   "name": "source_strip_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "source_strip_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "source_strip_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "source_strip_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "source_strip_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "source_strip_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "source_strip_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "source_strip_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "source_strip_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "source_strip_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_strip",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_strip_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_strip_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_strip_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_strip_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_strip_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_strip_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_strip_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "punch_press",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "press_slot",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_area",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_bundle_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_bundle_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "source_rest_0",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "source_rest_1",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Ten independent unpunched source strips rest in a stationary single layer on two 30 mm high bench rests; their ends overhang for finger access, and source_strip_01 is frontmost.",
+  "active_strip is already seated on the press die, representing the in-progress first frame; clear this strip before inserting another.",
+  "Seven pre-existing finished strips rest in a loose single layer nearer the bench edge.",
+  "punch_press.ram_slide is raised at 0 m with limits [-0.024, 0] m; the flywheel and ram are passive.",
+  "source_strip_01 has never visited the slot, received a press stroke, or entered the finished area."
+ ],
+ "final_state": [
+  "source_strip_01 has visited press_slot and received a ram stroke while centered in the die.",
+  "source_strip_01 rests on the workbench in the finished pile, within 0.12 m of finished_area for at least 1 s.",
+  "The pre-existing active strip has been cleared from the die; remaining source strips may stay in the bundle for further repetitions.",
+  "The ram may return to its raised position after the punching event."
+ ],
+ "success": {
+  "description": "Complete one full new-strip cycle: insert source_strip_01 into the die, depress the passive ram while that strip is in the slot, and deposit the strip in the finished pile.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "source_strip_01",
+     "b": "finished_area"
+    },
+    "op": "<=",
+    "value": 0.12,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.75
+     },
+     "statistic": "fraction",
+     "items": [
+      "Press",
+      "active_strip",
+      "finished_strip_01",
+      "finished_strip_02",
+      "finished_strip_03",
+      "finished_strip_04",
+      "finished_strip_05",
+      "finished_strip_06",
+      "finished_strip_07",
+      "source_strip_01",
+      "source_strip_02",
+      "source_strip_03",
+      "source_strip_04",
+      "source_strip_05",
+      "source_strip_06",
+      "source_strip_07",
+      "source_strip_08",
+      "source_strip_09",
+      "source_strip_10"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.75 m = floor z -0.78 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This scores one canonical repeat from a clip that repeats the same operation. Exact completed-strip count is obscured, so the task does not invent a requirement to empty the bundle. Phase boundaries are visual estimates. The robot adaptation places the hand-held source bundle on the bench. The first two checks require episode history: distance below threshold continuously for the stated hold, and ram_slide below threshold while source_strip_01 is within near_m of press_slot. The ram event may finish before the final snapshot. Ordinary final-state joint sampling alone cannot evaluate it. All three predicates were measured false at reset using ctl eval; see run/initial_measurements.json. Rigid simulation preserves mesh topology: pressing does not remove a slug or create a new hole. A stroke in the slot is the punching proxy. The previously finished strips have visible pre-authored web holes, with solid box collision proxies. finished_area and press_slot are named non-colliding, invisible fixture landmarks; use their handle.xform world positions. No robot routine, part-pose script, attachment, weld to a strip, joint motor, or finger collider is used. Only the press root and stationary furniture/background stock are fixed. The flywheel is not mechanically coupled to the ram. Two 30 mm bench rests support the source strips while leaving their ends accessible for a finger grasp; this is an explicit robot adaptation.",
+ "level2_checks_tri1": [
+  {
+   "predicate": "punched",
+   "clause": "source_strip_01 has visited press_slot and received a ram stroke while centered in the die.",
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "source_strip_01",
+     "b": "press_slot",
+     "history": "minimum_over_episode"
+    },
+    "op": "<=",
+    "value": 0.03,
+    "units": "m",
+    "hold_s": 0.1,
+    "holds_at_start": false,
+    "level2_tri1": "moved from Level 1 unchanged: history clause: minimum_over_episode / minimum_while_near are episode traces; the goal state has the strip in the finished pile (clause 2)"
+   },
+   "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
+  },
+  {
+   "predicate": "punched",
+   "clause": "source_strip_01 has visited press_slot and received a ram stroke while centered in the die.",
+   "check": {
+    "measure": "joint_position",
+    "args": {
+     "a": "punch_press",
+     "joint": "ram_slide",
+     "history": "minimum_while_near",
+     "part": "source_strip_01",
+     "region": "press_slot",
+     "near_m": 0.03
+    },
+    "op": "<=",
+    "value": -0.0205,
+    "units": "m",
+    "hold_s": 0.05,
+    "holds_at_start": false,
+    "level2_tri1": "moved from Level 1 unchanged: history clause: minimum_over_episode / minimum_while_near are episode traces; the goal state has the strip in the finished pile (clause 2)"
+   },
+   "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
+  }
+ ],
+ "native_coverage_tri1": {
+  "source_strip_01 has visited press_slot and received a ram stroke while centered in the die.": "Level 2: level2_checks_tri1[punched] (2 checks, unchanged); the other clauses stay at Level 1"
+ },
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "punch_effect"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,531 @@
+{
+ "scene_id": "egoinfinity__49c4b4d9fe5b45af9881a3410a472c3b",
+ "clip_id": "egoinfinity:49c4b4d9fe5b45af9881a3410a472c3b",
+ "instruction": "Place the ten selected colored binder clips into the clear plastic container, press its lid closed, and set the sealed container on the right side of the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 17.6,
+   "action": "fill",
+   "description": "Pick colored binder clips from the loose pile and place them in the held tub."
+  },
+  {
+   "t_start": 17.6,
+   "t_end": 28.8,
+   "action": "count_and_arrange",
+   "description": "Reposition the tub, count and rearrange the clips, and complete the ten-clip set."
+  },
+  {
+   "t_start": 28.8,
+   "t_end": 32.0,
+   "action": "align_lid",
+   "description": "Bring the separate clear lid over the mouth of the tub."
+  },
+  {
+   "t_start": 32.0,
+   "t_end": 35.2,
+   "action": "seal",
+   "description": "Press around the rim with both hands until the lid is seated."
+  },
+  {
+   "t_start": 35.2,
+   "t_end": 38.37,
+   "action": "place",
+   "description": "Move the closed tub to the right side of the table and release it."
+  }
+ ],
+ "objects": [
+  {
+   "name": "container",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lid_closure",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "clip_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The container rests upright and empty on the table, left of the final placement region.",
+  "The lid rests separately on the table and lid_closure is separate.",
+  "The ten selected colored clips are outside the container, among additional loose binder clips."
+ ],
+ "final_state": [
+  "All ten selected binder clips are inside the container.",
+  "The lid is seated on the container and lid_closure is snapped.",
+  "The closed container rests on the right side of the table."
+ ],
+ "success": {
+  "description": "All ten selected clips are contained, the actual lid snap is engaged, and the tub is in the right-side placement region for one second.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lid_closure"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "container",
+     "b": "right_placement"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "container_interior"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "prefix": "clip_"
+    },
+    "op": ">=",
+    "value": 10
+   },
+   {
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/lid",
+     "b": "/root/Objects/container",
+     "b_offset": [
+      0.0,
+      0.0,
+      0.0712
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of lid_closure: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "clip_01",
+      "clip_02",
+      "clip_03",
+      "clip_04",
+      "clip_05",
+      "clip_06",
+      "clip_07",
+      "clip_08",
+      "clip_09",
+      "clip_10",
+      "container",
+      "lid",
+      "pile_clip_11",
+      "pile_clip_12",
+      "pile_clip_13",
+      "pile_clip_14",
+      "pile_clip_15",
+      "pile_clip_16",
+      "pile_clip_17",
+      "pile_clip_18",
+      "pile_clip_19",
+      "pile_clip_20",
+      "pile_clip_21",
+      "pile_clip_22",
+      "pile_clip_23",
+      "pile_clip_24",
+      "pile_clip_25",
+      "pile_clip_26",
+      "pile_clip_27",
+      "pile_clip_28",
+      "pile_clip_29",
+      "pile_clip_30",
+      "pile_clip_31",
+      "pile_clip_32",
+      "pile_clip_33",
+      "pile_clip_34",
+      "pile_clip_35",
+      "pile_clip_36",
+      "pile_clip_37",
+      "pile_clip_38",
+      "pile_clip_39",
+      "pile_clip_40",
+      "pile_clip_41",
+      "pile_clip_42",
+      "pile_clip_43",
+      "pile_clip_44",
+      "pile_clip_45",
+      "pile_clip_46",
+      "pile_clip_47",
+      "pile_clip_48",
+      "pile_clip_49",
+      "pile_clip_50",
+      "pile_clip_51",
+      "pile_clip_52",
+      "pile_clip_53",
+      "pile_clip_54",
+      "pile_clip_55",
+      "pile_clip_56",
+      "pile_clip_57",
+      "pile_clip_58",
+      "pile_clip_59"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip shows a rigid round plastic tub and press-fit lid, not a flexible bag. lid_closure is a real 12 N re-forming snap between two free bodies, initially separate. The excerpt starts during filling; the benchmark normalizes this to an empty table-supported tub and ten explicitly named targets. Extra pile clips are distractors. container_interior is a conservative 100 mm square inside the 144 mm diameter cavity and follows the container; right_placement is a work-frame region. Binder clips are rigid closed assemblies with non-articulated wire handles and box collision envelopes; opening their spring jaws is not required. No robot routine or take is supplied in this batch. Physical dimensions and exact phase boundaries are estimates from monocular video.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_01",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_02",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_03",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_04",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_05",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_06",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_07",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_08",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_09",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_10",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "units": "deg",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/lid",
+    "b": "/root/Objects/container"
+   },
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of lid_closure (z axes aligned)"
+  }
+ ],
+ "level2_checks_v3": [],
+ "interim_core_v2": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_01",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_02",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_03",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_04",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_05",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_06",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_07",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_08",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_09",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clip_10",
+    "b": "container_interior"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

@@ -1,0 +1,77 @@
+{
+ "task": "Pick up the wooden box containing cylindrical metal pins, pour the pins into the circular vibratory bowl feeder, and return the empty box to the stack.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0080/authored/base_link",
+      "/World/asset_0081/authored/base_link",
+      "/World/asset_0082/authored/base_link",
+      "/World/asset_0083/authored/base_link",
+      "/World/asset_0084/authored/base_link",
+      "/World/asset_0085/authored/base_link",
+      "/World/asset_0086/authored/base_link",
+      "/World/asset_0087/authored/base_link",
+      "/World/asset_0088/authored/base_link",
+      "/World/asset_0089/authored/base_link"
+     ],
+     "check": {
+      "args": {
+       "b": {
+        "frame": "/World/asset_0006/authored/base_link",
+        "xy_ranges": [
+         -0.261,
+         -0.259,
+         0.261,
+         0.261
+        ],
+        "z_range": [
+         0.164,
+         0.188
+        ]
+       }
+      },
+      "measure": "containment",
+      "op": ">=",
+      "value": 1.0
+     }
+    },
+    "op": ">=",
+    "value": 9
+   },
+   {
+    "measure": "on",
+    "args": {
+     "a": "/World/asset_0079/authored/base_link",
+     "b": "/World/asset_0044/authored/base_link"
+    },
+    "op": ">=",
+    "value": 0.5,
+    "note": "box_stack unbound in the release; wooden_box (asset_0079) is the missing top crate slot c0_r0_l3, so it returns onto stack_crate_c0_r0_l2 (asset_0044), the crate under that slot"
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)",
+  "onTop(wooden_box, box_stack): voter_checked clause in task_definition.json (box_stack unbound); not a numeric check in the eval package"
+ ],
+ "provenance": "fxre5 2026-11-20: convert_eval.py (l1eval tools 819b6fc9) on the released eval_3 package (scene.usda f6d38b11); USER DECISION 2026-11-20: steel pins graded as the package's native rigid bodies",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "pins >=90% in feeder; wooden box (asset_0079) back on stack needs the stack target",
+ "v3_attention": "NEEDS_NAME:box_stack; box-empty clause not measurable without count of pins in box",
+ "instruction": "Pick up the wooden box containing cylindrical metal pins, pour the pins into the circular vibratory bowl feeder, and return the empty box to the stack.",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "respell2_notes": [
+  "from interim template (target bowl feeder /World/asset_0006)"
+ ]
+}

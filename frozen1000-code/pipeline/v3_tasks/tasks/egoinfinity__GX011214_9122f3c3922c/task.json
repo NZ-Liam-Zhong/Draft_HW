@@ -1,0 +1,236 @@
+{
+ "scene_id": "egoinfinity__GX011214_9122f3c3922c",
+ "clip_id": "egoinfinity:GX011214_9122f3c3922c",
+ "instruction": "Wrap the measuring tape around the wrist held out over the mat and click the tape's end pin into the slot of its housing so the tape sits snug around the wrist.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.6,
+   "action": "reach",
+   "description": "right hand holds the tape housing beside the other person's wrist; left hand reaches for the tape's end pin"
+  },
+  {
+   "t_start": 0.6,
+   "t_end": 1.8,
+   "action": "pull",
+   "description": "left hand pulls the tape out of the housing, across the forearm"
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 4.8,
+   "action": "wrap",
+   "description": "both hands pass the tape around the wrist, the left hand bringing the pin end round to the housing"
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 7.8,
+   "action": "insert",
+   "description": "the end pin is pushed into the slot in the housing until it clicks"
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 11.4,
+   "action": "tighten",
+   "description": "the tape retracts and is adjusted until the loop is snug round the wrist"
+  },
+  {
+   "t_start": 11.4,
+   "t_end": 13.3,
+   "action": "release",
+   "description": "both hands let go; the tape stays on the wrist"
+  }
+ ],
+ "objects": [
+  {
+   "name": "measuring_tape",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "tape_pin",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tape_measure",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wrist_form",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "forearm_form",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "hand_form",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yoga_mat",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "tape_measure (housing) rests on the yoga mat to the right of the held-out wrist",
+  "measuring_tape is pulled 0.18 m out of the housing and lies straight on the mat, passing under the wrist",
+  "tape_pin (the tape's end) lies on the mat to the left of the wrist; pin_snap is separate",
+  "wrist_form is held 0.30 m above the mat, nothing around it"
+ ],
+ "final_state": [
+  "measuring_tape goes once around wrist_form",
+  "tape_pin is clicked into the housing's slot (pin_snap snapped), closing the loop",
+  "tape_measure hangs on the wrist, off the mat, within 0.10 m of wrist_form",
+  "hands clear"
+ ],
+ "success": {
+  "description": "The tape's end pin is snapped into the housing, and the housing has left the mat and sits at the wrist: the closed tape loop goes round the wrist and holds there.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "pin_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "encircles",
+    "args": {
+     "a": "measuring_tape",
+     "b": "wrist_form",
+     "axis": "auto"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "handle_1",
+      "handle_1_ring",
+      "handle_1_strap_a_edge_body_0",
+      "handle_1_strap_a_edge_body_1",
+      "handle_1_strap_a_edge_body_2",
+      "handle_1_strap_a_edge_body_3",
+      "handle_1_strap_a_edge_body_4",
+      "handle_1_strap_a_edge_body_5",
+      "handle_1_strap_a_edge_body_6",
+      "handle_1_strap_b_edge_body_0",
+      "handle_1_strap_b_edge_body_1",
+      "handle_1_strap_b_edge_body_2",
+      "handle_1_strap_b_edge_body_3",
+      "handle_1_strap_b_edge_body_4",
+      "handle_1_strap_b_edge_body_5",
+      "handle_1_strap_b_edge_body_6",
+      "handle_2",
+      "handle_2_ring",
+      "handle_2_strap_a_edge_body_0",
+      "handle_2_strap_a_edge_body_1",
+      "handle_2_strap_a_edge_body_2",
+      "handle_2_strap_a_edge_body_3",
+      "handle_2_strap_a_edge_body_4",
+      "handle_2_strap_a_edge_body_5",
+      "handle_2_strap_a_edge_body_6",
+      "handle_2_strap_b_edge_body_0",
+      "handle_2_strap_b_edge_body_1",
+      "handle_2_strap_b_edge_body_2",
+      "handle_2_strap_b_edge_body_3",
+      "handle_2_strap_b_edge_body_4",
+      "handle_2_strap_b_edge_body_5",
+      "handle_2_strap_b_edge_body_6",
+      "measuring_tape_edge_body_0",
+      "measuring_tape_edge_body_1",
+      "measuring_tape_edge_body_10",
+      "measuring_tape_edge_body_11",
+      "measuring_tape_edge_body_12",
+      "measuring_tape_edge_body_13",
+      "measuring_tape_edge_body_14",
+      "measuring_tape_edge_body_2",
+      "measuring_tape_edge_body_3",
+      "measuring_tape_edge_body_4",
+      "measuring_tape_edge_body_5",
+      "measuring_tape_edge_body_6",
+      "measuring_tape_edge_body_7",
+      "measuring_tape_edge_body_8",
+      "measuring_tape_edge_body_9",
+      "power_twister_box",
+      "tape_button",
+      "tape_measure",
+      "tape_pin"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The thing the task deforms is measuring_tape: a jointed capsule chain (rss.rod on MuJoCo, 15 segments, 0.18 m), not a rigid stand-in; its start is moulded into tape_measure and its end into tape_pin (rod attach). Its material is given as 'cable' because that is the kind it is built as; the real thing is a flat body measuring tape. The wrist is a static fixture (the other person holds it still); it is not deformed. The clip starts with the tape retracted in a hand-held housing; a reel is not modelled, so the scene starts with the tape already pulled out and the housing resting on the mat. pin_snap (rss.snap, break_force 6 N, built separate) seats tape_pin on the housing's -y face. holds_at_start measured on the built scene with ./ctl eval: pin_snap 'separate'; tape_measure to wrist_form 0.3225 m; tape_measure 0.026 m above the work surface (the mat top is at 0.016 m, the wrist axis at 0.30 m). A closed loop that is not round the wrist would also snap: the distance and height checks are what say it hangs on the wrist (the closed loop is 0.18 m of tape + 0.06 m housing round a 0.163 m wrist, so the housing hangs at most about 0.08 m from the wrist axis, i.e. about 0.2 m above the work surface). Retraction to a snug fit cannot happen or be measured (fixed tape length; the loop hangs about 6 cm loose). button_join only glues the button to the housing and is never operated.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tape_measure",
+    "b": "wrist_form"
+   },
+   "op": "<=",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "tape_measure"
+   },
+   "op": ">=",
+   "value": 0.15,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "snug_tension"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

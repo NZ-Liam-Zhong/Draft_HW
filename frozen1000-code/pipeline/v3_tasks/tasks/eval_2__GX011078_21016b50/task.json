@@ -1,0 +1,1603 @@
+{
+  "task": "Remove seven tapered snack containers (three bear-themed cups, three red dome-lid tubes, and one yellow dome-lid tube) from the shopping basket and place them into the circular ring holders on the yellow display rack.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0002/authored/base_link",
+            "/World/asset_0003/authored/base_link",
+            "/World/asset_0004/authored/base_link",
+            "/World/asset_0005/authored/base_link",
+            "/World/asset_0006/authored/base_link",
+            "/World/asset_0007/authored/base_link",
+            "/World/asset_0008/authored/base_link"
+          ],
+          "check": {
+            "args": {
+              "b": {
+                "any_of": [
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.1249,
+                      -0.2278,
+                      -0.0728,
+                      -0.1757
+                    ],
+                    "z_range": [
+                      -0.451,
+                      -0.391
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0793,
+                      -0.1549,
+                      -0.0272,
+                      -0.1028
+                    ],
+                    "z_range": [
+                      -0.451,
+                      -0.391
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0338,
+                      -0.082,
+                      0.0184,
+                      -0.0298
+                    ],
+                    "z_range": [
+                      -0.451,
+                      -0.391
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0192,
+                      0.0028,
+                      0.0714,
+                      0.055
+                    ],
+                    "z_range": [
+                      -0.451,
+                      -0.391
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0648,
+                      0.0758,
+                      0.1169,
+                      0.1279
+                    ],
+                    "z_range": [
+                      -0.451,
+                      -0.391
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.1104,
+                      0.1487,
+                      0.1625,
+                      0.2008
+                    ],
+                    "z_range": [
+                      -0.451,
+                      -0.391
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.1249,
+                      -0.2278,
+                      -0.0728,
+                      -0.1757
+                    ],
+                    "z_range": [
+                      -0.365,
+                      -0.305
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0793,
+                      -0.1549,
+                      -0.0272,
+                      -0.1028
+                    ],
+                    "z_range": [
+                      -0.365,
+                      -0.305
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0338,
+                      -0.082,
+                      0.0184,
+                      -0.0298
+                    ],
+                    "z_range": [
+                      -0.365,
+                      -0.305
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0192,
+                      0.0028,
+                      0.0714,
+                      0.055
+                    ],
+                    "z_range": [
+                      -0.365,
+                      -0.305
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0648,
+                      0.0758,
+                      0.1169,
+                      0.1279
+                    ],
+                    "z_range": [
+                      -0.365,
+                      -0.305
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.1104,
+                      0.1487,
+                      0.1625,
+                      0.2008
+                    ],
+                    "z_range": [
+                      -0.365,
+                      -0.305
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.1249,
+                      -0.2278,
+                      -0.0728,
+                      -0.1757
+                    ],
+                    "z_range": [
+                      -0.279,
+                      -0.219
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0793,
+                      -0.1549,
+                      -0.0272,
+                      -0.1028
+                    ],
+                    "z_range": [
+                      -0.279,
+                      -0.219
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0338,
+                      -0.082,
+                      0.0184,
+                      -0.0298
+                    ],
+                    "z_range": [
+                      -0.279,
+                      -0.219
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0192,
+                      0.0028,
+                      0.0714,
+                      0.055
+                    ],
+                    "z_range": [
+                      -0.279,
+                      -0.219
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0648,
+                      0.0758,
+                      0.1169,
+                      0.1279
+                    ],
+                    "z_range": [
+                      -0.279,
+                      -0.219
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.1104,
+                      0.1487,
+                      0.1625,
+                      0.2008
+                    ],
+                    "z_range": [
+                      -0.279,
+                      -0.219
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.1249,
+                      -0.2278,
+                      -0.0728,
+                      -0.1757
+                    ],
+                    "z_range": [
+                      -0.193,
+                      -0.133
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0793,
+                      -0.1549,
+                      -0.0272,
+                      -0.1028
+                    ],
+                    "z_range": [
+                      -0.193,
+                      -0.133
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0338,
+                      -0.082,
+                      0.0184,
+                      -0.0298
+                    ],
+                    "z_range": [
+                      -0.193,
+                      -0.133
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0192,
+                      0.0028,
+                      0.0714,
+                      0.055
+                    ],
+                    "z_range": [
+                      -0.193,
+                      -0.133
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0648,
+                      0.0758,
+                      0.1169,
+                      0.1279
+                    ],
+                    "z_range": [
+                      -0.193,
+                      -0.133
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.1104,
+                      0.1487,
+                      0.1625,
+                      0.2008
+                    ],
+                    "z_range": [
+                      -0.193,
+                      -0.133
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.1249,
+                      -0.2278,
+                      -0.0728,
+                      -0.1757
+                    ],
+                    "z_range": [
+                      -0.107,
+                      -0.047
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0793,
+                      -0.1549,
+                      -0.0272,
+                      -0.1028
+                    ],
+                    "z_range": [
+                      -0.107,
+                      -0.047
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0338,
+                      -0.082,
+                      0.0184,
+                      -0.0298
+                    ],
+                    "z_range": [
+                      -0.107,
+                      -0.047
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0192,
+                      0.0028,
+                      0.0714,
+                      0.055
+                    ],
+                    "z_range": [
+                      -0.107,
+                      -0.047
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0648,
+                      0.0758,
+                      0.1169,
+                      0.1279
+                    ],
+                    "z_range": [
+                      -0.107,
+                      -0.047
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.1104,
+                      0.1487,
+                      0.1625,
+                      0.2008
+                    ],
+                    "z_range": [
+                      -0.107,
+                      -0.047
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.1249,
+                      -0.2278,
+                      -0.0728,
+                      -0.1757
+                    ],
+                    "z_range": [
+                      -0.021,
+                      0.039
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0793,
+                      -0.1549,
+                      -0.0272,
+                      -0.1028
+                    ],
+                    "z_range": [
+                      -0.021,
+                      0.039
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0338,
+                      -0.082,
+                      0.0184,
+                      -0.0298
+                    ],
+                    "z_range": [
+                      -0.021,
+                      0.039
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0192,
+                      0.0028,
+                      0.0714,
+                      0.055
+                    ],
+                    "z_range": [
+                      -0.021,
+                      0.039
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0648,
+                      0.0758,
+                      0.1169,
+                      0.1279
+                    ],
+                    "z_range": [
+                      -0.021,
+                      0.039
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.1104,
+                      0.1487,
+                      0.1625,
+                      0.2008
+                    ],
+                    "z_range": [
+                      -0.021,
+                      0.039
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.1249,
+                      -0.2278,
+                      -0.0728,
+                      -0.1757
+                    ],
+                    "z_range": [
+                      0.065,
+                      0.125
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0793,
+                      -0.1549,
+                      -0.0272,
+                      -0.1028
+                    ],
+                    "z_range": [
+                      0.065,
+                      0.125
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0338,
+                      -0.082,
+                      0.0184,
+                      -0.0298
+                    ],
+                    "z_range": [
+                      0.065,
+                      0.125
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0192,
+                      0.0028,
+                      0.0714,
+                      0.055
+                    ],
+                    "z_range": [
+                      0.065,
+                      0.125
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0648,
+                      0.0758,
+                      0.1169,
+                      0.1279
+                    ],
+                    "z_range": [
+                      0.065,
+                      0.125
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.1104,
+                      0.1487,
+                      0.1625,
+                      0.2008
+                    ],
+                    "z_range": [
+                      0.065,
+                      0.125
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.1249,
+                      -0.2278,
+                      -0.0728,
+                      -0.1757
+                    ],
+                    "z_range": [
+                      0.151,
+                      0.211
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0793,
+                      -0.1549,
+                      -0.0272,
+                      -0.1028
+                    ],
+                    "z_range": [
+                      0.151,
+                      0.211
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      -0.0338,
+                      -0.082,
+                      0.0184,
+                      -0.0298
+                    ],
+                    "z_range": [
+                      0.151,
+                      0.211
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0192,
+                      0.0028,
+                      0.0714,
+                      0.055
+                    ],
+                    "z_range": [
+                      0.151,
+                      0.211
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.0648,
+                      0.0758,
+                      0.1169,
+                      0.1279
+                    ],
+                    "z_range": [
+                      0.151,
+                      0.211
+                    ]
+                  },
+                  {
+                    "convention": "offsets in the rack BODY frame (frame pose applied)",
+                    "frame": "/World/asset_0001/authored/base_link",
+                    "xy_ranges": [
+                      0.1104,
+                      0.1487,
+                      0.1625,
+                      0.2008
+                    ],
+                    "z_range": [
+                      0.151,
+                      0.211
+                    ]
+                  }
+                ]
+              }
+            },
+            "measure": "containment",
+            "op": ">=",
+            "value": 1.0
+          }
+        },
+        "op": ">=",
+        "value": 7
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "native_coverage_fixer2": {
+    "clause: bear_snack_cup_1 inserted_in_ring yellow_ring_rack.": "restates native predicates; checked by containment(hold 1.0s)(bear_snack_cup_1,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_2,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_1,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_2,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_yellow_1,yellow_ring_rack); upright(hold 1.0s)(bear_snack_cup_1)",
+    "clause: bear_snack_cup_2 inserted_in_ring yellow_ring_rack.": "restates native predicates; checked by containment(hold 1.0s)(bear_snack_cup_1,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_2,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_1,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_2,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_yellow_1,yellow_ring_rack); upright(hold 1.0s)(bear_snack_cup_2)",
+    "clause: bear_snack_cup_3 inserted_in_ring yellow_ring_rack.": "restates native predicates; checked by containment(hold 1.0s)(bear_snack_cup_1,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_2,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_1,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_2,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_yellow_1,yellow_ring_rack); upright(hold 1.0s)(bear_snack_cup_3)",
+    "clause: snack_tube_red_1 inserted_in_ring yellow_ring_rack.": "restates native predicates; checked by containment(hold 1.0s)(bear_snack_cup_1,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_2,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_1,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_2,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_yellow_1,yellow_ring_rack); upright(hold 1.0s)(snack_tube_red_1)",
+    "clause: snack_tube_red_2 inserted_in_ring yellow_ring_rack.": "restates native predicates; checked by containment(hold 1.0s)(bear_snack_cup_1,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_2,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_1,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_2,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_yellow_1,yellow_ring_rack); upright(hold 1.0s)(snack_tube_red_2)",
+    "clause: snack_tube_yellow_1 inserted_in_ring yellow_ring_rack.": "restates native predicates; checked by containment(hold 1.0s)(bear_snack_cup_1,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_2,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_1,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_2,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_yellow_1,yellow_ring_rack); upright(hold 1.0s)(snack_tube_yellow_1)",
+    "clause: snack_tube_red_3 inserted_in_ring yellow_ring_rack.": "restates native predicates; checked by containment(hold 1.0s)(bear_snack_cup_1,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_2,yellow_ring_rack); containment(hold 1.0s)(bear_snack_cup_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_1,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_2,yellow_ring_rack); containment(hold 1.0s)(snack_tube_red_3,yellow_ring_rack); containment(hold 1.0s)(snack_tube_yellow_1,yellow_ring_rack); upright(hold 1.0s)(snack_tube_red_3)"
+  },
+  "ring_regions_fixer2": [
+    {
+      "name": "Torus_055",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.1249,
+        -0.2278,
+        -0.0728,
+        -0.1757
+      ],
+      "z_range": [
+        -0.451,
+        -0.391
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_063",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0793,
+        -0.1549,
+        -0.0272,
+        -0.1028
+      ],
+      "z_range": [
+        -0.451,
+        -0.391
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_071",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0338,
+        -0.082,
+        0.0184,
+        -0.0298
+      ],
+      "z_range": [
+        -0.451,
+        -0.391
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_079",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0192,
+        0.0028,
+        0.0714,
+        0.055
+      ],
+      "z_range": [
+        -0.451,
+        -0.391
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_087",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0648,
+        0.0758,
+        0.1169,
+        0.1279
+      ],
+      "z_range": [
+        -0.451,
+        -0.391
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_095",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.1104,
+        0.1487,
+        0.1625,
+        0.2008
+      ],
+      "z_range": [
+        -0.451,
+        -0.391
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_054",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.1249,
+        -0.2278,
+        -0.0728,
+        -0.1757
+      ],
+      "z_range": [
+        -0.365,
+        -0.305
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_062",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0793,
+        -0.1549,
+        -0.0272,
+        -0.1028
+      ],
+      "z_range": [
+        -0.365,
+        -0.305
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_070",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0338,
+        -0.082,
+        0.0184,
+        -0.0298
+      ],
+      "z_range": [
+        -0.365,
+        -0.305
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_078",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0192,
+        0.0028,
+        0.0714,
+        0.055
+      ],
+      "z_range": [
+        -0.365,
+        -0.305
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_086",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0648,
+        0.0758,
+        0.1169,
+        0.1279
+      ],
+      "z_range": [
+        -0.365,
+        -0.305
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_094",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.1104,
+        0.1487,
+        0.1625,
+        0.2008
+      ],
+      "z_range": [
+        -0.365,
+        -0.305
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_053",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.1249,
+        -0.2278,
+        -0.0728,
+        -0.1757
+      ],
+      "z_range": [
+        -0.279,
+        -0.219
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_061",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0793,
+        -0.1549,
+        -0.0272,
+        -0.1028
+      ],
+      "z_range": [
+        -0.279,
+        -0.219
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_069",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0338,
+        -0.082,
+        0.0184,
+        -0.0298
+      ],
+      "z_range": [
+        -0.279,
+        -0.219
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_077",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0192,
+        0.0028,
+        0.0714,
+        0.055
+      ],
+      "z_range": [
+        -0.279,
+        -0.219
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_085",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0648,
+        0.0758,
+        0.1169,
+        0.1279
+      ],
+      "z_range": [
+        -0.279,
+        -0.219
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_093",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.1104,
+        0.1487,
+        0.1625,
+        0.2008
+      ],
+      "z_range": [
+        -0.279,
+        -0.219
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_052",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.1249,
+        -0.2278,
+        -0.0728,
+        -0.1757
+      ],
+      "z_range": [
+        -0.193,
+        -0.133
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_060",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0793,
+        -0.1549,
+        -0.0272,
+        -0.1028
+      ],
+      "z_range": [
+        -0.193,
+        -0.133
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_068",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0338,
+        -0.082,
+        0.0184,
+        -0.0298
+      ],
+      "z_range": [
+        -0.193,
+        -0.133
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_076",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0192,
+        0.0028,
+        0.0714,
+        0.055
+      ],
+      "z_range": [
+        -0.193,
+        -0.133
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_084",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0648,
+        0.0758,
+        0.1169,
+        0.1279
+      ],
+      "z_range": [
+        -0.193,
+        -0.133
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_092",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.1104,
+        0.1487,
+        0.1625,
+        0.2008
+      ],
+      "z_range": [
+        -0.193,
+        -0.133
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_051",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.1249,
+        -0.2278,
+        -0.0728,
+        -0.1757
+      ],
+      "z_range": [
+        -0.107,
+        -0.047
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_059",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0793,
+        -0.1549,
+        -0.0272,
+        -0.1028
+      ],
+      "z_range": [
+        -0.107,
+        -0.047
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_067",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0338,
+        -0.082,
+        0.0184,
+        -0.0298
+      ],
+      "z_range": [
+        -0.107,
+        -0.047
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_075",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0192,
+        0.0028,
+        0.0714,
+        0.055
+      ],
+      "z_range": [
+        -0.107,
+        -0.047
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_083",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0648,
+        0.0758,
+        0.1169,
+        0.1279
+      ],
+      "z_range": [
+        -0.107,
+        -0.047
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_091",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.1104,
+        0.1487,
+        0.1625,
+        0.2008
+      ],
+      "z_range": [
+        -0.107,
+        -0.047
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_050",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.1249,
+        -0.2278,
+        -0.0728,
+        -0.1757
+      ],
+      "z_range": [
+        -0.021,
+        0.039
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_058",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0793,
+        -0.1549,
+        -0.0272,
+        -0.1028
+      ],
+      "z_range": [
+        -0.021,
+        0.039
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_066",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0338,
+        -0.082,
+        0.0184,
+        -0.0298
+      ],
+      "z_range": [
+        -0.021,
+        0.039
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_074",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0192,
+        0.0028,
+        0.0714,
+        0.055
+      ],
+      "z_range": [
+        -0.021,
+        0.039
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_082",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0648,
+        0.0758,
+        0.1169,
+        0.1279
+      ],
+      "z_range": [
+        -0.021,
+        0.039
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_090",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.1104,
+        0.1487,
+        0.1625,
+        0.2008
+      ],
+      "z_range": [
+        -0.021,
+        0.039
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_049",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.1249,
+        -0.2278,
+        -0.0728,
+        -0.1757
+      ],
+      "z_range": [
+        0.065,
+        0.125
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_057",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0793,
+        -0.1549,
+        -0.0272,
+        -0.1028
+      ],
+      "z_range": [
+        0.065,
+        0.125
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_065",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0338,
+        -0.082,
+        0.0184,
+        -0.0298
+      ],
+      "z_range": [
+        0.065,
+        0.125
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_073",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0192,
+        0.0028,
+        0.0714,
+        0.055
+      ],
+      "z_range": [
+        0.065,
+        0.125
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_081",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0648,
+        0.0758,
+        0.1169,
+        0.1279
+      ],
+      "z_range": [
+        0.065,
+        0.125
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_089",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.1104,
+        0.1487,
+        0.1625,
+        0.2008
+      ],
+      "z_range": [
+        0.065,
+        0.125
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_048",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.1249,
+        -0.2278,
+        -0.0728,
+        -0.1757
+      ],
+      "z_range": [
+        0.151,
+        0.211
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_056",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0793,
+        -0.1549,
+        -0.0272,
+        -0.1028
+      ],
+      "z_range": [
+        0.151,
+        0.211
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_064",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        -0.0338,
+        -0.082,
+        0.0184,
+        -0.0298
+      ],
+      "z_range": [
+        0.151,
+        0.211
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_072",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0192,
+        0.0028,
+        0.0714,
+        0.055
+      ],
+      "z_range": [
+        0.151,
+        0.211
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_080",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.0648,
+        0.0758,
+        0.1169,
+        0.1279
+      ],
+      "z_range": [
+        0.151,
+        0.211
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    },
+    {
+      "name": "Torus_088",
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+        0.1104,
+        0.1487,
+        0.1625,
+        0.2008
+      ],
+      "z_range": [
+        0.151,
+        0.211
+      ],
+      "convention": "offsets in the rack BODY frame (frame pose applied)"
+    }
+  ],
+  "detail_checks": [
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0002/authored/base_link",
+        "local_axis": [
+          0.1155,
+          -0.5817,
+          0.8052
+        ]
+      },
+      "op": ">=",
+      "value": 0.98,
+      "hold_s": 1.0,
+      "ring_fixer2": true,
+      "predicate": "inserted_in_ring",
+      "pred_args": [
+        "bear_snack_cup_1"
+      ],
+      "source": "fixer2h: a container seated in a ring stands within ~11 deg of vertical, measured on its own axis of revolution (body frame, signed narrow end -> lid; comp_conv per-part-axis precedent). Was body +z, but every container's axis is tilted in its body frame (tubes 5/7/8 near +x, cup 3 near +x+y, cups 2/4 and tube 6 26-37 deg off +z).",
+      "axis_fixer2h": true
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0003/authored/base_link",
+        "local_axis": [
+          0.5111,
+          0.8493,
+          0.132
+        ]
+      },
+      "op": ">=",
+      "value": 0.98,
+      "hold_s": 1.0,
+      "ring_fixer2": true,
+      "predicate": "inserted_in_ring",
+      "pred_args": [
+        "bear_snack_cup_2"
+      ],
+      "source": "fixer2h: a container seated in a ring stands within ~11 deg of vertical, measured on its own axis of revolution (body frame, signed narrow end -> lid; comp_conv per-part-axis precedent). Was body +z, but every container's axis is tilted in its body frame (tubes 5/7/8 near +x, cup 3 near +x+y, cups 2/4 and tube 6 26-37 deg off +z).",
+      "axis_fixer2h": true
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link",
+        "local_axis": [
+          -0.0943,
+          -0.467,
+          0.8792
+        ]
+      },
+      "op": ">=",
+      "value": 0.98,
+      "hold_s": 1.0,
+      "ring_fixer2": true,
+      "predicate": "inserted_in_ring",
+      "pred_args": [
+        "bear_snack_cup_3"
+      ],
+      "source": "fixer2h: a container seated in a ring stands within ~11 deg of vertical, measured on its own axis of revolution (body frame, signed narrow end -> lid; comp_conv per-part-axis precedent). Was body +z, but every container's axis is tilted in its body frame (tubes 5/7/8 near +x, cup 3 near +x+y, cups 2/4 and tube 6 26-37 deg off +z).",
+      "axis_fixer2h": true
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0005/authored/base_link",
+        "local_axis": [
+          0.9026,
+          -0.4066,
+          0.1416
+        ]
+      },
+      "op": ">=",
+      "value": 0.98,
+      "hold_s": 1.0,
+      "ring_fixer2": true,
+      "predicate": "inserted_in_ring",
+      "pred_args": [
+        "snack_tube_red_1"
+      ],
+      "source": "fixer2h: a container seated in a ring stands within ~11 deg of vertical, measured on its own axis of revolution (body frame, signed narrow end -> lid; comp_conv per-part-axis precedent). Was body +z, but every container's axis is tilted in its body frame (tubes 5/7/8 near +x, cup 3 near +x+y, cups 2/4 and tube 6 26-37 deg off +z).",
+      "axis_fixer2h": true
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0006/authored/base_link",
+        "local_axis": [
+          0.0281,
+          -0.3719,
+          0.9278
+        ]
+      },
+      "op": ">=",
+      "value": 0.98,
+      "hold_s": 1.0,
+      "ring_fixer2": true,
+      "predicate": "inserted_in_ring",
+      "pred_args": [
+        "snack_tube_red_2"
+      ],
+      "source": "fixer2h: a container seated in a ring stands within ~11 deg of vertical, measured on its own axis of revolution (body frame, signed narrow end -> lid; comp_conv per-part-axis precedent). Was body +z, but every container's axis is tilted in its body frame (tubes 5/7/8 near +x, cup 3 near +x+y, cups 2/4 and tube 6 26-37 deg off +z).",
+      "axis_fixer2h": true
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0007/authored/base_link",
+        "local_axis": [
+          0.8852,
+          -0.4619,
+          0.0552
+        ]
+      },
+      "op": ">=",
+      "value": 0.98,
+      "hold_s": 1.0,
+      "ring_fixer2": true,
+      "predicate": "inserted_in_ring",
+      "pred_args": [
+        "snack_tube_yellow_1"
+      ],
+      "source": "fixer2h: a container seated in a ring stands within ~11 deg of vertical, measured on its own axis of revolution (body frame, signed narrow end -> lid; comp_conv per-part-axis precedent). Was body +z, but every container's axis is tilted in its body frame (tubes 5/7/8 near +x, cup 3 near +x+y, cups 2/4 and tube 6 26-37 deg off +z).",
+      "axis_fixer2h": true
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0008/authored/base_link",
+        "local_axis": [
+          0.954,
+          -0.2985,
+          0.0281
+        ]
+      },
+      "op": ">=",
+      "value": 0.98,
+      "hold_s": 1.0,
+      "ring_fixer2": true,
+      "predicate": "inserted_in_ring",
+      "pred_args": [
+        "snack_tube_red_3"
+      ],
+      "source": "fixer2h: a container seated in a ring stands within ~11 deg of vertical, measured on its own axis of revolution (body frame, signed narrow end -> lid; comp_conv per-part-axis precedent). Was body +z, but every container's axis is tilted in its body frame (tubes 5/7/8 near +x, cup 3 near +x+y, cups 2/4 and tube 6 26-37 deg off +z).",
+      "axis_fixer2h": true
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "7 containers counted into ring holders (any ring); upright 0.98 per item is DETAIL (not named)",
+  "instruction": "Remove seven tapered snack containers (three bear-themed cups, three red dome-lid tubes, and one yellow dome-lid tube) from the shopping basket and place them into the circular ring holders on the yellow display rack.",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "from interim template (target any ring holder on rack /World/as)"
+  ]
+}

@@ -1,0 +1,1 @@
+BAG-FLAT check: no geometry rebuild (the bag is not a single flat sheet). plastic_bag (vbd_open_bag, mesh assets/bag_open.obj) is an open shell 0.19 x 0.23 x 0.05 m whose single boundary loop is the whole top rim (a tray-like open bag): it has an inside. Isaac rest PASS, start agreement holds. No saved Level 1 goal.

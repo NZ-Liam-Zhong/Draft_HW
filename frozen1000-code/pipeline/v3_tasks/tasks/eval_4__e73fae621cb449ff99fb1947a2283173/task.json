@@ -1,0 +1,185 @@
+{
+  "scene_id": "egoinfinity__e73fae621cb449ff99fb1947a2283173",
+  "clip_id": "egoinfinity:e73fae621cb449ff99fb1947a2283173",
+  "instruction": "Unplug the white charger adapter from the wall outlet and place it on the wooden floor.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.5,
+      "action": "idle",
+      "description": "charger_adapter is seated in the RIGHT (-y) socket of wall_outlet, its cable hanging down past wall_baseboard to wooden_floor"
+    },
+    {
+      "t_start": 1.5,
+      "t_end": 3.25,
+      "action": "reach",
+      "description": "the right hand reaches to charger_adapter"
+    },
+    {
+      "t_start": 3.25,
+      "t_end": 6.0,
+      "action": "grasp_unplug",
+      "description": "the hand grasps charger_adapter and pulls it straight out of wall_outlet (-x)"
+    },
+    {
+      "t_start": 6.0,
+      "t_end": 10.0,
+      "action": "lower_release",
+      "description": "the hand lowers charger_adapter to wooden_floor in front of wall_baseboard, lays it flat (prongs toward +y) and releases it"
+    },
+    {
+      "t_start": 10.0,
+      "t_end": 11.93,
+      "action": "hold",
+      "description": "charger_adapter rests on wooden_floor on its own, the cable still in its port"
+    }
+  ],
+  "objects": [
+    {
+      "name": "charger_adapter",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "charger_adapter_cable",
+      "role": "manipulated",
+      "material": "cable"
+    },
+    {
+      "name": "wall_outlet",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_outlet_plate",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wooden_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "room_wall",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_baseboard",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "coax_outlet_middle",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "coax_outlet_right",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "charger_adapter seated in the RIGHT (-y, next to coax_outlet_middle) socket of wall_outlet (mechanism adapter_in_outlet: plugged), ~0.29 m above wooden_floor",
+    "charger_adapter_cable held in the adapter's USB-C port (mechanism cable_in_adapter: plugged), hanging down in front of wall_baseboard and lying on wooden_floor"
+  ],
+  "final_state": [
+    "charger_adapter out of wall_outlet (adapter_in_outlet: unplugged)",
+    "charger_adapter lying still on wooden_floor in front of wall_baseboard, not held by the robot",
+    "charger_adapter_cable still in the adapter's port (cable_in_adapter: plugged)"
+  ],
+  "success": {
+    "description": "charger_adapter is completely unplugged from wall_outlet (plug mechanism unplugged), rests stably on wooden_floor (its centre within 4 cm of the floor top, i.e. lying on the floor and not on the baseboard top at 8 cm or anywhere higher, inside the floor area in front of the wall, and still) and is no longer held by the robot (hands_clear), with the cable still attached to it (cable_in_adapter plugged); all held for 1 s.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "adapter_in_outlet"
+        },
+        "op": "==",
+        "value": "unplugged",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "charger_adapter",
+          "b": {
+            "xy_ranges": [
+              -0.6,
+              -0.6,
+              0.08,
+              0.6
+            ],
+            "z_range": [
+              0.0,
+              0.05
+            ]
+          }
+        },
+        "op": ">=",
+        "value": 1.0,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "Frame: cell void, floor top z = 0.003, +x toward the wall, wall face x = 0.098 facing -x, wall_baseboard front x = 0.080 (top z = 0.081), +y along the wall (LEFT in the clip image), +z up. adapter_in_outlet is an rss.plug (plug charger_adapter, socket wall_outlet) built PLUGGED at mated = the RIGHT (-y, 19 mm off the outlet centre) socket, the adapter's back face 1.8 mm off the receptacle face (1.2 mm clear of the 0.6 mm slot / ground decals); insert_axis (-1,0,0) = out of the socket; pulled out past break_force it reads unplugged. break_force 500 N on both plugs (far above a real ~15-60 N NEMA retention) so the Isaac mated self-check does not snap the cable joint (sister-twin finding); a policy pulling the adapter out must exceed 500 N along -x. height: centre z of charger_adapter (start ~0.293 m; lying flat on the floor ~0.0165 m, on its side up to ~0.024 m). containment region (work-surface frame): the floor in front of the baseboard (x < 0.08), z 0-0.05 m: rules out the baseboard top, the outlet and anything raised. charger_adapter_cable is an rss.rod on SuperDex held in the adapter's port by the soft rss.plug cable_in_adapter (first two nodes); its breaking is the brief's 'cable detached' failure.",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "charger_adapter"
+      },
+      "op": "<=",
+      "value": 0.04,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "cable_in_adapter"
+      },
+      "op": "==",
+      "value": "plugged",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "speed",
+      "args": {
+        "a": "charger_adapter"
+      },
+      "op": "<=",
+      "value": 0.02,
+      "units": "m/s",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "hands_clear",
+      "args": {
+        "a": "charger_adapter"
+      },
+      "op": ">=",
+      "value": 0.08,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    }
+  ],
+  "not_modelled": [],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "unplugged + adapter in floor region; height<=0.04 duplicates floor placement -> DETAIL; cable still plugged into adapter is unnamed preservation",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

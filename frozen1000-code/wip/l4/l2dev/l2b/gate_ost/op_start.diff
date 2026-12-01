@@ -1,0 +1,40 @@
+--- op_start.base.py	2026-11-15 06:00:29.488001881 +0000
++++ op_start.py	2026-11-15 06:00:41.281220281 +0000
+@@ -204,6 +204,28 @@
+                 changed = True
+         if not changed:
+             break
++    # contents of an unmoved container: a done operation put X into body Y (containment X -> Y), but Y itself stays
++    # at its start pose (Y is K's object, or a later operation moves it). X's L1 goal pose is inside Y's GOAL pose,
++    # i.e. where Y is not: X goes into Y where Y is now (Y's start pose, same pose relative to Y as in the L1 goal).
++    # Without this, X was left at Y's goal spot (GX011061 g1: the cup stood alone in the carton slot that the product
++    # box -- the cup's container -- had to be lowered into).
++    inbox = {}
++    for j in done:
++        for i in gs[j]:
++            c = task[i]
++            ca = c.get("args") or {}
++            x, y = ca.get("a"), ca.get("b")
++            if (c.get("measure") != "containment" or not isinstance(x, str) or not isinstance(y, str)
++                    or x not in out["poses"] or x in staged or x in carried or y in out["poses"]
++                    or y not in start or y not in (goal.get("poses") or {})):
++                continue
++            pg, qg = goal["poses"][y][:3], goal["poses"][y][3:7]
++            ps, qs = start[y][:3], start[y][3:7]
++            dq = _qmul(qs, _conj(qg))
++            px, qx = out["poses"][x][:3], out["poses"][x][3:7]
++            out["poses"][x] = ([s + r for s, r in zip(ps, _rot(dq, [u - v for u, v in zip(px, pg)]))]
++                               + list(_qmul(dq, qx)))
++            inbox[x] = {"in": y, "check": i, "how": "L1 goal pose relative to its container, container at start"}
+     # screw carriers: the exporter's thread carrier hangs on body A (bodies[0]) by an always-on slide joint. When A
+     # moves, its carrier must move with it (the L1 goal's carrier pose if A is at its goal pose, else A's rigid
+     # delta) -- a carrier left behind stretches the slide and flings A (Video_f72a central_nut, 1.7 m).
+@@ -239,6 +261,8 @@
+             carried[car] = {"with": an, "mechanism": d["name"], "how": "rigid with its body A"}
+     meta.update(done_groups=done, applied={k: sorted(v) for k, v in out.items()}, kept_at_start=sorted(mine),
+                 mechanisms_of_moved_bodies=linked, carried_with_mates=carried, kept_at_start_mated=kept)
++    if inbox:
++        meta["contents_of_unmoved_containers"] = inbox
+     out["_meta"] = meta
+     Path(a.out).write_text(json.dumps(out, indent=1))
+     if a.settle_check:

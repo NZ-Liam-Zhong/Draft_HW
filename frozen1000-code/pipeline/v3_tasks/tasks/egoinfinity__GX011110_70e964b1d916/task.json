@@ -1,0 +1,420 @@
+{
+  "scene_id": "egoinfinity__GX011110_70e964b1d916",
+  "clip_id": "egoinfinity:GX011110_70e964b1d916",
+  "instruction": "Pack each of the four wrapped metal lock bodies into a cardboard carton, close all four cartons, and stack them in the corner of the white plastic crate.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 2.7,
+      "action": "open",
+      "description": "Pick up and open empty carton 1."
+    },
+    {
+      "t_start": 2.7,
+      "t_end": 5.4,
+      "action": "insert",
+      "description": "Pick up wrapped lock 1 and insert it into carton 1."
+    },
+    {
+      "t_start": 5.4,
+      "t_end": 13.5,
+      "action": "close",
+      "description": "Fold and tuck carton 1 closed."
+    },
+    {
+      "t_start": 13.5,
+      "t_end": 16.2,
+      "action": "stack",
+      "description": "Place carton 1 in the corner stack inside the white crate."
+    },
+    {
+      "t_start": 16.2,
+      "t_end": 18.9,
+      "action": "open",
+      "description": "Pick up and open empty carton 2."
+    },
+    {
+      "t_start": 18.9,
+      "t_end": 21.6,
+      "action": "insert",
+      "description": "Pick up wrapped lock 2 and insert it into carton 2."
+    },
+    {
+      "t_start": 21.6,
+      "t_end": 27,
+      "action": "close",
+      "description": "Fold and tuck carton 2 closed."
+    },
+    {
+      "t_start": 27,
+      "t_end": 29.7,
+      "action": "stack",
+      "description": "Place carton 2 in the corner stack inside the white crate."
+    },
+    {
+      "t_start": 29.7,
+      "t_end": 35.1,
+      "action": "open",
+      "description": "Pick up and open empty carton 3."
+    },
+    {
+      "t_start": 35.1,
+      "t_end": 37.8,
+      "action": "insert",
+      "description": "Pick up wrapped lock 3 and insert it into carton 3."
+    },
+    {
+      "t_start": 37.8,
+      "t_end": 43.2,
+      "action": "close",
+      "description": "Fold and tuck carton 3 closed."
+    },
+    {
+      "t_start": 43.2,
+      "t_end": 45.9,
+      "action": "stack",
+      "description": "Place carton 3 in the corner stack inside the white crate."
+    },
+    {
+      "t_start": 45.9,
+      "t_end": 48,
+      "action": "open",
+      "description": "Pick up and open empty carton 4."
+    },
+    {
+      "t_start": 48,
+      "t_end": 48.6,
+      "action": "insert",
+      "description": "Pick up wrapped lock 4 and insert it into carton 4."
+    },
+    {
+      "t_start": 48.6,
+      "t_end": 59.4,
+      "action": "close",
+      "description": "Fold and tuck carton 4 closed."
+    },
+    {
+      "t_start": 59.4,
+      "t_end": 64.4,
+      "action": "stack",
+      "description": "Place carton 4 in the corner stack inside the white crate."
+    }
+  ],
+  "objects": [
+    {
+      "name": "white_crate",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "concrete_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_1",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "lock_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "wrapper_1",
+      "role": "manipulated",
+      "material": "bag"
+    },
+    {
+      "name": "carton_2",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "lock_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "wrapper_2",
+      "role": "manipulated",
+      "material": "bag"
+    },
+    {
+      "name": "carton_3",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "lock_3",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "wrapper_3",
+      "role": "manipulated",
+      "material": "bag"
+    },
+    {
+      "name": "carton_4",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "lock_4",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "wrapper_4",
+      "role": "manipulated",
+      "material": "bag"
+    }
+  ],
+  "initial_state": [
+    "Four closed empty tuck-lid cartons lie loosely inside the crate.",
+    "Four wrapped locks are stacked on the floor to the right of the crate."
+  ],
+  "final_state": [
+    "Each carton contains one wrapped lock.",
+    "All four lids are closed and their cartons form a neat stack in a corner of the crate."
+  ],
+  "success": {
+    "description": "All four wrapped locks are packed in closed cartons stacked inside the crate.",
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "lock_1",
+            "lock_2",
+            "lock_3",
+            "lock_4"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": [
+                "carton_1",
+                "carton_2",
+                "carton_3",
+                "carton_4"
+              ]
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 4,
+        "note": "lock inside any carton (assignment dropped)"
+      },
+      {
+        "measure": "height",
+        "args": {
+          "a": "carton_4",
+          "b": "carton_1"
+        },
+        "op": ">",
+        "value": 0.09,
+        "units": "m",
+        "hold_s": 1,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Initial deliverable, under refinement. The original cartons begin closed and empty; closure and crate containment are auxiliary invariants already true at start, while lock containment and stack height must change. Each carton is a free hollow rigid shell with a passive revolute lid; foldable cardboard panels are approximated as jointed rigid panels. Sleeve is the shipped bag material kind with a preformed surface. No robot routine is requested. Final stack ordering is assumed; any one-to-one packing is semantically acceptable. Dimensions estimated from hand and carton proportions.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "lock_1",
+        "b": "carton_1"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "carton_1",
+        "joint": "lid_hinge"
+      },
+      "op": ">=",
+      "value": -0.08,
+      "units": "rad",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "carton_1",
+        "b": "white_crate"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "lock_2",
+        "b": "carton_2"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "carton_2",
+        "joint": "lid_hinge"
+      },
+      "op": ">=",
+      "value": -0.08,
+      "units": "rad",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "carton_2",
+        "b": "white_crate"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "lock_3",
+        "b": "carton_3"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "carton_3",
+        "joint": "lid_hinge"
+      },
+      "op": ">=",
+      "value": -0.08,
+      "units": "rad",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "carton_3",
+        "b": "white_crate"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "lock_4",
+        "b": "carton_4"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "carton_4",
+        "joint": "lid_hinge"
+      },
+      "op": ">=",
+      "value": -0.08,
+      "units": "rad",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "carton_4",
+        "b": "white_crate"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "hold_s": 1.0,
+      "tier": "CORE",
+      "measure": "count",
+      "args": {
+        "items": [
+          "carton_1",
+          "carton_2",
+          "carton_3",
+          "carton_4"
+        ],
+        "check": {
+          "measure": "joint_position",
+          "args": {
+            "joint": "lid_hinge"
+          },
+          "op": ">=",
+          "value": -0.08
+        }
+      },
+      "op": ">=",
+      "value": 4,
+      "holds_at_start": true
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

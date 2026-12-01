@@ -1,0 +1,183 @@
+{
+ "scene_id": "reka__f47e1c26-eb96-4d92-a86e-b9c897a6b40f__t0605",
+ "clip_id": "reka:f47e1c26-eb96-4d92-a86e-b9c897a6b40f",
+ "instruction": "Crosscut six equal blocks from the wooden strip using the miter gauge and rip-fence stop, then set the remaining strip on the rest to the right of the saw.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "align",
+   "description": "Hold the long strip flat against the miter gauge and slide its right end to the rip fence."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 13.0,
+   "action": "cut",
+   "description": "Hold the strip against the gauge with the left hand and push the assembly past the blade for the first crosscut, then retract it."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 18.0,
+   "action": "cut",
+   "description": "Index the remaining strip against the fence stop and feed it past the blade to cut the second block."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 23.0,
+   "action": "cut",
+   "description": "Retract, index against the fence stop, and cut the third block."
+  },
+  {
+   "t_start": 23.0,
+   "t_end": 28.0,
+   "action": "cut",
+   "description": "Retract, index against the fence stop, and cut the fourth block."
+  },
+  {
+   "t_start": 28.0,
+   "t_end": 33.0,
+   "action": "cut",
+   "description": "Retract, index against the fence stop, and cut the fifth block."
+  },
+  {
+   "t_start": 33.0,
+   "t_end": 38.0,
+   "action": "cut",
+   "description": "Retract, index against the fence stop, and cut the sixth block."
+  },
+  {
+   "t_start": 38.0,
+   "t_end": 47.0,
+   "action": "place",
+   "description": "Withdraw the gauge, lift the remaining short strip, and set it beside the saw on the right."
+  }
+ ],
+ "objects": [
+  {
+   "name": "wooden_strip",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "miter_gauge",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "saw_blade",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "rip_fence",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "throat_insert",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_wing_outer",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "left_wing_inner",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "main_left",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "main_center",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "main_right",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "right_wing",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "offcut_rest",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "One uncut rigid wooden_strip lies flat across the front of the saw, with its long axis along x and a long overhang on the left.",
+  "The strip is close to the square miter-gauge face and its right end is just short of the rip fence.",
+  "The miter gauge starts at the front of its feed travel; the blade protrudes through the orange throat insert behind the strip.",
+  "No freshly cut blocks are present at the start."
+ ],
+ "final_state": [
+  "Six separate approximately equal blocks lie behind the blade between the blade and the rip fence.",
+  "The remaining short strip, still named wooden_strip, lies in remainder_region on offcut_rest to the right of the saw.",
+  "The gauge is withdrawn and the hands are clear of the stock and blade."
+ ],
+ "success": {
+  "description": "Produce six separate equal-length crosscut blocks and leave the short remainder on the right-hand rest, with the hands clear. The geometric check below verifies remainder placement only; it does not establish that the six cuts occurred.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "wooden_strip",
+     "b": "remainder_region"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Gauge",
+      "SawRotor",
+      "wooden_strip"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is crosscutting, despite the dataset summary also calling it a rip cut. The scene is the initial uncut state: wooden_strip is one free rigid body, the miter gauge is a passive prismatic mechanism, and the blade has a passive revolute arbor. No routine, motor drive, material removal, or topology change is supplied. A later evaluation platform must implement cutting, create and count the six new blocks, and retain the wooden_strip name on the residual strip. Those new blocks are absent from the initial scene and are therefore not referenced as existing scene objects. The supported containment check is a necessary placement condition, not a complete cutting score. It was measured false initially by ctl eval. remainder_region uses the void cell floor/work-surface frame: x 0.55 to 0.97 m, y -0.45 to 0.30 m, z 0.84 to 1.02 m. The right-hand rest and its bounds are an approximation of the partly occluded right-side storage area. Estimated block length is 0.19 m; a future cutting model may use a 3 mm kerf. Equal lengths, cut count, and hand clearance need additional evaluation.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "cutting/sawing effect"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "remaining strip in rest region; cutting not modelled",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

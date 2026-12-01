@@ -1,0 +1,316 @@
+{
+ "scene_id": "egoinfinity__Video_f72a09b484d8",
+ "clip_id": "egoinfinity:Video_f72a09b484d8",
+ "instruction": "Disassemble the white stool by removing the central nut and bolt, unscrewing all four leg fasteners, and freeing both leg frames from the seat.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.6,
+   "action": "loosen",
+   "description": "Turn the central fastener with the fingers while supporting the crossed leg rails."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 5.0,
+   "action": "grasp",
+   "description": "Pick up the small wrench from the table."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 15.7,
+   "action": "unscrew",
+   "description": "Use the wrench and fingers to remove the central nut and bolt from the crossing."
+  },
+  {
+   "t_start": 15.7,
+   "t_end": 19.5,
+   "action": "place",
+   "description": "Set the central hardware and wrench on the table and pick up the screwdriver."
+  },
+  {
+   "t_start": 19.5,
+   "t_end": 42.5,
+   "action": "unscrew",
+   "description": "Unscrew and remove the left leg fastener, supporting its white collar with the other hand."
+  },
+  {
+   "t_start": 42.5,
+   "t_end": 53.0,
+   "action": "unscrew",
+   "description": "Unscrew and remove the far leg fastener."
+  },
+  {
+   "t_start": 53.0,
+   "t_end": 75.0,
+   "action": "unscrew",
+   "description": "Unscrew and remove the near leg fastener."
+  },
+  {
+   "t_start": 75.0,
+   "t_end": 88.5,
+   "action": "unscrew",
+   "description": "Unscrew and remove the remaining right leg fastener."
+  },
+  {
+   "t_start": 88.5,
+   "t_end": 90.03,
+   "action": "separate",
+   "description": "Grasp the crossed leg rails and begin freeing the leg frames; complete spatial separation is outside the visible crop."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_x",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_y",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_fastener_x_plus",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_fastener_x_minus",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_fastener_y_plus",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_fastener_y_minus",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bag",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "reference_sheet",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "cardboard_carton",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The stool is upside down, with its circular perforated seat resting on the round table.",
+  "The two rigid tubular leg frames cross above the seat and their four legs point upward.",
+  "The central nut and bolt occupy the crossing and the four leg fasteners occupy the seat mounting bores.",
+  "The wrench lies above and left of the stool; the blue and black screwdriver lies to its right."
+ ],
+ "final_state": [
+  "The central nut and bolt and the four leg fasteners are removed and set aside on the tabletop outside the seat rim.",
+  "Both leg frames are released from the seat fasteners and can be separated.",
+  "The last visible frame still shows the leg rails over the seat; complete spatial separation is not confirmed by this 90 second crop."
+ ],
+ "success": {
+  "description": "All six pieces of fastening hardware have been extracted and set outside the seat footprint, releasing the leg frames for separation.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "central_nut_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "central_bolt_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_fastener_x_plus_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_fastener_x_minus_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_fastener_y_plus_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_fastener_y_minus_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "central_nut",
+      "central_bolt",
+      "leg_fastener_x_minus",
+      "leg_fastener_x_minus_screw",
+      "leg_fastener_x_plus",
+      "leg_fastener_x_plus_screw",
+      "leg_fastener_y_minus",
+      "leg_fastener_y_minus_screw",
+      "leg_fastener_y_plus",
+      "leg_fastener_y_plus_screw"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "seat"
+      },
+      "op": ">=",
+      "value": 0.17
+     }
+    },
+    "op": ">=",
+    "value": 6
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_x",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_y",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "central_bolt",
+      "central_nut",
+      "leg_fastener_x_minus",
+      "leg_fastener_x_plus",
+      "leg_fastener_y_minus",
+      "leg_fastener_y_plus",
+      "leg_frame_x",
+      "leg_frame_y",
+      "screwdriver",
+      "seat",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Times are relative to the supplied 90.03 second crop, not the longer source video. Phase boundaries and absolute sizes are estimated. The stool seat and steel frames show no appreciable deformation and are rigid; the flexible background bag and paper use their matching material kinds. All six threaded fasteners use rss.screw mechanisms initially seated, so unscrewing past crack_torque and thread_len is required before extraction. The six mechanism_state checks verify that all six screws reach loose, and the six distance checks verify that the hardware is placed beyond the assumed 0.163 m seat radius. Full spatial separation of the leg frames is not visible at the crop endpoint. Each leg fastener combines its head, collar/washer and shank in one rigid body. No robot manipulation is scripted.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

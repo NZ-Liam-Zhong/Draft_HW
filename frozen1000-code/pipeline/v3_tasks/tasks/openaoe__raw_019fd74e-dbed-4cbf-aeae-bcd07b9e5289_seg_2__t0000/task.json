@@ -1,0 +1,272 @@
+{
+ "scene_id": "openaoe__raw_019fd74e-dbed-4cbf-aeae-bcd07b9e5289_seg_2__t0000",
+ "clip_id": "openaoe:raw_019fd74e-dbed-4cbf-aeae-bcd07b9e5289_seg_2",
+ "instruction": "Separate and inspect the white four-pin power connectors, reconnect a pair, then gather and tuck the power cables inside the open computer case.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 10.0,
+   "action": "adjust",
+   "description": "Both hands adjust the colourful power-cable bundle beside the power supply."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 25.0,
+   "action": "disconnect",
+   "description": "Hold opposing white four-pin housings and pull the connector chain apart."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 48.0,
+   "action": "inspect",
+   "description": "Hold the separated terminals and turn them to inspect their openings and wires."
+  },
+  {
+   "t_start": 48.0,
+   "t_end": 60.0,
+   "action": "gather",
+   "description": "Gather the loose wire branches and bring a mating connector pair together."
+  },
+  {
+   "t_start": 60.0,
+   "t_end": 75.0,
+   "action": "connect",
+   "description": "Align the white housings and push the mating four-pin connectors together."
+  },
+  {
+   "t_start": 75.0,
+   "t_end": 90.0,
+   "action": "tuck",
+   "description": "Push the connected power wires down into the case to tidy the work area."
+  }
+ ],
+ "objects": [
+  {
+   "name": "power_plug",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "power_socket",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_power_connector",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "motherboard",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "power_wire_0_0",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_0_1",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_0_2",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_0_3",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_1_0",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_1_1",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_1_2",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_1_3",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_2_0",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_2_1",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_2_2",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_wire_2_3",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "case_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "drive_cage",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_supply",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_cleaning_cloth",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "yellow_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "orange_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "transparent_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "red_tape_roll",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "orange_media_player",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_green_bench_device",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The computer chassis is open with a loose motherboard leaning across its right edge.",
+  "The silver power supply rests inside the chassis.",
+  "Three cream terminal housings and twelve flexible wires rest above the drive cage; the main pair is aligned with shallow engagement.",
+  "The cables and main connector pair are above the tidy_region beneath the drive-cage roof."
+ ],
+ "final_state": [
+  "The main four-pin housings have been separated, inspected and reconnected.",
+  "The reconnected housings and the gathered cable branch lie down inside the case beneath the drive-cage roof."
+ ],
+ "success": {
+  "description": "Perform the disconnect-inspect-reconnect sequence and leave the main connector pair and cable branch tucked down inside the chassis.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "power_plug",
+     "b": "tidy_region"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.675
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.675 m = floor z -0.705 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Times follow dataset annotations and the extracted phase stills. This is a scene-only twin: no robot routine or recorded take. The camera file supplies intrinsics only; its first-frame pose and physical scale are inferred. The void-cell work frame is the floor; the tabletop is z=0.720 m, so the cable height threshold 0.845 m is 125 mm above it. tidy_region is attached to case_floor and spans x=[-0.17,0.10], y=[0.045,0.16], world z=[0.735,0.845] m. This under-roof destination is an assumption where hands obscure the final cable height. Twelve rods approximate partial PSU branches: their terminal crimps are intrinsic fixed joints, while their other ends are free; the full 24-pin harness and electrical continuity are not modelled. The connector housings can fit geometrically but electrical retention force is uncalibrated. Numerical checks score final tucking, not the intermediate event order or electrical mating; use the phase annotations for those temporal checks. Reference hands/body are intentionally absent. Rigid containment uses each housing body origin/centre against the named region, matching RoboSimStudio containment semantics; the cable height check uses the highest segment-centre z coordinate in the world frame.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "power_socket",
+    "b": "tidy_region"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "power_wire_0_0"
+   },
+   "op": "<=",
+   "value": 0.845,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "power_connector_plug"
+   },
+   "op": "==",
+   "value": "plugged",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "plugged H kept as qualifier of plug-in-region; socket + wire height DETAIL; separate/inspect = PROCESS",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

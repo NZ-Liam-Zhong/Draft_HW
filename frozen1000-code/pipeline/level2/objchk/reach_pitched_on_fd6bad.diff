@@ -1,0 +1,65 @@
+--- /tmp/l2op_s540/reach.fd6bad.py	2026-11-20 07:59:55.916914089 +0000
++++ reach.py	2026-11-20 08:01:25.432865542 +0000
+@@ -168,6 +168,7 @@
+                 continue  # base + shoulder sit on the robot mount and do not move with the grasp
+             self.geoms.append((g, bn, hand))
+         self.open_width = self._open_width()
++        sh = self.d.xpos[m.body(f"{side}_link_1").id]; self.shoulder_w = (self.T @ np.r_[sh, 1])[:3]
+         self.fj = [m.joint(f"{side}_left_finger").qposadr[0], m.joint(f"{side}_right_finger").qposadr[0]]
+         self.gap0 = self.open_width - 2 * 0.0475  # pad gap with both finger joints at 0
+ 
+@@ -306,6 +307,31 @@
+     return out
+ 
+ 
++PITCHES = (30, 45, 60, 75, 90)    # deg from vertical: oblique top grasps tilted toward the arm (reach at range)
++
++
++def pitched_candidates(pts, toward, tip_ext=0.0):
++    """oblique top grasps: approach = -z tilted by PITCHES toward `toward` (the arm's shoulder, world);
++    closing axis horizontal, perpendicular to the tilt plane. site on the object's vertical axis at the
++    top-grasp height. yields the same tuples as grasp_candidates (name prefix 'top', so goal drops apply)."""
++    c = pts.mean(0); z = np.array([0, 0, 1.0])
++    u = np.r_[(toward - c)[:2], 0.0]
++    if np.linalg.norm(u) < 1e-6:
++        return []
++    u /= np.linalg.norm(u); cl = np.cross(z, u)
++    zl, zh = pts[:, 2].min(), pts[:, 2].max(); ez = zh - zl
++    X = pts - c; w = float((X @ cl).max() - (X @ cl).min())
++    ctr = np.r_[c[0] + 0.5 * ((X @ cl).max() + (X @ cl).min()) * cl[0], c[1] + 0.5 * ((X @ cl).max() + (X @ cl).min()) * cl[1], (zl + zh) / 2]
++    hz = max(ez / 2 - min(ez / 2, FINGER_REACH), tip_ext + 0.0005 - ez / 2)
++    out = []
++    for pd in PITCHES:
++        p = math.radians(pd); av = -z * math.cos(p) - u * math.sin(p)
++        out.append((f"top_p{pd}_ch", ctr + z * hz, av, cl, w))
++        bv = np.cross(av, cl); wb = float((X @ bv).max() - (X @ bv).min())  # pinch along the tilted near/far axis
++        out.append((f"top_p{pd}_cb", ctr + z * hz, av, bv, wb))
++    return out
++
++
+ def R_from(a_w, c_w, arm):
+     """rotation (MJCF frame) of the grasp site with site-local a_loc -> a_w, c_loc -> c_w."""
+     Ri = arm.Ti[:3, :3]; a = Ri @ a_w; c = Ri @ c_w
+@@ -420,11 +446,21 @@
+                 cands = cands + [(f"{c[0]}_drop{int(dz * 1000)}", c[1] + np.array([0, 0, dz]), c[2], c[3], c[4])
+                                  for dz in DROPS for c in cands if c[0].startswith("top")]
+             row["size_mm"] = [round(float(x) * 1000, 1) for x in (pts.max(0) - pts.min(0))]
++            row["shoulder_dist_mm"] = {sd: round(float(np.linalg.norm(pts.mean(0) - arm.shoulder_w)) * 1000) for sd, arm in arms.items()}
+             n_ik = n_ok = n_wide = n_nb = 0; blockers = Counter(); robot_hits = Counter(); ok = []
+-            for cname, p, av, cv, width in cands:
++            # side grasps closing along z put the lower finger under the object's support -> not a candidate
++            cands = [c for c in cands if not (c[0].startswith("side") and c[0].endswith("_cz"))]
++            pc = [c + (sd,) for sd, arm in arms.items() for c in pitched_candidates(pts, arm.shoulder_w, arm.tip_ext)]
++            if state == "goal":
++                pc = pc + [(f"{c[0]}_drop{int(dz * 1000)}", c[1] + np.array([0, 0, dz])) + c[2:] for dz in DROPS for c in pc]
++            cands = cands + pc
++            for cand in cands:
++                cname, p, av, cv, width = cand[:5]; only_side = cand[5] if len(cand) > 5 else None
+                 if width > arms["left"].open_width - 0.002:
+                     n_wide += 1; continue
+                 for side, arm in arms.items():
++                    if only_side and side != only_side:
++                        continue
+                     arm.set_open(width if state == "start" else width - 0.018)  # placing: fingers closed on the object (+2 mm)
+                     p_m = (arm.Ti @ np.r_[p, 1])[:3]; R_m = R_from(av, cv, arm)
+                     best = None

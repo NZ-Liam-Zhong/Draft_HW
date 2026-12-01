@@ -1,0 +1,185 @@
+{
+ "scene_id": "caryx__EM1-0603",
+ "clip_id": "caryx:EM1-0603",
+ "instruction": "Pick up the green bottle from the table and place it upright near the center of the white plate.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.8,
+   "action": "approach",
+   "description": "The right hand approaches the upright bottle from the left side of the image."
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 3.0,
+   "action": "grasp",
+   "description": "The right thumb and opposing fingers close around the bottle body; the cap remains closed."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 3.6,
+   "action": "lift",
+   "description": "The right hand lifts the bottle clear of the tabletop."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 4.8,
+   "action": "align",
+   "description": "The hand carries the upright bottle over the white plate and aligns it above the recessed center."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 5.8,
+   "action": "place",
+   "description": "The hand lowers the bottle until its base rests on the plate."
+  },
+  {
+   "t_start": 5.8,
+   "t_end": 7.8,
+   "action": "release",
+   "description": "The bottle remains supported on the plate while the right fingers open."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 8.5,
+   "action": "withdraw",
+   "description": "The right hand moves away, leaving the bottle upright."
+  },
+  {
+   "t_start": 8.5,
+   "t_end": 10.07,
+   "action": "settle",
+   "description": "The released bottle remains upright on the plate."
+  }
+ ],
+ "objects": [
+  {
+   "name": "bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "plate",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "robot_mount",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "back_wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "return_wall",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The capped green bottle stands upright on the table, left of the white plate.",
+  "The white plate is empty and stationary.",
+  "The robot grippers do not touch the bottle."
+ ],
+ "final_state": [
+  "The capped green bottle rests upright within the recessed central area of the white plate.",
+  "The hand or gripper has released the bottle and moved clear.",
+  "The plate remains in its original position."
+ ],
+ "success": {
+  "description": "The released bottle stands upright near the plate center and remains supported there without being held.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "bottle",
+     "b": "plate"
+    },
+    "op": "<=",
+    "value": 0.07,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "bottle"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Initial-state twin only; no robot routine or take was run. The human uses the right hand, with the left hand inactive. The footage shows a round plate despite the dataset note calling it square. Absolute scale assumes a 220 mm plate. Bottle body origin is its base center; plate origin is its underside center. Distance is the 3D Euclidean distance between these origins. placement_region is the plate-attached RegionSpec with xy limits [-0.066, -0.066, 0.066, 0.066] m and z range [0.003, 0.098] m. Containment is the fraction of uniformly sampled bottle surface points within that region (the recorded diagnostic uses mesh vertices). Measured start distance is 0.1508769 m and containment is 0.0. Fitting the final reference silhouette with the final calibrated camera estimates distance 0.030115 m and containment 1.0; these are image-based estimates, not simulated execution results. Uprightness, low speed, and hands clear are necessary qualitative outcome conditions but already hold initially, so the checks intentionally cover the spatial change only; evaluators should also confirm those qualitative conditions. The cap is integral to the bottle, the plate is fixed, and mass, friction, hidden geometry, exact phase boundaries and the one-second hold are assumptions described in REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "bottle",
+    "b": "plate"
+   },
+   "op": "<=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "bottle",
+    "b": "placement_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "bottle"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

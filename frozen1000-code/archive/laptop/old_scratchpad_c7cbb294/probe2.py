@@ -1,0 +1,18 @@
+import numpy as np
+import robosimstudio as rss
+s = rss.Scene(cell="void", physics=rss.MUJOCO_500HZ)
+s.add(rss.slab(name="table", at=(0,0,-0.02), half=(0.3,0.3,0.02)))
+s.add(rss.box(name="case", half=(0.05,0.05,0.03), at=(0,0,0.03)))
+s.add(rss.box(name="lid", half=(0.05,0.05,0.005), at=(0,0,0.065), mass=0.05))
+lid_snap = s.add(rss.snap("lid_snap", "case", "lid", break_force=2.0))
+s.add(rss.box(name="g1", half=(0.02,0.02,0.02), at=(0.15,0,0.02)))
+s.add(rss.box(name="g2", half=(0.02,0.02,0.02), at=(0.15,0,0.06), mass=0.1))
+s.add(rss.join("glue", "g1", "g2", break_force=10.0))
+sim = s.build()
+print(sim.mechanisms, sim.scene.model.mujoco.equality_constraint_enabled.numpy(), sim.scene.model.mujoco.equality_constraint_relpose.numpy())
+q0 = sim.model.body_q.numpy() if False else sim.pipeline.state_0.body_q.numpy().copy()
+sim.run(500)
+q1 = sim.pipeline.state_0.body_q.numpy()
+print("drift mm", np.linalg.norm(q1[:,:3]-q0[:,:3],axis=1)*1e3)
+print(sim.mechanisms.report())
+print(lid_snap.state)

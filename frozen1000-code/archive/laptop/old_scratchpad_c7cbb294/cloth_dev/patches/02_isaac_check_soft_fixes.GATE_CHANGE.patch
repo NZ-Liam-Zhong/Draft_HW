@@ -1,0 +1,157 @@
+--- a/rss_isaac_export/isaac_check.py	2026-11-06 23:06:50.807117925 -0500
++++ b/rss_isaac_export/isaac_check.py	2026-11-06 23:30:10.583814104 -0500
+@@ -31,6 +31,8 @@
+ # Near pass: a scene that misses a tolerance by at most this factor still passes, marked "tolerance": "relaxed"
+ # (strict_ok False) so it can be told apart. Anything further off fails.
+ RELAX = 1.5
++DEFORM_SAMPLE_S = 0.25  # dev 2026-11-07: deformable points are sampled this often for their peak motion
++DEFORM_START_EXTENT_M = 10.0  # dev 2026-11-07: a soft piece wider than this at t=0 reached the stage blown up
+ NEAR = 0.8  # "near the bar": at least this share of the relaxed tolerance (reported, never failed on)
+ MECH_REL_TOL_M = 2e-3  # a joined mechanism's two bodies may move this far relative to each other at rest
+ MECH_REL_TOL_RAD = 0.02
+@@ -174,6 +176,15 @@
+             "relax_factor": RELAX}
+ 
+ 
++def _one_deform_ok(d: dict, k: float) -> bool:
++    """One deformable at tolerance factor k: finite throughout, sane at t=0, simulated (or pinned on purpose), no fall,
++    and its end-vs-start motion under the bar. (``peak_point_motion_m``, sampled during the window, is reported only:
++    on 019ff123 label inserts in their bags peaked at 0.13-0.16 m and ended 0.03 m away; not judged until reviewed.)"""
++    motion = d.get("max_point_motion_m", 0.0)
++    return bool(d["finite"] and d.get("start_ok", True) and (d["simulated"] or d.get("fully_pinned"))
++                and d["lowest_point_drop_m"] < DEFORM_DROP_TOL_M * k and motion < DEFORM_MOTION_TOL_M * k)
++
++
+ def rescore(report: dict) -> dict:
+     """Re-judge a written isaac_check.json from its numbers (no simulation), e.g. after a tolerance change."""
+     if report.get("error") or "max_rest_drift_m" not in report:
+@@ -189,9 +200,7 @@
+                 and report.get("max_rope_drift_m", 0.0) < ROPE_REST_TOL_M * k) if n_b else True
+ 
+     def deform_ok(k):
+-        return all(d["finite"] and (d["simulated"] or d.get("fully_pinned")) and d["lowest_point_drop_m"] < DEFORM_DROP_TOL_M * k
+-                   and d.get("max_point_motion_m", 0.0) < DEFORM_MOTION_TOL_M * k
+-                   for d in deform)
++        return all(_one_deform_ok(d, k) for d in deform)
+ 
+     out = {**report, **score(report, rigid_ok, deform_ok, bool(n_b or deform))}
+     if report.get("mechanisms_ok") is False:
+@@ -249,6 +258,23 @@
+             return out
+ 
+         deform_start = deformable_points()
++        # A deformable whose points cannot be read is not silently left out (dev 2026-11-07): it fails as unreadable.
++        unreadable = sorted(str(p.GetPath()) for p in deformables if str(p.GetPath()) not in deform_start)
++        # Peak motion over the window (sampled every DEFORM_SAMPLE_S), reported beside the end-vs-start motion; a piece
++        # that goes non-finite at any sample fails as non-finite.
++        deform_peak = {k: 0.0 for k in deform_start}
++        deform_peak_nonfinite = set()
++
++        def sample_deformables():
++            now = deformable_points()
++            for k, p0 in deform_start.items():
++                p1 = now.get(k, p0)
++                if not all(math.isfinite(c) for v in p1 for c in v):
++                    deform_peak_nonfinite.add(k)
++                    continue
++                m = max((math.dist(a, b) for a, b in zip(p0, p1)), default=0.0)
++                if m > deform_peak[k]:
++                    deform_peak[k] = m
+         roots = [str(p.GetPath()) for p in stage.Traverse() if p.HasAPI(UsdPhysics.ArticulationRootAPI)]
+         mechanisms = mechanism_static_checks(stage, manifest)
+         # PhysX reports a joint that exceeded its break force/torque as a JOINT_BREAK simulation event; listened to
+@@ -313,12 +339,47 @@
+         pose_err = sorted(
+             ((math.dist(start[b], want[b][:3]), b) for b in start if b in want), reverse=True
+         )
+-        for _ in range(int(a.seconds * hz)):
++        every = max(1, int(round(DEFORM_SAMPLE_S * hz)))
++        for i in range(int(a.seconds * hz)):
+             sim.simulate(dt, t)
+             sim.fetch_results()
+             t += dt
++            if deform_start and (i + 1) % every == 0:
++                sample_deformables()
+         end = poses()
+         mech_end = mech_rel() if mechanisms else {}
++        deform_end = deformable_points()  # read before the tensor view below touches the simulation
++        # Which deformables PhysX actually holds (tensor API): a sheet resting perfectly still moves < 1e-7 m and was
++        # judged "never simulated" (Video_9eba786d, 2026-11-06). Best effort: without the API, motion decides as before.
++        in_physx = None
++        # only the ones that did not move need asking (a pattern PhysX does not hold logs an [Error] line)
++        still = [k for k, p0 in deform_start.items()
++                 if max((math.dist(u, w) for u, w in zip(p0, deform_end.get(k, p0))), default=0.0) <= 1e-7]
++        if still:
++            try:
++                import omni.physics.tensors as _opt
++
++                _sv = _opt.create_simulation_view("numpy", stage_id)
++                in_physx = set()
++                from pxr import UsdGeom as _UsdGeom
++
++                for k in still:
++                    kp = stage.GetPrimAtPath(k)
++                    par = kp.GetParent()
++                    # the body API sits on the mesh itself, or on its Xform parent (hierarchical deformable)
++                    body = str(par.GetPath()) if par and "OmniPhysicsDeformableBodyAPI" in par.GetAppliedSchemas() else k
++                    is_vol = kp.IsA(_UsdGeom.TetMesh)
++                    try:
++                        v = (_sv.create_volume_deformable_body_view(body) if is_vol
++                             else _sv.create_surface_deformable_body_view(body))
++                        if v is not None and int(v.count) > 0:
++                            in_physx.add(k)
++                    except Exception:  # noqa: BLE001
++                        pass
++                report["still_deformables_in_physx_view"] = f"{len(in_physx)}/{len(still)}"
++            except Exception as exc:  # noqa: BLE001
++                in_physx = None
++                report["deformable_view_unavailable"] = f"{type(exc).__name__}: {exc}"
+         for sub in _subs:
+             try:
+                 sub.unsubscribe()
+@@ -344,23 +405,38 @@
+         report["mechanisms_ok"] = mechanisms_ok
+         # Deformables: PhysX writes simulated points back to the stage. One that fell through its support or
+         # blew up shows as a big drop of its lowest point or non-finite points; one PhysX ignored never moves.
+-        deform_end = deformable_points()
+         deform_report = []
+         for path, p0 in deform_start.items():
+             p1 = deform_end.get(path, p0)
+-            fin = all(math.isfinite(c) for v in p1 for c in v)
++            fin = all(math.isfinite(c) for v in p1 for c in v) and path not in deform_peak_nonfinite
+             moved = max((math.dist(a, b) for a, b in zip(p0, p1)), default=0.0)
++            peak = max(moved, deform_peak.get(path, 0.0)) if fin else float("nan")
+             drop = (min(v[2] for v in p0) - min(v[2] for v in p1)) if fin and p0 else float("nan")
+-            deform_report.append({"prim": path, "points": len(p0), "finite": fin, "max_point_motion_m": round(moved, 5),
+-                                  "lowest_point_drop_m": round(drop, 5), "simulated": moved > 1e-7})
++            # Where it starts: a piece that reaches the stage already blown up (019ff276's towel: 100+ km wide) is
++            # judged on that, not only on what PhysX does with it next.
++            start_fin = all(math.isfinite(c) for v in p0 for c in v)
++            ext = (max(max(v[i] for v in p0) - min(v[i] for v in p0) for i in range(3)) if start_fin and p0
++                   else float("nan"))
++            rec = {"prim": path, "points": len(p0), "finite": fin, "max_point_motion_m": round(moved, 5),
++                   "peak_point_motion_m": round(peak, 5) if math.isfinite(peak) else None,
++                   "lowest_point_drop_m": round(drop, 5), "simulated": moved > 1e-7,
++                   "start_extent_m": round(ext, 4) if math.isfinite(ext) else None,
++                   "start_ok": start_fin and ext < DEFORM_START_EXTENT_M}
++            if not rec["simulated"] and in_physx is not None and path in in_physx:
++                rec["simulated"] = True  # held by PhysX and simply at rest
++                rec["at_rest_in_physx"] = True
++            deform_report.append(rec)
++        for path in unreadable:
++            deform_report.append({"prim": path, "points": 0, "finite": False, "max_point_motion_m": float("nan"),
++                                  "peak_point_motion_m": None, "lowest_point_drop_m": float("nan"), "simulated": False,
++                                  "start_ok": False, "error": "points not readable"})
+         report["deformables"] = deform_report
+         pinned = set(manifest.get("fully_pinned_deformables", []))
+         for d in deform_report:
+             d["fully_pinned"] = d["prim"] in pinned  # held in place on purpose: not moving is right
++
+         def _deform_ok(k):
+-            return all(d["finite"] and (d["simulated"] or d["fully_pinned"]) and d["lowest_point_drop_m"] < DEFORM_DROP_TOL_M * k
+-                       and d.get("max_point_motion_m", 0.0) < DEFORM_MOTION_TOL_M * k
+-                       for d in deform_report)
++            return all(_one_deform_ok(d, k) for d in deform_report)
+         finite = all(all(math.isfinite(v) for v in p) for p in end.values())
+         rope = set(manifest.get("rope_bodies", []))
+         # A seal's strips (/Mechanisms/<seal>/top_k, bottom_k) are attached to the bag's lips: they move with the bag,

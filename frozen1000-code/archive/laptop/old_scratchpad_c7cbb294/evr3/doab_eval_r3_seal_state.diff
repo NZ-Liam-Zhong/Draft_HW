@@ -1,0 +1,4 @@
+999c999
+<         if not soft and params.get("attachments"):
+---
+>         if not soft and params.get("attachments") and typ == "stick":  # r3 2026-11-13: a seal's attachments hold its strips on the lips (always on); its state is its joints

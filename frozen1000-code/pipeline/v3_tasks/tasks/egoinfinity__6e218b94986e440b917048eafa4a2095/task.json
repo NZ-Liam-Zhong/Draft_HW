@@ -1,0 +1,973 @@
+{
+ "scene_id": "egoinfinity__6e218b94986e440b917048eafa4a2095",
+ "clip_id": "egoinfinity:6e218b94986e440b917048eafa4a2095",
+ "instruction": "Pick up the 19 loose keycaps one at a time and snap each into its corresponding socket on the front keyboard.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2.4,
+   "action": "align",
+   "description": "Hold and align a loose keycap over an exposed socket."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 24.5,
+   "action": "install",
+   "description": "Repeatedly select and press individual keycaps onto the front keyboard."
+  },
+  {
+   "t_start": 24.5,
+   "t_end": 38.5,
+   "action": "inspect",
+   "description": "Inspect and orient caps between the hands before pressing them onto switches."
+  },
+  {
+   "t_start": 38.5,
+   "t_end": 52.5,
+   "action": "install",
+   "description": "Continue work across the central key rows and shift the keyboard."
+  },
+  {
+   "t_start": 52.5,
+   "t_end": 77,
+   "action": "install",
+   "description": "Continue the repeated cap alignment and pressing sequence."
+  },
+  {
+   "t_start": 77,
+   "t_end": 83.6,
+   "action": "install",
+   "description": "Handle the final visible caps; the clip ends with other sockets exposed."
+  }
+ ],
+ "objects": [
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_16",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_17",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_18",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "desktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "round_keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_backing",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "drink_cup",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "drive_case",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_0",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "paper_1",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "paper_2",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "cup_bag",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "packet_0",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "packet_1",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "metal_bracket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "coiled_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "packet_contents_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "packet_contents_1",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The front keyboard rests freely on the white desk with 19 selected sockets uncovered.",
+  "All 19 task keycaps are separate and arranged between the keyboards; every install_00 through install_18 mechanism starts separate."
+ ],
+ "final_state": [
+  "All 19 selected keycaps are snapped into their corresponding keyboard sockets."
+ ],
+ "success": {
+  "description": "All 19 keycap-to-keyboard snaps are engaged and remain engaged for one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     },
+     "items": [
+      "install_00",
+      "install_01",
+      "install_02",
+      "install_03",
+      "install_04",
+      "install_05",
+      "install_06",
+      "install_07",
+      "install_08",
+      "install_09",
+      "install_10",
+      "install_11",
+      "install_12",
+      "install_13",
+      "install_14",
+      "install_15",
+      "install_16",
+      "install_17",
+      "install_18"
+     ]
+    },
+    "op": ">=",
+    "value": 19,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_00",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.1223,
+      0.032,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_00: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_01",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.0273,
+      0.032,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_01: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_02",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.0083,
+      0.032,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_02: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_03",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      0.0107,
+      0.032,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_03: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_04",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      0.0297,
+      0.032,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_04: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_05",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.1697,
+      0.013,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_05: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_06",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.1507,
+      0.013,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_06: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_07",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.0938,
+      0.013,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_07: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_08",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.0558,
+      0.013,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_08: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_09",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.0367,
+      0.013,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_09: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_10",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.0178,
+      0.013,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_10: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_11",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      0.0012,
+      0.013,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_11: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_12",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.146,
+      -0.006,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_12: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_13",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.127,
+      -0.006,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_13: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_14",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.089,
+      -0.006,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_14: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_15",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.1365,
+      -0.025,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_15: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_16",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.0985,
+      -0.025,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_16: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_17",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.0795,
+      -0.025,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_17: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/keycap_18",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      -0.0605,
+      -0.025,
+      0.019
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of install_18: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "coiled_lead_edge_body_0",
+      "coiled_lead_edge_body_1",
+      "coiled_lead_edge_body_10",
+      "coiled_lead_edge_body_11",
+      "coiled_lead_edge_body_12",
+      "coiled_lead_edge_body_13",
+      "coiled_lead_edge_body_14",
+      "coiled_lead_edge_body_15",
+      "coiled_lead_edge_body_16",
+      "coiled_lead_edge_body_17",
+      "coiled_lead_edge_body_18",
+      "coiled_lead_edge_body_19",
+      "coiled_lead_edge_body_2",
+      "coiled_lead_edge_body_20",
+      "coiled_lead_edge_body_21",
+      "coiled_lead_edge_body_22",
+      "coiled_lead_edge_body_23",
+      "coiled_lead_edge_body_24",
+      "coiled_lead_edge_body_25",
+      "coiled_lead_edge_body_26",
+      "coiled_lead_edge_body_27",
+      "coiled_lead_edge_body_28",
+      "coiled_lead_edge_body_29",
+      "coiled_lead_edge_body_3",
+      "coiled_lead_edge_body_30",
+      "coiled_lead_edge_body_31",
+      "coiled_lead_edge_body_32",
+      "coiled_lead_edge_body_33",
+      "coiled_lead_edge_body_34",
+      "coiled_lead_edge_body_35",
+      "coiled_lead_edge_body_36",
+      "coiled_lead_edge_body_37",
+      "coiled_lead_edge_body_38",
+      "coiled_lead_edge_body_39",
+      "coiled_lead_edge_body_4",
+      "coiled_lead_edge_body_5",
+      "coiled_lead_edge_body_6",
+      "coiled_lead_edge_body_7",
+      "coiled_lead_edge_body_8",
+      "coiled_lead_edge_body_9",
+      "keyboard",
+      "keycap_00",
+      "keycap_01",
+      "keycap_02",
+      "keycap_03",
+      "keycap_04",
+      "keycap_05",
+      "keycap_06",
+      "keycap_07",
+      "keycap_08",
+      "keycap_09",
+      "keycap_10",
+      "keycap_11",
+      "keycap_12",
+      "keycap_13",
+      "keycap_14",
+      "keycap_15",
+      "keycap_16",
+      "keycap_17",
+      "keycap_18"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Sequential benchmark interpretation supplied by the dataset. The footage shows ambiguous inspection/removal/pressing and still exposes sockets at its end; exact 19 key identities are not recoverable. Assumed mapping: keycap_00=4, keycap_01=9, keycap_02=0, keycap_03=-, keycap_04==, keycap_05=Q, keycap_06=W, keycap_07=T, keycap_08=U, keycap_09=I, keycap_10=O, keycap_11=P, keycap_12=S, keycap_13=D, keycap_14=G, keycap_15=X, keycap_16=V, keycap_17=B, keycap_18=N. No robot routine. Snap strength 8 N, capture tolerance 2 mm / 0.05 rad. More than 10 joins are necessary because the specified task operates 19 separate caps; existing keys have no joins. All 19 initial mechanism states were measured separate. A diagnostic placing caps at their mated poses triggered all 19 snaps automatically; all remained snapped for 1.2 s. This is not a robot success demonstration. Custom compound.py compiles the authored cuboid colliders as box primitives, preserving cavities and contact extents. Final generation 10: all object and mechanism names validated; all 19 separate-to-snapped transitions and 1.2 s retention verified by a diagnostic fixture, then the start restored. This is not a robot rollout. Live penetration/rest/finite gates pass. Visual limitations and independent Isaac result are recorded in REPORT.md. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_00",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_00 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_01",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_01 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_02",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_02 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_03",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_03 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_04",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_04 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_05",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_05 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_06",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_06 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_07",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_07 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_08",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_08 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_09",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_09 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_10",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_10 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_11",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_11 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_12",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_12 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_13",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_13 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_14",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_14 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_15",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_15 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_16",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_16 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_17",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_17 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/keycap_18",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of install_18 (z axes aligned)"
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "19 keycaps snapped.",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

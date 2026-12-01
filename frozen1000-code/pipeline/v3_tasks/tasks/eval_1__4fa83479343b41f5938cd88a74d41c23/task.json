@@ -1,0 +1,59 @@
+{
+  "task": "Sweep and clear all broken tortilla chip fragments and crumbs from the glass tabletop.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "chip_fragment_001",
+            "chip_fragment_002",
+            "chip_fragment_003",
+            "chip_fragment_004",
+            "chip_fragment_005",
+            "chip_fragment_006",
+            "chip_fragment_007"
+          ],
+          "check": {
+            "measure": "outside",
+            "args": {
+              "b": "table"
+            },
+            "op": ">=",
+            "value": 1.0
+          }
+        },
+        "op": ">=",
+        "value": 7
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "native_coverage_fixer2": {
+    "clause: The top surface of table is completely free of all 7 chip_fragments and visible crumbs.": "restates native predicates; checked by containment(hold 1.0s)(chip_fragment_001,table); containment(hold 1.0s)(chip_fragment_002,table); containment(hold 1.0s)(chip_fragment_003,table); containment(hold 1.0s)(chip_fragment_004,table); containment(hold 1.0s)(chip_fragment_005,table); containment(hold 1.0s)(chip_fragment_006,table); containment(hold 1.0s)(chip_fragment_007,table)",
+    "clause: No chip_fragments have fallen onto the floor beneath or around table.": "restates native predicates; checked by containment(hold 1.0s)(chip_fragment_001,table); containment(hold 1.0s)(chip_fragment_002,table); containment(hold 1.0s)(chip_fragment_003,table); containment(hold 1.0s)(chip_fragment_004,table); containment(hold 1.0s)(chip_fragment_005,table); containment(hold 1.0s)(chip_fragment_006,table); containment(hold 1.0s)(chip_fragment_007,table)"
+  },
+  "level2_checks_fixer2": [],
+  "instruction": "Sweep and clear all broken tortilla chip fragments and crumbs from the glass tabletop.",
+  "scene_id": "eval_1__4fa83479343b41f5938cd88a74d41c23",
+  "detail_checks": [],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "crumb_residue"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "fraction 0.9 -> count>= 7"
+  ],
+  "no_discriminating_core": true,
+  "no_discriminating_core_note": "every CORE check passes at the start (round-trip, round-trip-by-touch, goal==start, or already-satisfied state); not tightenable by meaning without inventing a different outcome; kept unchanged (FIX2 precedent)"
+}

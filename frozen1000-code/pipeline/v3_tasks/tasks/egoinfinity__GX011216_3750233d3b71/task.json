@@ -1,0 +1,519 @@
+{
+  "scene_id": "egoinfinity__GX011216_3750233d3b71",
+  "clip_id": "egoinfinity:GX011216_3750233d3b71",
+  "instruction": "Open the product box, remove and unzip the plastic bag, take out the instruction sheet and adjustable puller, unfold the puller with its handles separated, and place all components on the blue cart.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 3.9,
+      "action": "grasp",
+      "description": "Lift and turn the closed product carton."
+    },
+    {
+      "t_start": 3.9,
+      "t_end": 9.5,
+      "action": "open",
+      "description": "Open the top lid and both side flaps."
+    },
+    {
+      "t_start": 9.5,
+      "t_end": 11.8,
+      "action": "extract",
+      "description": "Lift the packed plastic bag out and set down the carton."
+    },
+    {
+      "t_start": 11.8,
+      "t_end": 15.5,
+      "action": "unseal",
+      "description": "Pull the zipper bag mouth apart with both hands."
+    },
+    {
+      "t_start": 15.5,
+      "t_end": 19.5,
+      "action": "extract",
+      "description": "Remove the folded puller and instruction leaflet and lay down the empty bag."
+    },
+    {
+      "t_start": 19.5,
+      "t_end": 23.5,
+      "action": "unfold",
+      "description": "Separate the oval handles and extend the three flexible bands."
+    },
+    {
+      "t_start": 23.5,
+      "t_end": 28.8,
+      "action": "adjust",
+      "description": "Arrange the handle straps and briefly stretch the puller."
+    },
+    {
+      "t_start": 28.8,
+      "t_end": 31.1,
+      "action": "place",
+      "description": "Lay the extended puller, leaflet, empty bag and open carton on the blue platform."
+    }
+  ],
+  "objects": [
+    {
+      "name": "product_box",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "zipper_bag",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "instruction_sheet",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "handle_left",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "handle_right",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "puller_band_0",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "puller_band_1",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "puller_band_2",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "blue_cart",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "handle_strap_0",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "handle_strap_1",
+      "role": "manipulated",
+      "material": "cloth"
+    }
+  ],
+  "initial_state": [
+    "Closed carton rests on blue cart.",
+    "The flexible bag surrounds the leaflet and folded puller inside the carton; its mouth is nearly closed geometrically, but no seal constraint remains.",
+    "Three deformable bands connect two closely packed rigid oval handles."
+  ],
+  "final_state": [
+    "Carton is open at the upper right of the cart.",
+    "Empty open bag rests to the upper left.",
+    "Instruction leaflet is out of both packaging layers on the cart.",
+    "Puller is unfolded across the near edge with handles separated and all three bands still attached."
+  ],
+  "success": {
+    "description": "Packaging is open and separated; the instruction leaflet and physically deformable puller have been unpacked, with separated handles and intact bands; all components rest on the cart.",
+    "checks": [
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "product_box",
+          "joint": "lid_hinge"
+        },
+        "op": "<",
+        "value": -1.2,
+        "units": "rad",
+        "hold_s": 1,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "handle_left",
+          "b": "handle_right"
+        },
+        "op": ">",
+        "value": 0.3,
+        "units": "m",
+        "hold_s": 1,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "zipper_bag",
+          "b": "product_box"
+        },
+        "op": ">",
+        "value": 0.18,
+        "units": "m",
+        "hold_s": 1,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "instruction_sheet",
+          "b": "product_box"
+        },
+        "op": ">",
+        "value": 0.16,
+        "units": "m",
+        "hold_s": 1,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "All three puller bands and both woven loops are simulated SuperDex membranes, exported as genuine deformables. No routine was requested or validated. The bag seal was omitted under the sealed-rigid-content exception after unstable native tests; unzipping is therefore an unscored limitation. Native rest is not passing; see REPORT.md. The six band joins and two strap joins are permanent physical attachments to the handles, not to the world. Their holds_at_start=true checks are preservation requirements; packaging opening, extraction and handle separation are achievement checks that begin false. Cart placement uses the explicit cart-top region in work-surface coordinates; speed requirements prevent success while components are airborne. Exact upper-left/right arrangement is descriptive, not scored. Repair: packed handles are 18.2 mm apart initially, seated face-to-face; full-length bands are refolded beside/above them. Side flaps open outward. Materials and success thresholds are unchanged.",
+  "detail_checks": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "band_0_left"
+      },
+      "op": "==",
+      "value": "joined",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "band_0_right"
+      },
+      "op": "==",
+      "value": "joined",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "band_1_left"
+      },
+      "op": "==",
+      "value": "joined",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "band_1_right"
+      },
+      "op": "==",
+      "value": "joined",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "band_2_left"
+      },
+      "op": "==",
+      "value": "joined",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "band_2_right"
+      },
+      "op": "==",
+      "value": "joined",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "strap_0_anchor"
+      },
+      "op": "==",
+      "value": "joined",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "strap_1_anchor"
+      },
+      "op": "==",
+      "value": "joined",
+      "hold_s": 1,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "product_box",
+        "b": {
+          "ranges": [
+            -0.49,
+            -0.38,
+            0.49,
+            0.38
+          ],
+          "z_range": [
+            0.187,
+            0.33
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "zipper_bag",
+        "b": {
+          "ranges": [
+            -0.49,
+            -0.38,
+            0.49,
+            0.38
+          ],
+          "z_range": [
+            0.187,
+            0.33
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "instruction_sheet",
+        "b": {
+          "ranges": [
+            -0.49,
+            -0.38,
+            0.49,
+            0.38
+          ],
+          "z_range": [
+            0.187,
+            0.33
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "handle_left",
+        "b": {
+          "ranges": [
+            -0.49,
+            -0.38,
+            0.49,
+            0.38
+          ],
+          "z_range": [
+            0.187,
+            0.33
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "handle_right",
+        "b": {
+          "ranges": [
+            -0.49,
+            -0.38,
+            0.49,
+            0.38
+          ],
+          "z_range": [
+            0.187,
+            0.33
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "puller_band_0",
+        "b": {
+          "ranges": [
+            -0.49,
+            -0.38,
+            0.49,
+            0.38
+          ],
+          "z_range": [
+            0.187,
+            0.33
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "puller_band_1",
+        "b": {
+          "ranges": [
+            -0.49,
+            -0.38,
+            0.49,
+            0.38
+          ],
+          "z_range": [
+            0.187,
+            0.33
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "puller_band_2",
+        "b": {
+          "ranges": [
+            -0.49,
+            -0.38,
+            0.49,
+            0.38
+          ],
+          "z_range": [
+            0.187,
+            0.33
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "handle_strap_0",
+        "b": {
+          "ranges": [
+            -0.49,
+            -0.38,
+            0.49,
+            0.38
+          ],
+          "z_range": [
+            0.187,
+            0.33
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "handle_strap_1",
+        "b": {
+          "ranges": [
+            -0.49,
+            -0.38,
+            0.49,
+            0.38
+          ],
+          "z_range": [
+            0.187,
+            0.33
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "bag_unzip",
+    "carton_tuck_fold"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

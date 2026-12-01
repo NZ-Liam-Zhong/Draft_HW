@@ -1,0 +1,172 @@
+--- a/rss_real2sim_pipeline/rss_isaac_export/usd_export.py
++++ b/rss_real2sim_pipeline/rss_isaac_export/usd_export.py
+@@ -437,6 +437,29 @@
+         except Exception:  # noqa: BLE001
+             return self._joint_q()
+ 
++    def _rope_ball_joints(self) -> dict[int, tuple[float, float]]:
++        """``{joint: (stiffness, damping)}`` for each ball joint with a passive stiffness (MuJoCo's
++        ``mujoco:dof_passive_stiffness``) between two capsules: the joints of a rod built for MuJoCo."""
++        jt = self._np("joint_type")
++        mj = getattr(self.model, "mujoco", None)
++        stiff = getattr(mj, "dof_passive_stiffness", None) if mj is not None else None
++        if jt is None or stiff is None:
++            return {}
++        stiff = stiff.numpy()
++        damping = self._np("joint_damping")
++        qd_start = self._np("joint_qd_start")
++        jp, jc = self._np("joint_parent"), self._np("joint_child")
++        st, sb = self.shape_type, self.shape_body
++        capsule = _GEO["CAPSULE"]
++        is_capsule = {int(b) for b, t in zip(sb, st) if int(b) >= 0 and int(t) == capsule}
++        out: dict[int, tuple[float, float]] = {}
++        for j in np.flatnonzero(jt == _JOINT["BALL"]):
++            d0 = int(qd_start[j])
++            k = float(stiff[d0]) if d0 < len(stiff) else 0.0
++            if k > 0.0 and int(jp[j]) in is_capsule and int(jc[j]) in is_capsule:
++                out[int(j)] = (k, float(damping[d0]) if damping is not None and d0 < len(damping) else 0.0)
++        return out
++
+     def _joint_q(self) -> np.ndarray:
+         built = self._np("joint_q").astype(np.float64)
+         try:
+@@ -560,6 +583,9 @@
+         # A latch (rss.latch) only reads a joint: the joint it reads stays the asset's (or the button's).
+         self.device_joints = {int(m.joint) for m in self._mechanism_items()
+                               if getattr(m, "joint", -1) >= 0 and getattr(m.spec, "type", "") != "latch"}
++        # A rod built for MuJoCo (``add_capsule_chain(joint="ball")``) is capsules on *sprung* ball joints (MuJoCo's
++        # passive joint stiffness): the same rope as one on cable joints, and exported the same way (_cable).
++        self.rope_ball_joints = self._rope_ball_joints()
+         # Group bodies into articulations. A lone FREE-jointed body is just a rigid body.
+         art_joints: dict[int, list[int]] = {}
+         for j in range(n_j):
+@@ -577,7 +603,7 @@
+             # A rope (capsules on cable joints) is not an articulation in PhysX: its first capsule hangs off a
+             # free joint outside the group, and an articulation joined to an outside body blows up. Plain rigid
+             # bodies with maximal-coordinate joints are the standard PhysX rope.
+-            if any(int(jt[j]) == _JOINT["CABLE"] for j in joints):
++            if any(int(jt[j]) == _JOINT["CABLE"] or j in self.rope_ball_joints for j in joints):
+                 real = []
+             if a < 0 or not real:
+                 for b in bodies:
+@@ -732,6 +758,10 @@
+                     self.unsupported["mimic_joint (driven independently, same target)"] += 1
+                 self.joint_paths[name] = path
+                 self.joint_index_path[j] = (path, kind)
++            elif t == _JOINT["BALL"] and j in self.rope_ball_joints:
++                # A MuJoCo-built rod's joint: bend and twist at the ball's passive stiffness, its damping.
++                k_ball, kd_ball = self.rope_ball_joints[j]
++                self._cable(ctx, bend=(k_ball, kd_ball), twist=(k_ball, kd_ball))
+             elif t == _JOINT["BALL"]:
+                 self._joint("Spherical", ctx)
+                 self.notes.append(f"ball joint {name!r}: exported unlimited, undriven")
+@@ -765,9 +795,18 @@
+         ke, kd = self._np("joint_target_ke"), self._np("joint_target_kd")
+         qd_start = self._np("joint_qd_start")
+         mechanism_rows = {r for m in self._mechanism_items() for r in getattr(m, "all_rows", (m.row,))}
++        # A MuJoCo-built rod's weld row (label ``rss:rod/...``) beside a fixed joint a scene wrote between the same two
++        # bodies holds what that joint holds; the joint is exported already (_bodies_and_joints), so the row is not.
++        labels = list(getattr(mj, "equality_constraint_label", None) or [])
++        jt_all, jp_all, jc_all = self._np("joint_type"), self._np("joint_parent"), self._np("joint_child")
++        fixed_pairs = {tuple(sorted((int(p), int(c)))) for t_, p, c in zip(jt_all, jp_all, jc_all) if int(t_) == _JOINT["FIXED"]}
+         for e, t in enumerate(types):
+             if e in mechanism_rows:
+                 continue  # a mechanism's weld: exported by _mechanisms, with its states and break values
++            if (e < len(labels) and str(labels[e]).startswith("rss:rod/")
++                    and tuple(sorted((int(b1s[e]), int(b2s[e])))) in fixed_pairs):
++                self.counts["rod_weld_rows_beside_fixed_joint"] += 1
++                continue
+             if not enabled[e] or (eq_world is not None and int(eq_world[e]) not in (-1, self.opts.world)):
+                 continue
+             t = int(t)
+@@ -829,11 +868,21 @@
+                 joint = getattr(UsdPhysics, f"{kind}Joint").Define(self.stage, path)
+                 joint.CreateExcludeFromArticulationAttr(True)
+                 a = np.asarray(anchors[e], float)
+-                joint.CreateBody0Rel().SetTargets([Sdf.Path(self.body_path[b1])])
+-                joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, a)))
+                 # The anchor expressed in body2's frame, from the current poses.
+                 p1, q1 = self.body_q[b1][:3], self.body_q[b1][3:7]
+                 world = p1 + _quat_rotate(q1, a)
++                if not (b2 >= 0 and b2 in self.body_path):
++                    # Welded to the world (a rod's anchor row): the body in slot 1 and the world frame in slot 0, as
++                    # a fixed joint with parent -1 is written; a joint with an empty body1 fails validation.
++                    joint.CreateBody1Rel().SetTargets([Sdf.Path(self.body_path[b1])])
++                    joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, a)))
++                    joint.CreateLocalRot1Attr(Gf.Quatf(1, 0, 0, 0))
++                    joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, world)))
++                    joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(q1))
++                    self.counts["loop_closures"] += 1
++                    continue
++                joint.CreateBody0Rel().SetTargets([Sdf.Path(self.body_path[b1])])
++                joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, a)))
+                 if b2 >= 0 and b2 in self.body_path:
+                     p2, q2 = self.body_q[b2][:3], self.body_q[b2][3:7]
+                     inv = np.array([-q2[0], -q2[1], -q2[2], q2[3]])
+@@ -2339,6 +2388,9 @@
+         if sim_req is not None and hasattr(sim_req, "self_contact"):
+             self_contact = bool(sim_req.self_contact)
+         threaded = self._rod_threaded(a, b)
++        for i, paths in self._rod_in_statics(a, b, radius).items():
++            threaded.setdefault(i, []).extend(paths)
++            self.counts["rod_static_overlaps_filtered"] += len(paths)
+         for i in range(n):
+             others = []
+             for j in range(n):
+@@ -2365,6 +2417,8 @@
+ 
+     ROD_OVERLAP_FRACTION = 0.5
+     """Two rods whose capsules overlap deeper than this x the thinner one's radius at export are filtered."""
++    ROD_STATIC_DEPTH_M = 5e-3
++    """How deep inside a static box a rod's centerline must run before the capsule is filtered against it (_rod_in_statics)."""
+ 
+     def _filter_interpenetrating_rods(self) -> None:
+         """Rods that pass through each other in RoboSimStudio's state do not collide in the stage.
+@@ -2473,6 +2527,47 @@
+                     out.setdefault(i, []).append(path)
+         return out
+ 
++    def _rod_in_statics(self, a: np.ndarray, b: np.ndarray, radius: float = 0.0) -> dict[int, list[str]]:
++        """Capsule -> static box colliders its centerline runs inside: a route authored through a fixture.
++
++        A static box is solid in PhysX, and a capsule started inside one is pushed out at once: holoassist z140's
++        ``rack_cable`` is authored 22 cm down through ``equipment_case``'s solid body, which RoboSimStudio's rod
++        tolerates, and in Isaac the cable was shoved out and fell 1.28 m. Such a capsule is filtered against that
++        box, so it rests where RoboSimStudio had it, as :meth:`_rod_threaded` does for a moving body's hull. Only
++        static *boxes*: a static mesh is a triangle surface in PhysX with nothing inside to push. Only *deep* runs:
++        a centerline sample counts when it is more than ``max(3 radius, ROD_STATIC_DEPTH_M)`` inside the box, so a
++        cable resting on a bench, or settled a little into it, keeps colliding with it (filtered, it would fall
++        through)."""
++        out: dict[int, list[str]] = {}
++        if not len(a):
++            return out
++        lo, hi = np.minimum(a, b).min(0), np.maximum(a, b).max(0)
++        samples = np.linspace(0.0, 1.0, 7)
++        static = getattr(self, "static_bodies", set())
++        deep = max(3.0 * float(radius), self.ROD_STATIC_DEPTH_M)
++        for s, path in self.shape_paths.items():
++            body = int(self.shape_body[s])
++            if body >= 0 and body not in static:
++                continue
++            t, flags = int(self.shape_type[s]), int(self.shape_flags[s])
++            if t != _GEO["BOX"] or not flags & _COLLIDE or flags & _SITE:
++                continue
++            half = np.asarray(self.shape_scale[s], float)[:3]
++            xf = np.asarray(self.shape_xf[s], float)
++            if body >= 0:
++                q = np.asarray(self.body_q[body], float)
++                pos, rot = q[:3] + _quat_rotate(q[3:7], xf[:3]), _quat_mul(q[3:7], xf[3:7])
++            else:
++                pos, rot = xf[:3], xf[3:7]
++            if np.any(pos + np.linalg.norm(half) < lo) or np.any(pos - np.linalg.norm(half) > hi):
++                continue  # nowhere near the rod
++            inv = _quat_conj(rot)
++            for i in range(len(a)):
++                pts = np.array([_quat_rotate(inv, a[i] + u * (b[i] - a[i]) - pos) for u in samples])
++                if ((half - np.abs(pts)).min(axis=1) > deep).any():
++                    out.setdefault(i, []).append(path)
++        return out
++
+     def _moving_body_set(self) -> set[int]:
+         """Bodies exported as moving rigid bodies."""
+         if not hasattr(self, "_moving_bodies"):

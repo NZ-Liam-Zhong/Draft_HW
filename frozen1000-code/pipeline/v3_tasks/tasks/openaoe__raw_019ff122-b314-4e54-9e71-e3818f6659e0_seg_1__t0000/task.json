@@ -1,0 +1,220 @@
+{
+  "scene_id": "openaoe__raw_019ff122-b314-4e54-9e71-e3818f6659e0_seg_1__t0000",
+  "clip_id": "openaoe:raw_019ff122-b314-4e54-9e71-e3818f6659e0_seg_1",
+  "instruction": "Gather and align a bundle of colored paper strips, then begin sliding it into the empty printed plastic sleeve.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 2.6,
+      "action": "sort",
+      "description": "Both hands sort through the loose colored paper strips at the center of the table."
+    },
+    {
+      "t_start": 2.6,
+      "t_end": 5.6,
+      "action": "grasp",
+      "description": "The left hand selects an empty printed plastic sleeve from the pile on the left."
+    },
+    {
+      "t_start": 5.6,
+      "t_end": 10.8,
+      "action": "gather",
+      "description": "Both hands collect a parallel bundle from the multicolored strips."
+    },
+    {
+      "t_start": 10.8,
+      "t_end": 15.0,
+      "action": "align",
+      "description": "The hands straighten the bundle and align its ends beside the sleeve mouth."
+    },
+    {
+      "t_start": 15.0,
+      "t_end": 20.4,
+      "action": "position",
+      "description": "The left hand supports and opens the sleeve mouth while the right hand presents the strip bundle."
+    },
+    {
+      "t_start": 20.4,
+      "t_end": 29.96,
+      "action": "insert",
+      "description": "The right hand feeds the aligned strip ends into the sleeve while the left hand holds its mouth open; the bundle is still held and only partly inserted at the clip end."
+    }
+  ],
+  "objects": [
+    {
+      "name": "gather_bundle",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loose_sheaf_front",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loose_sheaf_back",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "packed_paper_0",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "packed_paper_1",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_color_0",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_color_1",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_color_2",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_color_3",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_color_4",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_color_5",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_color_6",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_color_7",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "curved_strip_0",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "curved_strip_1",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "curved_strip_2",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "packing_sleeve",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "empty_sleeve_01",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "empty_sleeve_02",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "empty_sleeve_03",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "empty_sleeve_04",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "empty_sleeve_05",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "filled_sleeve_0",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "filled_sleeve_1",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "worktop",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "blue_wall_pad",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "reference_phone",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "left_carton",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "Loose purple, green, peach, blue and gray paper strips cover the central work area.",
+    "Three parallel sheaves lie beneath the scattered individual strips; gather_bundle is the designated target sheaf.",
+    "packing_sleeve is empty and lies among five other printed sleeves on the left.",
+    "Two already filled packs lie parallel on the right.",
+    "The target paper bundle is outside packing_sleeve."
+  ],
+  "final_state": [
+    "The target bundle is gathered with approximately aligned long axes and ends.",
+    "The leading part of the bundle is inside packing_sleeve, with much of its length still outside.",
+    "The sleeve and bundle remain held; sealing and placement of a finished pack are not shown within this 30-second segment."
+  ],
+  "success": {
+    "description": "Insert the aligned leading ends of the designated paper bundle into the supported sleeve, with at least 15 percent of the target paper inside its deformed pocket.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "gather_bundle",
+          "b": "packing_sleeve"
+        },
+        "op": ">=",
+        "value": 0.15,
+        "units": "fraction",
+        "hold_s": 0.5
+      }
+    ]
+  },
+  "notes": "The 30-second excerpt ends during insertion. Do not require sealing, release, or a completed filled package from the longer recording. gather_bundle is one named paper entity containing 24 disconnected strips, with no constraints between adjacent strips. The 56 broad loose strips remain independent and are grouped into eight named paper_color entities solely to share physics callbacks. Containment should measure the share of its material points inside the deformed sleeve pocket, between its two layers, rather than merely overlap of 2-D image masks. Initial containment is measured separately in run/initial_metrics.json. The two filled packs use paper stack equivalents and an authored opaque film appearance because the live renderer did not show their transparent film correctly. No manipulation routine or take is part of this batch twin.",
+  "detail_checks": [],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

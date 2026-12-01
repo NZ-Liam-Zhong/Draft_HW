@@ -1,0 +1,262 @@
+{
+ "scene_id": "openaoe__raw_019ff576-d46e-433b-b21e-4129a14f999f_seg_3__t0127",
+ "clip_id": "openaoe:raw_019ff576-d46e-433b-b21e-4129a14f999f_seg_3",
+ "instruction": "Remove the small black bracket, turn the opened phone chassis for access, and loosen its exposed screws with the precision driver, placing the removed screws in the black tray.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.2,
+   "action": "remove",
+   "description": "Lift the small black component bracket from the upper part of the exposed phone assembly and set it aside."
+  },
+  {
+   "t_start": 1.2,
+   "t_end": 2.7,
+   "action": "rotate",
+   "description": "Turn the chassis on the white covering to improve access to the fasteners."
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 4.3,
+   "action": "place",
+   "description": "Use the screwdriver tip to deposit a removed screw in the black screw tray."
+  },
+  {
+   "t_start": 4.3,
+   "t_end": 7.8,
+   "action": "place",
+   "description": "Deposit a second removed screw in the tray while steadying the phone with the other hand."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 15.0,
+   "action": "unscrew",
+   "description": "Hold the chassis steady and repeatedly align and turn the precision driver at middle and upper screw seats."
+  },
+  {
+   "t_start": 15.0,
+   "t_end": 24.5,
+   "action": "unscrew",
+   "description": "Continue loosening exposed fasteners and handling the driver with the phone supported by the other hand; the clip ends during this work."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_chassis",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "component_bracket",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "precision_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_bit_set",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "detached_display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "display_backplate",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "intact_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_cup",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "work_cover",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "folded_cloth",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "black_strap",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "blue_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "yellow_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "rear_metal_mat",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The open phone chassis lies face up with its copper-coloured inner plate and side logic board exposed; its display and battery are absent.",
+  "The small component bracket rests on the upper chassis and four independently movable screw-head proxies rest on screw seats.",
+  "Six previously removed screws are already on the black tray behind the chassis.",
+  "Detached display assemblies lie to the left and the precision driver is seated on the covering to the right."
+ ],
+ "final_state": [
+  "The small black bracket has been removed from the chassis and set aside on the work covering.",
+  "At least two additional removed screws have been deposited in the black screw tray.",
+  "The chassis has been turned for access and additional exposed screws are being loosened; complete disassembly is not shown."
+ ],
+ "success": {
+  "description": "The bracket is separated from the phone and two designated new screws remain close to the black screw tray for one second.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "component_bracket",
+     "b": "phone_chassis"
+    },
+    "op": ">=",
+    "value": 0.09,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "screw_1",
+      "screw_2"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "screw_tray"
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "loose"
+     },
+     "items": [
+      "screw_1_joint",
+      "screw_2_joint",
+      "screw_3_joint",
+      "screw_4_joint"
+     ]
+    },
+    "op": ">=",
+    "value": 4
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "component_bracket",
+      "phone_chassis",
+      "precision_screwdriver",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screw_4"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is an initial-state scene, with no robot routine or task motion. Threads, magnetic attraction, driver torque and screw rotation are not modeled: the four removable screws are free rigid head proxies. Distance checks evaluate bracket removal and two screw transfers, not thread disengagement or exact tray containment. The clip ends while further unscrewing continues, so screw_3 and screw_4 are intentionally unscored. The dataset mentions a 180-degree chassis turn, but the images only reliably establish a turn from diagonal to approximately upright in the image; no exact rotation angle is scored. Absolute sizes and the first camera pose are estimated using the provided intrinsics and an assumed 67 x 150 mm chassis; camera.json explicitly contains no per-frame poses. The handheld driver and bracket are seated for unattended stability. Peripheral packets are bag shells without contents or pressure.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "bracket removed, 4 screws loosened (count), 2 removed screws counted in tray (tray count 2 from video: instruction says removed screws)",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

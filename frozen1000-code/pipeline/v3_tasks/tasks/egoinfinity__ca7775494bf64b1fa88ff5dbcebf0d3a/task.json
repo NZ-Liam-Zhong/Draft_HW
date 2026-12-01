@@ -1,0 +1,390 @@
+{
+ "scene_id": "egoinfinity__ca7775494bf64b1fa88ff5dbcebf0d3a",
+ "clip_id": "egoinfinity:ca7775494bf64b1fa88ff5dbcebf0d3a",
+ "instruction": "Hold the mini dustpan steady on the striped towel and use the hand broom to sweep both crumpled tissues into the dustpan.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "observe",
+   "description": "Dustpan (lip toward the tissues) and two crumpled tissues lie on the striped towel over the marble table; the broom lies off frame below."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 5.0,
+   "action": "grasp",
+   "description": "Left hand holds dustpan_1's handle down against towel_1; right hand grasps broom_1 by its handle."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 7.5,
+   "action": "sweep",
+   "description": "broom_1 bristles sweep tissue_1 (smaller, nearer the lip) over the lip into dustpan_1."
+  },
+  {
+   "t_start": 7.5,
+   "t_end": 11.0,
+   "action": "sweep",
+   "description": "broom_1 sweeps tissue_2 (larger, further away) into dustpan_1."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 13.4,
+   "action": "release",
+   "description": "Right hand takes the broom away; left hand releases dustpan_1 resting on towel_1 with both tissues inside."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tissue_1",
+   "role": "manipulated",
+   "material": "paper",
+   "note": "smaller crumpled VBD rss.paper shell, ~0.3 g/0.012 m2"
+  },
+  {
+   "name": "tissue_2",
+   "role": "manipulated",
+   "material": "paper",
+   "note": "larger crumpled VBD rss.paper shell"
+  },
+  {
+   "name": "dustpan_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "broom_1",
+   "role": "tool",
+   "material": "rigid",
+   "note": "rigid head + handle; soft bristles are the 15 rss.rod tufts broom_1_bristles_00..14 rooted in the head"
+  },
+  {
+   "name": "broom_1_bristles_00",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_01",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_02",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_03",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_04",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_05",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_06",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_07",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_08",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_09",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_10",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_11",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_12",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_13",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "broom_1_bristles_14",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "towel_1",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "table_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "floor_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stools_1_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stools_1_1",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "towel_1 lying flat on table_1",
+  "dustpan_1 upright on towel_1, lip facing the tissues",
+  "tissue_1 on towel_1 ~2 cm in front of the lip, tissue_2 further away",
+  "broom_1 lying on table_1 beside the towel, out of the camera's view",
+  "grippers empty"
+ ],
+ "final_state": [
+  "tissue_1 and tissue_2 inside dustpan_1",
+  "dustpan_1 upright on towel_1 on table_1, released",
+  "towel_1 still on table_1",
+  "no tissue left on the towel, table or floor"
+ ],
+ "success": {
+  "description": "Both crumpled tissues rest inside the dustpan; none is left on the towel, table or floor; the dustpan rests upright on the towel on the table and is released; the towel stays on the table; held for 1.5 s.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "dustpan_1_interior"
+      },
+      "op": ">=",
+      "value": 0.8
+     },
+     "items": [
+      "tissue_1",
+      "tissue_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Failure: one or no tissue inside dustpan_1; a tissue pushed under the pan, onto the table or off it; dustpan off the towel or overturned; towel dragged off the table. Tissue containment uses its paper nodes (soft-body centroid/nodes). Regions: dustpan_1_interior in dustpan_1's frame; towel_1_top / towel_1_outside_pan / table_1_top in table_1's frame (table_1 box centre, top face at z=+0.02). A tissue pushed under the pan stays inside towel_1_outside_pan's footprint is caught by the >=0.9 dustpan_1_interior checks failing. Heights relative to table_1 (its top surface).",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_1",
+    "b": "towel_1_outside_pan"
+   },
+   "op": "<=",
+   "value": 0.1,
+   "units": "fraction",
+   "hold_s": 1.5,
+   "holds_at_start": false,
+   "note": "tissue_1 does not remain directly on towel_1 or table_1 in front of the pan lip (region: towel footprint in front of the lip, 0-60 mm above the marble)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_2",
+    "b": "towel_1_outside_pan"
+   },
+   "op": "<=",
+   "value": 0.1,
+   "units": "fraction",
+   "hold_s": 1.5,
+   "holds_at_start": false,
+   "note": "same for tissue_2"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "tissue_1",
+    "b": "table_1"
+   },
+   "op": ">=",
+   "value": -0.02,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "tissue_1 not off the table (not on the floor)"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "tissue_2",
+    "b": "table_1"
+   },
+   "op": ">=",
+   "value": -0.02,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "tissue_2 not off the table (not on the floor)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "dustpan_1",
+    "b": "towel_1_top"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "dustpan_1's origin over the towel's footprint, just above the marble: rests on towel_1 on table_1"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan_1",
+    "b": "table_1"
+   },
+   "op": "<=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "dustpan rests on the towel on the table top"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan_1",
+    "b": "table_1"
+   },
+   "op": ">=",
+   "value": -0.01,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "dustpan not knocked off the table"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "dustpan_1"
+   },
+   "op": "<=",
+   "value": 0.35,
+   "units": "rad",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "dustpan upright, contents not spilled"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "towel_1",
+    "b": "table_1_top"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "towel_1 not dragged off table_1: its nodes stay over the marble top"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "broom_1",
+    "b": "table_1"
+   },
+   "op": ">=",
+   "value": -0.01,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "broom not dropped off the table"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "speed",
+   "args": {
+    "a": "dustpan_1"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m/s",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "dustpan at rest"
+  }
+ ],
+ "settle_rule_folded": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "dustpan_1"
+   }
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "2 tissues counted. \"Hold the dustpan steady on the towel\" = held clause -> PROCESS; dustpan/towel placement DETAIL.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

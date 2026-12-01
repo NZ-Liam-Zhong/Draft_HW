@@ -1,0 +1,1986 @@
+--- a/robosimstudio/__init__.py
++++ b/robosimstudio/__init__.py
+@@ -154,6 +154,10 @@
+     "screw": "robosimstudio.specs.mechanism",
+     "seal": "robosimstudio.specs.mechanism",
+     "stick": "robosimstudio.specs.mechanism",
++    # Connectors in their ports, and a device's buttons and switches.
++    "plug": "robosimstudio.specs.mechanism",
++    "button": "robosimstudio.specs.mechanism",
++    "switch": "robosimstudio.specs.mechanism",
+ }
+ """Flat name -> the module that defines it. A table rather than a wildcard.
+ 
+--- a/robosimstudio/specs/__init__.py
++++ b/robosimstudio/specs/__init__.py
+@@ -83,7 +83,19 @@
+ )
+ from .base import IDENTITY, Quat, Vec3, Xform
+ from .cell import CellSpec
+-from .mechanism import MECHANISM_SCHEMA, MECHANISM_STATES, MechanismSpec, join, screw, seal, snap, stick
++from .mechanism import (
++    MECHANISM_SCHEMA,
++    MECHANISM_STATES,
++    MechanismSpec,
++    button,
++    join,
++    plug,
++    screw,
++    seal,
++    snap,
++    stick,
++    switch,
++)
+ from .params import (
+     LIVE,
+     REBUILD,
+@@ -226,6 +238,7 @@
+     "Xform",
+     "actor_consumes",
+     "backend",
++    "button",
+     "contacts_with",
+     "coupler",
+     "declare_consumes",
+@@ -240,6 +253,7 @@
+     "param_ui",
+     "park_lattice",
+     "park_poses",
++    "plug",
+     "register_backend",
+     "register_coupler",
+     "register_domain",
+@@ -251,6 +265,7 @@
+     "sim_to_dict",
+     "snap",
+     "stick",
++    "switch",
+     "ui",
+     "undescribed",
+ ]
+--- a/robosimstudio/specs/mechanism.py
++++ b/robosimstudio/specs/mechanism.py
+@@ -42,6 +42,20 @@
+   ...) is held to the nearest point of its surface, and peels off when pulled
+   past ``break_force``: ``stuck`` while any bond holds, ``peeled`` once none does.
+ 
++Stage 5 adds a connector and two device controls:
++
++* :func:`plug` -- a USB or charger plug, a ribbon (flex) cable's connector or a
++  battery connector seated in its port: ``plugged`` / ``unplugged``. A snap
++  (one weld, pulled out past ``break_force``, re-seated within ``pos_tol``)
++  that, given an ``insert_axis``, re-seats only lined up on that axis.
++* :func:`button` -- a push button on a device (a printer's power key, a
++  machine's start or clamp button): a real prismatic joint with a spring,
++  ``released`` / ``pressed`` while held past its trigger depth, or -- a
++  latching (push-on push-off) one -- ``off`` / ``on``, toggled on every press.
++* :func:`switch` -- a two-position toggle (a drill press's on/off lever): a real
++  revolute joint between two stops with an over-centre spring, ``off`` /
++  ``on`` by which side of centre the lever is.
++
+ Usage::
+ 
+     scene.add(rss.box(name="case", half=(0.05, 0.04, 0.03), at=(0, 0, 0.03)))
+@@ -52,6 +66,10 @@
+     # a zip-lock bag shut at its mouth (its bag on SuperDex), and a label on a phone case (physics=rss.SEAL_500HZ)
+     scene.add(rss.seal("zip", "bag", points=3, break_force=1.5))
+     scene.add(rss.stick("label_glue", "label", "case", break_force=0.05))
++    # a USB plug in its port, pulled out along the port's +x; a power key and an on/off lever on a static printer
++    scene.add(rss.plug("usb", "usb_plug", "laptop", break_force=6.0, insert_axis=(1, 0, 0)))
++    scene.add(rss.button("power", "power_key", on="printer", travel=0.003, press_force=4.0, latch=True))
++    scene.add(rss.switch("mains", "mains_lever", on="printer", throw=0.5, flip_torque=0.03))
+ """
+ 
+ from __future__ import annotations
+@@ -60,7 +78,19 @@
+ from dataclasses import dataclass
+ from typing import Any
+ 
+-__all__ = ["MECHANISM_SCHEMA", "MECHANISM_STATES", "MechanismSpec", "join", "screw", "seal", "snap", "stick"]
++__all__ = [
++    "MECHANISM_SCHEMA",
++    "MECHANISM_STATES",
++    "MechanismSpec",
++    "button",
++    "join",
++    "plug",
++    "screw",
++    "seal",
++    "snap",
++    "stick",
++    "switch",
++]
+ 
+ MECHANISM_SCHEMA = "rss-mechanism/1"
+ """The descriptor's schema tag."""
+@@ -71,6 +101,9 @@
+     "screw": ("seated", "threaded", "loose"),
+     "seal": ("closed", "open"),
+     "stick": ("stuck", "peeled"),
++    "plug": ("plugged", "unplugged"),
++    "button": ("released", "pressed"),
++    "switch": ("off", "on"),
+ }
+ """Type -> its states, ``(joined state, ..., free state)``: the weld is enabled in the first and every
+ row is off in the last. A screw's middle state, ``threaded``, holds it on its helix. A seal is ``closed``
+@@ -82,6 +115,18 @@
+ STICK_FIELDS = ("reach", "hold")
+ """The fields only a stick takes (``hold`` is a seal's too)."""
+ 
++LATCH_STATES = ("off", "on")
++"""A latching (push-on push-off) button's states: a press toggles them."""
++
++DEVICE_FIELDS = {
++    "button": ("throw", "trigger", "release", "actuation", "labels"),
++    "switch": ("throw", "actuation", "pivot"),
++}
++"""The fields only a button or a switch takes."""
++
++DEVICES = ("button", "switch")
++"""The types that are a real joint between a part and its device (the device may be the world), not a weld."""
++
+ 
+ @dataclass(frozen=True, kw_only=True)
+ class MechanismSpec:
+@@ -129,6 +174,24 @@
+             partner across the mouth, or to its body.
+         reach: A stick: how far [m] off the body's surface a node may lie and
+             still be stuck to it.
++        mated: A join, snap or plug: ``b``'s pose in ``a``'s frame when joined,
++            ``(x, y, z, qx, qy, qz, qw)``; ``None`` is the as-built pose.
++        throw: A button: its stroke [m] from rest to bottomed out. A switch:
++            the angle [rad] between its two positions.
++        trigger: A button: how far in [m] it registers a press.
++        release: A button: how far back out [m] (its depth below this) a
++            press lets go -- the hysteresis that keeps it from chattering.
++        actuation: A button: the push [N] it takes to press it to ``trigger``.
++            A switch: the torque [N m] about its axis that flips it.
++        latch: A button: ``True`` toggles ``off`` / ``on`` on every press (a
++            push-on push-off key); ``False`` is ``pressed`` only while held.
++        pivot: A switch: the point its axis passes through, in the lever's frame.
++        labels: A button: its two states' names, ``(rest, pushed)``.
++
++    A plug, a button and a switch read :attr:`axis` too: a plug's in ``a``'s
++    (the socket's) frame, pointing the way the plug comes out; a button's
++    (the way it is pushed in) and a switch's (its hinge, right-handed from
++    ``off`` to ``on``) in ``b``'s own frame as built.
+     """
+ 
+     name: str
+@@ -153,6 +216,13 @@
+     hold: float | None = None
+     reach: float | None = None
+     mated: tuple[float, ...] | None = None
++    throw: float | None = None
++    trigger: float | None = None
++    release: float | None = None
++    actuation: float | None = None
++    latch: bool = False
++    pivot: tuple[float, float, float] | None = None
++    labels: tuple[str, str] | None = None
+ 
+     def __post_init__(self) -> None:
+         if not self.name:
+@@ -164,13 +234,23 @@
+         if self.type == "seal":
+             if not self.a or self.b:
+                 raise ValueError(f"seal {self.name!r}: name the bag it closes (a={self.a!r}) and nothing else")
++        elif self.type in DEVICES:
++            if not self.b:
++                raise ValueError(f"{self.type} {self.name!r}: name the part that moves")
+         elif not self.a or not self.b:
+             raise ValueError(f"mechanism {self.name!r}: name both parts (a={self.a!r}, b={self.b!r})")
++        if self.labels is not None:
++            labels = tuple(str(v) for v in self.labels)
++            if self.type != "button" or len(labels) != 2 or not all(labels) or labels[0] == labels[1]:
++                raise ValueError(f"mechanism {self.name!r}: labels are a button's two different state names")
++            object.__setattr__(self, "labels", labels)
+         if self.a == self.b:
+             raise ValueError(f"mechanism {self.name!r}: joins {self.a!r} to itself; name two different parts")
+         if self.mated is not None:
+-            if self.type not in ("join", "snap") or len(self.mated) != 7:
+-                raise ValueError(f"mechanism {self.name!r}: mated is (x, y, z, qx, qy, qz, qw), for a join or snap")
++            if self.type not in ("join", "snap", "plug") or len(self.mated) != 7:
++                raise ValueError(
++                    f"mechanism {self.name!r}: mated is (x, y, z, qx, qy, qz, qw), for a join, snap or plug"
++                )
+             object.__setattr__(self, "mated", tuple(float(v) for v in self.mated))
+         if self.initial_state not in self.states:
+             raise ValueError(
+@@ -188,22 +268,38 @@
+             "seat_pos_tol",
+             "hold",
+             "reach",
++            "throw",
++            "trigger",
++            "actuation",
+         ):
+             value = getattr(self, field_name)
+             if value is not None and not (math.isfinite(float(value)) and float(value) > 0.0):
+                 raise ValueError(
+                     f"mechanism {self.name!r}: {field_name} must be a positive number or None, not {value!r}"
+                 )
+-        if self.type == "snap" and (self.pos_tol is None or self.rot_tol is None):
+-            raise ValueError(f"snap {self.name!r} needs pos_tol and rot_tol: how close re-forms it")
++        if self.type in ("snap", "plug") and (self.pos_tol is None or self.rot_tol is None):
++            raise ValueError(f"{self.type} {self.name!r} needs pos_tol and rot_tol: how close re-forms it")
+         if self.type == "screw":
+             if self.break_torque is not None:
+                 raise ValueError(
+                     f"screw {self.name!r}: a screw cracks on crack_torque about its axis, not break_torque"
+                 )
+             self._check_screw()
+-        elif any(getattr(self, f) is not None for f in _SCREW_FIELDS) or self.travel:
+-            raise ValueError(f"mechanism {self.name!r}: a {self.type} takes no screw parameters ({_SCREW_FIELDS})")
++        else:
++            # a plug, a button and a switch take an axis too (theirs, not a screw's)
++            screw_only = _SCREW_FIELDS[1:] if self.type in ("plug", *DEVICES) else _SCREW_FIELDS
++            if any(getattr(self, f) is not None for f in screw_only) or self.travel:
++                raise ValueError(f"mechanism {self.name!r}: a {self.type} takes no screw parameters ({screw_only})")
++        if self.axis is not None and not self.is_screw:
++            object.__setattr__(self, "axis", _unit(self.axis, f"{self.type} {self.name!r}"))
++        device = DEVICE_FIELDS.get(self.type, ())
++        stray_device = [
++            f for f in DEVICE_FIELDS["button"] + ("pivot",) if f not in device and getattr(self, f) is not None
++        ]
++        if stray_device or (self.latch and self.type != "button"):
++            raise ValueError(f"mechanism {self.name!r}: a {self.type} takes no {stray_device or ['latch']}")
++        if self.type in DEVICES:
++            self._check_device()
+         own = {"seal": SEAL_FIELDS, "stick": STICK_FIELDS}.get(self.type, ())
+         stray = [f for f in (*SEAL_FIELDS, *STICK_FIELDS) if f not in own and getattr(self, f) is not None]
+         if stray:
+@@ -240,6 +336,34 @@
+         if self.travel and self.initial_state != "threaded":
+             raise ValueError(f"screw {name!r}: only a screw built threaded stands out of its seat (travel)")
+ 
++    def _check_device(self) -> None:
++        """A button's stroke, trigger and release; a switch's throw and pivot. Neither breaks."""
++        name, kind = self.name, self.type
++        if self.break_force is not None or self.break_torque is not None:
++            raise ValueError(f"{kind} {name!r}: it does not break; give no break_force or break_torque")
++        for field_name in ("pos_tol", "rot_tol", "release_pos_tol", "mated"):
++            if getattr(self, field_name) is not None:
++                raise ValueError(f"{kind} {name!r}: takes no {field_name} (it is a joint, not a weld)")
++        if self.throw is None or self.actuation is None or self.axis is None:
++            raise ValueError(f"{kind} {name!r} needs throw, actuation and axis")
++        if kind == "switch":
++            if not float(self.throw) < math.pi:
++                raise ValueError(f"switch {name!r}: throw must be under pi rad, not {self.throw!r}")
++            pivot = tuple(float(v) for v in (self.pivot if self.pivot is not None else (0.0, 0.0, 0.0)))
++            if len(pivot) != 3 or not all(math.isfinite(v) for v in pivot):
++                raise ValueError(f"switch {name!r}: pivot must be a 3-vector, not {self.pivot!r}")
++            object.__setattr__(self, "pivot", pivot)
++            return
++        if self.trigger is None or not float(self.trigger) <= float(self.throw):
++            raise ValueError(f"button {name!r}: trigger ({self.trigger!r}) must be in (0, travel ({self.throw}))")
++        if self.release is None or not (0.0 <= float(self.release) < float(self.trigger)):
++            raise ValueError(f"button {name!r}: release ({self.release!r}) must be in [0, trigger ({self.trigger}))")
++        if not self.latch and self.initial_state != self.states[0]:
++            raise ValueError(
++                f"button {name!r}: a momentary button is built {self.states[0]!r} (it springs back); "
++                "a latching one (latch=True) may be built on"
++            )
++
+     def _check_seal(self) -> None:
+         name = self.name
+         if self.points is None or int(self.points) != self.points or int(self.points) < 1:
+@@ -253,7 +377,15 @@
+     # ------------------------------------------------------------------ states
+     @property
+     def states(self) -> tuple[str, ...]:
+-        """Its states, ``(joined state, ..., free state)``: the weld is on in the first, every row off in the last."""
++        """Its states, ``(joined state, ..., free state)``: the weld is on in the first, every row off in the last.
++
++        A button's are ``(rest, pushed)``: ``released`` / ``pressed``, a latching one's ``off`` / ``on``, or its
++        :attr:`labels`. A switch's are ``off`` / ``on``.
++        """
++        if self.labels is not None:
++            return self.labels
++        if self.type == "button" and self.latch:
++            return LATCH_STATES
+         return MECHANISM_STATES[self.type]
+ 
+     @property
+@@ -277,6 +409,15 @@
+         return self.type == "stick"
+ 
+     @property
++    def is_device(self) -> bool:
++        """A button or a switch: a real joint between a part and its device, and a state read off it."""
++        return self.type in DEVICES
++
++    @property
++    def is_plug(self) -> bool:
++        return self.type == "plug"
++
++    @property
+     def release_tol(self) -> float | None:
+         """How far apart [m] a broken snap must come before it can re-form: :attr:`release_pos_tol`, else 2x ``pos_tol``."""
+         if self.pos_tol is None:
+@@ -284,6 +425,32 @@
+         return float(self.release_pos_tol) if self.release_pos_tol is not None else 2.0 * float(self.pos_tol)
+ 
+     @property
++    def ends(self) -> tuple[float, float]:
++        """A switch: the joint angle [rad] of ``off`` and of ``on``, 0 being as built (where its initial state is)."""
++        throw = float(self.throw)
++        return (0.0, throw) if self.initial_state == "off" else (-throw, 0.0)
++
++    @property
++    def hysteresis(self) -> float:
++        """A switch: how far [rad] past centre the lever must go for its state to flip."""
++        return SWITCH_HYSTERESIS * float(self.throw)
++
++    @property
++    def spring(self) -> tuple[float, float]:
++        """``(stiffness, rest)`` of the spring on its joint: ``-stiffness * (q - rest)`` is its force (torque).
++
++        A button's pushes it out: rest ``-trigger``, stiffness ``actuation / (2 trigger)``, so it holds itself
++        out against its stop with half its press force and takes ``actuation`` at the trigger depth. A switch's
++        is an over-centre spring -- a negative stiffness about the centre of its throw -- that pushes the lever
++        away from centre with ``flip_torque`` at either stop, and through to the far stop once it is past.
++        """
++        if self.type == "button":
++            trigger = float(self.trigger)
++            return float(self.actuation) / (2.0 * trigger), -trigger
++        off, on = self.ends
++        return -float(self.actuation) / (0.5 * float(self.throw)), 0.5 * (off + on)
++
++    @property
+     def parts(self) -> tuple[tuple[str, str], tuple[str, str]]:
+         """``((entity, body), (entity, body))``; ``body`` is ``""`` where the part names a whole entity."""
+         return _split(self.a), _split(self.b)
+@@ -321,9 +488,13 @@
+             return self._screw_descriptor(bodies, joints, params, axis, extra_params)
+         if self.is_seal or self.is_stick:
+             return self._held_descriptor(bodies, joints, params, extra_params)
++        if self.is_device:
++            return self._device_descriptor(bodies, joints, params, rel_pose, extra_params)
+         triggers: dict[str, Any] = {}
+-        if self.type == "snap":
+-            triggers["snap"] = {
++        if self.is_plug and self.axis is not None:
++            params["insert_axis"] = [float(v) for v in self.axis]
++        if self.type in ("snap", "plug"):
++            triggers[self.type] = {
+                 "from_state": free,
+                 "to_state": joined,
+                 "pos_tol_m": float(self.pos_tol),
+@@ -392,6 +563,74 @@
+             "params": {**params, **(extra_params or {})},
+         }
+ 
++    def _device_descriptor(self, bodies, joints, params, rel_pose, extra_params) -> dict[str, Any]:
++        """A button's or a switch's descriptor: no state's joints, no break; its joint in ``params.joint``.
++
++        Its joint (``joints["joint"]``, an exporter's prismatic or revolute joint) is on in every state, so no
++        state lists it. ``params.rel_pose`` is the part at rest (a button out, a switch at its initial stop) in
++        ``a``'s frame; ``params.axis`` (and a switch's ``pivot``) are in ``a``'s frame too, from that pose.
++        """
++        ra = _quat_matrix(params["rel_pose"]["q"]) if "rel_pose" in params else None
++        p0 = params["rel_pose"]["p"] if "rel_pose" in params else [0.0, 0.0, 0.0]
++
++        def in_a(v, point=False):
++            v = [float(x) for x in v]
++            if ra is None:
++                return v
++            out = [sum(ra[i][k] * v[k] for k in range(3)) for i in range(3)]
++            return [out[i] + float(p0[i]) for i in range(3)] if point else out
++
++        stiffness, rest = self.spring
++        a_state, b_state = self.states
++        params.update(axis=in_a(self.axis), throw=float(self.throw), joint=list(joints.get("joint", [])))
++        triggers: dict[str, Any] = {}
++        if self.type == "button":
++            params.update(
++                travel_m=float(self.throw),
++                trigger_m=float(self.trigger),
++                release_m=float(self.release),
++                press_force_n=float(self.actuation),
++                latch=bool(self.latch),
++                spring={"stiffness_n_per_m": stiffness, "rest_m": rest},
++            )
++            if self.latch:
++                triggers["toggle"] = {
++                    "from_state": a_state,
++                    "to_state": b_state,
++                    "depth_m": float(self.trigger),
++                    "rearm_depth_m": float(self.release),
++                }
++            else:
++                triggers["press"] = {"from_state": a_state, "to_state": b_state, "depth_m": float(self.trigger)}
++                triggers["release"] = {"from_state": b_state, "to_state": a_state, "depth_m": float(self.release)}
++        else:
++            off, on = self.ends
++            params.update(
++                pivot=in_a(self.pivot, point=True),
++                throw_rad=float(self.throw),
++                off_rad=off,
++                on_rad=on,
++                flip_torque_nm=float(self.actuation),
++                spring={"stiffness_nm_per_rad": stiffness, "rest_rad": rest},
++            )
++            triggers["flip"] = {
++                "from_state": "off",
++                "to_state": "on",
++                "centre_rad": 0.5 * (off + on),
++                "hysteresis_rad": self.hysteresis,
++            }
++        return {
++            "schema": MECHANISM_SCHEMA,
++            "name": self.name,
++            "type": self.type,
++            "bodies": list(bodies) if bodies is not None else [self.a or "", self.b],
++            "initial_state": self.initial_state,
++            "states": {state: {"joints": []} for state in self.states},
++            "break": None,
++            "triggers": triggers,
++            "params": {**params, **(extra_params or {})},
++        }
++
+     def _held_descriptor(self, bodies, joints, params, extra_params) -> dict[str, Any]:
+         """A seal's or a stick's descriptor.
+ 
+@@ -433,10 +672,31 @@
+ _SCREW_FIELDS = ("axis", "pitch", "thread_len", "crack_torque", "seat_pos_tol", "thread_friction")
+ 
+ 
++SWITCH_HYSTERESIS = 0.1
++"""A switch flips this fraction of its throw past centre, so a lever held at centre does not chatter."""
++
++
+ def _f(value: float | None) -> float | None:
+     return None if value is None else float(value)
+ 
+ 
++def _unit(v: Any, what: str) -> tuple[float, float, float]:
++    axis = tuple(float(x) for x in v)
++    n = math.sqrt(sum(x * x for x in axis)) if len(axis) == 3 and all(math.isfinite(x) for x in axis) else 0.0
++    if n < 1e-9:
++        raise ValueError(f"{what}: axis must be a non-zero 3-vector, not {v!r}")
++    return tuple(x / n for x in axis)
++
++
++def _quat_matrix(q: Any) -> list[list[float]]:
++    x, y, z, w = (float(v) for v in q)
++    return [
++        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
++        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
++        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
++    ]
++
++
+ def _split(part: str) -> tuple[str, str]:
+     entity, _, body = str(part).partition("/")
+     return entity, body
+@@ -720,3 +980,174 @@
+         reach=reach,
+         hold=hold,
+     )
++
++
++def plug(
++    name: str,
++    plug: str,
++    socket: str,
++    *,
++    break_force: float | None,
++    mated: tuple[float, ...] | None = None,
++    state: str = "plugged",
++    pos_tol: float = 0.002,
++    rot_tol: float = 0.05,
++    insert_axis: tuple[float, float, float] | None = None,
++    release_pos_tol: float | None = None,
++    break_torque: float | None = None,
++) -> MechanismSpec:
++    """A connector seated in its port: a USB or charger plug, a ribbon (flex) cable's connector, a battery's.
++
++    A snap (:func:`snap`) between ``socket`` and ``plug`` named for what it is: ``plugged`` holds the plug where
++    it stands as built (or at ``mated``) with one weld, pulled out harder than ``break_force`` it is
++    ``unplugged``, and pushed back home it is ``plugged`` again.
++
++    * Without ``insert_axis`` it re-seats as a snap does: within ``pos_tol`` and ``rot_tol`` of seated, once it
++      has first come ``release_pos_tol`` out.
++    * With ``insert_axis`` -- the direction the plug comes out, in the socket's frame -- it re-seats only lined
++      up on that axis: within ``pos_tol`` of it sideways, ``rot_tol`` of aligned, and no more than ``pos_tol``
++      short of home along it (pushed in further is home). The axis is in the descriptor, for a controller or a
++      task that pulls along it.
++
++    Args:
++        name: The plug's name in the scene.
++        plug: The plug (or cable end, or battery connector): an entity's name, or ``"entity/body"``.
++        socket: What it plugs into (a phone, a laptop, a motherboard; may be static).
++        break_force: The pull [N] that unplugs it, required (``None`` says it never comes out by force). A USB-C
++            plug holds ~10-20 N, a micro-USB ~5-10 N, a flex cable's connector ~1-3 N, a battery's ~5-10 N.
++        mated: Where the plug sits when plugged: ``(x, y, z, qx, qy, qz, qw)``, its pose in the socket's
++            frame; ``None`` is the as-built pose. Needed when it is built ``unplugged`` and apart.
++        state: ``"plugged"`` (the default) or ``"unplugged"``.
++        pos_tol: How close [m] it must be pushed back for it to seat.
++        rot_tol: How close [rad] in rotation.
++        insert_axis: The direction [socket frame] the plug comes out of the port, or ``None``.
++        release_pos_tol: How far [m] out it must first come after unplugging before it can seat again;
++            ``None`` is twice ``pos_tol``.
++        break_torque: The twist [N m] that unplugs it, or ``None``.
++    """
++    return MechanismSpec(
++        name=name,
++        type="plug",
++        a=socket,
++        b=plug,
++        initial_state=state,
++        break_force=break_force,
++        break_torque=break_torque,
++        pos_tol=pos_tol,
++        rot_tol=rot_tol,
++        release_pos_tol=release_pos_tol,
++        mated=mated,
++        axis=None if insert_axis is None else tuple(float(v) for v in insert_axis),
++    )
++
++
++def button(
++    name: str,
++    body: str,
++    *,
++    travel: float,
++    press_force: float,
++    on: str | None = None,
++    latch: bool = False,
++    axis: tuple[float, float, float] = (0.0, 0.0, -1.0),
++    trigger: float | None = None,
++    release: float | None = None,
++    states: tuple[str, str] | None = None,
++    state: str | None = None,
++) -> MechanismSpec:
++    """A push button: ``body`` on a real prismatic joint in its device ``on``, a spring holding it out.
++
++    Build the button's cap (an ``rss.box`` or ``rss.cylinder``, a free part of a few grams) where it stands
++    at rest, out. The build puts it on a slide along ``axis`` (the way it is pushed in, in the cap's own frame)
++    from its rest pose to ``travel`` in, with a spring that holds it out against its stop with half
++    ``press_force`` and takes ``press_force`` at the ``trigger`` depth; its contacts with the device are off
++    (it travels into the housing). Its state is read off the joint:
++
++    * momentary (``latch=False``): ``released`` -> ``pressed`` once pushed ``trigger`` in, back to
++      ``released`` once it is let out above ``release``;
++    * latching (``latch=True``, push-on push-off): every press (in past ``trigger``, after having come back
++      above ``release``) toggles ``off`` <-> ``on``; the cap still springs back.
++
++    A task reads ``sim.mechanisms[name].state``. The device must not move (a static part, or ``on=None``: the
++    world); a button on a free body is not supported. Needs ``physics=rss.MUJOCO_500HZ``.
++
++    Args:
++        name: The button's name in the scene.
++        body: The button's cap: an entity's name (a free body).
++        travel: Its stroke [m], rest to bottomed out (a keyboard key ~4 mm, a tactile switch ~0.3-1 mm, a machine's
++            mushroom button ~4-6 mm).
++        press_force: The push [N] it takes to press it to ``trigger`` (a tactile switch ~1.5-3 N, a printer key
++            ~3-5 N, an industrial push button ~5-15 N).
++        on: The device it is in (static), or ``None`` for the world.
++        latch: Push-on push-off (``off`` / ``on``) rather than momentary (``released`` / ``pressed``).
++        axis: The direction it is pushed in, in the cap's own frame as built; ``(0, 0, -1)`` presses down.
++        trigger: How far in [m] it registers a press; ``None`` is 60 % of ``travel``.
++        release: Above which depth [m] a press lets go; ``None`` is half of ``trigger``.
++        states: Its two states' names ``(rest, pushed)``, e.g. ``("idle", "clamping")``; ``None`` is the
++            default pair.
++        state: Its initial state; ``None`` is the first. Only a latching button may start in its second.
++    """
++    trigger = 0.6 * float(travel) if trigger is None else float(trigger)
++    release = 0.5 * trigger if release is None else float(release)
++    names = tuple(states) if states is not None else (LATCH_STATES if latch else MECHANISM_STATES["button"])
++    return MechanismSpec(
++        name=name,
++        type="button",
++        a=on or "",
++        b=body,
++        initial_state=names[0] if state is None else state,
++        axis=tuple(float(v) for v in axis),
++        throw=float(travel),
++        trigger=trigger,
++        release=release,
++        actuation=float(press_force),
++        latch=bool(latch),
++        labels=None if states is None else tuple(states),
++    )
++
++
++def switch(
++    name: str,
++    body: str,
++    *,
++    flip_torque: float,
++    on: str | None = None,
++    throw: float = 0.5,
++    axis: tuple[float, float, float] = (0.0, 1.0, 0.0),
++    pivot: tuple[float, float, float] = (0.0, 0.0, 0.0),
++    state: str = "off",
++) -> MechanismSpec:
++    """A two-position toggle switch or lever: ``body`` on a real revolute joint in its device, ``off`` / ``on``.
++
++    Build the lever where it stands in its initial ``state`` (at that stop). The build hinges it about ``axis``
++    (in the lever's own frame; a turn about it, right-handed, goes from ``off`` to ``on``) through ``pivot``
++    (in the lever's frame: its root, not its middle), between two stops ``throw`` apart, with an over-centre
++    spring: at either stop it holds against the stop with ``flip_torque``, pushed past centre it snaps through
++    to the other stop. Its state is the side of centre it is on (flipping ``0.1 * throw`` past centre). Its
++    contacts with the device are off.
++
++    A task reads ``sim.mechanisms[name].state``. The device must not move (a static part, or ``on=None``: the
++    world). Needs ``physics=rss.MUJOCO_500HZ``.
++
++    Args:
++        name: The switch's name in the scene.
++        body: The lever (or rocker): an entity's name (a free body).
++        flip_torque: The torque [N m] about the axis that flips it (a panel toggle ~0.02-0.05 N m, a machine's
++            lever switch ~0.1-0.5 N m).
++        on: The device it is on (static), or ``None`` for the world.
++        throw: The angle [rad] between its two stops.
++        axis: The hinge, in the lever's frame, pointing so that a right-handed turn about it goes off -> on.
++        pivot: A point on the hinge, in the lever's frame.
++        state: ``"off"`` (the default) or ``"on"``: where it stands as built.
++    """
++    return MechanismSpec(
++        name=name,
++        type="switch",
++        a=on or "",
++        b=body,
++        initial_state=state,
++        axis=tuple(float(v) for v in axis),
++        throw=float(throw),
++        actuation=float(flip_torque),
++        pivot=tuple(float(v) for v in pivot),
++    )
+--- a/robosimstudio/scene/mechanisms.py
++++ b/robosimstudio/scene/mechanisms.py
+@@ -11,7 +11,7 @@
+ enabled iff the initial state is the joined one.
+ :class:`~robosimstudio.core.mechanisms.Mechanisms` switches it from there.
+ 
+-A screw gets three rows: the seated weld (at its seated pose: the as-built pose,
++A plug is a snap whose row is as stiff as a screw's (:data:`SCREW_ROW`). A screw gets three rows: the seated weld (at its seated pose: the as-built pose,
+ less ``travel`` along the axis) and the two threaded ones -- WELD rows with
+ ``torquescale`` 0, each pinning one point of the screw's axis (its origin, and
+ ``anchor_len`` along it) to the hole's axis -- and its free joint's rotational
+@@ -23,11 +23,23 @@
+ has no row either: its bonds are pins from the sheet's nodes to the nearest
+ points of the body's colliders (:func:`stick_pins`), laid where the settled
+ sheet lies.
++
++A button and a switch (``rss.button``, ``rss.switch``) have no row either: their
++part is built on a real joint instead of a free one. While the part's entity
++builds, :func:`mounting` stands in for ``builder.add_body`` and adds the link on
++a prismatic (a button) or revolute (a switch) joint to the world at the pose it
++is built at -- the device is static, so the world is where it stands -- with
++its stops as joint limits and its spring as MuJoCo's passive joint spring
++(``mujoco:dof_passive_stiffness`` about ``mujoco:dof_springref``); the
++entity's own free-joint coordinates are then disowned (it has none to write
++at a reset). :func:`add_mechanism_rows` checks the device is static and turns
++off the part's contacts with it (it travels into its housing).
+ """
+ 
+ from __future__ import annotations
+ 
+-from collections.abc import Sequence
++from collections.abc import Iterator, Sequence
++from contextlib import contextmanager
+ from typing import Any
+ 
+ import newton
+@@ -36,7 +48,16 @@
+ from robosimstudio.core.math import quat_to_mat
+ from robosimstudio.core.mechanisms import Mechanism, Pin, SealPoint, relative_pose
+ 
+-__all__ = ["SCREW_ROW", "add_mechanism_rows", "nearest_on_body", "resolve_part", "seal_ties", "stick_pins"]
++__all__ = [
++    "SCREW_ROW",
++    "add_mechanism_rows",
++    "device_mounts",
++    "mounting",
++    "nearest_on_body",
++    "resolve_part",
++    "seal_ties",
++    "stick_pins",
++]
+ 
+ SCREW_ROW = {"mujoco:eq_solref": (0.004, 1.0), "mujoco:eq_solimp": (0.9999, 0.9999, 0.001, 0.5, 2.0)}
+ """A screw's rows: as stiff as MuJoCo goes, and a linear spring. A weld's stiffness is an acceleration, so
+@@ -49,6 +70,140 @@
+ before it cracks."""
+ 
+ 
++DEVICE_STEPS = 4.0
++"""A button's or switch's joint carries armature ``|k| (DEVICE_STEPS dt)^2``: its spring's period is then at least
++``2 pi DEVICE_STEPS`` solver steps, whatever the cap weighs. A 5 g key on a 1100 N/m spring rings at 75 Hz, and
++at 500 Hz its spring, its stop's preload and a finger's push went unstable; with the armature (~70 g on that key,
++along its push only) it holds within 0.05 mm of its stop at rest and reads the spring within 0.05 mm under a push
++(``tests/test_mechanism_device_cpu.py``). A finger pushing it feels that much more inertia, which at hand speeds
++is a few hundredths of a newton."""
++
++LIMIT_STIFFNESS = 256.0
++"""A device joint's stops are ``LIMIT_STIFFNESS * |k|`` stiff (critically damped against the armature): with the
++armature above that is a stop ringing at a quarter of the solver rate, and a button's preload of half its press
++force sinks it a 128th of its trigger depth into its stop."""
++
++
++def device_mounts(specs: Sequence[Any]) -> dict[str, Any]:
++    """Part name -> the button or switch that puts it on a joint; refuses a part two of them name."""
++    out: dict[str, Any] = {}
++    for spec in specs:
++        if getattr(spec, "type", "") not in ("button", "switch"):
++            continue
++        part = str(spec.b).partition("/")[0]
++        if part in out:
++            raise ValueError(f"{spec.type} {spec.name!r}: {part!r} is already {out[part].name!r}'s part")
++        out[part] = spec
++    return out
++
++
++@contextmanager
++def mounting(
++    builder: newton.ModelBuilder, entity: Any, mounts: dict[str, Any], mounted: dict[str, dict], *, sim_dt: float
++) -> Iterator[None]:
++    """While ``entity`` builds, its first ``add_body`` is a link on the joint of the button or switch naming it.
++
++    ``mounted[mechanism name]`` gets ``{"body", "joint", "articulation"}``. The entity's free-joint coordinates
++    (``coord_start``/``dof_start``) are disowned once it has built: its part has none, and a reset writing
++    seven of them over its one would corrupt every coordinate after it.
++    """
++    spec = mounts.get(getattr(entity, "name", None))
++    if spec is None:
++        yield
++        return
++    import warp as wp
++
++    made: dict[str, int] = {}
++    original = builder.add_body
++
++    def add_body(*, xform=None, label=None, **kwargs):
++        if made:
++            return original(xform=xform, label=label, **kwargs)
++        body = int(builder.add_link(xform=xform, label=label, **kwargs))
++        pose = wp.transform_identity() if xform is None else xform
++        joint = _device_joint(builder, spec, body, pose, float(sim_dt), label or spec.name)
++        builder.add_articulation([joint], label=f"{label or spec.name}_articulation")
++        made.update(body=body, joint=int(joint), articulation=int(builder.articulation_count) - 1)
++        return body
++
++    def disown() -> None:
++        for attribute in ("coord_start", "dof_start"):
++            if made and hasattr(entity, attribute):
++                setattr(entity, attribute, -1)
++
++    def write_initial_q(*args, **kwargs):
++        # A rigid entity seeds its free joint's seven coordinates here, inside its own build: not this one's.
++        if made:
++            return disown()
++        return seed(*args, **kwargs)
++
++    seed = getattr(entity, "write_initial_q", None)
++    builder.add_body = add_body
++    if callable(seed):
++        entity.write_initial_q = write_initial_q
++    try:
++        yield
++    finally:
++        del builder.add_body
++        if callable(seed):
++            del entity.write_initial_q
++    if made:
++        mounted[spec.name] = made
++        disown()
++
++
++def _device_joint(builder: newton.ModelBuilder, spec: Any, body: int, pose: Any, dt: float, label: str) -> int:
++    """The button's prismatic or the switch's revolute joint from the world to ``body`` where it is built."""
++    import warp as wp
++
++    stiffness, rest = spec.spring
++    armature = abs(stiffness) * (DEVICE_STEPS * dt) ** 2
++    limit_ke = LIMIT_STIFFNESS * abs(stiffness)
++    common = {
++        "child": body,
++        "axis": tuple(float(v) for v in spec.axis),
++        "limit_ke": limit_ke,
++        "limit_kd": 2.0 * float(np.sqrt(limit_ke * armature)),
++        "armature": armature,
++        "damping": 2.0 * float(np.sqrt(abs(stiffness) * armature)),
++        "friction": 0.0,
++        "label": f"{label}_{spec.type}",
++        "custom_attributes": {
++            key: value
++            for key, value in {"mujoco:dof_passive_stiffness": stiffness, "mujoco:dof_springref": rest}.items()
++            if key in builder.custom_attributes
++        },
++    }
++    if len(common["custom_attributes"]) != 2:
++        raise ValueError(
++            f"{spec.type} {spec.name!r}: its spring is MuJoCo's passive joint spring, and this arrangement registers "
++            "no MuJoCo backend; build the scene with physics=rss.MUJOCO_500HZ"
++        )
++    if spec.type == "button":
++        return int(
++            builder.add_joint_prismatic(
++                parent=-1,
++                parent_xform=pose,
++                child_xform=wp.transform_identity(),
++                limit_lower=0.0,
++                limit_upper=float(spec.throw),
++                **common,
++            )
++        )
++    pivot = wp.transform(tuple(float(v) for v in spec.pivot), wp.quat_identity())
++    off, on = spec.ends
++    return int(
++        builder.add_joint_revolute(
++            parent=-1,
++            parent_xform=wp.transform_multiply(pose, pivot),
++            child_xform=pivot,
++            limit_lower=float(off),
++            limit_upper=float(on),
++            **common,
++        )
++    )
++
++
+ def _entity(entities: Sequence[Any], name: str, mechanism: str) -> Any:
+     entity = next((e for e in entities if getattr(e, "name", None) == name), None)
+     if entity is None:
+@@ -240,9 +395,16 @@
+     return np.asarray(builder.body_q[body], dtype=np.float64).reshape(7)
+ 
+ 
+-def add_mechanism_rows(builder: newton.ModelBuilder, entities: Sequence[Any], specs: Sequence[Any]) -> list[Mechanism]:
++def add_mechanism_rows(
++    builder: newton.ModelBuilder,
++    entities: Sequence[Any],
++    specs: Sequence[Any],
++    mounted: dict[str, dict] | None = None,
++) -> list[Mechanism]:
+     """Add one weld row per mechanism and return what was built.
+ 
++    ``mounted`` is what :func:`mounting` built for each button and switch (its part on its joint).
++
+     Raises:
+         KeyError: A part names nothing in the scene.
+         ValueError: Both parts are static (nothing for the join to hold), two
+@@ -254,7 +416,7 @@
+     names = [s.name for s in specs]
+     if len(set(names)) != len(names):
+         raise ValueError(f"two mechanisms share a name: {sorted(n for n in set(names) if names.count(n) > 1)}")
+-    welds = [s.name for s in specs if getattr(s, "type", "") not in ("seal", "stick")]
++    welds = [s.name for s in specs if getattr(s, "type", "") not in ("seal", "stick", "button", "switch")]
+     if welds and "mujoco:equality_constraint_type" not in builder.custom_attributes:
+         raise ValueError(
+             f"mechanisms {welds} need MuJoCo weld rows, and this arrangement registers no MuJoCo backend; "
+@@ -296,6 +458,9 @@
+         if getattr(spec, "type", "") == "stick":
+             built.append(_add_stick(builder, entities, spec))
+             continue
++        if getattr(spec, "type", "") in ("button", "switch"):
++            built.append(_add_device(builder, entities, spec, (mounted or {}).get(spec.name)))
++            continue
+         a = resolve_part(builder, entities, spec.a, spec.name)
+         b = resolve_part(builder, entities, spec.b, spec.name)
+         if a == b:
+@@ -311,11 +476,54 @@
+         if getattr(spec, "type", "") == "screw":
+             built.append(_add_screw(builder, spec, a, b, rel, add_row))
+             continue
+-        row = add_row(spec, a, b, rel, enabled=spec.initial_state == spec.joined_state)
++        # A plug's row is a screw's (SCREW_ROW): a connector is a gram-scale part held hard, and on the default
++        # row a 2 g flex connector stretched 14 mm off its seat under 1.3 N, short of its 1.5 N break force.
++        row = add_row(spec, a, b, rel, enabled=spec.initial_state == spec.joined_state, stiff=spec.type == "plug")
+         built.append(Mechanism(spec=spec, body_a=int(a), body_b=int(b), row=row, rel_pose=rel))
+     return built
+ 
+ 
++def _add_device(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any, made: dict | None) -> Mechanism:
++    """A button or a switch: its part already on its joint (:func:`mounting`); the device checked static, and
++    the part's contacts with it off."""
++    kind = spec.type
++    if made is None:
++        part = _entity(entities, str(spec.b).partition("/")[0], spec.name)
++        raise ValueError(
++            f"{kind} {spec.name!r}: {part.name!r} was not built as a free body, so it has no joint to put on; "
++            "make it a free rss.box, rss.cylinder or rss.body (not static, not an articulated asset)"
++        )
++    body = int(made["body"])
++    if resolve_part(builder, entities, spec.b, spec.name) != body:
++        raise ValueError(f"{kind} {spec.name!r}: name the part by its entity alone ({spec.b!r} names another body)")
++    device = resolve_part(builder, entities, spec.a, spec.name) if spec.a else -1
++    if not _is_static(builder, device):
++        raise ValueError(
++            f"{kind} {spec.name!r}: its device {spec.a!r} is a free body; a {kind} on a moving device is not "
++            "supported -- make the device static (a machine, a printer) or name on=None"
++        )
++    if spec.a:
++        owner = _entity(entities, str(spec.a).partition("/")[0], spec.name)
++        mine = np.flatnonzero(np.asarray(builder.shape_body) == body)
++        theirs = np.asarray(owner.range.shape_indices, dtype=np.int64).reshape(-1)
++        for x in mine:
++            for y in theirs:
++                builder.add_shape_collision_filter_pair(int(x), int(y))
++    joint = int(made["joint"])
++    return Mechanism(
++        spec=spec,
++        body_a=int(device),
++        body_b=body,
++        row=-1,
++        rel_pose=relative_pose(_body_pose(builder, device), _body_pose(builder, body)),
++        rows=dict.fromkeys(spec.states, ()),
++        joint=joint,
++        coord=int(builder.joint_q_start[joint]),
++        dof=int(builder.joint_qd_start[joint]),
++        articulation=int(made["articulation"]),
++    )
++
++
+ def _add_seal(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any, add_row) -> Mechanism:
+     """A seal: no row; its points, the pairs of lip nodes the host engine ties once the scene is ready."""
+     del builder, add_row
+--- a/robosimstudio/core/mechanisms.py
++++ b/robosimstudio/core/mechanisms.py
+@@ -78,6 +78,30 @@
+ engine's (:meth:`Mechanisms.attach_host`), made once the scene's rest is
+ captured and again after every reset, which takes them away.
+ 
++A **plug** (``rss.plug``) is a snap named ``plugged`` / ``unplugged``; with an
++insert axis it re-seats only lined up on it (within ``pos_tol`` of the axis
++sideways, ``rot_tol`` of aligned, at most ``pos_tol`` short of home along it).
++Its row is a screw's stiff one (a connector is a gram-scale part held hard),
++so a plug that seats is anchored where it is and drawn home over
++:data:`ZIP_IN`, as a seal's point is (anchored home at once, its row read the
++pull-in from up to ``pos_tol`` off as a load past its break force); pushed home
++faster than that, the row follows it in; and it does not unplug while it is
++being drawn in, nor for half as long again (:data:`ZIP_SETTLE`: the stretch of a
++row in motion is no steady load).
++
++A **button** and a **switch** (``rss.button``, ``rss.switch``) are not welds:
++their part is on a real joint to its (static) device, a prismatic one along the
++button's push or a revolute one about the lever's hinge, with limits at its
++stops and a spring that is MuJoCo's own passive joint spring
++(``mujoco:dof_passive_stiffness`` about ``dof_springref``: a button's pushes it
++out with a preload, a switch's has a negative stiffness about the centre of its
++throw -- an over-centre spring). Nothing here moves them; the stepper reads the
++joint's coordinate every control step and keeps the state: a momentary button
++``pressed`` past its trigger depth and ``released`` above its release depth, a
++latching one toggled on each press, a switch ``on`` / ``off`` by the side of
++centre the lever is on (with a tenth of its throw of hysteresis). A reset puts
++the joint back where it was built.
++
+ One world: rows and reads address world 0 (the compiler refuses to replicate a
+ scene with mechanisms).
+ """
+@@ -169,6 +193,10 @@
+ times that gap -- 6 N on eight pairs at 500 N/m a node, past a 2 N break force -- and it popped open again on the
+ next step; drawn in over 0.2 s it closes and stays closed (``verify_rss.py``)."""
+ 
++ZIP_SETTLE = 1.5
++"""A plug drawn home (:data:`ZIP_IN`) is not let go for half as long again once home: the row's last steps bring an
++8 g plug to rest from 25 mm/s, and its stretch then read 40 N for a step (a 3 N plug popped out again)."""
++
+ ROTATION_SCALE = 0.25
+ """A weld's rotational rows are the half-angle on a half-scaled Jacobian: the torque is a quarter of
+ :func:`weld_force` read on the whole angle with the rotational inertia."""
+@@ -383,6 +411,34 @@
+     make_pins: Any = None
+     """A seal or a stick: ``(model, state) -> [Pin]``, which lays its pins out the first time it is pinned."""
+ 
++    # -- a plug --------------------------------------------------------------------
++    held: np.ndarray | None = None
++    """A plug that has just seated: the pose its row holds now, on its way from where it seated to home."""
++    closing: np.ndarray | None = None
++    """Where it seated (``b`` in ``a``'s frame)."""
++    zip_in: float = 1.0
++    """How far [0, 1] its row has drawn it from :attr:`closing` home (:data:`ZIP_IN`)."""
++
++    # -- a button, a switch --------------------------------------------------------
++    joint: int = -1
++    """Its part's joint to the device (model index), -1 for every other type."""
++    coord: int = -1
++    """That joint's coordinate in ``joint_q``."""
++    dof: int = -1
++    """And its velocity in ``joint_qd``."""
++    articulation: int = -1
++    """The articulation the joint is the root of (what a reset's forward kinematics updates)."""
++    q: float = 0.0
++    """The joint's coordinate at the last step: a button's depth [m] in, a switch's angle [rad] from as built."""
++    peak_q: float = 0.0
++    """A button: the deepest it went since the last reset."""
++    down: bool = False
++    """A latching button: pushed past its trigger and not yet back above its release depth."""
++    presses: int = 0
++    """A button: how many times it was pressed past its trigger since the last reset."""
++    flips: int = 0
++    """A switch: how many times it flipped since the last reset."""
++
+     def __post_init__(self) -> None:
+         if not self.rows:
+             states = self.spec.states
+@@ -405,6 +461,11 @@
+         return self.spec.type == "stick"
+ 
+     @property
++    def is_device(self) -> bool:
++        """A button or a switch: a joint read, not a weld switched."""
++        return self.spec.type in ("button", "switch")
++
++    @property
+     def bonds(self) -> int:
+         """A stick: how many of its bonds hold now."""
+         return int(sum(int(p.alive.sum()) for p in self.pins)) if self.is_stick else 0
+@@ -416,8 +477,8 @@
+ 
+     @property
+     def joined(self) -> bool:
+-        """Whether its weld is on."""
+-        return self.state == self.spec.joined_state
++        """Whether its weld is on (a button or a switch has none: never)."""
++        return self.state == self.spec.joined_state and not self.is_device
+ 
+     def report(self) -> dict[str, Any]:
+         """What it is doing, JSON-ready."""
+@@ -456,6 +517,10 @@
+         if self.is_stick:
+             total = int(sum(len(p.nodes) for p in self.pins))
+             out.update(bonds=self.bonds, bonds_built=total, peeled=self.peeled)
++        if self.spec.type == "button":
++            out.update(depth_m=round(self.q, 6), peak_depth_m=round(self.peak_q, 6), presses=self.presses)
++        if self.spec.type == "switch":
++            out.update(angle_rad=round(self.q, 6), flips=self.flips)
+         if self.is_screw:
+             out.update(
+                 travel_m=round(self.travel, 6),
+@@ -573,6 +638,14 @@
+         islands = list(getattr(program, "islands", []) or [])
+         found: Any = None
+         for m in self.items.values():
++            if m.is_device:
++                island = next((i for i in islands if m.body_b in set(np.asarray(i.bodies).tolist())), None)
++                if island is None or island.backend.solver != "mujoco":
++                    raise RuntimeError(
++                        f"{m.spec.type} {m.name!r}: its part ({self._label(m.body_b)}) is not stepped by MuJoCo, "
++                        "whose joint spring it is on -- build the scene with physics=rss.MUJOCO_500HZ"
++                    )
++                continue
+             if not m.all_rows:
+                 continue  # a seal or a stick: the host engine's ties and pins, on whatever steps the body
+             names = []
+@@ -741,7 +814,7 @@
+     def _row_poses(self, m: Mechanism) -> dict[int, np.ndarray]:
+         """The relpose each of ``m``'s rows holds now (``b`` in ``a``'s frame, the hole-side point for a threaded row)."""
+         if not m.is_screw:
+-            return {m.row: np.asarray(m.rel_pose, dtype=np.float64)}
++            return {m.row: np.asarray(m.rel_pose if m.held is None else m.held, dtype=np.float64)}
+         seat = np.asarray(m.rel_pose, dtype=np.float64)
+         out = {m.row: np.concatenate([seat[:3], m.seat_q])}
+         base = seat[:3] + m.thread_travel * m.axis
+@@ -843,6 +916,20 @@
+             self._switch(m, state, time)
+             self._set_stick(m, state == m.spec.joined_state)
+             return
++        if m.is_device:
++            self._switch(m, state, time)
++            if m.spec.type == "switch" and self.pipeline is not None:
++                # the lever is put at that stop: its spring then holds it there
++                off, on = m.spec.ends
++                self._place_joint([m], {m.name: on if state == "on" else off})
++            return
++        m.held = m.closing = None
++        m.zip_in = 1.0
++        if m.spec.type == "plug" and state == m.spec.joined_state and self.pipeline is not None:
++            # plugged in now: drawn home from where it is over ZIP_IN, not yanked there by its stiff row
++            q = self.pipeline.state_0.body_q.numpy()
++            rel = relative_pose(q[m.body_a] if m.body_a >= 0 else None, q[m.body_b] if m.body_b >= 0 else None)
++            m.closing, m.held, m.zip_in = rel, rel.copy(), 0.0
+         if self._switch(m, state, time):
+             self._write([m], friction=[m] if m.is_screw and "threaded" in (before, state) else ())
+         if not m.is_screw:
+@@ -877,12 +964,43 @@
+                 self._init_seal(m)
+             for pin in m.pins:
+                 pin.alive[:] = True
++            m.held = m.closing = None
++            m.zip_in = 1.0
++            if m.is_device:
++                m.q = m.peak_q = 0.0
++                m.down = False
++                m.presses = m.flips = 0
+         screws = [m for m in self.items.values() if m.is_screw]
+         self._write([m for m in self.items.values() if m.all_rows], friction=screws)
++        devices = [m for m in self.items.values() if m.is_device]
++        if devices and self.pipeline is not None:
++            self._place_joint(devices, {m.name: 0.0 for m in devices})
+         if self._pinned and self.pipeline is not None:
+             # The host engine's reset took its ties and pins away (``restore_rest``).
+             self.pin(self.pipeline.state_0)
+ 
++    def _place_joint(self, devices: Sequence[Mechanism], q: dict[str, float]) -> None:
++        """Put each device's joint at ``q[name]``, at rest, in both of the pipeline's states, and its part there."""
++        import newton
++        import warp as wp
++
++        pipeline, model = self.pipeline, self.model
++        arts = sorted({int(m.articulation) for m in devices if m.articulation >= 0})
++        for st in (pipeline.state_0, getattr(pipeline, "state_1", None)):
++            if st is None or getattr(st, "joint_q", None) is None:
++                continue
++            for m in devices:
++                if m.coord >= 0:
++                    st.joint_q[m.coord : m.coord + 1].assign(np.array([q[m.name]], dtype=np.float32))
++                if m.dof >= 0 and getattr(st, "joint_qd", None) is not None:
++                    st.joint_qd[m.dof : m.dof + 1].assign(np.zeros(1, dtype=np.float32))
++            if arts:
++                newton.eval_fk(
++                    model, st.joint_q, st.joint_qd, st, indices=wp.array(arts, dtype=wp.int32, device=st.joint_q.device)
++                )
++        for m in devices:
++            m.q = float(q[m.name])
++
+     # ------------------------------------------------------------------ step
+     def after(self, state: Any, dt: float) -> None:
+         """Break what is pulled too hard and re-form what is pushed home. An ``after``-phase hook."""
+@@ -893,7 +1011,13 @@
+         time = float(getattr(self.pipeline, "sim_time", 0.0) or 0.0) + float(dt)
+         changes: list[Mechanism] = []
+         friction: list[Mechanism] = []
++        joint_q = None
+         for i, m in enumerate(self.items.values()):
++            if m.is_device:
++                if joint_q is None:
++                    joint_q = state.joint_q.numpy()
++                self._step_device(m, float(joint_q[m.coord]), time)
++                continue
+             pa = body_q[m.body_a] if m.body_a >= 0 else None
+             pb = body_q[m.body_b] if m.body_b >= 0 else None
+             if (pa is not None and not np.isfinite(pa).all()) or (pb is not None and not np.isfinite(pb).all()):
+@@ -917,6 +1041,13 @@
+             m.gap, m.angle = gap, angle
+             spec = m.spec
+             if m.joined:
++                zipping = m.held is not None
++                if zipping:
++                    # a plug drawing itself home: the load is the stretch off where its row holds it now
++                    if self._zip(m, rel):
++                        changes.append(m)
++                    if m.held is not None:
++                        gap, angle = pose_error(rel, m.held)
+                 residual = math.hypot(gap, math.sin(0.5 * angle))
+                 m.force = weld_force(gap, m.mass, self._solref[i], self._solimp[i], self.dt, residual)
+                 m.torque = ROTATION_SCALE * weld_force(
+@@ -926,20 +1057,101 @@
+                 m.peak_torque = max(m.peak_torque, m.torque)
+                 over_f = spec.break_force is not None and m.force > float(spec.break_force)
+                 over_t = spec.break_torque is not None and m.torque > float(spec.break_torque)
+-                if over_f or over_t:
++                if (over_f or over_t) and not zipping:
+                     m.breaks += 1
+                     m.armed = False
++                    m.held = m.closing = None
++                    m.zip_in = 1.0
+                     if self._switch(m, spec.free_state, time):
+                         changes.append(m)
+-            elif spec.type == "snap":
++            elif spec.type in ("snap", "plug"):
+                 if not m.armed and (gap > float(spec.release_tol) or angle > 2.0 * float(spec.rot_tol)):
+                     m.armed = True
+-                elif m.armed and gap <= float(spec.pos_tol) and angle <= float(spec.rot_tol):
++                elif m.armed and self._seats(m, rel, gap, angle):
+                     m.snaps += 1
++                    if spec.type == "plug":
++                        # seated where it is, then drawn home over ZIP_IN (its stiff row, anchored at home at once,
++                        # read its pull-in from 2 mm off as a load past any break force)
++                        m.closing = np.asarray(rel, dtype=np.float64).copy()
++                        m.held, m.zip_in = m.closing.copy(), 0.0
+                     if self._switch(m, spec.joined_state, time):
+                         changes.append(m)
+         self._write(changes, friction=friction)
+ 
++    def _zip(self, m: Mechanism, rel: np.ndarray) -> bool:
++        """A plug that has just seated: its row's pose a step nearer home; returns whether it moved.
++
++        A plug pushed home faster than its row draws it (a hand still pressing it in) takes its row with it: the
++        row starts again from where the plug is, rather than holding it back.
++        """
++        m.zip_in = min(ZIP_SETTLE, m.zip_in + self._control_dt() / ZIP_IN)
++        mated = np.asarray(m.rel_pose, dtype=np.float64)
++        if m.zip_in < 1.0 and pose_error(rel, mated)[0] < pose_error(m.held, mated)[0]:
++            m.closing = np.asarray(rel, dtype=np.float64).copy()
++        if m.zip_in >= ZIP_SETTLE:
++            m.held = m.closing = None
++            return False
++        # eased in and out (smoothstep): the row brings the plug home at rest, rather than stopping it dead
++        z = min(1.0, m.zip_in)
++        f = z * z * (3.0 - 2.0 * z)
++        q0, q1 = m.closing[3:7], mated[3:7]
++        if float(np.dot(q0, q1)) < 0.0:
++            q1 = -q1
++        q = (1.0 - f) * q0 + f * q1
++        m.held = np.concatenate([(1.0 - f) * m.closing[:3] + f * mated[:3], q / np.linalg.norm(q)])
++        return True
++
++    @staticmethod
++    def _seats(m: Mechanism, rel: np.ndarray, gap: float, angle: float) -> bool:
++        """Whether a separate snap or plug is back in place: within ``pos_tol`` / ``rot_tol`` of its mated pose.
++
++        A plug with an insert axis: lined up on it -- ``pos_tol`` off it sideways at most, and no more than
++        ``pos_tol`` short of home along it (pushed in further is home).
++        """
++        spec = m.spec
++        pos_tol, rot_tol = float(spec.pos_tol), float(spec.rot_tol)
++        if angle > rot_tol:
++            return False
++        axis = getattr(spec, "axis", None)
++        if spec.type != "plug" or axis is None:
++            return gap <= pos_tol
++        d = np.asarray(rel[:3], dtype=np.float64) - np.asarray(m.rel_pose[:3], dtype=np.float64)
++        out = float(np.dot(d, axis))
++        side = float(np.linalg.norm(d - out * np.asarray(axis, dtype=np.float64)))
++        return side <= pos_tol and out <= pos_tol
++
++    def _step_device(self, m: Mechanism, q: float, time: float) -> None:
++        """One control step of a button or a switch: its state from where its joint stands."""
++        if not math.isfinite(q):
++            return
++        spec = m.spec
++        m.q = q
++        rest, pushed = spec.states
++        if spec.type == "button":
++            m.peak_q = max(m.peak_q, q)
++            trigger, release = float(spec.trigger), float(spec.release)
++            if spec.latch:
++                if not m.down and q >= trigger:
++                    m.down = True
++                    m.presses += 1
++                    self._switch(m, pushed if m.state == rest else rest, time)
++                elif m.down and q <= release:
++                    m.down = False
++            elif m.state == rest and q >= trigger:
++                m.presses += 1
++                self._switch(m, pushed, time)
++            elif m.state == pushed and q <= release:
++                self._switch(m, rest, time)
++            return
++        off, on = spec.ends
++        centre, h = 0.5 * (off + on), float(spec.hysteresis)
++        if m.state == "off" and q > centre + h:
++            m.flips += 1
++            self._switch(m, "on", time)
++        elif m.state == "on" and q < centre - h:
++            m.flips += 1
++            self._switch(m, "off", time)
++
+     def _step_seal(self, m: Mechanism, time: float) -> None:
+         """One control step of a seal: each point a snap on its node pairs' stretch."""
+         spec = m.spec
+--- a/robosimstudio/scene/compiler.py
++++ b/robosimstudio/scene/compiler.py
+@@ -61,7 +61,7 @@
+ from .entity import Entity
+ from .frames import in_surface, surface_frame
+ from .handles import ArmHandle, RegionHandle, SceneHandles
+-from .mechanisms import add_mechanism_rows
++from .mechanisms import add_mechanism_rows, device_mounts, mounting
+ from .physics import PhysicsProgram, register_custom_attributes
+ from .physics import compose as _compose
+ from .registry import get_cell
+@@ -800,6 +800,10 @@
+     # a rig measuring blade geometry -- and re-deriving it from body-name
+     # patterns is the failure that selects nothing and reports nothing. The rest
+     # ignore it.
++    # A button's or a switch's part is built on its joint rather than a free one (``mounting``).
++    mounts = device_mounts(getattr(request, "mechanisms", ()) if dynamics else ())
++    mounted: dict[str, dict] = {}
++    sim_dt = 1.0 / (float(arrangement.control_hz) * int(arrangement.substeps))
+     for spec in (s for s in ordered if build_stage(s) != "scenery") if dynamics else ():
+         entity = _make_entity(spec, arrangement, gripper_span=gripper_span)
+         entity.frame = frame
+@@ -813,7 +817,8 @@
+         # for every other entity this is the no-op it was before.
+         if replicated and hasattr(entity, "replicated"):
+             entity.replicated = True
+-        entity.build_into(builder, episode)
++        with mounting(builder, entity, mounts, mounted, sim_dt=sim_dt):
++            entity.build_into(builder, episode)
+         entities.append(entity)
+ 
+     # --- 4. what the robot needs the whole scene for ----------------------
+@@ -827,7 +832,9 @@
+     # --- 4b. the joins between parts --------------------------------------
+     # The same window and for the same reason: a mechanism is a weld row between
+     # two bodies that may build in any order, and both must exist before it.
+-    mechanisms = add_mechanism_rows(builder, entities, getattr(request, "mechanisms", ()) if dynamics else ())
++    mechanisms = add_mechanism_rows(
++        builder, entities, getattr(request, "mechanisms", ()) if dynamics else (), mounted=mounted
++    )
+ 
+     # --- 5. finalize ------------------------------------------------------
+     # Scene-wide, and after every entity has built: a texture bound by one
+--- a/robosimstudio/sim/scene.py
++++ b/robosimstudio/sim/scene.py
+@@ -493,7 +493,7 @@
+ 
+     @property
+     def state(self) -> str:
+-        """The state it is in now: ``joined``/``broken`` for a join, ``snapped``/``separate`` for a snap, ``seated``/``threaded``/``loose`` for a screw."""
++        """The state it is in now: ``joined``/``broken`` for a join, ``snapped``/``separate`` for a snap, ``seated``/``threaded``/``loose`` for a screw, ``plugged``/``unplugged`` for a plug, ``released``/``pressed`` (latching: ``off``/``on``) for a button, ``off``/``on`` for a switch."""
+         return self.mechanism.state
+ 
+     @property
+--- a/robosimstudio/sim/sim.py
++++ b/robosimstudio/sim/sim.py
+@@ -1044,7 +1044,9 @@
+         """
+         mechanisms = getattr(self.scene, "mechanisms", None)
+         if mechanisms is None:
+-            raise RuntimeError(f"scene {self.request.full_name!r} has no mechanisms (rss.join, rss.snap, rss.screw)")
++            raise RuntimeError(
++                f"scene {self.request.full_name!r} has no mechanisms (rss.join, rss.snap, rss.button, ...)"
++            )
+         return mechanisms
+ 
+     def __getitem__(self, name: str) -> Ref:
+--- /dev/null
++++ b/tests/test_mechanism_device.py
+@@ -0,0 +1,381 @@
++# SPDX-License-Identifier: Apache-2.0
++"""``rss.plug``, ``rss.button``, ``rss.switch``: the spec, its descriptor, the joint the build puts the part on.
++
++What stage 5 of :mod:`robosimstudio.specs.mechanism` promises without a solver: a
++plug is a snap named ``plugged`` / ``unplugged`` whose insert axis makes it
++re-seat only lined up; a button (momentary or latching) and a switch refuse what
++cannot be built, write their ``rss-mechanism/1`` descriptor (no state joints, the
++part's joint in ``params.joint``, axis and pivot in the device's frame), the
++build puts the part on a prismatic or revolute joint to the world with its stops
++as limits and its spring as MuJoCo's passive joint spring, filtered against its
++device, and the stepper reads the joint into the state with its hysteresis.
++"""
++
++from __future__ import annotations
++
++import math
++import unittest
++
++import numpy as np
++
++TIER = "fast"
++
++
++class TestTheSpecs(unittest.TestCase):
++    def test_flat_names_states_and_springs(self) -> None:
++        import robosimstudio as rss
++        from robosimstudio.specs import MechanismSpec
++
++        p = rss.plug("usb", "usb_plug", "laptop", break_force=6.0)
++        self.assertIsInstance(p, MechanismSpec)
++        self.assertEqual(
++            (p.type, p.a, p.b, p.states, p.initial_state),
++            ("plug", "laptop", "usb_plug", ("plugged", "unplugged"), "plugged"),
++        )
++        b = rss.button("power", "key", on="printer", travel=0.004, press_force=4.0)
++        self.assertEqual((b.a, b.b, b.states, b.initial_state), ("printer", "key", ("released", "pressed"), "released"))
++        self.assertAlmostEqual(b.trigger, 0.0024)
++        self.assertAlmostEqual(b.release, 0.0012)
++        k, rest = b.spring
++        self.assertAlmostEqual(k * (b.trigger - rest), 4.0)  # press_force at the trigger depth
++        self.assertAlmostEqual(-k * rest, 2.0)  # half of it holding it out at rest
++        latch = rss.button("power", "key", travel=0.004, press_force=4.0, latch=True, state="on")
++        self.assertEqual((latch.a, latch.states, latch.initial_state), ("", ("off", "on"), "on"))
++        named = rss.button("clamp", "green", travel=0.005, press_force=8.0, states=("idle", "clamping"))
++        self.assertEqual(named.states, ("idle", "clamping"))
++        s = rss.switch("mains", "lever", on="drill", flip_torque=0.05, throw=0.6, state="on")
++        self.assertEqual((s.states, s.ends), (("off", "on"), (-0.6, 0.0)))
++        k, rest = s.spring
++        self.assertLess(k, 0.0)  # over centre
++        self.assertAlmostEqual(rest, -0.3)
++        self.assertAlmostEqual(-k * (0.0 - rest), 0.05)  # at the on stop (its upper limit) it pushes on into it
++        self.assertEqual(rss.switch("m", "lever", flip_torque=0.05).ends, (0.0, 0.5))
++
++    def test_it_refuses_what_cannot_be_built(self) -> None:
++        import robosimstudio as rss
++        from robosimstudio.specs import MechanismSpec
++
++        bad = [
++            lambda: rss.button("b", "k", travel=0.004, press_force=4.0, state="pressed"),  # momentary built pressed
++            lambda: rss.button("b", "k", travel=0.004, press_force=4.0, trigger=0.005),
++            lambda: rss.button("b", "k", travel=0.004, press_force=4.0, release=0.003),
++            lambda: rss.button("b", "k", travel=0.0, press_force=4.0),
++            lambda: rss.button("b", "k", travel=0.004, press_force=-1.0),
++            lambda: rss.button("b", "k", travel=0.004, press_force=4.0, axis=(0, 0, 0)),
++            lambda: rss.button("b", "k", travel=0.004, press_force=4.0, states=("on", "on")),
++            lambda: rss.switch("s", "l", flip_torque=0.05, throw=3.5),
++            lambda: rss.switch("s", "l", flip_torque=0.05, state="pressed"),
++            lambda: rss.plug("p", "plug", "plug", break_force=1.0),
++            lambda: rss.plug("p", "plug", "port", break_force=1.0, insert_axis=(0, 0, 0)),
++            lambda: MechanismSpec(
++                name="x", type="snap", a="a", b="b", initial_state="snapped", pos_tol=1, rot_tol=1, throw=1
++            ),
++            lambda: MechanismSpec(
++                name="x",
++                type="switch",
++                a="",
++                b="l",
++                initial_state="off",
++                axis=(0, 1, 0),
++                throw=0.5,
++                actuation=0.1,
++                break_force=3.0,
++            ),
++            lambda: MechanismSpec(
++                name="x",
++                type="switch",
++                a="",
++                b="l",
++                initial_state="off",
++                axis=(0, 1, 0),
++                throw=0.5,
++                actuation=0.1,
++                latch=True,
++            ),
++        ]
++        for make in bad:
++            with self.assertRaises(ValueError):
++                make()
++
++    def test_the_plug_descriptor(self) -> None:
++        import robosimstudio as rss
++
++        d = rss.plug("usb", "u", "lap", break_force=6.0, insert_axis=(2, 0, 0)).descriptor(
++            bodies=("/root/Objects/lap", "/root/Objects/u"),
++            joints={"plugged": ["/j"]},
++            rel_pose=(0, 0, 0.01, 0, 0, 0, 1),
++        )
++        self.assertEqual((d["type"], d["initial_state"]), ("plug", "plugged"))
++        self.assertEqual(d["states"], {"plugged": {"joints": ["/j"]}, "unplugged": {"joints": []}})
++        self.assertEqual(d["break"], {"force": 6.0, "torque": None, "from_state": "plugged", "to_state": "unplugged"})
++        self.assertEqual(d["triggers"]["plug"]["from_state"], "unplugged")
++        self.assertEqual(d["params"]["insert_axis"], [1.0, 0.0, 0.0])
++
++    def test_the_button_and_switch_descriptors(self) -> None:
++        import robosimstudio as rss
++
++        quarter = (0.0, 0.0, math.sin(math.pi / 4), math.cos(math.pi / 4))  # the part turned 90 deg about z
++        b = rss.button("power", "key", on="printer", travel=0.004, press_force=4.0, axis=(1, 0, 0))
++        d = b.descriptor(bodies=("/p", "/k"), joints={"joint": ["/j"]}, rel_pose=(0.01, 0.0, 0.05, *quarter))
++        self.assertEqual(
++            (d["type"], d["break"], d["states"]),
++            ("button", None, {"released": {"joints": []}, "pressed": {"joints": []}}),
++        )
++        np.testing.assert_allclose(d["params"]["axis"], [0.0, 1.0, 0.0], atol=1e-9)  # the push, in the device's frame
++        self.assertEqual(d["params"]["joint"], ["/j"])
++        self.assertEqual(set(d["triggers"]), {"press", "release"})
++        self.assertAlmostEqual(d["triggers"]["press"]["depth_m"], 0.0024)
++        latch = rss.button("power", "key", travel=0.004, press_force=4.0, latch=True).descriptor()
++        self.assertEqual(set(latch["triggers"]), {"toggle"})
++        self.assertTrue(latch["params"]["latch"])
++        s = rss.switch("mains", "lever", flip_torque=0.05, throw=0.6, pivot=(0, 0, -0.01))
++        d = s.descriptor(bodies=("/root", "/l"), joints={"joint": ["/j"]}, rel_pose=(0.0, 0.0, 0.1, *quarter))
++        np.testing.assert_allclose(d["params"]["axis"], [-1.0, 0.0, 0.0], atol=1e-9)
++        np.testing.assert_allclose(d["params"]["pivot"], [0.0, 0.0, 0.09], atol=1e-9)
++        self.assertEqual((d["params"]["off_rad"], d["params"]["on_rad"]), (0.0, 0.6))
++        self.assertAlmostEqual(d["triggers"]["flip"]["centre_rad"], 0.3)
++        self.assertAlmostEqual(d["triggers"]["flip"]["hysteresis_rad"], 0.06)
++
++    def test_the_scene_keeps_them(self) -> None:
++        import robosimstudio as rss
++
++        scene = rss.Scene(cell="void", physics=rss.MUJOCO_500HZ)
++        scene.add(rss.button("power", "key", travel=0.004, press_force=4.0))
++        scene.add(rss.switch("mains", "lever", flip_torque=0.05))
++        scene.add(rss.plug("usb", "u", "lap", break_force=6.0))
++        self.assertEqual([m.type for m in scene.request.mechanisms], ["button", "switch", "plug"])
++
++
++def _builder():
++    """MuJoCo's attributes; a static printer (world-welded), a free key and lever built on their joints."""
++    import newton
++    import warp as wp
++    from newton.solvers import SolverMuJoCo
++
++    import robosimstudio as rss
++    from robosimstudio.scene.mechanisms import device_mounts, mounting
++
++    builder = newton.ModelBuilder()
++    SolverMuJoCo.register_custom_attributes(builder)
++    printer = builder.add_link(xform=wp.transform((0.0, 0.0, 0.05), wp.quat_identity()), label="printer")
++    builder.add_shape_box(printer, hx=0.1, hy=0.1, hz=0.05)
++    builder.add_joint_fixed(-1, printer, parent_xform=wp.transform((0.0, 0.0, 0.05), wp.quat_identity()))
++    specs = [
++        rss.button("power", "key", on="printer", travel=0.004, press_force=4.0),
++        rss.switch("mains", "lever", on="printer", flip_torque=0.05, throw=0.6, pivot=(0, 0, -0.01)),
++    ]
++    mounts, mounted = device_mounts(specs), {}
++    parts = {"printer": _Part("printer", [printer], range(0, 1))}
++    for name, at in (("key", (0.05, 0.0, 0.1035)), ("lever", (-0.05, 0.0, 0.111))):
++        part = _Free(name)
++        with mounting(builder, part, mounts, mounted, sim_dt=0.002):
++            part.build(builder, at)
++        parts[name] = part
++    return builder, specs, mounted, parts
++
++
++class _Range:
++    def __init__(self, shapes) -> None:
++        self.shape_indices = np.asarray(list(shapes), dtype=np.int64)
++
++
++class _Part:
++    def __init__(self, name: str, bodies, shapes=()) -> None:
++        self.name = name
++        self._bodies = np.asarray(bodies, dtype=np.int32)
++        self.range = _Range(shapes)
++
++    def owned_bodies(self) -> np.ndarray:
++        return self._bodies
++
++
++class _Free(_Part):
++    """What a rigid entity does: ``add_body``, then its free joint's coordinates, seeded in its own build."""
++
++    def __init__(self, name: str) -> None:
++        super().__init__(name, [])
++        self.coord_start = self.dof_start = -1
++        self.seeded = False
++
++    def build(self, builder, at) -> None:
++        import warp as wp
++
++        body = builder.add_body(xform=wp.transform(at, wp.quat_identity()), label=self.name)
++        self.coord_start = int(builder.joint_q_start[builder.joint_count - 1])
++        builder.add_shape_box(body, hx=0.008, hy=0.008, hz=0.003)
++        self._bodies = np.asarray([body], dtype=np.int32)
++        self.range = _Range([builder.shape_count - 1])
++        self.write_initial_q(builder, None)
++
++    def write_initial_q(self, builder, episode) -> None:
++        self.seeded = True
++
++
++class TestTheJoint(unittest.TestCase):
++    def test_the_part_is_on_a_real_joint_with_its_stops_and_spring(self) -> None:
++        import newton
++
++        from robosimstudio.scene.mechanisms import add_mechanism_rows
++
++        builder, specs, mounted, parts = _builder()
++        self.assertEqual(set(mounted), {"power", "mains"})
++        self.assertEqual((parts["key"].coord_start, parts["key"].seeded), (-1, False))  # disowned, not seeded
++        built = {m.name: m for m in add_mechanism_rows(builder, list(parts.values()), specs, mounted=mounted)}
++        key, lever = built["power"], built["mains"]
++        self.assertEqual(int(builder.joint_type[key.joint]), int(newton.JointType.PRISMATIC))
++        self.assertEqual(int(builder.joint_type[lever.joint]), int(newton.JointType.REVOLUTE))
++        self.assertEqual((builder.joint_parent[key.joint], builder.joint_child[key.joint]), (-1, key.body_b))
++        self.assertEqual(key.all_rows, ())
++        self.assertEqual(key.body_a, 0)  # the printer
++        np.testing.assert_allclose(key.rel_pose, [0.05, 0.0, 0.0535, 0, 0, 0, 1], atol=1e-6)
++        self.assertEqual((builder.joint_limit_lower[key.dof], builder.joint_limit_upper[key.dof]), (0.0, 0.004))
++        self.assertEqual((builder.joint_limit_lower[lever.dof], builder.joint_limit_upper[lever.dof]), (0.0, 0.6))
++        stiff = builder.custom_attributes["mujoco:dof_passive_stiffness"].values
++        ref = builder.custom_attributes["mujoco:dof_springref"].values
++        k, rest = specs[0].spring
++        self.assertAlmostEqual(float(stiff[key.dof]), k)
++        self.assertAlmostEqual(float(ref[key.dof]), rest)
++        self.assertLess(float(stiff[lever.dof]), 0.0)
++        self.assertGreater(float(builder.joint_armature[key.dof]), 0.0)
++        # the key travels into the printer: their contacts are off
++        pairs = {tuple(sorted(p)) for p in builder.shape_collision_filter_pairs}
++        self.assertIn(tuple(sorted((int(parts["key"].range.shape_indices[0]), 0))), pairs)
++        model = builder.finalize(device="cpu")
++        self.assertEqual(model.joint_coord_count, 2)
++
++    def test_a_device_on_a_free_body_or_a_part_not_built_free_is_refused(self) -> None:
++        import robosimstudio as rss
++        from robosimstudio.scene.mechanisms import add_mechanism_rows
++
++        builder, _, mounted, parts = _builder()
++        with self.assertRaises(ValueError):  # the lever was not mounted for this spec
++            add_mechanism_rows(
++                builder, list(parts.values()), [rss.switch("other", "printer", flip_torque=0.1)], mounted={}
++            )
++        with self.assertRaises(ValueError):  # a device that moves
++            add_mechanism_rows(
++                builder,
++                list(parts.values()),
++                [rss.button("power", "key", on="lever", travel=0.004, press_force=4.0)],
++                mounted=mounted,
++            )
++
++
++class _Model:
++    def __init__(self) -> None:
++        import warp as wp
++
++        self.body_mass = wp.array([0.0, 0.005], dtype=float, device="cpu")
++        self.body_inertia = wp.array(np.zeros((2, 3, 3), np.float32), dtype=wp.mat33, device="cpu")
++
++
++class _State:
++    def __init__(self, q: float) -> None:
++        import warp as wp
++
++        self.body_q = wp.array(np.asarray([[0, 0, 0, 0, 0, 0, 1]] * 2, np.float32), dtype=wp.transform, device="cpu")
++        self.joint_q = wp.array([q], dtype=float, device="cpu")
++
++
++def _stepper(spec):
++    from robosimstudio.core.mechanisms import Mechanism, Mechanisms
++
++    m = Mechanism(
++        spec=spec,
++        body_a=0,
++        body_b=1,
++        row=-1,
++        rel_pose=np.array([0, 0, 0, 0, 0, 0, 1.0]),
++        rows=dict.fromkeys(spec.states, ()),
++        joint=0,
++        coord=0,
++        dof=0,
++    )
++    return Mechanisms(_Model(), [m]), m
++
++
++class TestTheStepper(unittest.TestCase):
++    def test_a_momentary_button(self) -> None:
++        import robosimstudio as rss
++
++        mechanisms, m = _stepper(rss.button("power", "key", travel=0.004, press_force=4.0))
++        seen = []
++        for depth in (0.0, 0.002, 0.0025, 0.0035, 0.0015, 0.0011, 0.0, 0.003):
++            mechanisms.after(_State(depth), 0.02)
++            seen.append(m.state)
++        self.assertEqual(
++            seen, ["released", "released", "pressed", "pressed", "pressed", "released", "released", "pressed"]
++        )
++        self.assertEqual((m.presses, m.joined), (2, False))
++        self.assertAlmostEqual(m.peak_q, 0.0035, places=6)
++        mechanisms.reset()
++        self.assertEqual((m.state, m.presses, m.events), ("released", 0, []))
++
++    def test_a_latching_button_toggles_on_each_press(self) -> None:
++        import robosimstudio as rss
++
++        mechanisms, m = _stepper(rss.button("power", "key", travel=0.004, press_force=4.0, latch=True))
++        seen = []
++        for depth in (0.003, 0.0035, 0.0015, 0.003, 0.001, 0.003, 0.0):
++            mechanisms.after(_State(depth), 0.02)
++            seen.append(m.state)
++        # held down it stays toggled once; a press that did not come back above release does not count
++        self.assertEqual(seen, ["on", "on", "on", "on", "on", "off", "off"])
++        self.assertEqual(m.presses, 2)
++        mechanisms.set_state("power", "on")
++        self.assertEqual(m.state, "on")
++
++    def test_a_switch_flips_past_centre_with_hysteresis(self) -> None:
++        import robosimstudio as rss
++
++        mechanisms, m = _stepper(rss.switch("mains", "lever", flip_torque=0.05, throw=0.6))
++        seen = []
++        for angle in (0.0, 0.31, 0.37, 0.6, 0.27, 0.23, 0.0):
++            mechanisms.after(_State(angle), 0.02)
++            seen.append(m.state)
++        self.assertEqual(seen, ["off", "off", "on", "on", "on", "off", "off"])
++        self.assertEqual(m.flips, 2)
++
++    def test_a_plug_with_an_axis_seats_only_lined_up(self) -> None:
++        import warp as wp
++
++        import robosimstudio as rss
++        from robosimstudio.core.mechanisms import Mechanism, Mechanisms
++
++        spec = rss.plug("usb", "plug", "port", break_force=2.0, insert_axis=(1, 0, 0), state="unplugged")
++        mated = np.array([0.02, 0, 0, 0, 0, 0, 1.0])
++
++        class Rows:
++            equality_constraint_enabled = wp.array([False], dtype=wp.bool, device="cpu")
++            equality_constraint_relpose = wp.array([mated.astype(np.float32)], dtype=wp.transform, device="cpu")
++
++        model = _Model()
++        model.body_mass = wp.array([0.3, 0.005], dtype=float, device="cpu")
++        model.body_inertia = wp.array(
++            np.stack([np.eye(3) * 1e-4, np.eye(3) * 1e-7]).astype(np.float32), dtype=wp.mat33, device="cpu"
++        )
++        model.mujoco = Rows()
++        mechanisms = Mechanisms(model, [Mechanism(spec=spec, body_a=0, body_b=1, row=0, rel_pose=mated)])
++        m = mechanisms["usb"]
++
++        def at(dx: float, dy: float = 0.0) -> _State:
++            s = _State(0.0)
++            s.body_q = wp.array(
++                np.asarray([[0, 0, 0, 0, 0, 0, 1], [0.02 + dx, dy, 0, 0, 0, 0, 1]], np.float32),
++                dtype=wp.transform,
++                device="cpu",
++            )
++            return s
++
++        mechanisms.after(at(0.02), 0.02)  # pulled 20 mm out along the axis: armed
++        mechanisms.after(at(0.0, 0.0025), 0.02)  # home along it, 2.5 mm off it sideways
++        self.assertEqual(m.state, "unplugged")
++        mechanisms.after(at(0.0025, 0.001), 0.02)  # 2.5 mm short of home, lined up
++        self.assertEqual(m.state, "unplugged")
++        mechanisms.after(at(-0.003, 0.001), 0.02)  # pushed in past home, lined up: home
++        self.assertEqual((m.state, m.snaps), ("plugged", 1))
++        self.assertTrue(bool(model.mujoco.equality_constraint_enabled.numpy()[0]))
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ b/tests/test_mechanism_device_cpu.py
+@@ -0,0 +1,258 @@
++# SPDX-License-Identifier: Apache-2.0
++"""A printer's power key and mains lever, and a charger plugged into a laptop, built and stepped on MuJoCo's C library.
++
++The claims of stage 5 of :mod:`robosimstudio.core.mechanisms` that need a solver: at rest
++the key holds at its stop, the lever at its stop and the plug in its port; the key
++reads its spring (``(F - preload) / k`` within 5 %) and registers a press at its
++press force (within 5 %), a block pressing it through contact presses it, a latching
++key toggles on each press; the lever flips at its flip torque (within 10 %), stays,
++and flips back; a pull along the plug's axis past its break force unplugs it, and it
++re-seats pushed home; a reset puts every one back.
++"""
++
++from __future__ import annotations
++
++import itertools
++import math
++import unittest
++
++import numpy as np
++
++TIER = "cpu"
++"""Three small scenes, a few seconds of scene time each, on Warp's CPU device."""
++
++KEY_MASS, PRESS_FORCE, TRAVEL = 0.005, 4.0, 0.004
++LEVER_MASS, FLIP, THROW = 0.003, 0.05, 0.6
++PLUG_MASS, PLUG_BREAK = 0.006, 3.0
++
++
++def _scene(latch: bool = False, finger: bool = False):
++    import robosimstudio as rss
++
++    scene = rss.Scene(cell="void", physics=rss.MUJOCO_500HZ)
++    scene.add(rss.slab(name="table", at=(0.0, 0.0, -0.02), half=(0.35, 0.3, 0.02)))
++    scene.add(rss.box(name="printer", half=(0.1, 0.1, 0.05), at=(0.0, 0.0, 0.05), static=True))
++    scene.add(rss.box(name="key", half=(0.008, 0.008, 0.003), at=(0.05, 0.0, 0.1035), mass=KEY_MASS))
++    scene.add(rss.box(name="lever", half=(0.003, 0.003, 0.01), at=(-0.05, 0.0, 0.111), mass=LEVER_MASS))
++    scene.add(rss.button("power", "key", on="printer", travel=TRAVEL, press_force=PRESS_FORCE, latch=latch))
++    scene.add(rss.switch("mains", "lever", on="printer", throw=THROW, flip_torque=FLIP, pivot=(0.0, 0.0, -0.01)))
++    # a laptop (held still) with a charger plug in its port at its +x side, pulled out along +x
++    scene.add(rss.box(name="laptop", half=(0.15, 0.1, 0.01), at=(0.0, 0.25, 0.01), static=True))
++    scene.add(rss.box(name="charger", half=(0.006, 0.004, 0.0025), at=(0.156, 0.25, 0.01), mass=PLUG_MASS))
++    scene.add(rss.plug("usb", "charger", "laptop", break_force=PLUG_BREAK, insert_axis=(1.0, 0.0, 0.0)))
++    if finger:
++        # a 0.6 kg block standing 2 mm over the key: dropped, it presses it through contact
++        scene.add(rss.box(name="finger", half=(0.006, 0.006, 0.02), at=(0.05, 0.0, 0.1285), mass=0.6))
++    return scene
++
++
++def _wrench(sim, body: int, wrench, steps: int, until=None) -> None:
++    """Hold ``wrench`` (force, torque; world) on ``body`` for ``steps`` control steps or until ``until()``."""
++    import warp as wp
++
++    @wp.kernel
++    def push(b: int, w: wp.array[wp.spatial_vector], body_f: wp.array[wp.spatial_vector]):
++        wp.atomic_add(body_f, b, w[0])
++
++    w = wp.array([list(map(float, wrench))], dtype=wp.spatial_vector, device=sim.model.device)
++
++    def hook(state, dt):
++        wp.launch(push, 1, inputs=[body, w], outputs=[state.body_f], device=sim.model.device)
++
++    sim.pipeline.hooks.rigid_force.append(hook)
++    sim.pipeline.invalidate_graph()
++    try:
++        for _ in range(steps):
++            sim.run(1)
++            if until is not None and until():
++                break
++    finally:
++        sim.pipeline.hooks.rigid_force.remove(hook)
++        sim.pipeline.invalidate_graph()
++
++
++def _hold(sim, body: int, target, steps: int, *, stiffness: float, mass: float, until=None) -> None:
++    """A hand holding ``body``'s origin at ``target`` (world) and its orientation level: critically damped springs
++    (the turn's 0.002 N m/rad), its weight carried."""
++    import warp as wp
++
++    @wp.kernel
++    def hand(
++        b: int,
++        p: wp.array[float],
++        body_q: wp.array[wp.transform],
++        body_qd: wp.array[wp.spatial_vector],
++        body_f: wp.array[wp.spatial_vector],
++    ):
++        x = wp.transform_get_translation(body_q[b])
++        v = wp.spatial_top(body_qd[b])
++        f = p[3] * (wp.vec3(p[0], p[1], p[2]) - x) - p[4] * v + wp.vec3(0.0, 0.0, p[5])
++        q = wp.transform_get_rotation(body_q[b])
++        e = wp.vec3(-q[0], -q[1], -q[2]) * wp.sign(q[3])  # the turn back to level: identity * q^-1
++        tau = 2.0 * p[6] * e - p[7] * wp.spatial_bottom(body_qd[b])
++        wp.atomic_add(body_f, b, wp.spatial_vector(f, tau))
++
++    turn = 0.002
++    inertia = float(np.linalg.eigvalsh(np.asarray(sim.model.body_inertia.numpy()[body], dtype=np.float64)).min())
++    values = [*map(float, target), stiffness, 2.0 * float(np.sqrt(stiffness * mass)), mass * 9.81]
++    values += [turn, 2.0 * float(np.sqrt(turn * inertia))]
++    params = wp.array(values, dtype=float, device=sim.model.device)
++
++    def hook(state, dt):
++        wp.launch(
++            hand, 1, inputs=[body, params, state.body_q, state.body_qd], outputs=[state.body_f], device=sim.model.device
++        )
++
++    sim.pipeline.hooks.rigid_force.append(hook)
++    sim.pipeline.invalidate_graph()
++    try:
++        for _ in range(steps):
++            sim.run(1)
++            if until is not None and until():
++                break
++    finally:
++        sim.pipeline.hooks.rigid_force.remove(hook)
++        sim.pipeline.invalidate_graph()
++
++
++class TestTheDevices(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls) -> None:
++        cls.sim = _scene().build(device="cpu")
++        labels = list(cls.sim.model.body_label)
++        cls.key, cls.lever, cls.charger = (labels.index(n) for n in ("key", "lever", "charger"))
++        cls.hz = int(cls.sim.pipeline.control_hz)
++
++    def test_at_rest_everything_holds(self) -> None:
++        sim = self.sim
++        sim.reset()
++        q0 = sim.pipeline.state_0.body_q.numpy().copy()
++        sim.run(2 * self.hz)
++        q1 = sim.pipeline.state_0.body_q.numpy()
++        self.assertLess(float(np.linalg.norm(q1[:, :3] - q0[:, :3], axis=1).max()), 0.002)
++        self.assertEqual(sim.mechanisms.states(), {"power": "released", "mains": "off", "usb": "plugged"})
++        self.assertLess(abs(sim.mechanisms["power"].q), 1e-4)
++        self.assertLess(abs(sim.mechanisms["mains"].q), 0.02)
++
++    def test_the_key_reads_its_spring_and_presses_at_its_press_force(self) -> None:
++        sim, m = self.sim, self.sim.mechanisms["power"]
++        k, rest = m.spec.spring
++        weight = KEY_MASS * 9.81
++        sim.reset()
++        for force in (2.5, 3.5):
++            _wrench(sim, self.key, (0, 0, -force, 0, 0, 0), self.hz)
++            want = (force + weight + k * rest) / k
++            self.assertAlmostEqual(m.q / want, 1.0, delta=0.05)
++            self.assertEqual(m.state, "released")
++        sim.reset()
++        for step in range(40):  # 0.75x -> 1.25x the press force, 1.25 % a step
++            force = (0.75 + step / 80.0) * PRESS_FORCE
++            _wrench(sim, self.key, (0, 0, -force, 0, 0, 0), 5)
++            if m.state == "pressed":
++                break
++        self.assertEqual(m.state, "pressed")
++        self.assertAlmostEqual((force + weight) / PRESS_FORCE, 1.0, delta=0.05)
++        _wrench(sim, self.key, (0, 0, -3.0 * PRESS_FORCE, 0, 0, 0), self.hz)  # bottoms out at its stop
++        self.assertAlmostEqual(m.q, TRAVEL, delta=0.0003)
++        sim.run(self.hz)  # let go: it springs back out
++        self.assertEqual((m.state, m.presses), ("released", 1))
++        self.assertLess(abs(m.q), 2e-4)
++
++    def test_the_lever_flips_at_its_torque_and_back(self) -> None:
++        sim, m = self.sim, self.sim.mechanisms["mains"]
++        sim.reset()
++        _wrench(sim, self.lever, (0, 0, 0, 0, 0.8 * FLIP, 0), self.hz)
++        self.assertEqual(m.state, "off")
++        sim.reset()
++        for step in range(40):  # 0.8x -> 1.2x the flip torque, about the hinge (+y)
++            torque = (0.8 + step / 100.0) * FLIP
++            _wrench(sim, self.lever, (0, 0, 0, 0, torque, 0), 5, until=lambda: m.state == "on")
++            if m.state == "on":
++                break
++        self.assertEqual(m.state, "on")
++        self.assertAlmostEqual(torque / FLIP, 1.0, delta=0.1)
++        sim.run(self.hz)  # let go: it stays on, at its far stop
++        self.assertEqual((m.state, m.flips), ("on", 1))
++        self.assertAlmostEqual(m.q, THROW, delta=0.03)
++        _wrench(sim, self.lever, (0, 0, 0, 0, -1.3 * FLIP, 0), self.hz, until=lambda: m.state == "off")
++        sim.run(self.hz)
++        self.assertEqual((m.state, m.flips), ("off", 2))
++        self.assertLess(abs(m.q), 0.03)
++        sim.mechanisms.set_state("mains", "on")
++        sim.run(self.hz // 2)
++        self.assertEqual(m.state, "on")
++        self.assertAlmostEqual(m.q, THROW, delta=0.03)
++        sim.reset()
++        self.assertEqual((m.state, m.flips, m.q), ("off", 0, 0.0))
++        lever = sim.pipeline.state_0.body_q.numpy()[self.lever]
++        np.testing.assert_allclose(lever[:3], (-0.05, 0.0, 0.111), atol=1e-5)
++
++    def test_the_plug_pulls_out_along_its_axis_and_reseats(self) -> None:
++        sim, m = self.sim, self.sim.mechanisms["usb"]
++        sim.reset()
++        home = sim.pipeline.state_0.body_q.numpy()[self.charger, :3].astype(float)
++        out = home + np.array((0.03, 0.0, 0.0))
++        # a hand pulling it out along the axis: 300 N/m toward 30 mm out is 9 N on the seated plug
++        _wrench(sim, self.charger, (0.7 * PLUG_BREAK, 0, 0, 0, 0, 0), self.hz // 2)
++        self.assertEqual(m.state, "plugged")
++        _hold(sim, self.charger, out, self.hz, stiffness=300.0, mass=PLUG_MASS)
++        self.assertEqual((m.state, m.breaks), ("unplugged", 1))
++        self.assertGreater(m.gap, 0.02)
++        self.assertTrue(m.armed)
++        # pushed in 2.5 mm off the axis it does not seat; backed out, lined up and pushed home it does (the hand's
++        # target moving 20 mm/s, as a hand inserting a plug does)
++        path = [(0.03, 0.0), (0.005, 0.0025), (-0.001, 0.0025), (0.005, 0.0025), (0.005, 0.0), (-0.001, 0.0)]
++        for (x0, y0), (x1, y1) in itertools.pairwise(path):
++            n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 0.02 * self.hz))
++            for k in range(1, n + 1):
++                f = k / n
++                target = home + np.array((x0 + f * (x1 - x0), y0 + f * (y1 - y0), 0.0))
++                _hold(sim, self.charger, target, 1, stiffness=300.0, mass=PLUG_MASS)
++            if (x1, y1) == (-0.001, 0.0025):
++                _hold(sim, self.charger, target, self.hz // 2, stiffness=300.0, mass=PLUG_MASS)
++                self.assertEqual(m.state, "unplugged")
++        _hold(sim, self.charger, target, self.hz // 2, stiffness=300.0, mass=PLUG_MASS)
++        self.assertEqual((m.state, m.snaps), ("plugged", 1))
++        _wrench(sim, self.charger, (0, 0, 0, 0, 0, 0), self.hz)  # hands off: it stays in
++        self.assertEqual((m.state, m.breaks), ("plugged", 1))
++        # unplugged by hand and plugged in again from 5 mm out: drawn home, not yanked
++        sim.mechanisms.set_state("usb", "unplugged")
++        _hold(sim, self.charger, home + np.array((0.005, 0.0, 0.0)), self.hz, stiffness=300.0, mass=PLUG_MASS)
++        sim.mechanisms.set_state("usb", "plugged")
++        sim.run(self.hz)
++        self.assertEqual(m.state, "plugged")
++        self.assertLess(m.gap, 2e-4)
++        sim.reset()
++        self.assertEqual((m.state, m.breaks), ("plugged", 0))
++
++
++class TestPressedThroughContact(unittest.TestCase):
++    def test_a_block_set_on_the_key_presses_it_and_lifted_releases_it(self) -> None:
++        sim = _scene(finger=True).build(device="cpu")
++        m, hz = sim.mechanisms["power"], int(sim.pipeline.control_hz)
++        finger = list(sim.model.body_label).index("finger")
++        sim.run(hz)
++        self.assertEqual(m.state, "pressed")  # 5.9 N of block on a 4 N key: it goes down to its stop
++        self.assertAlmostEqual(m.q, TRAVEL, delta=0.0005)
++        _wrench(sim, finger, (0, 0, 0.6 * 9.81 + 3.0, 0, 0, 0), hz, until=lambda: m.state == "released")
++        self.assertEqual((m.state, m.presses), ("released", 1))
++
++
++class TestALatchingKey(unittest.TestCase):
++    def test_each_press_toggles_it(self) -> None:
++        sim = _scene(latch=True).build(device="cpu")
++        m, hz = sim.mechanisms["power"], int(sim.pipeline.control_hz)
++        key = list(sim.model.body_label).index("key")
++        seen = []
++        for _ in range(3):
++            _wrench(sim, key, (0, 0, -2.0 * PRESS_FORCE, 0, 0, 0), hz // 2)
++            sim.run(hz // 2)
++            seen.append(m.state)
++        self.assertEqual(seen, ["on", "off", "on"])
++        self.assertEqual(m.presses, 3)
++        sim.reset()
++        self.assertEqual(m.state, "off")
++
++
++if __name__ == "__main__":
++    unittest.main()

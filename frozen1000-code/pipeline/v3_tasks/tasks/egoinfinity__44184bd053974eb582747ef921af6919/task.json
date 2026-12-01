@@ -1,0 +1,289 @@
+{
+ "scene_id": "egoinfinity__44184bd053974eb582747ef921af6919",
+ "clip_id": "egoinfinity:44184bd053974eb582747ef921af6919",
+ "instruction": "Wake the printer and return it to sleep using the control panel, load the paper stack from the windowsill into the upper paper drawer, and replace the installed black toner cartridge with the spare black cartridge from the windowsill.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2,
+   "action": "approach",
+   "description": "Approach the sleeping printer and its control panel."
+  },
+  {
+   "t_start": 2,
+   "t_end": 5,
+   "action": "press",
+   "description": "Press the panel wake control."
+  },
+  {
+   "t_start": 5,
+   "t_end": 16,
+   "action": "wait",
+   "description": "Wait for the printer display and inspect the panel."
+  },
+  {
+   "t_start": 16,
+   "t_end": 24,
+   "action": "press",
+   "description": "Use the panel to return the printer to sleep."
+  },
+  {
+   "t_start": 24,
+   "t_end": 34,
+   "action": "open",
+   "description": "Pull the upper paper drawer forward by its handle."
+  },
+  {
+   "t_start": 34,
+   "t_end": 39,
+   "action": "grasp",
+   "description": "Lift the aligned paper stack from the cartons on the windowsill."
+  },
+  {
+   "t_start": 39,
+   "t_end": 47,
+   "action": "place",
+   "description": "Carry the stack to the open upper drawer and lower it onto the existing paper."
+  },
+  {
+   "t_start": 47,
+   "t_end": 50,
+   "action": "close",
+   "description": "Push the paper drawer closed."
+  },
+  {
+   "t_start": 50,
+   "t_end": 61,
+   "action": "open",
+   "description": "Approach the front cover and fold it down on its lower hinge."
+  },
+  {
+   "t_start": 61,
+   "t_end": 66,
+   "action": "remove",
+   "description": "Release and withdraw the leftmost black toner cartridge."
+  },
+  {
+   "t_start": 66,
+   "t_end": 73,
+   "action": "place",
+   "description": "Carry the old cartridge to the windowsill and set it in front of the spare bottles."
+  },
+  {
+   "t_start": 73,
+   "t_end": 77,
+   "action": "grasp",
+   "description": "Pick up the spare black toner cartridge from the middle of the windowsill row."
+  },
+  {
+   "t_start": 77,
+   "t_end": 79.8,
+   "action": "insert",
+   "description": "Align the spare with the empty leftmost toner bay and begin pushing it in."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "paper_stack",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "existing_tray_paper",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "old_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_cyan_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_magenta_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_yellow_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_cyan_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_yellow_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "windowsill",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "black_toner_carton",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "magenta_toner_carton",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_toner_carton",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The printer screen is dark; electronic sleep state is descriptive only.",
+  "The toner cover, scanner lid and all three paper drawers are closed.",
+  "The loose paper stack rests on the toner cartons on the right windowsill.",
+  "A thin bed of paper already lies in the upper drawer.",
+  "The old black cartridge occupies the leftmost toner bay; cyan, magenta and yellow are installed to its right.",
+  "Three spare cartridges lie across the windowsill: cyan at the rear, black in the middle and yellow in front.",
+  "The front windowsill return region is empty."
+ ],
+ "final_state": [
+  "The printer has been woken and returned to sleep through the panel; this electronic sequence is not simulated.",
+  "The paper stack lies flat inside the upper paper drawer, which is closed.",
+  "The old black cartridge is detached and rests across the front windowsill return area.",
+  "The spare black cartridge occupies the leftmost toner bay.",
+  "The front toner cover remains open and the three colored installed cartridges remain seated."
+ ],
+ "success": {
+  "description": "The paper stack is in the upper drawer, the old black cartridge is released and returned to the windowsill, the replacement black cartridge is snapped into the original black bay, and the toner cover remains open.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paper_stack",
+     "b": "paper_loaded_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_black_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "old_black_toner",
+     "b": "old_toner_return_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.038
+     },
+     "statistic": "fraction",
+     "items": [
+      "cartridge",
+      "cartridge_2",
+      "cartridge_3",
+      "cartridge_4",
+      "cartridge_5",
+      "cartridge_6",
+      "cartridge_7",
+      "sleep_key_cap"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.038 m = floor z 0.008 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "First-frame scene only; no robot routine or demonstrated take. Device wake/sleep states and keypress history are unsupported and unscored. The clip cuts off during replacement insertion; fully snapped seating is the intended terminal condition assumed for evaluation. The drawer-closed condition is desired but is already true initially, so it is not included as a discriminatory success check. Paper is one effective 40-sheet deformable membrane plus one existing paper sheet; alignment tapping is omitted. The return region is an empty physical area of the windowsill, not a fabricated receptacle. Snap forces are 25 N (at least three times a 0.55 kg cartridge weight). Mechanism states have no dimensional units. All checks must be false in the reset scene. Initial-false values are established from declared reset geometry and snap states; live eval confirmation was blocked by the first RTX render. See REPORT.md and run/declared_initial_checks.json for the validation limit. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "old_black_toner_seat"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "toner_hinge"
+   },
+   "op": ">=",
+   "value": 1.3,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_power",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

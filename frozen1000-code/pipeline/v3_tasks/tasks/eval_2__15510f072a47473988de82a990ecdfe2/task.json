@@ -1,0 +1,364 @@
+{
+ "task": "Use the blue cloth to wipe the two white cylindrical devices, two black rectangular devices, and two white digital display devices, then stack the cylindrical devices on the black cylindrical base on the left and stack the rectangular devices beside them.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link"
+     ],
+     "check": {
+      "args": {
+       "b": [
+        {
+         "frame": "/World/asset_0008/authored/base_link",
+         "xy_ranges": [
+          -0.005,
+          -0.005,
+          0.005,
+          0.005
+         ],
+         "z_range": [
+          0.07,
+          0.1497
+         ]
+        },
+        {
+         "frame": "/World/asset_0001/authored/base_link",
+         "xy_ranges": [
+          -0.005,
+          -0.005,
+          0.005,
+          0.005
+         ],
+         "z_range": [
+          0.0583,
+          0.1376
+         ]
+        }
+       ]
+      },
+      "measure": "containment",
+      "op": ">=",
+      "value": 1.0
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "args": {
+       "b": [
+        {
+         "frame": "/World/asset_0009/authored/base_link",
+         "xy_ranges": [
+          -0.4708,
+          -0.2508,
+          0.4708,
+          0.2508
+         ],
+         "z_range": [
+          0.0403,
+          0.1389
+         ]
+        },
+        {
+         "frame": "/World/asset_0003/authored/base_link",
+         "xy_ranges": [
+          -0.031,
+          -0.0089,
+          0.031,
+          0.0089
+         ],
+         "z_range": [
+          0.0158,
+          0.0979
+         ]
+        },
+        {
+         "frame": "/World/asset_0004/authored/base_link",
+         "xy_ranges": [
+          -0.0103,
+          0.0047,
+          0.0103,
+          -0.0047
+         ],
+         "z_range": [
+          0.016,
+          0.1062
+         ]
+        },
+        {
+         "frame": "/World/asset_0005/authored/base_link",
+         "xy_ranges": [
+          -0.0164,
+          0.0019,
+          0.0164,
+          -0.0019
+         ],
+         "z_range": [
+          0.016,
+          0.1086
+         ]
+        }
+       ]
+      },
+      "measure": "containment",
+      "op": ">=",
+      "value": 1.0
+     }
+    },
+    "op": ">=",
+    "value": 4
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "parse_corrections_fixer2": {
+  "removed_checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "/World/asset_0003/authored/base_link",
+     "b": {
+      "frame": "/World/asset_0004/authored/base_link",
+      "xy_ranges": [
+       -0.006,
+       0.0089,
+       0.006,
+       -0.0089
+      ],
+      "z_range": [
+       0.0157,
+       0.1143
+      ],
+      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "hold_s": 1.0,
+    "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+    "predicate": "OnTop",
+    "pred_args": [
+     "black_box_1",
+     "white_clock_1"
+    ]
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "/World/asset_0003/authored/base_link"
+    },
+    "op": ">=",
+    "value": 0.8588,
+    "hold_s": 1.0,
+    "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+    "predicate": "OnTop",
+    "pred_args": [
+     "black_box_1",
+     "white_clock_1"
+    ]
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "/World/asset_0003/authored/base_link",
+     "b": {
+      "frame": "/World/asset_0005/authored/base_link",
+      "xy_ranges": [
+       -0.014,
+       0.0042,
+       0.014,
+       -0.0042
+      ],
+      "z_range": [
+       0.0157,
+       0.1143
+      ],
+      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "hold_s": 1.0,
+    "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+    "predicate": "OnTop",
+    "pred_args": [
+     "black_box_1",
+     "black_box_2"
+    ]
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "/World/asset_0003/authored/base_link"
+    },
+    "op": ">=",
+    "value": 0.8322,
+    "hold_s": 1.0,
+    "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+    "predicate": "OnTop",
+    "pred_args": [
+     "black_box_1",
+     "black_box_2"
+    ]
+   }
+  ],
+  "native_predicates": [
+   "OnTop(black_box_1,white_clock_1)",
+   "OnTop(black_box_1,black_box_2)"
+  ],
+  "reason": "fixer2e parse correction: OnTop(black_box_1, white_clock_1) and OnTop(black_box_1, black_box_2) were misparsed from the final-condition sentence ('stack the rectangular devices beside them'); they invert native goal OnTop(white_clock_1, black_box_1) (box_1 cannot be both under and on clock_1). The stacking clause stays fully checked by checks 4-11 (box_1 on table_cloth, clock_1 on box_1, box_2 on clock_1, clock_2 on box_2)."
+ },
+ "native_coverage_fixer2": {
+  "OnTop(white_cylinder_1,black_cylinder_base)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(white_cylinder_2,white_cylinder_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(black_box_1,table_cloth)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(white_clock_1,black_box_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(black_box_2,white_clock_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(white_clock_2,black_box_2)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(black_box_1,white_clock_1)": "parse correction (fixer2e): fixer2e parse correction: OnTop(black_box_1, white_clock_1) and OnTop(black_box_1, black_box_2) were misparsed from the final-condition sentence ('stack the rectangular devices beside them'); they invert native goal OnTop(white_clock_1, black_box_1) (box_1 cannot be both under and on clock_1). The stacking clause stays fully checked by checks 4-11 (box_1 on table_cloth, clock_1 on box_1, box_2 on clock_1, clock_2 on box_2).",
+  "OnTop(black_box_1,black_box_2)": "parse correction (fixer2e): fixer2e parse correction: OnTop(black_box_1, white_clock_1) and OnTop(black_box_1, black_box_2) were misparsed from the final-condition sentence ('stack the rectangular devices beside them'); they invert native goal OnTop(white_clock_1, black_box_1) (box_1 cannot be both under and on clock_1). The stacking clause stays fully checked by checks 4-11 (box_1 on table_cloth, clock_1 on box_1, box_2 on clock_1, clock_2 on box_2).",
+  "clause: All six target devices (white_cylinder_1, white_cylinder_2, black_box_1, white_clock_1, black_box_2, and white_clock_2) have been wiped with blue_cloth.": "restates native predicates; checked by containment(hold 1.0s)(black_box_1,table_cloth); containment(hold 1.0s)(black_box_2,white_clock_1); containment(hold 1.0s)(white_clock_1,black_box_1); containment(hold 1.0s)(white_clock_2,black_box_2); containment(hold 1.0s)(white_cylinder_1,black_cylinder_base); containment(hold 1.0s)(white_cylinder_2,white_cylinder_1); height(hold 1.0s)(black_box_1,table_cloth); height(hold 1.0s)(black_box_2,white_clock_1); height(hold 1.0s)(white_clock_1,black_box_1); height(hold 1.0s)(white_clock_2,black_box_2); height(hold 1.0s)(white_cylinder_1,black_cylinder_base); height(hold 1.0s)(white_cylinder_2,white_cylinder_1)",
+  "clause: white_cylinder_1 rests stably on black_cylinder_base, and white_cylinder_2 rests stably on top of white_cylinder_1.": "restates native predicates; checked by containment(hold 1.0s)(white_cylinder_1,black_cylinder_base); containment(hold 1.0s)(white_cylinder_2,white_cylinder_1); height(hold 1.0s)(white_cylinder_1,black_cylinder_base); height(hold 1.0s)(white_cylinder_2,white_cylinder_1)",
+  "clause: black_box_1 rests on table_cloth to the right of black_cylinder_base, with white_clock_1 on black_box_1, black_box_2 on white_clock_1, and white_clock_2 on black_box_2 in a stable vertical stack.": "restates native predicates; checked by containment(hold 1.0s)(black_box_1,table_cloth); containment(hold 1.0s)(black_box_2,white_clock_1); containment(hold 1.0s)(white_clock_1,black_box_1); containment(hold 1.0s)(white_clock_2,black_box_2); containment(hold 1.0s)(white_cylinder_1,black_cylinder_base); height(hold 1.0s)(black_box_1,table_cloth); height(hold 1.0s)(black_box_2,white_clock_1); height(hold 1.0s)(white_clock_1,black_box_1); height(hold 1.0s)(white_clock_2,black_box_2); height(hold 1.0s)(white_cylinder_1,black_cylinder_base)"
+ },
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link",
+    "b": "/World/asset_0008/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.07,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface: origin z(a) - origin z(support /World/asset_0008/authored/base_link) >= 0.07 (the paired OnTop window's lower z offset) (fixer2e: was absolute world z >= 0.8685 at the authored support pose; made relative as on 82bc)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "white_cylinder_1",
+    "black_cylinder_base"
+   ],
+   "value_before_fixer2e": 0.8685
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0002/authored/base_link",
+    "b": "/World/asset_0001/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.0583,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface: origin z(a) - origin z(support /World/asset_0001/authored/base_link) >= 0.0583 (the paired OnTop window's lower z offset) (fixer2e: was absolute world z >= 0.848 at the authored support pose; made relative as on 82bc)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "white_cylinder_2",
+    "white_cylinder_1"
+   ],
+   "value_before_fixer2e": 0.848
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0003/authored/base_link",
+    "b": "/World/asset_0009/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface: origin z(a) - origin z(support /World/asset_0009) >= 0.0403 (the paired OnTop window's lower z offset) (fixer2e: was absolute world z >= 0.7547 at the authored support pose; made relative as on 82bc) | fixer2f: with b = the table_cloth body the evaluator measures from the static support TOP face (b_ref top), so the paired window offset 0.0403 (= cloth slab half-thickness from its origin) becomes 0.0: black_box_1 origin not below the cloth top",
+   "predicate": "OnTop",
+   "pred_args": [
+    "black_box_1",
+    "table_cloth"
+   ],
+   "value_before_fixer2e": 0.7547,
+   "frame_fix_fixer2f": "frame was the table_cloth asset root /World/asset_0009, which resolves to the world origin (z=0); re-derived against its body /World/asset_0009/authored/base_link (pose (-0.04,-0.04,0.7144), identity rotation, the frame the offsets were taken from: z_range[0] 0.0403 = cloth slab half-thickness); offsets unchanged",
+   "value_before_fixer2f": 0.0403
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0004/authored/base_link",
+    "b": "/World/asset_0003/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.0158,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface: origin z(a) - origin z(support /World/asset_0003/authored/base_link) >= 0.0158 (the paired OnTop window's lower z offset) (fixer2e: was absolute world z >= 0.885 at the authored support pose; made relative as on 82bc)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "white_clock_1",
+    "black_box_1"
+   ],
+   "value_before_fixer2e": 0.885
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0005/authored/base_link",
+    "b": "/World/asset_0004/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.016,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface: origin z(a) - origin z(support /World/asset_0004/authored/base_link) >= 0.016 (the paired OnTop window's lower z offset) (fixer2e: was absolute world z >= 0.8591 at the authored support pose; made relative as on 82bc)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "black_box_2",
+    "white_clock_1"
+   ],
+   "value_before_fixer2e": 0.8591
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0006/authored/base_link",
+    "b": "/World/asset_0005/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.016,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface: origin z(a) - origin z(support /World/asset_0005/authored/base_link) >= 0.016 (the paired OnTop window's lower z offset) (fixer2e: was absolute world z >= 0.8325 at the authored support pose; made relative as on 82bc)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "white_clock_2",
+    "black_box_2"
+   ],
+   "value_before_fixer2e": 0.8325
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "wipe not modelled; two stacks counted (stacking height checks duplicate -> DETAIL); cylinder/rect grouping inferred from check order (0001,0002 on base; 0003-0006 on table) - verify",
+ "v3_attention": "grouping of 6 devices inferred from check order; verify",
+ "instruction": "Use the blue cloth to wipe the two white cylindrical devices, two black rectangular devices, and two white digital display devices, then stack the cylindrical devices on the black cylindrical base on the left and stack the rectangular devices beside them.",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "respell2_notes": [
+  "from interim template (target stack on base /World/asset_0008)",
+  "from interim template (target stack beside the cylinders (table)"
+ ]
+}

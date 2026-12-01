@@ -1,0 +1,59 @@
+--- fast/pin2fast.py	2026-11-15 16:26:55.576263249 +0000
++++ diag3/planner_lib.py	2026-11-15 17:35:22.816208870 +0000
+@@ -1477,7 +1477,26 @@
+         log(f"planner: {name} mass {m:.3f} kg span {nhor:.3f} grasps {len(valid)} chosen "
+             + str([(c['kind'], round(c['yaw'], 1), [round(x, 3) for x in c['tcp']], round(c['width'], 3)) for c in chosen])
+             + f" force {force:.1f} exact-goal-orientation {chosen[0].get('exact')} flip180 {chosen[0].get('flip')} (yaw-only tilt err {yo[3]:.1f})")
++        if float(ext[2]) < 1.0:
++            try:
++                import zlib as _z, base64 as _b
++                _pp, _qq = world.pose(name)
++                _P = world_points(name, _pp, _qq)
++                _c = _P.mean(0)
++                _bl = _b.b64encode(_z.compress(_np.round((_P - _c) * 1e4).astype(_np.int16).tobytes())).decode()
++                log(f"l2d-diag: pts {name} c {[round(float(x), 4) for x in _c]} n {len(_P)} b64 {_bl}")
++                log("l2d-diag: chosen " + _json.dumps([{k: (list(v) if isinstance(v, tuple) else v) for k, v in c.items() if k in ("kind", "yaw", "q", "tcp", "width", "w_open", "u", "v", "depth", "score")} for c in chosen]))
++            except Exception as _e:  # noqa: BLE001
++                log(f"l2d-diag: pts failed {_e}")
+         pa0 = world.pose(name)[0]
++        try:   # l2d diag: raw pad overlaps (no graze filter) at the open grasp pose
++            for c in chosen:
++                bx = gripper_boxes(c["tcp"], c["q"], c["w_open"])
++                log("l2d-diag: pads@open", [sorted(world.overlap(b[0], b[1], b[2], ignore=ign)) for b in bx[1:]],
++                    "palm", sorted(world.overlap(bx[0][0], bx[0][1], bx[0][2], ignore=ign)), "tips_z", round(float(c["tcp"][2]) - 0.015, 4),
++                    "obj_zrange", [round(float(x), 4) for x in (world_points(name)[:, 2].min(), world_points(name)[:, 2].max())])
++        except Exception as _e:  # noqa: BLE001
++            log("l2d-diag: err", _e)
+         if not all([free_gripper_to(gr, c["tcp"], c["q"], c["w_open"], ign, c["approach"]) for gr, c in zip(gs, chosen)]):
+             n_nopath += 1
+             continue   # candidate(s) already in `tried`: the next attempt picks another grasp
+@@ -1491,6 +1510,14 @@
+         world.wait(0.3)
+         widths = [gr.width() for gr in gs]
+         p_g, q_g = world.pose(name)
++        try:   # l2d diag: what the closed pads touch
++            for gr in gs:
++                tp_, tq_ = gr.tcp()
++                bx = gripper_boxes(tp_, tq_, gr.width())
++                log("l2d-diag: pads@closed", [sorted(world.overlap(b[0], tuple(x + 0.001 for x in b[1]), b[2], ignore=())) for b in bx[1:]],
++                    "tcp_z", round(float(tp_[2]), 4), "forces", {k.split('/')[-1]: round(v, 2) for k, v in getattr(world, "last_forces", {}).items()} if hasattr(world, "last_forces") else None)
++        except Exception as _e:  # noqa: BLE001
++            log("l2d-diag: err", _e)
+         log(f"planner: object moved {math.dist(pa0, p_g):.4f} m during approach+close")
+         rels = []
+         for gr in gs:
+@@ -1509,6 +1536,14 @@
+         held = all(gr.holding(min_width=min(0.004, max(0.0015, 0.5 * c['width']))) for gr, c in zip(gs, chosen)) \
+             and abs((pz - p_g[2]) - 0.03) < 0.012
+         log(f"planner: closed widths {[round(w, 4) for w in widths]} lift dz {pz - p_g[2]:.4f} held {held}")
++        try:   # l2d diag: did the gripper rise, what do the pads touch after the lift
++            for gr in gs:
++                tp_, tq_ = gr.tcp()
++                bx = gripper_boxes(tp_, tq_, gr.width())
++                log("l2d-diag: lift tcp_z", round(float(tp_[2]), 4), "width", round(gr.width(), 4), "obj", [round(float(x), 4) for x in world.pose(name)[0]],
++                    "pads", [sorted(world.overlap(b[0], tuple(x + 0.001 for x in b[1]), b[2], ignore=())) for b in bx[1:]])
++        except Exception as _e:  # noqa: BLE001
++            log("l2d-diag: err", _e)
+         if not held:
+             for gr in gs:
+                 gr.open(width=min(STROKE, gr.width() + 0.02))

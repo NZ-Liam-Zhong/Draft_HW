@@ -1,0 +1,141 @@
+{
+ "scene_id": "openaoe__raw_019ff200-9d7a-46e8-a561-9bfdc9c5be62_seg_5__t0125",
+ "clip_id": "openaoe:raw_019ff200-9d7a-46e8-a561-9bfdc9c5be62_seg_5",
+ "instruction": "Press the white pin into its matching spool socket and place the assembled spool in the white output box.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "grasp",
+   "description": "Pick a socket with the left hand and a pin with the right hand."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 4.5,
+   "action": "align",
+   "description": "Support the socket and align the pin with its central bore."
+  },
+  {
+   "t_start": 4.5,
+   "t_end": 6.0,
+   "action": "insert",
+   "description": "Press the pin into the socket until the parts snap together."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 6.5,
+   "action": "place",
+   "description": "Drop the assembled spool into the white box."
+  },
+  {
+   "t_start": 6.5,
+   "t_end": 90.0,
+   "action": "repeat",
+   "description": "Repeat assembly and collection; alignment takes longer around seconds 63–74."
+  }
+ ],
+ "objects": [
+  {
+   "name": "socket",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pin",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_cloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Socket and pin are separate on the blue cloth.",
+  "The white box already contains completed spools.",
+  "Two piles of loose rigid components stand on the work area."
+ ],
+ "final_state": [
+  "The pin is snapped into the socket.",
+  "The newly assembled spool is inside the white box."
+ ],
+ "success": {
+  "description": "The selected parts are snapped together and both are inside the output box, at rest.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "spool_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "socket",
+     "b": "white_box"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.027
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.027 m = floor z -0.003 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "One representative assembly is evaluated; the clip repeats approximately 16 cycles. Background completed spools are single rigid assemblies because their joints are never operated. Camera intrinsics are supplied, but ref/camera.json explicitly has no camera poses. Dimensions and hidden mechanism geometry are inferred. No robot routine is provided in this batch. Delivery is incomplete: last completed live rest gate failed, final corrections are unvalidated, and Isaac had not returned a result before final documentation. See REPORT.md and FIDELITY.md.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "pin",
+    "b": "white_box"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

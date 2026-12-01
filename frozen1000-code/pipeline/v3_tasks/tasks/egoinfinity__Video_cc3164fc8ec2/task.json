@@ -1,0 +1,266 @@
+{
+ "scene_id": "egoinfinity__Video_cc3164fc8ec2",
+ "clip_id": "egoinfinity:Video_cc3164fc8ec2",
+ "instruction": "Lift off the white tray, unscrew the four ring fasteners and both frame bolts with the hex key, and place the separated components on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 8.0,
+   "action": "remove",
+   "description": "Lift the loose tray from the stand with both hands and place it on the left side of the desk."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 27.0,
+   "action": "unscrew",
+   "description": "Support the frame while loosening and removing the first two circular-ring fasteners with the hex key."
+  },
+  {
+   "t_start": 27.0,
+   "t_end": 51.0,
+   "action": "unscrew",
+   "description": "Move around the stand and remove the other two ring fasteners."
+  },
+  {
+   "t_start": 51.0,
+   "t_end": 61.0,
+   "action": "remove",
+   "description": "Lift the circular support ring from the leg frames and lay it on the removed tray."
+  },
+  {
+   "t_start": 61.0,
+   "t_end": 84.0,
+   "action": "unscrew",
+   "description": "Undo the bolt at the lower crossing of the two leg frames."
+  },
+  {
+   "t_start": 84.0,
+   "t_end": 89.77,
+   "action": "unscrew",
+   "description": "Begin loosening the upper crossing bolt; the supplied clip ends before the final frame separation is shown."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hex_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lower_cross_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_cross_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The round tray rests on its support ring above the desk.",
+  "Four ring screws and two frame-crossing bolts are seated in real screw mechanisms.",
+  "Both free leg frames stand upright, captured together by the two central bolts.",
+  "The free hex key lies on the desk, within reach."
+ ],
+ "final_state": [
+  "Tray and support ring removed and resting on the desk.",
+  "All six screws unthreaded.",
+  "Two leg frames separated and placed on the desk; this completion is inferred from the dataset task, beyond the visible clip endpoint."
+ ],
+ "success": {
+  "description": "All six threaded connections are loose, the tray is lowered onto the desk, and the ring and two frames have been separated.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lower_cross_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "upper_cross_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "tray"
+    },
+    "op": "<",
+    "value": 0.83,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "support_ring",
+     "b": "frame_a"
+    },
+    "op": ">",
+    "value": 0.3,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_b",
+     "b": "frame_a"
+    },
+    "op": ">",
+    "value": 0.25,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "frame_a",
+      "frame_b",
+      "hex_key",
+      "lower_cross_bolt",
+      "ring_bolt_1",
+      "ring_bolt_2",
+      "ring_bolt_3",
+      "ring_bolt_4",
+      "support_ring",
+      "upper_cross_bolt"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "All success checks are false at the measured reset state. Cell void uses world coordinates: desk top z=0.75 m, hence tray height threshold 0.83 m. Distances use rigid body origins: both frames and the support ring originate at the initial frame base; the ring geometry is 0.48 m above its own origin. These checks establish unthreading and separation; visual review must additionally confirm all components lie on the desk, rather than on the floor. No robot routine or successful contact-driven task execution is claimed. Six rss.screw mechanisms model the threads, with socket heads and clearance holes capturing the ring and second frame geometrically. Complete final frame separation is inferred from the dataset task, because the clip ends while the upper crossing bolt is being loosened.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

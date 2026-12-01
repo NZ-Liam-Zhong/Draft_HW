@@ -1,0 +1,82 @@
+{
+ "sid": "reka__76c672b0-412d-4b36-ab5e-28b985c542ea__t0370",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g3_00",
+ "owner": "v3g",
+ "change": "loose_label given explicit goal points: applied flat and vertical (24 mm wide x 35 mm tall) on the black speaker's +x side face 1.2 mm off the assumed 85 mm shell, centred 35 mm above the speaker origin (base) -> label centroid 0.056 m from speaker_black origin (a top-panel label is >=0.22 m away since the origin is the base); black_speaker_label stays 'stuck'; rest unchanged",
+ "presettle_goal_md5": "cc2812d3ff35ed9db61081a82f41d54e",
+ "settled_goal_md5": "3e191934d20f113fe7f517b2073356e3",
+ "core_hold_on_rested": true,
+ "L1_core": "3/3",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 1,
+  "total": 1,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "speaker_1": {
+    "body": "/root/Robots/Root/body",
+    "moved_m": 0.0003,
+    "turned_deg": 0.011
+   },
+   "speaker_2": {
+    "body": "/root/Robots/Root_2/body",
+    "moved_m": 0.0003,
+    "turned_deg": 0.0
+   },
+   "speaker_3": {
+    "body": "/root/Robots/Root_3/body",
+    "moved_m": 0.0003,
+    "turned_deg": 0.0
+   },
+   "speaker_black": {
+    "body": "/root/Robots/Root_9/body",
+    "moved_m": 0.0024,
+    "turned_deg": 0.0
+   },
+   "loose_label": "deformable: pose kept, rested points written"
+  },
+  "deformable_points": {
+   "loose_label": {
+    "n": 35,
+    "file": "loose_label_goal_points.npy",
+    "p95_moved_from_written_m": 0.02563
+   }
+  },
+  "joints": {
+   "/root/Robots/Root/press_2": {
+    "goal": -0.0006,
+    "rested": -0.000619
+   },
+   "/root/Robots/Root_2/press_2": {
+    "goal": -0.0006,
+    "rested": -0.000619
+   },
+   "/root/Robots/Root_3/press_2": {
+    "goal": -0.0006,
+    "rested": -0.000619
+   }
+  },
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

@@ -1,0 +1,254 @@
+{
+ "scene_id": "openaoe__raw_019fd53f-e168-4f2d-988e-d864ce8af2c8_seg_1__t0000",
+ "clip_id": "openaoe:raw_019fd53f-e168-4f2d-988e-d864ce8af2c8_seg_1",
+ "instruction": "Flip the white circular device, wipe its back panel, and loosen its upper-left screw with the yellow screwdriver.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.6,
+   "action": "adjust",
+   "description": "Both hands adjust and lift the white device from its two circular housings."
+  },
+  {
+   "t_start": 1.6,
+   "t_end": 2.4,
+   "action": "flip",
+   "description": "Turn the device over so that the red label and four back-panel screws face upward."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 4.8,
+   "action": "grasp",
+   "description": "The left hand braces the device while the right hand picks up the white wipe."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 10.8,
+   "action": "wipe",
+   "description": "Wipe the exposed back panel and the adjoining smaller circular surface."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 12.4,
+   "action": "exchange_tool",
+   "description": "Set the wipe near the green bowl and pick up the yellow screwdriver."
+  },
+  {
+   "t_start": 12.4,
+   "t_end": 13.2,
+   "action": "align",
+   "description": "Brace the device and place the screwdriver tip in the upper-left back-panel screw."
+  },
+  {
+   "t_start": 13.2,
+   "t_end": 29.2,
+   "action": "unscrew",
+   "description": "Turn the screwdriver repeatedly in the loosening direction while the left hand holds the device."
+  },
+  {
+   "t_start": 29.2,
+   "t_end": 30.0,
+   "action": "lift_tool",
+   "description": "Lift the screwdriver or loosened fastener toward the bowl; the fingers occlude whether a screw is deposited."
+  }
+ ],
+ "objects": [
+  {
+   "name": "circular_device",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "yellow_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wipe_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "green_bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "work_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "grid_tablecloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "mint_wipes_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "swab_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "cotton_swabs",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wipes_stack",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wipes_snap_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_utility_knife",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tweezers_tine_0",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tweezers_tine_1",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "left_curtain",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "loose_swab_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_swab_1",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The device rests with its two plain circular front faces and rectangular bridge upward; the labeled screw-covered rear face is downward.",
+  "All four passive screw joints start at zero rotation and the back cover is fitted.",
+  "The yellow screwdriver and loose white wipe lie on the right side of the device.",
+  "The empty green bowl stands behind the device, with the mint wipe packet and swab packet behind and to its right."
+ ],
+ "final_state": [
+  "The labeled back panel faces upward and remains on the device.",
+  "The back surfaces have been wiped; the wipe is set near the bowl.",
+  "The upper-left back-panel screw has been worked loose.",
+  "The screwdriver is raised toward the bowl; screw extraction or deposit is not unambiguously visible in this segment."
+ ],
+ "success": {
+  "description": "Expose the rear face, turn its upper-left screw at least one revolution in the loosening direction, and finish with the wipe and screwdriver near the bowl.",
+  "checks": [
+   {
+    "measure": "upright",
+    "args": {
+     "a": "circular_device",
+     "axis": [
+      0,
+      0,
+      -1
+     ]
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "circular_device",
+     "joint": "top_left_screw_joint"
+    },
+    "op": "<=",
+    "value": -6.283185307179586,
+    "units": "rad",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "Object",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Only seconds 0-30 are represented; the later back-cover removal described in the full-recording notes is outside this task. The upright check is the world +z component of the device local -z rear-face normal. Distance uses the cloth particle centroid or screwdriver body origin and the bowl fixture origin. The screw has a passive revolute joint limited to six loosening turns, a cross recess and a matching driver tip, but no helical translation or detachment. A one-turn threshold is an assumed proxy because an exact turn count cannot be recovered from the occluded video. Cleaning is a trajectory/visual action; the scene has no dirt-removal state. The fitted cover is part of the device body. The wipes_stack is a hidden rigid support for compressed packet contents, and cotton_swabs is an untouched rigid bundle. No robot routine or task execution is supplied, as required by the batch. Cloth pinch performance is untested. All four holds_at_start values were measured with ctl eval and are false; see run/start_measurements.json. The upper-left screw name refers to the labeled rear view after flipping over the bridge axis.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "wipe_cloth",
+    "b": "green_bowl"
+   },
+   "op": "<=",
+   "value": 0.17,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "yellow_screwdriver",
+    "b": "green_bowl"
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "device flipped (axis -z) + upper-left screw loosened one turn; tool/cloth near bowl DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,35 @@
+--- /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/fx7e/src/usd_export.py	2026-11-14 02:25:28.354870145 -0500
++++ usd_export.py	2026-11-14 02:58:48.251879348 -0500
+@@ -3422,9 +3422,30 @@
+             return pq, rest
+         moved, moved_rest, report = {}, {}, {"pairs": 0}
+         if _os.environ.get("RSS_SOFT_INSET", "1") != "0":
++            clear = float(_os.environ.get("RSS_SOFT_INSET_CLEAR_M", "4e-4"))
+             try:
+-                moved, moved_rest, report = inset_overlaps(
+-                    bodies, float(_os.environ.get("RSS_SOFT_INSET_CLEAR_M", "4e-4")), rests)
++                if _os.environ.get("RSS_SOFT_INSET_MODE", "local") == "local":
++                    # Only the vertices inside (or nearer than ``clear`` to) another body move, and the rest shape
++                    # with them (soft_inset.inset_local): a whole-body shrink opened a gap at every face, and a
++                    # 6-layer pile dropped ~2 mm per layer at the start (898c69ae, fixer 7e 2026-11-14). A body
++                    # that would need more than MAX_STRAIN falls back to the shrink.
++                    from .soft_inset import inset_local
++
++                    moved, moved_rest, report = inset_local(bodies, clear, rests)
++                    if report["too_deep"]:
++                        cur = {n: ((moved[n] if n in moved else bodies[n][0]), bodies[n][1]) for n in bodies}
++                        s_moved, s_rest, s_report = inset_overlaps(cur, clear, rests)
++                        for n in report["too_deep"]:
++                            if n in s_moved:
++                                moved[n] = s_moved[n]
++                                if n in s_rest:
++                                    moved_rest[n] = s_rest[n]
++                                report["bodies"][n] = s_report["bodies"][n]
++                        report["shrunk"] = [n for n in report["too_deep"] if n in s_moved]
++                        report["too_deep"] = [n for n in report["too_deep"] if n not in s_moved]
++                    self.counts["soft_inset_local_bodies"] = len(moved) - len(report.get("shrunk", []))
++                else:
++                    moved, moved_rest, report = inset_overlaps(bodies, clear, rests)
+             except Exception as error:  # noqa: BLE001 - a diagnostic step must never fail an export
+                 self.notes.append(f"soft overlap inset skipped: {type(error).__name__}: {error}")
+         reset = []

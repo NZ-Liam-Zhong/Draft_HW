@@ -1,0 +1,274 @@
+{
+ "scene_id": "egoinfinity__Video_1a85c6ebe916",
+ "clip_id": "egoinfinity:Video_1a85c6ebe916",
+ "instruction": "Wake and then sleep the printer, load paper into the first drawer and close it, then replace the black toner cartridge.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 4,
+   "action": "approach",
+   "description": "Approach the dark control panel."
+  },
+  {
+   "t_start": 4,
+   "t_end": 8,
+   "action": "press",
+   "description": "Press the sleep key and wake the display."
+  },
+  {
+   "t_start": 8,
+   "t_end": 18,
+   "action": "press",
+   "description": "Press the sleep key again to put the printer to sleep."
+  },
+  {
+   "t_start": 18,
+   "t_end": 26,
+   "action": "reach",
+   "description": "Reach toward the paper supply."
+  },
+  {
+   "t_start": 26,
+   "t_end": 41,
+   "action": "place",
+   "description": "Handle the paper at the top document feeder and lift its guide."
+  },
+  {
+   "t_start": 41,
+   "t_end": 46,
+   "action": "open",
+   "description": "Pull out the first paper drawer."
+  },
+  {
+   "t_start": 46,
+   "t_end": 53,
+   "action": "insert",
+   "description": "Load the paper into the first drawer."
+  },
+  {
+   "t_start": 53,
+   "t_end": 57,
+   "action": "close",
+   "description": "Push the loaded drawer closed."
+  },
+  {
+   "t_start": 57,
+   "t_end": 68,
+   "action": "grasp",
+   "description": "Pick up the replacement black toner."
+  },
+  {
+   "t_start": 68,
+   "t_end": 75,
+   "action": "open",
+   "description": "Pull the front toner cover downward."
+  },
+  {
+   "t_start": 75,
+   "t_end": 83,
+   "action": "remove",
+   "description": "Withdraw the old black toner cartridge."
+  },
+  {
+   "t_start": 83,
+   "t_end": 88.53,
+   "action": "insert",
+   "description": "Align and insert the replacement black toner into its bay."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "paper_drawer",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "feeder_guide",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "paper_stack",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "toner_cover",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "black_toner_socket",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "old_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "new_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_cabinet",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_cyan",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_yellow",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Printer asleep with display dark.",
+  "First paper drawer closed and empty; paper on adjacent cabinet.",
+  "Front toner cover closed; old black toner seated and replacement separate on cabinet."
+ ],
+ "final_state": [
+  "Printer asleep after being woken and put to sleep.",
+  "Paper inside first drawer; drawer closed.",
+  "Old toner removed; replacement toner seated.",
+  "Front toner cover remains open in the final clip."
+ ],
+ "success": {
+  "description": "Complete a wake/sleep cycle, load and close the first paper drawer, remove the old black toner and seat the replacement.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "new_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paper_stack",
+     "b": {
+      "ranges": [
+       -0.253,
+       -0.233,
+       0.253,
+       0.233
+      ],
+      "z_range": [
+       0.571,
+       0.65
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "Asset_2",
+      "Asset_3",
+      "cartridge",
+      "cartridge_2",
+      "cartridge_3",
+      "cartridge_4",
+      "sleep_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Paper is one deformable A4 packet rather than individual sheets. All checks are evaluated together: the combined goal is false initially. The clip starts and ends with a dark display, so the isolated asleep state is correctly true initially. A completed wake/sleep cycle additionally requires printer_sleep.events to contain asleep->awake followed by awake->asleep (or presses >= 2 with state asleep); an evaluator must inspect this history, not award success for the initial dark screen. Toner installation is new_toner_seat == snapped, not proximity alone. The old toner starts snapped; the replacement starts separate, with an explicit mated pose at the same bay. The final clip is still inserting the replacement: fully seated is the intended endpoint. The paper containment region is in the void cell world/work-surface frame and is the closed drawer interior. The toner cover is expected to remain open. No robot routine is supplied.",
+ "detail_checks": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "toner_cover",
+    "joint": "hinge"
+   },
+   "op": ">",
+   "value": 1.2,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "old_toner_seat"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_sleep",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,320 @@
+{
+ "scene_id": "openaoe__raw_019ff51b-af4e-4b04-941a-c09ca3cc4752_seg_6__t0128",
+ "clip_id": "openaoe:raw_019ff51b-af4e-4b04-941a-c09ca3cc4752_seg_6",
+ "instruction": "Tighten the three mounting screws on the digital display circuit board using the black-and-yellow screwdriver.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "grasp",
+   "description": "Pick up a small screw near the exposed circuit boards with the left hand."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 11.0,
+   "action": "align",
+   "description": "Pick up the black-and-yellow screwdriver with the right hand and use the left hand to align the screw with its tip."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 24.0,
+   "action": "tighten",
+   "description": "Steady and tighten the screw at the lower edge of the display board; the visible contact is near the camera-left lower corner."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 35.0,
+   "action": "tighten",
+   "description": "Move the screwdriver to an upper mounting position and turn it while the left hand steadies the screw and board."
+  },
+  {
+   "t_start": 35.0,
+   "t_end": 45.04,
+   "action": "tighten",
+   "description": "Tighten the remaining annotated mounting screw and finish with the display assembly still open."
+  }
+ ],
+ "objects": [
+  {
+   "name": "screw_lower_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_upper_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_upper_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "voltage_tester",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "front_shell",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_shell",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "display_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "logic_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_board_upper",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_board_lower",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_board_small",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "battery",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_strap",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_screw",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_lower_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_upper_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_upper_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_installed",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_case",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "red_counter",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_wire_black",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "battery_wire_red",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "ribbon_display",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "ribbon_logic",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "ribbon_rear",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The display board and solder-side logic board are mounted in an open blue front shell on the red counter.",
+  "The cream rear shell and metal battery compartment lie open behind the blue shell; their wiring remains connected.",
+  "The unlit display has six digits on the first row and five digits on each of the other two rows.",
+  "The black-and-yellow screwdriver rests on the counter to the right of the blue shell.",
+  "Three free screws lie separately on the lower blue-shell floor, replacing the unsupported hand-held starting screw and uncertain hidden screw states.",
+  "The fourth, lower-right mounting screw is already installed."
+ ],
+ "final_state": [
+  "screw_lower_left is upright and seated in seat_lower_left.",
+  "screw_upper_right is upright and seated in seat_upper_right.",
+  "screw_upper_left is upright and seated in seat_upper_left.",
+  "The display board remains in the open front shell and all wiring remains connected."
+ ],
+ "success": {
+  "description": "All three task screws remain upright with their head-underface origins within 2 mm of the matching mounting-seat origins for one second; this measures seating and alignment, not tightening torque.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "seated"
+     },
+     "items": [
+      "screw_lower_left_thread",
+      "screw_upper_right_thread",
+      "screw_upper_left_thread"
+     ]
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "battery_wire_black_edge_body_0",
+      "battery_wire_black_edge_body_1",
+      "battery_wire_black_edge_body_2",
+      "battery_wire_black_edge_body_3",
+      "battery_wire_black_edge_body_4",
+      "battery_wire_black_edge_body_5",
+      "battery_wire_red_edge_body_0",
+      "battery_wire_red_edge_body_1",
+      "battery_wire_red_edge_body_2",
+      "battery_wire_red_edge_body_3",
+      "battery_wire_red_edge_body_4",
+      "battery_wire_red_edge_body_5",
+      "ribbon_display_edge_body_0",
+      "ribbon_display_edge_body_1",
+      "ribbon_display_edge_body_2",
+      "ribbon_display_edge_body_3",
+      "ribbon_display_edge_body_4",
+      "ribbon_display_edge_body_5",
+      "ribbon_display_edge_body_6",
+      "ribbon_display_edge_body_7",
+      "ribbon_display_edge_body_8",
+      "ribbon_logic_edge_body_0",
+      "ribbon_logic_edge_body_1",
+      "ribbon_logic_edge_body_2",
+      "ribbon_logic_edge_body_3",
+      "ribbon_logic_edge_body_4",
+      "ribbon_logic_edge_body_5",
+      "ribbon_logic_edge_body_6",
+      "ribbon_logic_edge_body_7",
+      "ribbon_logic_edge_body_8",
+      "ribbon_rear_edge_body_0",
+      "ribbon_rear_edge_body_1",
+      "ribbon_rear_edge_body_10",
+      "ribbon_rear_edge_body_11",
+      "ribbon_rear_edge_body_2",
+      "ribbon_rear_edge_body_3",
+      "ribbon_rear_edge_body_4",
+      "ribbon_rear_edge_body_5",
+      "ribbon_rear_edge_body_6",
+      "ribbon_rear_edge_body_7",
+      "ribbon_rear_edge_body_8",
+      "ribbon_rear_edge_body_9",
+      "screw_lower_left",
+      "screw_upper_left",
+      "screw_upper_right",
+      "screwdriver",
+      "voltage_tester"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only batch: no robot routine or take. Corner names use the first camera image. Dataset notes call the first target bottom-right, but the visible first contact is at image-left on the lower edge. The third target is occluded and is assigned to the remaining upper-left hole. Initial loose screw positions are supported staging assumptions because the person is omitted. Each task screw is an rss.screw (screw_*_thread: loose at start, mated at its seat origin upright; pitch 0.45 mm, crack torque 0.3 N m); the mechanism_state checks require 'seated'. Preload is not modelled. Upright means the screw local +z axis dotted with world +z. Round wires use the rod material; flat ribbon runs use dynamically deformable rod cables with round 9 mm sections and their connector ends clamped to fixed boards. Camera K_rgb is retained; camera_renderer.py handles its unequal focal lengths for RTX by square-pixel rendering and sensor-grid resampling. All six holds_at_start values are measured in run/task_initial_measurements.json. The tester is a free faceted prism shifted clear of the driver, and the driver grip has an assumed flat collision facet. Gray cable paths approximate the flat ribbon stock; no task actions are scripted.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "screw_lower_left"
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "screw_upper_right"
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "screw_upper_left"
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "3 interchangeable screws counted seated at seats; upright DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

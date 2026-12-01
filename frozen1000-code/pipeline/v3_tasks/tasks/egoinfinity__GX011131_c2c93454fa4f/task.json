@@ -1,0 +1,339 @@
+{
+ "scene_id": "egoinfinity__GX011131_c2c93454fa4f",
+ "clip_id": "egoinfinity:GX011131_c2c93454fa4f",
+ "instruction": "Insert each black insole fully into its corresponding pink slip-on shoe, flatten it, and place both shoes side by side on the table.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2,
+   "action": "grasp",
+   "description": "Grasp and lift the left insole."
+  },
+  {
+   "t_start": 2,
+   "t_end": 14,
+   "action": "insert",
+   "description": "Bend the left insole and feed its toe into the left shoe while the other hand opens the collar."
+  },
+  {
+   "t_start": 14,
+   "t_end": 28,
+   "action": "flatten",
+   "description": "Push the heel inside and smooth the left insole flat."
+  },
+  {
+   "t_start": 28,
+   "t_end": 32,
+   "action": "grasp",
+   "description": "Set down the first shoe and pick up the second insole."
+  },
+  {
+   "t_start": 32,
+   "t_end": 43,
+   "action": "insert",
+   "description": "Bend and insert the right insole into the right shoe."
+  },
+  {
+   "t_start": 43,
+   "t_end": 47,
+   "action": "flatten",
+   "description": "Seat the heel and smooth the second insole."
+  },
+  {
+   "t_start": 47,
+   "t_end": 50,
+   "action": "place",
+   "description": "Set both shoes side by side on the table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "left_insole",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "right_insole",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "left_shoe",
+   "role": "container",
+   "material": "cloth"
+  },
+  {
+   "name": "right_shoe",
+   "role": "container",
+   "material": "cloth"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_bag",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_display_pad",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "right_display_pad",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "retail_carton",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rolled_mat",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "massage_dome",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "blue_header_pouch",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "left_white_pouch",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "right_white_pouch",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "right_pink_pouch",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "right_silver_pouch",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_00",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_01",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_02",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_03",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_04",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_05",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_06",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_07",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_08",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_09",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_10",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "shelf_packet_11",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "accessory_cord_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "accessory_cord_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "headband_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "headband_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "headband_2",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Both foam insoles lie outside their shoes, on opposite sides of the pair.",
+  "Both pink shoes are upright on the table with their collars open."
+ ],
+ "final_state": [
+  "Each insole is completely inside its corresponding shoe and flattened against the sole.",
+  "Both shoes rest side by side on the table."
+ ],
+ "success": {
+  "description": "Both insoles are inserted and flat inside the shoes; the pair is side by side and stationary on the tabletop.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "left_insole",
+     "b": "left_shoe"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "right_insole",
+     "b": "right_shoe"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "accessory_cord_0",
+      "accessory_cord_1",
+      "left_display_pad",
+      "phone",
+      "retail_carton",
+      "right_display_pad"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is requested. Insoles are volumetric FEM foam, shoes are shaped cloth shells. Approximate metric dimensions inferred from adult shoes; no calibration object. Containment should evaluate the deformable shoe interior, not only its bounding box. Flattening needs a final geometry inspection; centroid distance alone is insufficient. The two shoe containment checks and insole-to-shoe distance checks are false initially; the pair is already side by side and stationary, so those secondary checks hold initially. A shoe has no rigid pose: use the particle centroid for distance and particle velocities for speed. The current evaluator must supply deformable containment; the generic RSS containment atom expects a region and cannot directly resolve a cloth container. Full insertion/flatness therefore needs geometry-aware evaluation or final visual inspection. Pouches and other display items are background; only the clear packaging bag is briefly handled at the end.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "left_insole",
+    "b": "left_shoe"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "right_insole",
+    "b": "right_shoe"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "left_shoe",
+    "b": "right_shoe"
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "insole_flatten"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,226 @@
+{
+ "scene_id": "openaoe__raw_019ff3ee-15da-4166-aea5-8fef2521828b_seg_1__t0000",
+ "clip_id": "openaoe:raw_019ff3ee-15da-4166-aea5-8fef2521828b_seg_1",
+ "instruction": "Stabilize the opened smartphone, fit the precision screwdriver, loosen and lift a motherboard screw, and remove the screw from the driver tip.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "adjust",
+   "description": "Both hands steady and reposition the opened smartphone on the desk."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 4.0,
+   "action": "grasp",
+   "description": "The right hand picks up the silver precision screwdriver."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 7.0,
+   "action": "align",
+   "description": "Both hands inspect and adjust the screwdriver bit."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 10.0,
+   "action": "align",
+   "description": "The left hand steadies the phone while the right hand locates the screw at the motherboard edge."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 13.0,
+   "action": "adjust",
+   "description": "Both hands briefly adjust the bit again above the phone."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 19.0,
+   "action": "unscrew",
+   "description": "The right hand turns the driver on the motherboard screw while the left hand holds the phone."
+  },
+  {
+   "t_start": 19.0,
+   "t_end": 21.0,
+   "action": "remove",
+   "description": "The driver lifts away and the left fingertips remove the tiny screw from its tip."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 22.0,
+   "action": "inspect",
+   "description": "The operator changes the hand holding the driver and reaches back toward the opened phone."
+  }
+ ],
+ "objects": [
+  {
+   "name": "smartphone",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "motherboard_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "precision_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_kit",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "kit_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "back_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "crumpled_tissue",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "loose_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_bit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_mount",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The smartphone lies face down with its rear cover already detached, exposing its battery, motherboard and shielding.",
+  "The target screw rests in its motherboard location.",
+  "The precision screwdriver lies to the rear right of the phone.",
+  "The bit kit is open to the left, with its separate sliding lid beside it.",
+  "The detached blue back cover, black parts tray and white crumpled tissue lie near the window."
+ ],
+ "final_state": [
+  "A motherboard screw has been loosened and lifted clear of the phone.",
+  "The screw has been taken from the driver tip by the other hand; its final resting location is occluded.",
+  "The smartphone remains open on the desk with the battery and motherboard exposed.",
+  "The driver is held above the desk, and the back cover and bit kit remain set aside."
+ ],
+ "success": {
+  "description": "The target screw is at least 8 mm clear of its original motherboard seat and the precision driver is held above the desk. Rotation and transfer off the magnetic tip require visual assessment.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "motherboard_screw_joint"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 0.5
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "back_cover",
+      "bit_kit",
+      "kit_lid",
+      "loose_screw_1",
+      "loose_screw_2",
+      "motherboard_screw",
+      "parts_tray",
+      "precision_driver",
+      "smartphone",
+      "spare_bit"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene depicts the first frame without the person; no routine is supplied. Scale assumes a 158 x 75 mm handset. The camera file supplies intrinsics only, with no poses. The screwdriver bit and retained kit bits are integral rigid detailing. The target screw is free and contact-seated, without a helical thread, magnet or constraint. The screw_seat region follows the smartphone body and encloses its initial screw location. Distance is clearance from that region, and height is the driver body origin above the desk top. Both checks are false at the measured initial state. The screw is visibly taken off the driver around 19–21 s, but its last-frame position is occluded; the final-state assumption is that it remains removed. Geometric checks cannot verify unscrewing torque or magnetic-tip transfer. Measured initial screw-seat clearance: 0.000000 m; driver-origin height above desk: 0.005050 m.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "motherboard_screw",
+    "b": "screw_seat"
+   },
+   "op": ">=",
+   "value": 0.008,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "motherboard_screw",
+    "b": "precision_driver"
+   },
+   "op": ">",
+   "value": 0.002,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "precision_driver",
+    "b": "desk"
+   },
+   "op": ">=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

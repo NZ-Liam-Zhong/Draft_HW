@@ -1,0 +1,26 @@
+381c381
+<         def clear(a_, b_, qa=None, qb=None, step=0.01):
+---
+>         def clear(a_, b_, qa=None, qb=None, step=0.01, ig=None):
+388c388
+<                 if world.overlap(tuple(map(float, c_)), tuple(map(float, HL)), tuple(map(float, qk)), ignore=ign):
+---
+>                 if world.overlap(tuple(map(float, c_)), tuple(map(float, HL)), tuple(map(float, qk)), ignore=ign if ig is None else ig):
+390a391,399
+>         # v2.4: side neighbours the item already touches at its start pose (row of wallets / cartons side by side, within
+>         # the 3 mm box margin) blocked every route at start+12 mm (c06c78 wallet_01/03/08 vs wallet_02/04, 6dd5c6df carton_04
+>         # vs carton_16: AABBs side by side, not stacked). The straight vertical lift-off may slide past them (a hand lifting
+>         # one item out of a row); every other leg is still checked against them. Covered items are excluded in bag_spec.
+>         _m0 = _Rot.from_quat(np.array(q0, float)).as_matrix(); _c0 = p0 + _m0 @ COFF
+>         H0 = tuple(str(x) for x in list(world.overlap(tuple(map(float, _c0)), tuple(map(float, HL)), tuple(map(float, q0)), ignore=ign) or []))
+>         ign_lift = ign + H0
+>         R["start_contacts_tolerated_on_lift"] = list(H0)
+>         if H0: ev("transit: start contacts tolerated on the vertical lift-off only:", list(H0))
+401c410
+<                 if clear(s0, a1) and clear(a1, a2, q0, tq) and clear(a2, pre_hi, tq, tq):
+---
+>                 if clear(s0, a1, ig=ign_lift) and clear(a1, a2, q0, tq) and clear(a2, pre_hi, tq, tq):
+414c423
+<                         if clear(s0, a1) and clear(a1, via) and clear(via, a2, q0, tq) and clear(a2, pre_hi, tq, tq):
+---
+>                         if clear(s0, a1, ig=ign_lift) and clear(a1, via) and clear(via, a2, q0, tq) and clear(a2, pre_hi, tq, tq):

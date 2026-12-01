@@ -1,0 +1,273 @@
+{
+ "scene_id": "egoinfinity__Video_230ef1f49601",
+ "clip_id": "egoinfinity:Video_230ef1f49601",
+ "instruction": "Flip the white stool upside down, unscrew its four mounting screws and center nut, and separate the seat, two leg frames, spacers, and fastener hardware on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "flip",
+   "description": "Grasp the upright stool by its legs and turn it seat-down on the desk."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 24.0,
+   "action": "unscrew",
+   "description": "Use the screwdriver to loosen a seat mounting screw and remove its spacer."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 42.0,
+   "action": "unscrew",
+   "description": "Continue removing mounting screws and place the hardware beside the seat."
+  },
+  {
+   "t_start": 42.0,
+   "t_end": 55.0,
+   "action": "unbolt",
+   "description": "Work the central fastener with the small wrench and screwdriver."
+  },
+  {
+   "t_start": 55.0,
+   "t_end": 68.0,
+   "action": "unscrew",
+   "description": "Lift and reposition the frames while removing the remaining mounting screws and spacers."
+  },
+  {
+   "t_start": 68.0,
+   "t_end": 72.0,
+   "action": "separate",
+   "description": "Continue releasing the center fastener; full separation is the dataset goal, beyond the visible end of this crop."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "mount_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "mount_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "mount_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "mount_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_4",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Stool upright on the desk.",
+  "Seat and two leg frames assembled with four seated mounting screws and captive spacers.",
+  "Center nut seated on the through-bolt between the crossed leg frames.",
+  "Screwdriver and wrench on the desk."
+ ],
+ "final_state": [
+  "Seat and both leg frames separately on the desk.",
+  "All four mounting screws and the center nut fully unthreaded.",
+  "Spacers and center bolt removed and laid with the other fastener hardware."
+ ],
+ "success": {
+  "description": "All five threads are loose and both leg frames are separated from the seat and each other.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "mount_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "mount_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "mount_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "mount_thread_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.22,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_b",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.22,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "leg_frame_b"
+    },
+    "op": ">",
+    "value": 0.18,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "center_bolt",
+      "center_nut",
+      "leg_frame_a",
+      "leg_frame_b",
+      "mount_screw_1",
+      "mount_screw_2",
+      "mount_screw_3",
+      "mount_screw_4",
+      "screwdriver",
+      "seat",
+      "spacer_1",
+      "spacer_2",
+      "spacer_3",
+      "spacer_4",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine. First-frame upright state; flip must be performed by the evaluator. Five actual rss.screw mechanisms, with clearance holes and fastener-head contact retaining the frames. The cropped clip ends during center-fastener work, so complete disassembly follows the dataset task description. Pitch, torque, masses and hidden mounting geometry are assumptions. Distance measures use entity origins; desk placement and individual spacer/bolt removal require visual review. All eight success checks measured false at reset; run/initial_checks.json records seated mechanisms and distances. Center thread has negligible running friction after its 0.22 N m breakaway; paired torque probing verified five turns and 4 mm withdrawal.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

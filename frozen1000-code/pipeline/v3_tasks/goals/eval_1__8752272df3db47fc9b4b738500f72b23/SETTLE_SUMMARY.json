@@ -1,0 +1,151 @@
+{
+ "sid": "eval_1__8752272df3db47fc9b4b738500f72b23",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/eval_1__8752272df3db47fc9b4b738500f72b23",
+ "task_md5": "d6faf5eb9e084e80625ec636e0bcf0cc",
+ "n_scored": 3,
+ "kind": "to_gcp",
+ "usda": "87f8bd086314c3a555e6dc1aba1ea28a",
+ "verified": true,
+ "cand_md5": "291a7ef98065a86d127da7f1b20cda24",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "rubber_band_1",
+   0.02079,
+   53.343
+  ],
+  [
+   "loose_black_tag_22",
+   0.01738,
+   0.844
+  ],
+  [
+   "loose_black_tag_21",
+   0.01717,
+   0.836
+  ],
+  [
+   "loose_black_tag_20",
+   0.01697,
+   0.834
+  ],
+  [
+   "loose_black_tag_19",
+   0.01677,
+   0.832
+  ],
+  [
+   "loose_black_tag_18",
+   0.01657,
+   0.828
+  ]
+ ],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "count",
+   "args": {
+    "items": [
+     "loose_black_tag_00",
+     "loose_black_tag_01",
+     "loose_black_tag_02",
+     "loose_black_tag_03",
+     "loose_black_tag_04",
+     "loose_black_tag_05",
+     "loose_black_tag_06",
+     "loose_black_tag_07",
+     "loose_black_tag_08",
+     "loose_black_tag_09",
+     "loose_black_tag_10",
+     "loose_black_tag_11",
+     "loose_black_tag_12",
+     "loose_black_tag_13",
+     "loose_black_tag_14",
+     "loose_black_tag_15",
+     "loose_black_tag_16",
+     "loose_black_tag_17",
+     "loose_black_tag_18",
+     "loose_black_tag_19",
+     "loose_black_tag_20",
+     "loose_black_tag_21",
+     "loose_black_tag_22"
+    ],
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": {
+       "ranges": [
+        0.065,
+        -0.015000000000000003,
+        0.175,
+        0.05500000000000001
+       ],
+       "z_range": [
+        0.0,
+        0.07
+       ]
+      }
+     },
+     "op": ">=",
+     "value": 0.95
+    }
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 23,
+   "value": 23.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "encircles",
+   "args": {
+    "a": "rubber_band_1",
+    "b": "gathered_stack",
+    "axis": "auto"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 0.9,
+   "value": 1.0,
+   "margin": 0.1,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": 0.03
+    },
+    "statistic": "fraction",
+    "match": "*"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

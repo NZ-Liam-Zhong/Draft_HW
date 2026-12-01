@@ -1,0 +1,73 @@
+{
+ "scene_id": "eval_4__56453280386540de83c5764a52fc36da",
+ "instruction": "Pick up the green gum container from the table and place it upright inside the white bowl.",
+ "source": "task_definition.json (native package; no measure checks stored)",
+ "success": {
+  "description": "Pick up the green gum container from the table and place it upright inside the white bowl.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "gum_container",
+     "b": {
+      "frame": "white_bowl",
+      "xy_ranges": [
+       -0.106,
+       -0.106,
+       0.106,
+       0.106
+      ],
+      "z_range": [
+       -0.021,
+       0.05
+      ],
+      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (as eval_1__b786)"
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "note": "fix4: the bowl's own AABB tops out 1 cm below the origin of an upright bottle resting on the bowl floor (rigid origin test -> 0 for any upright placement); region = the bowl footprint (its AABB, doab_info bowl origin) with z from the bowl floor to ~3 cm above the rim (a bottle standing on the rim, origin >= +6 cm, or beside the bowl stays outside) - precedent eval_1__b786 z headroom above the rim"
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "gum_container"
+    },
+    "op": ">=",
+    "value": 0.906,
+    "note": "tilt <= 25 deg (cos 25)"
+   }
+  ]
+ },
+ "detail_checks": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "white_bowl",
+    "b": "table"
+   },
+   "op": ">=",
+   "value": 0.5
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "gum_container"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "note": "released/clear: generic settle rule"
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "native predicates rewritten; measure names from released vocabulary; NEEDS_MEASURE:on = support/footprint overlap",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "fix4": [
+  "fix4: the bowl's own AABB tops out 1 cm below the origin of an upright bottle resting on the bowl floor (rigid origin test -> 0 for any upright placement); region = the bowl footprint (its AABB, doab_info bowl origin) with z from the bowl floor to ~3 cm above the rim (a bottle standing on the rim, origin >= +6 cm, or beside the bowl stays outside) - precedent eval_1__b786 z headroom above the rim"
+ ]
+}

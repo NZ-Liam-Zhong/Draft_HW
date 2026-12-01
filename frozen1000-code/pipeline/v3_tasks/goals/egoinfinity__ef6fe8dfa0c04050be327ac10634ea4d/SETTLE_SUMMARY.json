@@ -1,0 +1,154 @@
+{
+ "sid": "egoinfinity__ef6fe8dfa0c04050be327ac10634ea4d",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/egoinfinity__ef6fe8dfa0c04050be327ac10634ea4d",
+ "drv": "v2",
+ "task_md5": "cecfc10d842e4c9d3f1d8acc46fbb815",
+ "n_scored": 4,
+ "kind": "to_gcp",
+ "usda": "a1e283196d5b784ca5694b0c12ead4ed",
+ "verified": true,
+ "cand_md5": "b791165b824d348b2e34e76dc65853a3",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "settle_goal_errors": [],
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "adhesive_strip",
+   0.02623,
+   14.324
+  ],
+  [
+   "backing_card",
+   0.00948,
+   0.751
+  ]
+ ],
+ "l1_goal_errors": [],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "mechanism_state",
+     "args": {},
+     "op": "==",
+     "value": "snapped"
+    },
+    "items": [
+     "clip_1",
+     "clip_2",
+     "clip_3",
+     "clip_4",
+     "clip_5",
+     "clip_6"
+    ]
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 6,
+   "value": 6.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "containment",
+   "args": {
+    "a": "backing_card",
+    "b": "plastic_bag"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 0.95,
+   "value": 1.0,
+   "margin": 0.05,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "containment",
+   "args": {
+    "a": "plastic_bag",
+    "b": {
+     "ranges": [
+      0.011,
+      0.119,
+      0.229,
+      0.311
+     ],
+     "z_range": [
+      0.02,
+      0.18
+     ]
+    }
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 0.95,
+   "value": 0.985484,
+   "margin": 0.03548,
+   "pass": true
+  },
+  {
+   "i": 3,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": 0.03
+    },
+    "statistic": "fraction",
+    "items": [
+     "adhesive_strip",
+     "backing_card",
+     "bobby_pin_1",
+     "bobby_pin_2",
+     "bobby_pin_3",
+     "bobby_pin_4",
+     "bobby_pin_5",
+     "bobby_pin_6",
+     "stock_pin_0_0",
+     "stock_pin_0_1",
+     "stock_pin_0_2",
+     "stock_pin_0_3",
+     "stock_pin_0_4",
+     "stock_pin_0_5",
+     "stock_pin_0_6",
+     "stock_pin_0_7",
+     "stock_pin_1_0",
+     "stock_pin_1_1",
+     "stock_pin_1_2",
+     "stock_pin_1_3",
+     "stock_pin_1_4",
+     "stock_pin_1_5",
+     "stock_pin_1_6",
+     "stock_pin_1_7",
+     "timer"
+    ]
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

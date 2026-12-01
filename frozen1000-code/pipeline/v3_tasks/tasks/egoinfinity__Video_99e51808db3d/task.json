@@ -1,0 +1,408 @@
+{
+ "scene_id": "egoinfinity__Video_99e51808db3d",
+ "clip_id": "egoinfinity:Video_99e51808db3d",
+ "instruction": "Wake the printer and return it to energy saver mode, then transfer the white paper stack from the adjacent printer into tray 4 and close the tray.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 7,
+   "action": "inspect",
+   "description": "Touch the dark control panel and locate the energy saver key."
+  },
+  {
+   "t_start": 7,
+   "t_end": 14,
+   "action": "press",
+   "description": "Press the energy saver key and wait for the screen to wake."
+  },
+  {
+   "t_start": 14,
+   "t_end": 33,
+   "action": "operate",
+   "description": "Navigate the panel and request energy saver mode."
+  },
+  {
+   "t_start": 33,
+   "t_end": 51,
+   "action": "press",
+   "description": "Return the printer to sleep; further panel touches occur before turning left."
+  },
+  {
+   "t_start": 51,
+   "t_end": 59,
+   "action": "grasp",
+   "description": "Take the small stack of white paper from the adjacent printer with both hands."
+  },
+  {
+   "t_start": 59,
+   "t_end": 70,
+   "action": "open",
+   "description": "Inspect an upper paper drawer and close it."
+  },
+  {
+   "t_start": 70,
+   "t_end": 74,
+   "action": "open",
+   "description": "Pull out the bottom tray assembly to expose tray 4 on its right."
+  },
+  {
+   "t_start": 74,
+   "t_end": 80,
+   "action": "place",
+   "description": "Align and lower the white paper stack into the right paper bay."
+  },
+  {
+   "t_start": 80,
+   "t_end": 84.53,
+   "action": "close",
+   "description": "Push the lower tray fully into the printer."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "energy_saver_cap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "adjacent_printer",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_stack",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_01",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_02",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_03",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_04",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "orange_cabinet",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "orange_cabinet_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_orange_edge_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_orange_edge_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "coffee_mug",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_carton",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_pedestal",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_pedestal_left_leg",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_pedestal_right_leg",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Printer is asleep; no wake/sleep press history exists.",
+  "All paper drawers are closed.",
+  "Five loose A4 paper sheets form one stack on the adjacent printer output shelf.",
+  "Tray 4 is empty of the transferred stack."
+ ],
+ "final_state": [
+  "Printer has been awake and then asleep after at least two key presses.",
+  "All five transferred paper sheets lie in the right-hand tray 4 paper bay.",
+  "Bottom tray is closed."
+ ],
+ "success": {
+  "description": "Record the wake/sleep sequence and retain all transferred paper in the closed tray 4 bay for one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         0.06,
+         0.18,
+         0.29,
+         0.495
+        ],
+        "z_range": [
+         0.143,
+         0.19
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "paper_stack",
+      "paper_01",
+      "paper_02",
+      "paper_03",
+      "paper_04"
+     ]
+    },
+    "op": ">=",
+    "value": 5,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "energy_saver_cap"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is included. Printer has passive prismatic joints tray1_slide, tray2_slide and tray4_slide; the bottom slide carries both front faces 3 and 4. The fixed final containment region is tightly fitted to an aligned A4 stack at the closed tray pose (approximately 8 mm fore-aft tolerance), so an open tray with paper in it fails. The sleep confirmation GUI is condensed into one physical energy-saver key with an electronic latch. Five paper sheets and A4 dimensions are assumptions from the visible edges; the source sheet count is not resolvable. Further panel contact near 49 s does not establish a different final electronic state. Initial live readings are saved in run/initial_success_readings.json: all seven success checks are false as built; every object name resolves. Local and final independent Isaac rest checks pass. Exact task execution and endpoint achievement are not demonstrated in this batch. Continuation refined rounded feeder/control-panel geometry and identification/service labels; task mechanisms, initial states and goal checks are unchanged. See REPORT.md for final generation validation and remaining visual differences. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack",
+    "b": {
+     "ranges": [
+      0.06,
+      0.18,
+      0.29,
+      0.495
+     ],
+     "z_range": [
+      0.143,
+      0.19
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_01",
+    "b": {
+     "ranges": [
+      0.06,
+      0.18,
+      0.29,
+      0.495
+     ],
+     "z_range": [
+      0.143,
+      0.19
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_02",
+    "b": {
+     "ranges": [
+      0.06,
+      0.18,
+      0.29,
+      0.495
+     ],
+     "z_range": [
+      0.143,
+      0.19
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_03",
+    "b": {
+     "ranges": [
+      0.06,
+      0.18,
+      0.29,
+      0.495
+     ],
+     "z_range": [
+      0.143,
+      0.19
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_04",
+    "b": {
+     "ranges": [
+      0.06,
+      0.18,
+      0.29,
+      0.495
+     ],
+     "z_range": [
+      0.143,
+      0.19
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_power",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "energy_saver_button",
+    "sequence": [
+     "pressed",
+     "released"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

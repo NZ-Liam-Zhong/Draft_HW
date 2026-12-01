@@ -1,0 +1,62 @@
+{
+ "sid": "openaoe__raw_019ff582-3b33-41cf-a554-8af1e6d74009_seg_1__t0000",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g3_00",
+ "owner": "v3g",
+ "change": "phone_cover moved from the phone's left (x 0.52) to its right: (0.705,-0.07,0.7502) flat on the bench, centroid +0.105 m right of phone_body (75x159 mm footprints: 30 mm gap to phone, ~17 mm to sill fascia at x 0.76, ~15 mm below the handle/bit at y 0.03, clear of the rag); rest unchanged",
+ "presettle_goal_md5": "13e306489e5e399b569a41cd101f908a",
+ "settled_goal_md5": "64384d40f1889f1a4fa063aef414016a",
+ "core_hold_on_rested": true,
+ "L1_core": "5/5",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 4,
+  "total": 4,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "phone_cover": {
+    "body": "/root/Objects/phone_cover",
+    "moved_m": 0.00088,
+    "turned_deg": 0.511
+   },
+   "case_sleeve": {
+    "body": "/root/Objects/case_sleeve",
+    "moved_m": 4e-05,
+    "turned_deg": 0.097
+   },
+   "bit_tray": {
+    "body": "/root/Objects/bit_tray",
+    "moved_m": 0.0001,
+    "turned_deg": 0.0
+   },
+   "screwdriver_handle": {
+    "body": "/root/Objects/screwdriver_handle",
+    "moved_m": 0.0001,
+    "turned_deg": 0.0
+   }
+  },
+  "deformable_points": {},
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

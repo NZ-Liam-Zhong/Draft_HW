@@ -1,0 +1,332 @@
+{
+ "scene_id": "egoinfinity__GX011061_67f069ed545e",
+ "clip_id": "egoinfinity:GX011061_67f069ed545e",
+ "instruction": "Pack the plastic-wrapped cup into the small product box, close its flaps, and place the box upright in the empty slot of the large shipping carton.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.6,
+   "action": "reach",
+   "description": "Reach toward the wrapped cup on the right carton flap."
+  },
+  {
+   "t_start": 1.6,
+   "t_end": 3.7,
+   "action": "grasp",
+   "description": "Lift and orient the green cup inside its clear plastic wrapper."
+  },
+  {
+   "t_start": 3.7,
+   "t_end": 5.2,
+   "action": "grasp",
+   "description": "Lift the separate white and orange product box with the left hand."
+  },
+  {
+   "t_start": 5.2,
+   "t_end": 9.0,
+   "action": "open",
+   "description": "Open the main lid and tuck flaps of the empty product box."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 11.4,
+   "action": "insert",
+   "description": "Slide the wrapped cup through the open end of the product box."
+  },
+  {
+   "t_start": 11.4,
+   "t_end": 13.6,
+   "action": "close",
+   "description": "Fold the dust flaps and main lid closed around the cup."
+  },
+  {
+   "t_start": 13.6,
+   "t_end": 15.6,
+   "action": "place",
+   "description": "Turn the packed product box upright and lower it into the vacant carton slot."
+  },
+  {
+   "t_start": 15.6,
+   "t_end": 18.1,
+   "action": "release",
+   "description": "Release the box and withdraw both hands."
+  }
+ ],
+ "objects": [
+  {
+   "name": "cup",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cup_wrapper",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "product_box",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "shipping_carton",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "packing_stool",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "concrete_floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "lattice_gate",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "packed_box_0_0",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_0_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_0_2",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_0_3",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_0_4",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_1_0",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_1_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_1_2",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_1_3",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_1_4",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_2_0",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_2_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_2_2",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_2_3",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_2_4",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_3_0",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_3_2",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_3_3",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_3_4",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_4_0",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_4_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_4_2",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_4_3",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_box_4_4",
+   "role": "container",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The wrapped green cup with a blue lid stands on the right inward-folded shipping-carton flap.",
+  "The empty product box lies on its side farther back on the same flap, with its long printed face upward.",
+  "The shipping carton is open, with one visible central packing slot empty and the other modeled slots occupied."
+ ],
+ "final_state": [
+  "The cup and its wrapper are inside the closed product box.",
+  "The product box stands upright in the previously empty central carton slot, aligned with neighboring boxes.",
+  "The shipping carton remains open and both hands are clear."
+ ],
+ "success": {
+  "description": "The cup is contained in the product box, and the closed product box is upright and completely seated in the originally vacant carton slot for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "cup",
+     "b": "product_box"
+    },
+    "op": ">=",
+    "value": 0.98,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "product_box",
+     "b": "empty_slot"
+    },
+    "op": ">=",
+    "value": 0.98,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "product_box",
+     "b": "concrete_floor"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "box",
+      "carton",
+      "cup",
+      "packed_box",
+      "packed_box_10",
+      "packed_box_11",
+      "packed_box_12",
+      "packed_box_13",
+      "packed_box_14",
+      "packed_box_15",
+      "packed_box_16",
+      "packed_box_17",
+      "packed_box_18",
+      "packed_box_19",
+      "packed_box_2",
+      "packed_box_20",
+      "packed_box_21",
+      "packed_box_22",
+      "packed_box_23",
+      "packed_box_24",
+      "packed_box_3",
+      "packed_box_4",
+      "packed_box_5",
+      "packed_box_6",
+      "packed_box_7",
+      "packed_box_8",
+      "packed_box_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only reconstruction; no robot routine is supplied. The named empty_slot is a RegionSpec attached to shipping_carton. Cup containment uses the box cavity in its moving local frame: |x| and |y| <= 0.0485 m, 0.0015 <= z <= 0.186 m. Slot containment uses the entire product-box shell in the named slot volume; upright is the dot product of box local +z and world +z. Flap closure and wrapper containment should additionally be inspected; they are described in the goal but are not fully scored by these three checks. Dimensions and the hidden 5-by-5 packing grid are estimated from the monocular clip. Initial check values will be recorded in run/initial_success_measurements.json.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "box_flap_fold",
+  "plastic_wrap"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

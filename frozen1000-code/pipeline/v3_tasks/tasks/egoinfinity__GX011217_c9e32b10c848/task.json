@@ -1,0 +1,149 @@
+{
+  "scene_id": "egoinfinity__GX011217_c9e32b10c848",
+  "clip_id": "egoinfinity:GX011217_c9e32b10c848",
+  "instruction": "Pick up the grey elastic carrier strap from the blue cart, fold it in half with its two oval handles aligned, and place it back on the cart.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 0.7,
+      "action": "grasp",
+      "description": "Put one hand through each oval handle and grasp the rims."
+    },
+    {
+      "t_start": 0.7,
+      "t_end": 2.1,
+      "action": "lift",
+      "description": "Lift the carrier clear of the blue cart."
+    },
+    {
+      "t_start": 2.1,
+      "t_end": 3.8,
+      "action": "stretch",
+      "description": "Separate the handles and stretch the three elastic bands."
+    },
+    {
+      "t_start": 3.8,
+      "t_end": 9.8,
+      "action": "inspect",
+      "description": "Repeatedly relax, bend, and extend the elastic carrier while inspecting it."
+    },
+    {
+      "t_start": 9.8,
+      "t_end": 14.9,
+      "action": "fold",
+      "description": "Bring the two handles together and fold the three bands into a doubled bundle."
+    },
+    {
+      "t_start": 14.9,
+      "t_end": 16.9,
+      "action": "place",
+      "description": "Lower the folded carrier onto the front half of the cart."
+    },
+    {
+      "t_start": 16.9,
+      "t_end": 17.6,
+      "action": "release",
+      "description": "Release both handles and leave the folded carrier resting on the cart."
+    }
+  ],
+  "objects": [
+    {
+      "name": "carrier_strap",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "blue_cart",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "packing_pouch",
+      "role": "fixture",
+      "material": "bag"
+    },
+    {
+      "name": "paper_insert",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "carton_floor",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_front",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_back",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_left",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_right",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The free elastic carrier lies extended across the front of the blue cart, with its oval handles separated.",
+    "The carrier has three distinct elastic bands and two open oval handle holes.",
+    "A pale packaging pouch, a pink paper insert, and an empty open carton occupy the cart."
+  ],
+  "final_state": [
+    "The carrier is folded in half with the two handle rims aligned.",
+    "The doubled elastic bands form a compact bundle resting on the front of the blue cart.",
+    "Both hands are clear of the released carrier."
+  ],
+  "success": {
+    "description": "The two handle subsets are within 55 mm and at least 98 percent of the carrier's particles remain inside the compact cart-top target region for one second after release.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "carrier_strap",
+          "b": "folded_target"
+        },
+        "op": ">=",
+        "value": 0.8,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "The carrier is one unanchored connected tetrahedral FEM soft body, not a rigid folding stand-in. For distance, use the centroids of carrier_strap's left_handle and right_handle particle sets; do not compute the same body's COM distance to itself. Their persistent local vertex indices are stored in assets/carrier_strap.npz. scene.py supplies measure_task_state(sim), the exact observation implementation. folded_target is a real RegionSpec in scene.py, in void/work-surface coordinates x=[-0.18,0.20], y=[-0.275,-0.045], z=[0.219,0.300] m. Containment is the particle fraction. The carton is an untouched rigid fixture approximation; the pouch and paper remain free deformables. No robot routine or completed manipulation is supplied for this batch. The compact-region condition encodes placement and compactness; hand clearance remains an observational final-state requirement. Physical scale and elastic constants are inferred, not calibrated. Final start-state measurements are in REPORT.md. Final source built successfully as generation 3 at 07:55:52. Final all-object gate was running near the deadline; see REPORT.md for its recorded result. Declared mesh/pose start audit: 0.5675447 m handle separation, 0.5967399 compact-region fraction, both false.",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "carrier_strap",
+        "b": "carrier_strap",
+        "a_set": "left_handle",
+        "b_set": "right_handle"
+      },
+      "op": "<=",
+      "value": 0.055,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "strap_fold_in_half"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

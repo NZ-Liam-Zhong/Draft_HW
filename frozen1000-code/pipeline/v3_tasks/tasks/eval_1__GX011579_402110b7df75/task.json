@@ -1,0 +1,267 @@
+{
+ "task": "Pick up two dark rectangular strips from the cardboard box and place them onto the machine platen, aligning the second strip flush against the back guide.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "on",
+      "args": {
+       "b": "machine_platen"
+      },
+      "op": ">=",
+      "value": 0.5
+     },
+     "items": [
+      "strip_1",
+      "strip_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "voter_converted": [
+  "aligned_with_guide(strip_2, machine_platen) -> 3 measured checks (fixer2 2026-11-13)"
+ ],
+ "native_coverage_fixer2": {
+  "on_top(strip_1/strip_2, machine_platen)": "2 containment checks on the bed region + 2 height checks (bed level)",
+  "aligned_with_guide(strip_2, machine_platen)": "2 guide-face distance checks + yaw check",
+  "Both strip_1 and strip_2 are outside cardboard_box and resting stably on machine_platen.": "2 not-inside(cardboard_box) checks + OnTop; 'stably' = Level 1 stability",
+  "strip_1 rests on the rear right section of machine_platen under the upper overhang.": "2 landmark checks (rear half, right half of the bed) + OnTop on the bed under the overhang",
+  "strip_2 rests flat on the grooved surface of machine_platen and is aligned flush against the rear guide stop.": "upright(strip_2) + guide checks + OnTop",
+  "The robot grippers have released both strip_1 and strip_2.": "excluded_actor_clause: concerns the robot, not the scene state; a goal-state check cannot measure it (Level 2 checks release)"
+ },
+ "instruction": "Pick up two dark rectangular strips from the cardboard box and place them onto the machine platen, aligning the second strip flush against the back guide.",
+ "scene_id": "eval_1__GX011579_402110b7df75",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0004/authored/base_link",
+    "b": "/World/asset_0006/authored/base_link",
+    "point_a": [
+     0,
+     0,
+     0
+    ],
+    "point_b": [
+     0.0184,
+     0.0411,
+     -0.0427
+    ],
+    "axis": [
+     0.4078,
+     0.9131,
+     0.0
+    ]
+   },
+   "op": ">=",
+   "value": -0.028,
+   "hold_s": 1.0,
+   "predicate": "aligned_with_guide",
+   "pred_args": [
+    "strip_2",
+    "machine_platen"
+   ],
+   "source": "fixer2 2026-11-13: voter clause aligned_with_guide measured. point_b = rear guide bar's front face (platen body frame; guide bar yaw -24.06 deg, face 20 mm in front of its back, z 0.700-0.725). Value = strip_2 centre to the face along the guide's rear normal; flush = -(half width 32.1 mm) with a 0..3 mm gap allowed (gap_max)",
+   "fix_fixer6": "fixer6 2026-11-14 minor tweak (conversion geometry corrected, intent kept: flush on the rear guide 0..3 mm gap with fixer2's 1.5 mm contact slack, long edge within 3 deg of the guide): strip_2's collision mesh (asset_0004, 56 pts) is a 240 x 50 mm plate rotated -3.44 deg in its body frame (PCA long axis (0.0600, 0.9982)); fixer2 used the body-axis box half-width 0.0321 and body y. True half-width 0.0250. Band [-0.0351,-0.0306] -> [-0.0280,-0.0235]; yaw local_axis [0,1,0] -> long edge.",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0004/authored/base_link",
+    "b": "/World/asset_0006/authored/base_link",
+    "point_a": [
+     0,
+     0,
+     0
+    ],
+    "point_b": [
+     0.0184,
+     0.0411,
+     -0.0427
+    ],
+    "axis": [
+     0.4078,
+     0.9131,
+     0.0
+    ]
+   },
+   "op": "<=",
+   "value": -0.0235,
+   "hold_s": 1.0,
+   "predicate": "aligned_with_guide",
+   "pred_args": [
+    "strip_2",
+    "machine_platen"
+   ],
+   "source": "fixer2 2026-11-13: voter clause aligned_with_guide measured. point_b = rear guide bar's front face (platen body frame; guide bar yaw -24.06 deg, face 20 mm in front of its back, z 0.700-0.725). Value = strip_2 centre to the face along the guide's rear normal; flush = -(half width 32.1 mm) with a 0..3 mm gap allowed (overlap_max)",
+   "fix_fixer6": "fixer6 2026-11-14 minor tweak (conversion geometry corrected, intent kept: flush on the rear guide 0..3 mm gap with fixer2's 1.5 mm contact slack, long edge within 3 deg of the guide): strip_2's collision mesh (asset_0004, 56 pts) is a 240 x 50 mm plate rotated -3.44 deg in its body frame (PCA long axis (0.0600, 0.9982)); fixer2 used the body-axis box half-width 0.0321 and body y. True half-width 0.0250. Band [-0.0351,-0.0306] -> [-0.0280,-0.0235]; yaw local_axis [0,1,0] -> long edge.",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/asset_0004/authored/base_link",
+    "local_axis": [
+     0.06,
+     0.9982,
+     0.0
+    ],
+    "world_axis": [
+     0.9131,
+     -0.4078,
+     0.0
+    ],
+    "unsigned": true
+   },
+   "op": ">=",
+   "value": 0.99863,
+   "hold_s": 1.0,
+   "predicate": "aligned_with_guide",
+   "pred_args": [
+    "strip_2",
+    "machine_platen"
+   ],
+   "source": "fixer2 2026-11-13: aligned_with_guide yaw part: strip_2's long axis (body y) parallel to the guide bar within 3 deg",
+   "fix_fixer6": "fixer6 2026-11-14 minor tweak (conversion geometry corrected, intent kept: flush on the rear guide 0..3 mm gap with fixer2's 1.5 mm contact slack, long edge within 3 deg of the guide): strip_2's collision mesh (asset_0004, 56 pts) is a 240 x 50 mm plate rotated -3.44 deg in its body frame (PCA long axis (0.0600, 0.9982)); fixer2 used the body-axis box half-width 0.0321 and body y. True half-width 0.0250. Band [-0.0351,-0.0306] -> [-0.0280,-0.0235]; yaw local_axis [0,1,0] -> long edge.",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0003/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0001/authored/base_link",
+     "xy_ranges": [
+      -0.1653,
+      -0.147,
+      0.1653,
+      0.147
+     ],
+     "z_range": [
+      -0.055,
+      0.125
+     ],
+     "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "cover_fixer2": true,
+   "source": "native final condition 1: 'strip_1 outside cardboard_box' (box footprint, floor to 70 mm above its rim)",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0004/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0001/authored/base_link",
+     "xy_ranges": [
+      -0.1653,
+      -0.147,
+      0.1653,
+      0.147
+     ],
+     "z_range": [
+      -0.055,
+      0.125
+     ],
+     "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "cover_fixer2": true,
+   "source": "native final condition 1: 'strip_2 outside cardboard_box' (box footprint, floor to 70 mm above its rim)",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0003/authored/base_link",
+    "b": "/World/asset_0006/authored/base_link",
+    "point_a": [
+     0,
+     0,
+     0
+    ],
+    "point_b": [
+     -0.0102,
+     -0.0228,
+     -0.0427
+    ],
+    "axis": [
+     0.4078,
+     0.9131,
+     0.0
+    ]
+   },
+   "op": ">=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "cover_fixer2": true,
+   "source": "native final condition 2: 'strip_1 rests on the rear right section of machine_platen under the upper overhang': its centre in the bed's rear half (toward the guide); bed centre = platen body [-0.0102, -0.0228, -0.0427]; under the overhang = on the bed (OnTop region)",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0003/authored/base_link",
+    "b": "/World/asset_0006/authored/base_link",
+    "point_a": [
+     0,
+     0,
+     0
+    ],
+    "point_b": [
+     -0.0102,
+     -0.0228,
+     -0.0427
+    ],
+    "axis": [
+     0.9131,
+     -0.4078,
+     0.0
+    ]
+   },
+   "op": ">=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "cover_fixer2": true,
+   "source": "native final condition 2: 'strip_1 rests on the rear right section of machine_platen under the upper overhang': its centre in the bed's right half; bed centre = platen body [-0.0102, -0.0228, -0.0427]; under the overhang = on the bed (OnTop region)",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/asset_0004/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.99619,
+   "hold_s": 1.0,
+   "cover_fixer2": true,
+   "source": "native final condition 3: 'strip_2 rests flat on the grooved surface' (its normal within 5 deg of vertical; flush on the guide = the aligned_with_guide checks)",
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

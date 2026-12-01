@@ -1,0 +1,427 @@
+{
+ "scene_id": "reka__2b058cea-d63d-45c2-9c55-8e8495a462a3__t0017",
+ "clip_id": "reka:2b058cea-d63d-45c2-9c55-8e8495a462a3",
+ "instruction": "Join the black base with one spoon-shaped shell from each blue tray using the manual press, inspect the assembly, and place it on the conveyor.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "grasp",
+   "description": "Pick the black base part from the conveyor and hold it for assembly."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 5.0,
+   "action": "place",
+   "description": "Pick a spoon-shaped shell from the left blue tray and place it on the lower press die."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 7.0,
+   "action": "align",
+   "description": "Align the black base over the first shell while supporting the parts."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 11.0,
+   "action": "place",
+   "description": "Pick a second spoon-shaped shell from the right tray and align it on top."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 14.0,
+   "action": "press",
+   "description": "Pull down the manual press lever to join the aligned parts, then release the lever."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 18.0,
+   "action": "inspect",
+   "description": "Remove the assembled unit from the die and inspect it in both hands."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 19.0,
+   "action": "place",
+   "description": "Place the assembled unit back onto the conveyor."
+  }
+ ],
+ "objects": [
+  {
+   "name": "left_shell_0_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_0_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_0_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shell_lower",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_0_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_0_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_0_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_1_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_1_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_1_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_1_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_1_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_1_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_1_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_0_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_0_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_0_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shell_upper",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_0_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_0_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_0_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_1_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_1_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_1_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_1_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_1_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_1_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shell_1_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_part",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_shell_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_shell_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_insert",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "manual_press",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "press_die",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "conveyor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "left_liner",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "right_liner",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "press_wipe",
+   "role": "support",
+   "material": "cloth"
+  }
+ ],
+ "initial_state": [
+  "base_part is loose on the stationary conveyor in the pickup area",
+  "shell_lower is in the left blue tray and shell_upper is in the right blue tray among spare rigid shells",
+  "the press die and finished_unit_zone are empty",
+  "the manual press lever is raised and its passive ram is stationary above the die",
+  "spare_shell_a, spare_shell_b and spare_insert lie separately on the worktop"
+ ],
+ "final_state": [
+  "base_part, shell_lower and shell_upper form one aligned assembly resting in finished_unit_zone on the conveyor",
+  "the assembled unit has been removed from the die after the press operation and inspection",
+  "the press lever has been released and unused stock remains in the trays"
+ ],
+ "success": {
+  "description": "After the press and inspection sequence, keep the three selected components together as one assembly in the conveyor output region for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "base_part",
+     "b": "finished_unit_zone"
+    },
+    "op": ">=",
+    "value": 0.99,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "finished_unit_zone"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "shell_lower",
+      "shell_upper"
+     ]
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "shell_lower",
+     "b": "base_part"
+    },
+    "op": "<=",
+    "value": 0.035,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "shell_upper",
+     "b": "base_part"
+    },
+    "op": "<=",
+    "value": 0.045,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "base_lower_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "base_upper_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.031
+     },
+     "statistic": "fraction",
+     "items": [
+      "Press",
+      "base_part",
+      "left_shell_0_0",
+      "left_shell_0_1",
+      "left_shell_0_2",
+      "left_shell_0_4",
+      "left_shell_0_5",
+      "left_shell_0_6",
+      "left_shell_1_0",
+      "left_shell_1_1",
+      "left_shell_1_2",
+      "left_shell_1_3",
+      "left_shell_1_4",
+      "left_shell_1_5",
+      "left_shell_1_6",
+      "right_shell_0_0",
+      "right_shell_0_1",
+      "right_shell_0_2",
+      "right_shell_0_4",
+      "right_shell_0_5",
+      "right_shell_0_6",
+      "right_shell_1_0",
+      "right_shell_1_1",
+      "right_shell_1_2",
+      "right_shell_1_3",
+      "right_shell_1_4",
+      "right_shell_1_5",
+      "right_shell_1_6",
+      "shell_lower",
+      "shell_upper",
+      "spare_insert",
+      "spare_shell_a",
+      "spare_shell_b"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.031 m = floor z 0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The times follow the supplied action annotations for this 19-second excerpt. The scene is the stable initial state, with no robot routine or take. All handled parts are free rigid bodies. manual_press has independent passive lever_hinge and ram_slide joints; a real toggle linkage and spring return are not simulated, and the visible return coil is decorative. The final checks measure placement, component proximity and both shell snaps being mechanically engaged; visual inspection still requires trajectory review. A later evaluator must verify the press event and inspection from the trajectory; an end-only joint threshold cannot distinguish a completed press cycle because the lever returns to its initial position. finished_unit_zone is an unmarked RegionSpec on the conveyor, with world bounds recorded in run/initial_measures.json; its exact placement is an assumption because the moving camera obscures the final location. Initial truth values were computed from the declared scene.py poses because the queued live eval could not start while the page rendered, and every listed success check is false initially. The two retrofit mechanism truth flags were read live from sim.mechanisms after the passing retrofit gate; both snaps start separate. Dimensions, masses, friction, hidden mating geometry and white sheet materials are inferred; see REPORT.md. The operator is represented by the required yam_bimanual robot, with no human body.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "shell_lower",
+    "b": "shell_upper"
+   },
+   "op": "<=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "base + 2 shells snapped (state+distance) and in finished zone; shell-shell distance DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

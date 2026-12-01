@@ -1,0 +1,271 @@
+{
+ "scene_id": "openaoe__raw_019fd4ae-bfd0-46da-966a-19204b7884c5_seg_1__t0065",
+ "clip_id": "openaoe:raw_019fd4ae-bfd0-46da-966a-19204b7884c5_seg_1",
+ "instruction": "Unfold the white foam sheet, lay it over the exposed keyboard base, and press it flat into place.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.6,
+   "action": "prepare",
+   "description": "Set the screwdriver beside the loose screws and reach toward the folded sheet at the left of the keyboard."
+  },
+  {
+   "t_start": 1.6,
+   "t_end": 3.3,
+   "action": "grasp",
+   "description": "Both hands lift the folded white sheet from the tabletop."
+  },
+  {
+   "t_start": 3.3,
+   "t_end": 8.9,
+   "action": "unfold",
+   "description": "Separate the folded layers and spread the flexible sheet between both hands."
+  },
+  {
+   "t_start": 8.9,
+   "t_end": 10.8,
+   "action": "place",
+   "description": "Align the opened sheet with the exposed keyboard base and lower it inside the black frame."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 19.96,
+   "action": "press",
+   "description": "Press across the sheet with both hands, working along the edges until it lies flat."
+  }
+ ],
+ "objects": [
+  {
+   "name": "foam_sheet",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "keyboard_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_upper_shell",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_case",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "retail_box",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "document_folder",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "documents",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "desk_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "screw_00",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_08",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_09",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_10",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_11",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_12",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_13",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_14",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_15",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_16",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The keyboard base is open with its circuit membrane exposed.",
+  "The white flexible sheet is folded at the left of the base.",
+  "The detached black upper shell lies behind the base.",
+  "The screwdriver and seventeen loose screws lie to the right; the surrounding tool case, papers and phone are at rest."
+ ],
+ "final_state": [
+  "The white sheet is unfolded and aligned over the keyboard base, inside its rim.",
+  "The sheet lies flat after being pressed across its surface and edges.",
+  "The upper shell remains detached behind the base; no keyboard screws have been reinstalled in this clip."
+ ],
+ "success": {
+  "description": "The unfolded sheet covers the keyboard interior, is aligned within the rim, and remains seated after the hands release it.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "foam_sheet",
+     "b": "keyboard_foam_target"
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.042
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.042 m = floor z 0.012 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The dataset calls this foam; the close-ups resemble a translucent silicone keyboard switch-dome membrane. It is represented by a continuous thin volumetric soft sheet, initially folded into four layers. The material is an assumed compliant foam/silicone analogue, not measured. The tetrahedral rest geometry is folded, so elastic fold memory differs from the real sheet. The quantitative checks use particle fraction inside the named base-relative target region and particle-centroid to base-origin distance. They establish placement but do not alone establish that every fold and switch dome is seated; the full success description additionally requires a spread-out flat sheet. No robot routine is supplied in this batch. The human is omitted and the stationary dual YAM stands at the operator side. Phases were read from this clip rather than copied literally from the rounded annotation timestamps. The 75% inner-region threshold excludes the outer particle rows that lie along the rim; a nominal flat sheet is checked geometrically in run/nominal_goal_check.json. The right end of the bench is extended by 100 mm from the initial visual fit so the free document folder is fully supported; this is an explicit stability departure from the estimated reference furniture. Final document layout: the free paper rests directly on the bench; the free rigid folder is beneath the retail carton at (-0.330, 0.190) m, because the original free paper/folder stack sank during the rest test. This peripheral layout departure does not change the keyboard-sheet task. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "foam_sheet",
+    "b": "keyboard_foam_target"
+   },
+   "op": ">=",
+   "value": 0.75,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "foam_sheet",
+    "b": "keyboard_base"
+   },
+   "op": "<=",
+   "value": 0.035,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "unfold/fold, press flat"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "foam sheet over keyboard (soft body: centroid in region + 0.8 vertices); distance 0.035 DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

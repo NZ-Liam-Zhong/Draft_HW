@@ -1,0 +1,63 @@
+1270a1271,1322
+> def _usd_children(stage, path):
+>     p = stage.GetPrimAtPath(path)
+>     return [str(c.GetPath()) for c in p.GetChildren()] if p else []
+> 
+> 
+> # volume_bind_pose: copied from level1.py 865888c0 (fixer 7d, level1_volbind.diff a5d62cb4) so old bundles get it here too
+> VOLUME_SIM_API = "OmniPhysicsVolumeDeformableSimAPI"
+> POSE_API = "OmniPhysicsDeformablePoseAPI"
+> 
+> 
+> def volume_bind_pose(stage, paths=None) -> dict:
+>     """Give each volume deformable (UsdGeom.TetMesh with OmniPhysicsVolumeDeformableSimAPI) a bind pose equal to its
+>     rest shape (OmniPhysicsDeformablePoseAPI, purposes ["bindPose"], points = omniphysics:restShapePoints), unless it
+>     already has one. Isaac 6.2 / omni.physx 110.4 embeds the rest shape in the bind pose; with none it uses the mesh's
+>     current points, i.e. the START shape, and rescales the rest shape uniformly by maxextent(points) / maxextent(rest)
+>     (fixer 7d repro, 2026-11-14: a folded wrist weight came back as its flat rest x0.549, J 0.16; a 0.8-scaled start
+>     kept 0.8 as its rest). With the bind pose = rest, the body keeps its own rest shape, size and mass and starts in
+>     the written shape. Rest shape, material and topology are not changed. Idempotent; paths=None: every volume body."""
+>     import numpy as np
+>     from pxr import Sdf
+> 
+>     done, skipped = [], {}
+>     prims = [stage.GetPrimAtPath(p) for p in paths] if paths is not None else list(stage.Traverse())
+>     for prim in prims:
+>         if not prim or not prim.IsValid() or VOLUME_SIM_API not in [str(s) for s in prim.GetAppliedSchemas()]:
+>             continue
+>         rest = prim.GetAttribute("omniphysics:restShapePoints")
+>         rest = rest.Get() if rest else None
+>         pts = prim.GetAttribute("points").Get() if prim.GetAttribute("points") else None
+>         if rest is None or pts is None or len(rest) != len(pts):
+>             skipped[str(prim.GetPath())] = "no rest shape with the points' count"
+>             continue
+>         names = [str(s)[len(POSE_API) + 1:] for s in prim.GetAppliedSchemas() if str(s).startswith(POSE_API + ":")]
+>         if any("bindPose" in (prim.GetAttribute(f"deformablePose:{n}:omniphysics:purposes").Get() or []) for n in names):
+>             continue
+>         # a graphics mesh under the body would need its own bind pose (the schema's rule): not ours to guess
+>         body = prim if "OmniPhysicsDeformableBodyAPI" in [str(s) for s in prim.GetAppliedSchemas()] else prim.GetParent()
+>         others = [c for c in _usd_children(stage, str(body.GetPath())) if c != str(prim.GetPath())
+>                   and stage.GetPrimAtPath(c).GetAttribute("points")]
+>         if others:
+>             skipped[str(prim.GetPath())] = f"other point-based meshes under the body: {others[:3]}"
+>             continue
+>         inst = "default" if "default" not in names else "rssbind"
+>         prim.AddAppliedSchema(f"{POSE_API}:{inst}")
+>         prim.CreateAttribute(f"deformablePose:{inst}:omniphysics:points", Sdf.ValueTypeNames.Point3fArray).Set(rest)
+>         prim.CreateAttribute(f"deformablePose:{inst}:omniphysics:purposes", Sdf.ValueTypeNames.TokenArray).Set(["bindPose"])
+>         r, q = np.asarray(rest, float), np.asarray(pts, float)
+>         done.append({"prim": str(prim.GetPath()), "parse_scale_avoided": round(
+>             float((q.max(0) - q.min(0)).max() / max((r.max(0) - r.min(0)).max(), 1e-12)), 4)})
+>     return {"bound": done, "skipped": skipped}
+> 
+> 
+1469a1522,1530
+>         try:  # volume deformables (fixer 7d / evaluator 2, 2026-11-14): with no bindPose Isaac rescales the rest shape to
+>             # the START shape; bind pose = rest keeps each body's own rest shape, size and mass. After the crease (which may
+>             # set rest shapes), BEFORE attach_stage. Authored on the session layer (edit target); idempotent.
+>             _vbp = volume_bind_pose(stage)
+>             log["volume_bind_pose"] = {"n": len(_vbp["bound"]), "rescale_avoided": {d["prim"]: d["parse_scale_avoided"]
+>                                        for d in _vbp["bound"] if abs(d["parse_scale_avoided"] - 1.0) > 1e-3},
+>                                        "skipped": _vbp["skipped"] or None}
+>         except Exception as exc:  # noqa: BLE001
+>             log.setdefault("errors", []).append(f"volume_bind_pose: {type(exc).__name__}: {exc}")

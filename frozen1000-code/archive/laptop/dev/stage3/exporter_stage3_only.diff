@@ -1,0 +1,236 @@
+diff -ru '--exclude=__pycache__' rss_real2sim_pipeline/rss_isaac_export/roundtrip.py /home/test/dev/stage1/rss_isaac_export/roundtrip.py
+--- rss_real2sim_pipeline/rss_isaac_export/roundtrip.py	2026-11-03 17:31:14.229389355 -0500
++++ /home/test/dev/stage1/rss_isaac_export/roundtrip.py	2026-11-03 17:13:04.033265689 -0500
+@@ -17,6 +17,7 @@
+ import argparse
+ import json
+ import math
++import re
+ import sys
+ from pathlib import Path
+ 
+@@ -62,7 +63,15 @@
+     builder = newton.ModelBuilder(up_axis=newton.Axis.Z)
+     # So the model carries MuJoCo's per-body gravcomp for the gravity switches below.
+     newton.solvers.SolverMuJoCo.register_custom_attributes(builder)
+-    builder.add_usd(str(stage_file), collapse_fixed_joints=False)
++    # A screw's threaded joints in the stage are PhysX's (a carrier body on a prismatic, a revolute, a
++    # rack-and-pinion): no Newton tree has them, and RoboSimStudio holds a screw with weld rows instead. The
++    # carrier is skipped, and with it every joint on it; the screw's seated weld is read like any join's.
++    carriers = [
++        str(((d.get("params") or {}).get("carrier") or {}).get("body") or "")
++        for d in manifest.get("mechanisms", []) or []
++    ]
++    ignore = [re.escape(c) + "($|/)" for c in carriers if c]
++    builder.add_usd(str(stage_file), collapse_fixed_joints=False, **({"ignore_paths": ignore} if ignore else {}))
+     model = builder.finalize(device="cpu")
+ 
+     jlabels = list(getattr(model, "joint_label", None) or getattr(model, "joint_key", []))
+@@ -125,6 +134,7 @@
+     max_drift = float(drift.max()) if len(drift) else 0.0
+     return {
+         "bodies": int(model.body_count),
++        "ignored_mechanism_carriers": [c for c in carriers if c],
+         "joints": int(model.joint_count),
+         "shapes": int(model.shape_count),
+         "joint_states_read": len(states),
+diff -ru '--exclude=__pycache__' rss_real2sim_pipeline/rss_isaac_export/usd_export.py /home/test/dev/stage1/rss_isaac_export/usd_export.py
+--- rss_real2sim_pipeline/rss_isaac_export/usd_export.py	2026-11-03 17:31:14.233389316 -0500
++++ /home/test/dev/stage1/rss_isaac_export/usd_export.py	2026-11-03 17:26:43.460699159 -0500
+@@ -57,6 +57,12 @@
+             raise RuntimeError(f"newton.JointType.{name} changed; update rss_isaac_export")
+ 
+ 
++SCREW_MIN_DAMPING = 2e-4
++"""The least angular damping [N m s/rad] a threaded screw's turn joint gets: PhysX's rack-and-pinion creeps
++without one (an undamped 20 g screw on a 2 mm pitch wound itself 7 mm out in 0.5 s at rest; at 5.7e-4 it
++crept 0.02 mm)."""
++
++
+ # ----------------------------------------------------------------- small math
+ def _quat_xyzw_to_gf(q) -> Any:
+     from pxr import Gf
+@@ -639,7 +645,7 @@
+         eq_world = mj.equality_constraint_world.numpy() if hasattr(mj, "equality_constraint_world") else None
+         ke, kd = self._np("joint_target_ke"), self._np("joint_target_kd")
+         qd_start = self._np("joint_qd_start")
+-        mechanism_rows = {m.row for m in self._mechanism_items()}
++        mechanism_rows = {r for m in self._mechanism_items() for r in getattr(m, "all_rows", (m.row,))}
+         for e, t in enumerate(types):
+             if e in mechanism_rows:
+                 continue  # a mechanism's weld: exported by _mechanisms, with its states and break values
+@@ -765,7 +771,10 @@
+             UsdGeom.Scope.Define(self.stage, scope)
+             a, b = int(m.body_a), int(m.body_b)
+             rigid = {x: (x >= 0 and x in self.body_path and x not in self.static_bodies) for x in (a, b)}
+-            joined, free = spec.states
++            if getattr(spec, "type", "") == "screw":
++                self._screw(m, scope, a, b, rigid, pose, compose, inverse)
++                continue
++            joined, free = spec.states[0], spec.states[-1]
+             enabled = spec.initial_state == joined
+             # b in a's frame: as exported when the joint starts on (nothing jumps), else the mated pose
+             rel = compose(inverse(pose(a)), pose(b)) if enabled else np.asarray(m.rel_pose, float)
+@@ -813,6 +822,153 @@
+             self.counts["mechanisms"] += 1
+             self.counts["mechanism_joints"] += 1
+ 
++    def _screw(self, m, scope: str, a: int, b: int, rigid: dict, pose, compose, inverse) -> None:
++        """A screw (rss-mechanism/1 ``type: screw``): its seated weld, and its threaded joints on a carrier body.
++
++        * ``seated_0``: a ``FixedJoint`` hole -> screw, ``breakTorque`` = the crack torque (PhysX breaks it on
++          the torque's magnitude, any axis), ``breakForce`` = the pull that rips it out (if any).
++        * ``carrier``: a small rigid body on the hole's axis (the screw's mass, no collider, no gravity).
++          ``threaded_slide`` is a ``PrismaticJoint`` hole -> carrier along the axis, always enabled (not part of
++          any state: it keeps the carrier on the axis; the controller re-anchors it where the carrier is when
++          the screw engages, ``params.carrier``).
++        * ``threaded_turn``: a ``RevoluteJoint`` carrier -> screw about the axis, with an angular damping drive
++          (the thread friction, and what keeps PhysX's gear from creeping: undamped, a geared screw at rest
++          winds itself out under gravity). The damping is 0 while the joint is disabled -- PhysX keeps a
++          disabled joint that has a drive acting -- and its value is in customData ``rss:drive_damping``.
++        * ``threaded_gear``: a ``PhysxPhysicsRackAndPinionJoint`` (hinge = turn, prismatic = slide) with
++          ``ratio`` = -360 / pitch [deg/m]: a right-handed thread, a turn about the axis (out of the hole)
++          moves the screw out by ``pitch``. Measured in Isaac Sim 6.2: 1.98 mm a turn for a 2 mm pitch.
++        * the screw body's ``physxRigidBody:maxAngularVelocity`` is raised: PhysX integrates an external
++          torque into the body's angular velocity and clamps that (100 rad/s by default) before the joints are
++          solved, so on a light screw the seated joint never sees more than ``I * 100 / dt`` (0.013 N m on a
++          20 g bolt) and no crack torque above that ever breaks it. Raised, a 0.05 N m breakTorque held at
++          0.045 N m and broke at 0.055 N m.
++
++        The threaded state's joints are the turn and the gear; enabled only when the screw starts threaded.
++        """
++        from pxr import Gf, Sdf, UsdGeom, UsdPhysics
++
++        spec = m.spec
++        if not rigid[b]:
++            self.unsupported[f"screw {spec.name!r}: the screw is not a rigid body in the stage"] += 1
++            return
++        ident = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
++        wa = pose(a)  # the world (identity) when the hole is the world
++        wb = pose(b)
++        seat = np.asarray(m.rel_pose, float)
++        axis = np.asarray(m.axis, float)
++        rel_now = compose(inverse(wa), wb)
++        travel = float(np.dot(rel_now[:3] - seat[:3], axis))
++        q_axis = _quat_from_two([1.0, 0.0, 0.0], axis)  # joint X axis -> the screw axis, in a's frame
++        axis_frame = np.concatenate([seat[:3] + travel * axis, q_axis])  # on the axis, at the screw now
++        initial = spec.initial_state
++        body_a_path = self.body_path[a] if rigid[a] else None
++        mass_b = float(self._np("body_mass")[b])
++        inertia_b = np.asarray(self._np("body_inertia")[b], float).reshape(3, 3)
++        i_axis = float(np.asarray(m.axis_b) @ inertia_b @ np.asarray(m.axis_b))
++
++        # what the crack torque adds to the screw's spin in one step, 20 times over, and at least 1e6 deg/s
++        dt = 1.0 / float(self.physics_hz or 500)
++        spin = 20.0 * float(spec.crack_torque or 0.0) * dt / max(i_axis, 1e-12)
++        bprim = self.stage.GetPrimAtPath(self.body_path[b])
++        bprim.AddAppliedSchema("PhysxRigidBodyAPI")
++        bprim.CreateAttribute("physxRigidBody:maxAngularVelocity", Sdf.ValueTypeNames.Float).Set(
++            float(max(1.0e6, math.degrees(spin))))
++
++        def frame0(local_in_a: np.ndarray) -> np.ndarray:
++            # a joint frame given in a's frame, as body0's frame (a static a is the world)
++            return local_in_a if rigid[a] else compose(wa, local_in_a)
++
++        def joint_common(joint, body0, f0, body1, f1, enabled: bool) -> None:
++            joint.CreateExcludeFromArticulationAttr(True)
++            joint.CreateJointEnabledAttr(bool(enabled))
++            if body0 is not None:
++                joint.CreateBody0Rel().SetTargets([Sdf.Path(body0)])
++            joint.CreateBody1Rel().SetTargets([Sdf.Path(body1)])
++            joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, f0[:3])))
++            joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(f0[3:7]))
++            joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, f1[:3])))
++            joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(f1[3:7]))
++
++        # seated: the weld, frames from the exported poses when it starts on (nothing jumps), else the seat
++        seated_on = initial == "seated"
++        rel = rel_now if seated_on else seat
++        seated = UsdPhysics.FixedJoint.Define(self.stage, f"{scope}/seated_0")
++        joint_common(seated, body_a_path, frame0(rel), self.body_path[b], ident, seated_on)
++        seated.GetPrim().AddAppliedSchema("MjcEqualityWeldAPI")
++        if spec.crack_torque is not None:
++            seated.CreateBreakTorqueAttr(float(spec.crack_torque))
++        if spec.break_force is not None:
++            seated.CreateBreakForceAttr(float(spec.break_force))
++
++        # the carrier: on the axis where the screw is, oriented with the joints' X along the axis
++        carrier_path = f"{scope}/carrier"
++        carrier_w = compose(wa, axis_frame)
++        cx = UsdGeom.Xform.Define(self.stage, carrier_path)
++        cx.AddTranslateOp().Set(Gf.Vec3d(*map(float, carrier_w[:3])))
++        cx.AddOrientOp().Set(_quat_xyzw_to_gf(carrier_w[3:7]))
++        cprim = cx.GetPrim()
++        UsdPhysics.RigidBodyAPI.Apply(cprim)
++        cm = UsdPhysics.MassAPI.Apply(cprim)
++        cm.CreateMassAttr(max(mass_b, 1e-3))
++        cm.CreateDiagonalInertiaAttr(Gf.Vec3f(*([max(i_axis, 1e-9)] * 3)))
++        cprim.AddAppliedSchema("PhysxRigidBodyAPI")
++        cprim.CreateAttribute("physxRigidBody:disableGravity", Sdf.ValueTypeNames.Bool).Set(True)
++        UsdGeom.Imageable(cprim).CreateVisibilityAttr("invisible")
++
++        # the slide: hole -> carrier, along the axis; always on
++        slide = UsdPhysics.PrismaticJoint.Define(self.stage, f"{scope}/threaded_slide")
++        slide.CreateAxisAttr("X")
++        joint_common(slide, body_a_path, frame0(axis_frame), carrier_path, ident, True)
++        # the turn: carrier -> screw about the axis; frame1 is the carrier's frame in the screw's
++        threaded_on = initial == "threaded"
++        turn = UsdPhysics.RevoluteJoint.Define(self.stage, f"{scope}/threaded_turn")
++        turn.CreateAxisAttr("X")
++        joint_common(turn, carrier_path, ident, self.body_path[b], compose(inverse(wb), carrier_w), threaded_on)
++        if spec.break_force is not None:
++            turn.CreateBreakForceAttr(float(spec.break_force))
++        # thread friction as a viscous drive: the Coulomb torque at 1 rev/s, with a floor (stability)
++        damping_rad = max(float(spec.thread_friction or 0.0) / (2.0 * math.pi), SCREW_MIN_DAMPING)
++        damping_deg = damping_rad * math.pi / 180.0
++        drive = UsdPhysics.DriveAPI.Apply(turn.GetPrim(), "angular")
++        drive.CreateTypeAttr("force")
++        drive.CreateStiffnessAttr(0.0)
++        drive.CreateTargetVelocityAttr(0.0)
++        drive.CreateDampingAttr(damping_deg if threaded_on else 0.0)
++        turn.GetPrim().SetCustomDataByKey("rss:drive_damping", float(damping_deg))
++        # the gear: a turn of the screw about the axis moves the carrier (and the screw) pitch along it
++        # authored by type name: the exporter runs on usd-core, which has no PhysxSchema (Isaac's does)
++        gear = self.stage.DefinePrim(f"{scope}/threaded_gear", "PhysxPhysicsRackAndPinionJoint")
++        gear.CreateAttribute("physics:excludeFromArticulation", Sdf.ValueTypeNames.Bool, custom=False).Set(True)
++        gear.CreateAttribute("physics:jointEnabled", Sdf.ValueTypeNames.Bool, custom=False).Set(bool(threaded_on))
++        gear.CreateRelationship("physics:body0", custom=False).SetTargets([Sdf.Path(self.body_path[b])])
++        gear.CreateRelationship("physics:body1", custom=False).SetTargets([Sdf.Path(carrier_path)])
++        gear.CreateRelationship("physics:hinge", custom=False).SetTargets([turn.GetPath()])
++        gear.CreateRelationship("physics:prismatic", custom=False).SetTargets([slide.GetPath()])
++        ratio = -360.0 / float(spec.pitch)
++        gear.CreateAttribute("physics:ratio", Sdf.ValueTypeNames.Float, custom=False).Set(float(ratio))
++
++        bodies = tuple(self.body_path.get(x, ROOT) if x >= 0 else ROOT for x in (a, b))
++        joints = {
++            "seated": [str(seated.GetPath())],
++            "threaded": [str(turn.GetPath()), str(gear.GetPath())],
++            "loose": [],
++        }
++        extra = {
++            "carrier": {"body": carrier_path, "joints": [str(slide.GetPath())]},
++            "isaac": {"gear_ratio_deg_per_m": ratio, "turn_damping_nm_s_per_deg": damping_deg},
++        }
++        descriptor = spec.descriptor(bodies=bodies, joints=joints, rel_pose=seat, axis=axis, extra_params=extra)
++        self.__dict__.setdefault("mechanism_states_at_export", {})[spec.name] = m.state
++        if m.state != spec.initial_state:
++            self.notes.append(f"mechanism {spec.name!r} was {m.state!r} at export; exported in its initial "
++                              f"state {spec.initial_state!r}")
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        self.counts["mechanism_joints"] += 4
++        self.counts["mechanism_carriers"] += 1
++
+     def _joint(self, kind: str, ctx: dict, *, axis=None, dof: dict | None = None) -> str:
+         from pxr import Gf, Sdf, UsdPhysics
+ 
+@@ -1788,7 +1944,7 @@
+ 
+         return str(rss_mechanisms.__version__)
+     except Exception:  # noqa: BLE001 - the controller package is optional here
+-        return "0.1.0"
++        return "0.2.0"
+ 
+ 
+ def export_sim(sim, out_dir: str | Path, options: ExportOptions | None = None) -> dict[str, Any]:

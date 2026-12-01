@@ -1,0 +1,305 @@
+{
+ "scene_id": "openaoe__raw_019fe71c-3f9c-401f-9d1d-a0f5d75daec6_seg_2__t0270",
+ "clip_id": "openaoe:raw_019fe71c-3f9c-401f-9d1d-a0f5d75daec6_seg_2",
+ "instruction": "Rotate the blue knob, test-fit and press the black optical-drive frame onto the silver casing, then lift and turn the parts over to inspect them.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.8,
+   "action": "rotate",
+   "description": "The right hand turns the blue knob in the silver casing while the left supports the detached black drive frame."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 7.0,
+   "action": "place",
+   "description": "Both hands move the black frame over the open silver casing and lower it onto it."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 14.8,
+   "action": "press",
+   "description": "The hands press and adjust the frame edges, checking the seating and the exposed internal mechanism."
+  },
+  {
+   "t_start": 14.8,
+   "t_end": 20.0,
+   "action": "flip",
+   "description": "Both hands lift the black frame and rotate it to inspect the underside; the casing remains below during the first turn."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 22.0,
+   "action": "inspect",
+   "description": "The person holds the black frame on the left and the open blue-knob casing on the right, exposing both interiors above the table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "black_frame",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "silver_casing",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "top_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "circuit_board",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_motor",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "laser_pickup",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "front_bezel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pickup_bracket",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "slider_rail",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_ribbon",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "spindle_ribbon",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "pickup_ribbon",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "slim_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "water_bottle",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "lime",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_lighter",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "power_adapter",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "red_pen",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "snack_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "purple_cloth",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "small_sachet",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "red_carton",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_6",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The black frame is open side up, left of the silver casing; in the clip the left hand supports it, while the simulation starts it resting on the table.",
+  "The blue knob is mounted in the open silver casing on a passive revolute joint, at its initial angle.",
+  "The detached top cover lies on the table to the right of the casing.",
+  "The circuit board, motor, optical pickup, front bezel, slider rail, ribbon cables and loose screws are separated on the table."
+ ],
+ "final_state": [
+  "The black frame has been test-fitted against the casing and turned to expose its underside during inspection.",
+  "At the final frame the black frame is held above the table on the left and the silver casing is held above the table on the right, with both interiors visible.",
+  "The top cover and other detached drive parts remain on the table."
+ ],
+ "success": {
+  "description": "Complete the knob-turn and test-fit/flip sequence, ending with both the black frame and silver casing lifted separately for inspection. The numeric checks cover the final lift and separated snap state; the intermediate operations require temporal observation.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.718
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "body",
+      "body_10",
+      "body_11",
+      "body_12",
+      "body_13",
+      "body_14",
+      "body_15",
+      "body_16",
+      "body_17",
+      "body_18",
+      "body_19",
+      "body_2",
+      "body_20",
+      "body_21",
+      "body_3",
+      "body_4",
+      "body_5",
+      "body_6",
+      "body_7",
+      "body_8",
+      "body_9",
+      "pickup_bracket",
+      "red_carton"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.718 m = floor z -0.748 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This segment is a test-fit and inspection within a longer disassembly recording. The last frame shows the frame and casing separately, so permanent closure is not the goal. Height means body-origin height above the table top in the work-surface frame. Start heights are approximately zero; final lift thresholds are conservative visual estimates without metric camera poses. Knob rotation direction, net angle, intermediate snap engagement and the full temporal flip cannot be settled from final pose alone. The frame_casing_snap models the temporary press-fit and is checked separate at the end, matching the last reference frame. Its separate state was read live at reset, so this state check holds at the start; the two unchanged lift checks remain false at the start. The frame and casing remain free; the blue knob is a passive joint without a motor. Flat ribbon cables use deformable cloth membranes to preserve their width; connector attachment is approximated. No robot routine is part of this batch twin. The sealed bottle is a rigid prop with no separately simulated internal fluid. Final live evaluation after reset measured both relevant body origins at 0.000300 m above the table and both height checks false; every task object name resolves in the scene.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "frame_casing_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 0.5,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "black_frame",
+    "b": "table"
+   },
+   "op": ">",
+   "value": 0.045,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "silver_casing",
+    "b": "table"
+   },
+   "op": ">",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "test-fit frame onto casing (ends separate)",
+  "rotate knob"
+ ],
+ "rubric": "v3",
+ "no_core": true,
+ "settle_s": 4.0,
+ "respell_v3": true
+}

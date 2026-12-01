@@ -1,0 +1,19 @@
+--- base_68c3.py	2026-11-15 14:32:35.245068525 +0000
++++ planner_lib.py	2026-11-15 14:33:30.616815369 +0000
+@@ -408,6 +408,16 @@
+                                                              or float(v[below].max()) > float(v[reach].max()) + 0.00025)):
+                           rej["below_tips"] = rej.get("below_tips", 0) + 1
+                           continue
++                      # l2d 2026-11-15 (tag_pin 2 mm base plate, tilted 1 mm pile tags): each pad must bite >= 1.5 mm
++                      # of the part above its tips within 3 mm of where it meets the part; a 0.7 mm lip under a closing pad is
++                      # ridden over / pressed down and the part stays (closed width 0). A pencil's flank (2+ mm) is fine.
++                      tip = tz - 0.015
++                      bwin = min(0.003, width / 2)
++                      bite = min(float(w[reach & (v <= v0 + bwin)].max(initial=-9.0)),
++                                 float(w[reach & (v >= v1 - bwin)].max(initial=-9.0))) - tip
++                      if bite < 0.0015:
++                          rej["thin_bite"] = rej.get("thin_bite", 0) + 1
++                          continue
+                   inpad = S & (v >= v0 - 1e-4) & (v <= v1 + 1e-4) & (w < tz + 0.041)
+                   if inpad.sum() < 3:
+                       rej["no_pad_contact"] = rej.get("no_pad_contact", 0) + 1

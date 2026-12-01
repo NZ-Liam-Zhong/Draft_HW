@@ -1,0 +1,395 @@
+{
+ "scene_id": "egoinfinity__GX011288_2b7b1c1efd23",
+ "clip_id": "egoinfinity:GX011288_2b7b1c1efd23",
+ "instruction": "Use the impact wrench to tighten all fourteen perimeter bolts on the central gold engine cover.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.2,
+   "action": "tighten",
+   "description": "Support the pneumatic wrench with both hands at the near perimeter of the central cover."
+  },
+  {
+   "t_start": 1.2,
+   "t_end": 8.8,
+   "action": "tighten",
+   "description": "Move to the far end and work along one long edge, engaging successive bolt heads."
+  },
+  {
+   "t_start": 8.8,
+   "t_end": 12.8,
+   "action": "reposition",
+   "description": "Lift and reposition the wrench around the near end of the cover."
+  },
+  {
+   "t_start": 12.8,
+   "t_end": 19.77,
+   "action": "tighten",
+   "description": "Return to the far end and tighten successive bolts along the opposite long edge."
+  }
+ ],
+ "objects": [
+  {
+   "name": "central_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cover_flange",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "engine_block",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "impact_wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "line_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "air_hose",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "bolt_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_cradle",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "hose_shelf",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The central cover is aligned on its fixed engine fixture.",
+  "All fourteen bolt heads are engaged on real screw mechanisms, 1.5 mm out from their seated depths.",
+  "The free impact wrench rests on the added front shelf; the human-held starting pose is not reproduced."
+ ],
+ "final_state": [
+  "All fourteen central-cover screws are seated.",
+  "The cover remains aligned on the engine fixture."
+ ],
+ "success": {
+  "description": "Seat every central-cover screw by rotating its bolt clockwise about the outward +z axis.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "seated"
+     },
+     "items": [
+      "thread_01",
+      "thread_02",
+      "thread_03",
+      "thread_04",
+      "thread_05",
+      "thread_06",
+      "thread_07",
+      "thread_08",
+      "thread_09",
+      "thread_10",
+      "thread_11",
+      "thread_12",
+      "thread_13",
+      "thread_14"
+     ]
+    },
+    "op": ">=",
+    "value": 14,
+    "note": "seated state counts only with mated-pose check (screw)",
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.032
+     },
+     "statistic": "fraction",
+     "items": [
+      "air_hose",
+      "bolt_01",
+      "bolt_02",
+      "bolt_03",
+      "bolt_04",
+      "bolt_05",
+      "bolt_06",
+      "bolt_07",
+      "bolt_08",
+      "bolt_09",
+      "bolt_10",
+      "bolt_11",
+      "bolt_12",
+      "bolt_13",
+      "bolt_14",
+      "impact_wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.032 m = floor z 0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Fourteen visible/inferred perimeter sites approximate the partially occluded pattern. Pitch 1 mm, engaged length 12 mm, initial travel 1.5 mm and crack torque 0.8 Nm are assumptions, not measurements. Screw constraints implement rotational/axial coupling; bolt shafts inside the opaque fixture are omitted. The wrench has an open 13.6 mm-across-flats hex socket and a long narrow extension that clears the raised cover; no pneumatic motor is simulated, so whole-tool rotation supplies torque. A temporary live external-torque diagnostic seated all fourteen bolts and measured 1.000 mm of travel per revolution; this is a mechanism test, not a robot-contact demonstration. An overdriven high-speed torque diagnostic overshot seating; controlled rotation at about 0.35 rev/s seated all bolts and held them for 1 s. Do not interpret this as a powered impact-wrench demonstration. No robot routine or motion success demonstration is included. Live eval confirmed all fourteen mechanism states are threaded and all seated goals are false. The flexible air hose is parked separately on the shelf; the live clip holds it connected to the tool. The six neighboring assemblies are static background fixtures. Final live penetration/rest/finite checks, scene lint and independent Isaac strict rest plus USD validation all pass. See REPORT.md and run/delivery_validation.json.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_01"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_02"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_03"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_04"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_05"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_06"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_07"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_08"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_09"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_10"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_11"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_12"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_13"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "thread_14"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

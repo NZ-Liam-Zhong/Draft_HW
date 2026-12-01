@@ -1,0 +1,230 @@
+{
+ "scene_id": "openaoe__raw_019ff4e1-f694-41ed-9798-e37370e9c935_seg_3__t0120",
+ "clip_id": "openaoe:raw_019ff4e1-f694-41ed-9798-e37370e9c935_seg_3",
+ "instruction": "Remove the small white component from the camera housing, set it on the bench, and refit the white dome cover around the housing.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.2,
+   "action": "remove",
+   "description": "Hold and turn the camera while pulling the small white component from its interior."
+  },
+  {
+   "t_start": 7.2,
+   "t_end": 9.6,
+   "action": "place",
+   "description": "Lower the removed component onto the workbench."
+  },
+  {
+   "t_start": 9.6,
+   "t_end": 17.0,
+   "action": "assemble",
+   "description": "Place the curved white dome cover around the black camera chassis and press the rim into place."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 26.0,
+   "action": "adjust",
+   "description": "Turn and inspect the camera, pressing around the shell to improve the fit."
+  },
+  {
+   "t_start": 26.0,
+   "t_end": 28.0,
+   "action": "place",
+   "description": "Set the camera and screwdriver on the bench."
+  }
+ ],
+ "objects": [
+  {
+   "name": "camera_housing",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_component",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "dome_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "motor",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "motor_lead",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "black_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "silver_screw_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "silver_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "retail_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The small white component is plugged into the exposed camera chassis.",
+  "The dome cover is separate behind the camera.",
+  "The motor and screws are already removed; the motor remains connected by its lead.",
+  "The camera and tool are seated on the bench because the human hands are not reconstructed."
+ ],
+ "final_state": [
+  "The white component is detached and placed on the bench.",
+  "The white dome cover is fitted around the camera housing.",
+  "The motor remains outside the housing, connected by its lead."
+ ],
+ "success": {
+  "description": "The white component is removed and clear of the housing, and the dome cover is refitted.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "cover_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/dome_cover",
+     "b": "/root/Objects/camera_housing",
+     "b_offset": [
+      0.0,
+      0.0,
+      -0.026
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of cover_snap: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "white_component",
+     "b": "camera_housing"
+    },
+    "op": ">",
+    "value": 0.075,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "component_connector"
+    },
+    "op": "==",
+    "value": "unplugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "black_booklet",
+      "black_screw",
+      "camera_housing",
+      "dome_cover",
+      "green_wall_plug_0",
+      "green_wall_plug_1",
+      "motor",
+      "motor_lead_edge_body_0",
+      "motor_lead_edge_body_1",
+      "motor_lead_edge_body_2",
+      "motor_lead_edge_body_3",
+      "packing_collar",
+      "parts_tray",
+      "rear_carton",
+      "retail_box",
+      "screwdriver",
+      "silver_screw_0",
+      "silver_screw_1",
+      "white_component"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Housing diameter assumed 112 mm; phone intrinsics retained, camera pose estimated because no trajectory is supplied. Held parts are rested on the bench. White component interpreted as a connector module; component_connector is initially plugged (10 N), cover_snap initially separate (10 N). No robot routine. Earlier screw-removal phase is outside this segment. See REPORT.md for final validation and fidelity limitations.",
+ "detail_checks": [
+  {
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/dome_cover",
+    "b": "/root/Objects/camera_housing"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of cover_snap (z axes aligned)",
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "component removed (state+distance); dome cover snapped needs mated-pose geometry",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

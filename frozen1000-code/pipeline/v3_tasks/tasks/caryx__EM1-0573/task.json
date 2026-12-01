@@ -1,0 +1,165 @@
+{
+ "scene_id": "caryx__EM1-0573",
+ "clip_id": "caryx:EM1-0573",
+ "instruction": "Use the right gripper to lift the green bottle from the glass table and place it upright inside the white square bowl.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "observe",
+   "description": "The capped green bottle stands on the glass table to the left of the empty white bowl."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 3.7,
+   "action": "reach",
+   "description": "The right hand approaches the bottle; the left hand remains unused."
+  },
+  {
+   "t_start": 3.7,
+   "t_end": 5.1,
+   "action": "grasp",
+   "description": "The right thumb presses the near bottle wall while the other fingers wrap around its far and side walls."
+  },
+  {
+   "t_start": 5.1,
+   "t_end": 6.1,
+   "action": "lift",
+   "description": "The right hand lifts the bottle clear of the glass tabletop, keeping it upright."
+  },
+  {
+   "t_start": 6.1,
+   "t_end": 7.2,
+   "action": "align",
+   "description": "The upright bottle is carried rightward and aligned above the bowl interior."
+  },
+  {
+   "t_start": 7.2,
+   "t_end": 8.3,
+   "action": "place",
+   "description": "The bottle is lowered until its bottom rests on the interior floor of the bowl."
+  },
+  {
+   "t_start": 8.3,
+   "t_end": 9.8,
+   "action": "release",
+   "description": "The right fingers open and the hand withdraws, leaving the bottle upright in the bowl."
+  },
+  {
+   "t_start": 9.8,
+   "t_end": 12.73,
+   "action": "settle",
+   "description": "The released bottle remains upright and stationary inside the bowl."
+  }
+ ],
+ "objects": [
+  {
+   "name": "bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "fixture",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "bottle is capped and upright on glass_top, to the left of bowl",
+  "bowl is empty and stationary on glass_top",
+  "bottle and bowl frame origins are approximately 0.1823 m apart",
+  "yam_bimanual is idle at its left-side mount"
+ ],
+ "final_state": [
+  "bottle stands upright on the interior floor of bowl near its center",
+  "bottle remains capped and protrudes above the bowl rim",
+  "the right gripper is withdrawn and bottle is released and at rest",
+  "bowl remains at its initial location"
+ ],
+ "success": {
+  "description": "The capped bottle stands upright on the bowl interior floor near its center, released and at rest for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "bottle",
+     "b": "bowl_interior"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "bottle"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only reconstruction: no robot routine or placement take was made. Times are approximate to 0.2 s. The clip uses the right human hand; use the YAM right gripper as its simulation counterpart. All checks use body-frame origins, not centers of mass. The bottle origin is its bottom center. bowl_interior is an actual named region in scene.py, attached to bowl, with local x/y bounds [-0.038,0.038] m and z bounds [0.008,0.016] m; containment is the 0-or-1 share of the bottle base point inside it. Do not require the whole bottle below the rim. Distance is the 3-D Euclidean distance between bottle and bowl frame origins. Measured initial containment is 0.0 and distance is 0.182299 m, so both listed checks are false. An upright bottle centered on the modeled bowl floor would have base world position (0.048943,0.004032,0.760340) m, containment 1.0 and origin distance 0.010340 m; this is analytic, not an executed end state. The listed checks score placement. Uprightness, low speed, and hands clear already hold initially and are omitted as standalone false-at-start checks; enforce them separately for the full success description. The cap is fused to the free rigid bottle because it is never opened. The bowl and table are static. Absolute scale is anchored by an assumed 59 mm bottle diameter. Print, wood grain, glass optics, hidden table geometry, and robot mounting hardware are approximations documented in REPORT.md. No machine is visible despite the dataset family name.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "bottle",
+    "b": "bowl"
+   },
+   "op": "<=",
+   "value": 0.035,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "bottle"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

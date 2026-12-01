@@ -1,0 +1,77 @@
+{
+ "sid": "holoassist__z140-aug-16-22-gladom_disassemble",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g2_00",
+ "owner": "v3g",
+ "change": "support_ring offset 50 mm toward +y and tilted 5.9deg so it rests loose on the tray (low side on tray floor, high side over the rim, origin z 0.781; tray-ring origin distance 0.058); leg_frame_b slid 50 mm in -y while still lying crossed on leg_frame_a (frame origin distance 0.050); rest unchanged",
+ "presettle_goal_md5": "f38d5248ae71adfc1e0e783d81964403",
+ "settled_goal_md5": "21f142cda5617d1fb5fb7063b5ae8148",
+ "core_hold_on_rested": true,
+ "L1_core": "7/7",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 11,
+  "total": 11,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "tray": {
+    "body": "/root/Objects/tray",
+    "moved_m": 0.0002,
+    "turned_deg": 0.056
+   },
+   "support_ring": {
+    "body": "/root/Objects/support_ring",
+    "moved_m": 0.00253,
+    "turned_deg": 0.224
+   },
+   "screw_top": {
+    "body": "/root/Objects/screw_top",
+    "moved_m": 0.0002,
+    "turned_deg": 0.0
+   },
+   "screw_bottom": {
+    "body": "/root/Objects/screw_bottom",
+    "moved_m": 0.0002,
+    "turned_deg": 0.0
+   },
+   "hex_key": {
+    "body": "/root/Objects/hex_key",
+    "moved_m": 0.0002,
+    "turned_deg": 0.0
+   },
+   "leg_frame_a": {
+    "body": "/root/Objects/leg_frame_a",
+    "moved_m": 0.00054,
+    "turned_deg": 0.732
+   },
+   "leg_frame_b": {
+    "body": "/root/Objects/leg_frame_b",
+    "moved_m": 0.00758,
+    "turned_deg": 0.826
+   }
+  },
+  "deformable_points": {},
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

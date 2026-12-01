@@ -1,0 +1,27 @@
+--- tools/native_rigid_fallback.py.bak_massblock_f5	2026-11-13 15:21:37.781309728 -0500
++++ tools/native_rigid_fallback.py	2026-11-13 15:21:51.449555451 -0500
+@@ -93,8 +93,13 @@
+     change(object_root, 'physics:kinematicEnabled', body.GetKinematicEnabledAttr().Get(), False)
+     body.CreateRigidBodyEnabledAttr(True); body.CreateKinematicEnabledAttr(False)
+     mass = UsdPhysics.MassAPI.Apply(root); old = mass.GetMassAttr().Get(); mass.CreateMassAttr(float(mass_kg))
+-    for attr in (mass.CreateDiagonalInertiaAttr(), mass.CreateCenterOfMassAttr()):
+-        value = attr.Get(); change(object_root, attr.GetName(), list(value) if value is not None else None, None); attr.Block()
++    # Reset the soft-body mass frame to the schema fallbacks (= computed from the colliders), never a value-block: a blocked
++    # centerOfMass/diagonalInertia has no value at all, and PhysX then builds the actor from undefined mass-frame data
++    # (kinematic pose readback with a random component zeroed, NaN on the first dynamic step; eval_1__a176627b, 2026-11-13).
++    inf = float('inf')
++    for attr, fallback in ((mass.CreateDiagonalInertiaAttr(), Gf.Vec3f(0., 0., 0.)),
++                           (mass.CreateCenterOfMassAttr(), Gf.Vec3f(-inf, -inf, -inf))):
++        value = attr.Get(); change(object_root, attr.GetName(), list(value) if value is not None else None, list(fallback)); attr.Set(fallback)
+     change(object_root, 'physics_type', physics_type, 'rigid'); change(object_root, 'mass_kg', old, mass_kg)
+     return {'object_id': object_id, 'path': object_root, 'from': physics_type, 'to': 'rigid', 'reason': reason,
+             'mass_kg': mass_kg, 'colliders': colliders, 'changes': changes,
+@@ -185,6 +190,8 @@
+         if body.GetRigidBodyEnabledAttr().Get() is not True or body.GetKinematicEnabledAttr().Get() is not False: return False
+         mass = UsdPhysics.MassAPI(root).GetMassAttr().Get()
+         if parameters and (mass is None or not math.isclose(mass, r['mass_kg'], rel_tol=1e-6)): return False
++        if any(root.GetAttribute(n).Get() is None for n in ('physics:centerOfMass', 'physics:diagonalInertia')):
++            return False  # value-blocked mass frame
+         for prim in Usd.PrimRange(root):
+             if dc.backend_class(dc.applied_schemas(prim)): return False
+             if prim != root and prim.HasAPI(UsdPhysics.RigidBodyAPI): return False

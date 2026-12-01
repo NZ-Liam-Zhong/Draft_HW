@@ -1,0 +1,113 @@
+{
+ "scene_id": "egoinfinity__f2f1a7c12fa5467c9aeb9792953fff6b",
+ "clip_id": "egoinfinity:f2f1a7c12fa5467c9aeb9792953fff6b",
+ "instruction": "Hold the mini dustpan steady on the marble table and sweep the crumpled tissue into it with the hand broom.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.7,
+   "action": "grasp",
+   "description": "The left hand grasps the dustpan handle and brings its lip toward the tissue."
+  },
+  {
+   "t_start": 1.7,
+   "t_end": 2.5,
+   "action": "approach",
+   "description": "The right hand brings the hand broom behind the tissue while the left holds the pan steady."
+  },
+  {
+   "t_start": 2.5,
+   "t_end": 3.2,
+   "action": "sweep",
+   "description": "The broom bristles push the tissue across the low lip into the dustpan."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 4.33,
+   "action": "release",
+   "description": "The broom withdraws and the tissue remains in the dustpan on the table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tissue_1",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "dustpan_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "broom_1",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "table_1",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "One white crumpled tissue rests on the marble table outside and beyond the dustpan's open mouth.",
+  "The empty dustpan rests on the table with its handle toward the operator.",
+  "The broom rests outside the initial camera view, ready to be grasped."
+ ],
+ "final_state": [
+  "The crumpled tissue is inside the dustpan bowl.",
+  "The dustpan rests on the marble table."
+ ],
+ "success": {
+  "description": "The tissue is contained in the dustpan and stays there after the broom withdraws.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "tissue_1",
+     "b": "dustpan_bowl"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "broom_1",
+      "dustpan_1"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The tissue is a continuous crumpled cloth membrane with retained rest creases. The broom remains a free rigid tool per the corrected brief; its gray fiber geometry uses an aggregate rigid brush contact band, so individual bristle bending is not simulated. The first frame does not show the broom: its initial resting location beyond the far edge of the camera is assumed. Containment uses dustpan_bowl, a body-relative region covering the open bowl and excluding the handle. No robot routine is supplied in this scene-only batch. Dimensions are estimated from the calibrated phone view and typical mini-dustpan size. Initial containment will be verified on the live scene.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

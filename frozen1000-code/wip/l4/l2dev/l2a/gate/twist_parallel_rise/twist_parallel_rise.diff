@@ -1,0 +1,30 @@
+--- live_3ee30fe8.py	2026-11-15 21:38:28.960663559 +0000
++++ planner_lib.py	2026-11-15 21:38:35.909381499 +0000
+@@ -1672,9 +1672,25 @@
+             log(f"planner: release: part follows the back-off ({drag:.4f} m, step {step}); re-centring")
+             _recentre(car, pa, qa)
+     # then up 12 cm -- only along collision-checked moves (a blind rise put the palm into a robot arm above the goal
+-    # spot: 16a5 g18, 7af6 g4, b972 g12)
++    # spot: 16a5 g18, 7af6 g4, b972 g12). All columns clear: every gripper rises at once, as before the checked
++    # escape (the one-by-one rise shifted the next operation 2.4 s later: 1ddaa g0 fingertip twist then
++    # went 122 N instead of needs_tool). A blocked column: per-gripper escape (sideways / RRT / stay).
++    soft = tuple(car.ign[1:])
++    ups = []
+     for gr in car.gs:
+-        _escape_up(gr, ("/World/Doab",), soft=tuple(car.ign[1:]))
++        p, q = tuple(gr.target_pos), tuple(gr.target_quat)
++        fc = _Free(max(gr.width(), 0.0), ("/World/Doab",))
++        if not fc.clear(p, q):
++            fc = _Free(max(gr.width(), 0.0), ("/World/Doab",) + soft)
++        up = (p[0], p[1], p[2] + 0.12)
++        ups.append((up, q) if fc.seg_clear(p, up, q) else None)
++    if all(ups):
++        for gr, (up, q) in zip(car.gs, ups):
++            gr.move_to(up, q, speed=SPEED_SLOW, wait=False)
++        world.run_until_done(car.gs)
++    else:
++        for gr in car.gs:
++            _escape_up(gr, ("/World/Doab",), soft=soft)
+ 
+ 
+ def mechanism_step(step):

@@ -1,0 +1,62 @@
+{
+ "sid": "eval_1__GX011449_cdd66942f7a2",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g2_00",
+ "owner": "v3g",
+ "change": "boxes 3-4 moved 0.111 m further up the belt to y=1.231 (z raised 0.0253 m along the 12.8deg slope, same tilt) and shifted to x=-1.05/-0.75 (away from the right guard rail), so their settled bottoms sit at ~0.946 just above the ramp mesh's 0.9446 vertex level (on() reads gap 0-2 mm instead of 49 mm); boxes 1-2 unchanged",
+ "presettle_goal_md5": "5b972e482ed96e3d9369a32b7af83067",
+ "settled_goal_md5": "4e5d267cca1f1184326e95e0014e8212",
+ "core_hold_on_rested": true,
+ "L1_core": "1/1",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 4,
+  "total": 4,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "cardboard_box_1": {
+    "body": "/World/asset_0006/authored/base_link",
+    "moved_m": 0.00231,
+    "turned_deg": 0.195
+   },
+   "cardboard_box_2": {
+    "body": "/World/asset_0007/authored/base_link",
+    "moved_m": 0.00206,
+    "turned_deg": 0.186
+   },
+   "cardboard_box_3": {
+    "body": "/World/asset_0008/authored/base_link",
+    "moved_m": 0.01056,
+    "turned_deg": 0.563
+   },
+   "cardboard_box_4": {
+    "body": "/World/asset_0009/authored/base_link",
+    "moved_m": 0.00305,
+    "turned_deg": 0.185
+   }
+  },
+  "deformable_points": {},
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

@@ -1,0 +1,537 @@
+{
+ "scene_id": "egoinfinity__Video_91d7dab0ff26",
+ "clip_id": "egoinfinity:Video_91d7dab0ff26",
+ "instruction": "Turn the white stool upside down, unscrew its four seat screws and center nut, separate both leg frames from the seat and each other, and place the parts on the table.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2,
+   "action": "grasp",
+   "description": "Grasp the upright stool."
+  },
+  {
+   "t_start": 2,
+   "t_end": 5,
+   "action": "flip",
+   "description": "Turn the stool upside down onto its seat."
+  },
+  {
+   "t_start": 5,
+   "t_end": 19,
+   "action": "unscrew",
+   "description": "Use the wrench to loosen the central nut while holding a leg."
+  },
+  {
+   "t_start": 19,
+   "t_end": 43,
+   "action": "unscrew",
+   "description": "Use the screwdriver on the first seat fastener."
+  },
+  {
+   "t_start": 43,
+   "t_end": 55,
+   "action": "unscrew",
+   "description": "Remove the second seat fastener."
+  },
+  {
+   "t_start": 55,
+   "t_end": 64,
+   "action": "unscrew",
+   "description": "Loosen the third seat fastener."
+  },
+  {
+   "t_start": 64,
+   "t_end": 81,
+   "action": "unscrew",
+   "description": "Remove the remaining seat screws while stabilizing the frame."
+  },
+  {
+   "t_start": 81,
+   "t_end": 88.03,
+   "action": "unscrew",
+   "description": "Work on the central fastener with the wrench; full separation is described by the dataset but is beyond the supplied clip."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_cup_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_cup_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_cup_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_cup_4",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Stool upright on the table, seat supported by two crossing leg frames.",
+  "All four seat screws seated in the seat; their heads capture the frames through clearance holes.",
+  "Center nut seated on its separate through-bolt, capturing the two crossing frames.",
+  "Screwdriver and wrench on the table to the right.",
+  "Four removable plastic screw cups are captured between the screw heads and leg frames."
+ ],
+ "final_state": [
+  "Four seat screws and center nut loose.",
+  "Seat and both leg frames separated on the tabletop.",
+  "Center bolt and nut removed and placed with other hardware.",
+  "All four plastic screw cups are removed and placed on the table."
+ ],
+ "success": {
+  "description": "All five threads released, both leg frames separated from the seat and each other, with parts placed on the table.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_1",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.23,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_2",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.23,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_1",
+     "b": "frame_2"
+    },
+    "op": ">",
+    "value": 0.15,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "parts_on_table"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "seat",
+      "frame_1",
+      "frame_2",
+      "seat_screw_1",
+      "seat_screw_2",
+      "seat_screw_3",
+      "seat_screw_4",
+      "center_bolt",
+      "center_nut",
+      "screw_cup_1",
+      "screw_cup_2",
+      "screw_cup_3",
+      "screw_cup_4"
+     ]
+    },
+    "op": ">=",
+    "value": 12,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "center_bolt",
+      "center_nut",
+      "frame_1",
+      "frame_2",
+      "screw_cup_1",
+      "screw_cup_2",
+      "screw_cup_3",
+      "screw_cup_4",
+      "screwdriver",
+      "seat",
+      "seat_screw_1",
+      "seat_screw_2",
+      "seat_screw_3",
+      "seat_screw_4",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The supplied 88 s crop ends during center-fastener work: complete separation is the dataset-described goal beyond the visible crop. Five real screw mechanisms use constrained helical travel rather than loose decorative screws. Dimensions, pitch, torque, mass and final separation distances are assumptions. The no-robot-routine batch protocol leaves manipulation for the evaluator. The first measurement confirmed all five threads seated and all distance goals false. Cups are mechanically captured by their screws, without extra artificial joins. The named parts_on_table region checks each rigid body origin in a tabletop height band; frames should be laid flat. Containment uses body origins, not full geometry. All checks are false at the assembled start.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_cup_1",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_cup_2",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_cup_3",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_cup_4",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "frame_1",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "frame_2",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_1",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_2",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_3",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_4",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "center_bolt",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "center_nut",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "screw_cup_1",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "screw_cup_2",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "screw_cup_3",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "screw_cup_4",
+    "b": "parts_on_table"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

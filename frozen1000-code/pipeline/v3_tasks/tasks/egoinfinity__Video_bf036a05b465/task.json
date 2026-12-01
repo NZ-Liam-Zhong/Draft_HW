@@ -1,0 +1,308 @@
+{
+ "scene_id": "egoinfinity__Video_bf036a05b465",
+ "clip_id": "egoinfinity:Video_bf036a05b465",
+ "instruction": "Turn the white stool over, unscrew its four seat screws and central nut using the screwdriver and wrench, and separate the seat and both leg frames on the workbench.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.4,
+   "action": "reorient",
+   "description": "Lift and turn the assembled stool upside down onto its seat."
+  },
+  {
+   "t_start": 7.4,
+   "t_end": 29.6,
+   "action": "unscrew",
+   "description": "Hold the first seat mounting point and turn the screwdriver until its screw and white collar come out."
+  },
+  {
+   "t_start": 29.6,
+   "t_end": 40.7,
+   "action": "unscrew",
+   "description": "Reorient the stool and remove a second seat screw, placing it on the right."
+  },
+  {
+   "t_start": 40.7,
+   "t_end": 51.8,
+   "action": "unscrew",
+   "description": "Remove the third seat screw and collar."
+  },
+  {
+   "t_start": 51.8,
+   "t_end": 62.9,
+   "action": "unscrew",
+   "description": "Remove the fourth seat screw and set down the screwdriver."
+  },
+  {
+   "t_start": 62.9,
+   "t_end": 81.4,
+   "action": "unfasten",
+   "description": "Use the small ring wrench, then fingertips, to loosen and remove the central frame nut."
+  },
+  {
+   "t_start": 81.4,
+   "t_end": 89.3,
+   "action": "separate",
+   "description": "Lift one leg frame away; begin lifting the remaining frame from the loose seat."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_a1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_a2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_b1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_b2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_a1_collar",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_a2_collar",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_b1_collar",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_b2_collar",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bench_vise",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "inspection_microscope",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "electronics_unit",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "microscope_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "electronics_lead",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "Stool is upright and fully assembled on the workbench.",
+  "Four seat screws and the central frame nut are seated on their threads.",
+  "Screwdriver and wrench lie separately on the right.",
+  "Four separate white collars are captured between screw heads and leg-frame mounting rails."
+ ],
+ "final_state": [
+  "All five threaded fasteners are loose.",
+  "Seat and two leg frames can be lifted apart.",
+  "At least one frame has been moved away from the seat and the other frame; fasteners are collected on the workbench."
+ ],
+ "success": {
+  "description": "All five threaded fasteners have been turned fully out, and a leg frame is spatially separated from the seat and other frame.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_a1_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_a2_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_b1_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_b2_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_nut_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.35,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_b",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.35,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "center_nut",
+      "leg_frame_a",
+      "leg_frame_b",
+      "screwdriver",
+      "seat",
+      "seat_screw_a1",
+      "seat_screw_a1_collar",
+      "seat_screw_a2",
+      "seat_screw_a2_collar",
+      "seat_screw_b1",
+      "seat_screw_b1_collar",
+      "seat_screw_b2",
+      "seat_screw_b2_collar",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The last frame still shows the second leg frame above the loose seat, so success requires one frame to be displaced, not a three-part layout absent from the clip. The four white collars are separate free rigid bodies, mechanically captured by screw heads. The central bolt is integral to frame A, while its nut has a screw mechanism. No hidden frame welds, release scripts or state writes are used. Thread pitch, mass and release torques are assumptions. Rear electrical leads use SuperDex rods. See REPORT.md for verification and approximations.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "leg_frame_a",
+    "b": "leg_frame_b"
+   },
+   "op": ">",
+   "value": 0.25,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "core_outcomes_missing_or_unmodelled": "on-workbench region not defined (NEEDS_NAME)",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

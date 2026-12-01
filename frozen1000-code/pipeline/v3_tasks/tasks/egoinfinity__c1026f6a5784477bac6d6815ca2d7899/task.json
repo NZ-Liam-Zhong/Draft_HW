@@ -1,0 +1,378 @@
+{
+ "scene_id": "egoinfinity__c1026f6a5784477bac6d6815ca2d7899",
+ "clip_id": "egoinfinity:c1026f6a5784477bac6d6815ca2d7899",
+ "instruction": "Wake and sleep the copier using its control panel, load paper from the cabinet into the upper paper drawer and close it, then replace the leftmost black toner cartridge with the spare, place the old cartridge on the cabinet paper stack, and close the toner cover.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2.5,
+   "action": "approach",
+   "description": "Approach the copier control panel."
+  },
+  {
+   "t_start": 2.5,
+   "t_end": 9,
+   "action": "press",
+   "description": "Press the control panel to wake the copier."
+  },
+  {
+   "t_start": 9,
+   "t_end": 20.5,
+   "action": "press",
+   "description": "Explore the panel and put the display to sleep."
+  },
+  {
+   "t_start": 20.5,
+   "t_end": 26,
+   "action": "reach",
+   "description": "Reach for the upper paper drawer handle."
+  },
+  {
+   "t_start": 26,
+   "t_end": 31,
+   "action": "open",
+   "description": "Pull the upper paper cassette out along its rails."
+  },
+  {
+   "t_start": 31,
+   "t_end": 38.5,
+   "action": "grasp",
+   "description": "Pick up and align paper from the adjacent cabinet."
+  },
+  {
+   "t_start": 38.5,
+   "t_end": 46,
+   "action": "load",
+   "description": "Lay the paper in the extended upper cassette."
+  },
+  {
+   "t_start": 46,
+   "t_end": 49,
+   "action": "close",
+   "description": "Push the paper cassette fully closed."
+  },
+  {
+   "t_start": 49,
+   "t_end": 62,
+   "action": "inspect",
+   "description": "Inspect the copier and locate the front service cover."
+  },
+  {
+   "t_start": 62,
+   "t_end": 71.5,
+   "action": "open",
+   "description": "Pull the front toner cover down about its lower hinge."
+  },
+  {
+   "t_start": 71.5,
+   "t_end": 78.5,
+   "action": "grasp",
+   "description": "Pick up and inspect the spare black toner bottle from the cabinet."
+  },
+  {
+   "t_start": 78.5,
+   "t_end": 88.53,
+   "action": "remove",
+   "description": "Grasp and turn the leftmost black bottle cap, then withdraw the installed bottle; the supplied clip ends during this withdrawal."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "old_black",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_black",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_paper_1",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_paper_2",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_paper_3",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_paper_4",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_paper_5",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "load_paper",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tray_paper",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet",
+   "role": "support",
+   "material": "jointed"
+  },
+  {
+   "name": "cyan_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "magenta_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "telephone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "handset",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stapler",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "service_label",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "dealer_label",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "All four paper drawers are closed.",
+  "The front toner cover is closed.",
+  "The old black, cyan, magenta and yellow toner bottles are snapped into their bays.",
+  "The spare black bottle rests horizontally on the cabinet, separate from its replacement seat.",
+  "Six representative paper leaves are on the cabinet; one paper leaf is already inside the upper drawer.",
+  "The copier display is visually dark."
+ ],
+ "final_state": [
+  "Paper from the cabinet is in the upper drawer and the drawer is closed.",
+  "The replacement black bottle is seated in the leftmost toner bay.",
+  "The old black bottle is removed and placed on the cabinet paper stack.",
+  "The front toner cover is closed."
+ ],
+ "success": {
+  "description": "New paper is loaded, the old black bottle is removed to the cabinet, and the spare bottle occupies the leftmost toner bay; the requested drawer and cover closing and display sequence require trajectory/state observation in addition to these endpoint checks.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "load_paper",
+     "b": {
+      "ranges": [
+       -0.245,
+       -0.3,
+       0.245,
+       0.245
+      ],
+      "z_range": [
+       0.51,
+       0.626
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_black_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "old_black",
+     "b": {
+      "ranges": [
+       0.33,
+       -0.41,
+       0.75,
+       -0.095
+      ],
+      "z_range": [
+       0.776,
+       0.94
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bottle_5",
+     "b": "/root/Robots/Asset/chassis",
+     "b_offset": [
+      -0.207,
+      -0.06,
+      0.8
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of replacement_seat: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.033
+     },
+     "statistic": "fraction",
+     "items": [
+      "body",
+      "body_2",
+      "bottle",
+      "bottle_2",
+      "bottle_3",
+      "bottle_4",
+      "bottle_5",
+      "dealer_label",
+      "service_label",
+      "sleep_key_cap",
+      "stapler"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.033 m = floor z 0.003 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The 88.53 s supplied video ends during old-cartridge withdrawal, with the cover open. Replacement seating, old-cartridge placement, and final cover closure are the longer task described in the dataset notes and are intended evaluation targets, not claimed visible actions. Button/display device states are unsupported and unscored. Both closures already hold initially, so they are described as required trajectory events rather than trivial true-at-start endpoint checks. Printed graphics are procedural. Six unpinned A3 paper membranes represent a larger ream; only the top named load_paper leaf is scored. Cartridge detents are 22 N snap joints: old_black_seat, cyan_toner_seat, magenta_toner_seat, yellow_toner_seat; replacement_seat is initially separate. The dynamic telephone receiver uses the 8 N handset_cradle snap. Only old_black_seat and replacement_seat change state in the task. Permanent joins service_label_adhesive and dealer_label_adhesive retain the two dynamic adhesive labels on the hinged cover. All goal regions are in the void cell work-surface/world frame. No robot routine was requested or run. Initial truth values are inferred from the authored poses and mechanism states; the page exited during its first RTX render before runtime eval or the final scene rebuild, so they are not claimed as measured. The final build and mandatory live stability gate remain unverified; no restart was permitted. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bottle_5",
+    "b": "/root/Robots/Asset/chassis"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of replacement_seat (z axes aligned)"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_power",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "paper_tray_1"
+   },
+   "op": ">=",
+   "value": -0.02,
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "front_cover"
+   },
+   "op": "<=",
+   "value": 0.1,
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "settle_rule_folded": [],
+ "not_modelled": [
+  "power_state"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "Human attention: joint arg names for drawer/cover.",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

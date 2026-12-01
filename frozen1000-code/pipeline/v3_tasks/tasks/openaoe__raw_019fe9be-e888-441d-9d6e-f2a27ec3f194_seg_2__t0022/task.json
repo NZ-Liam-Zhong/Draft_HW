@@ -1,0 +1,421 @@
+{
+ "scene_id": "openaoe__raw_019fe9be-e888-441d-9d6e-f2a27ec3f194_seg_2__t0022",
+ "clip_id": "openaoe:raw_019fe9be-e888-441d-9d6e-f2a27ec3f194_seg_2",
+ "instruction": "Seat the Shift stabilizer mechanism in the keyboard base, then align and press the Shift keycap onto it until both snap into place.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "align",
+   "description": "Bring the assembled Shift mechanism to the lower-left keyboard socket while supporting the base."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 17.0,
+   "action": "insert",
+   "description": "Align the stabilizer and press the mechanism into the keyboard base."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 24.0,
+   "action": "align",
+   "description": "Place the Shift keycap over the seated mechanism and adjust its alignment."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 32.0,
+   "action": "press",
+   "description": "Press the keycap down to engage its snap fit, supporting the surrounding keyboard."
+  }
+ ],
+ "objects": [
+  {
+   "name": "keyboard_base",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shift_mechanism",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shift_keycap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "round_keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "backplate",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_00",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_08",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_09",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_10",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_11",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_12",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_13",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_14",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_15",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_16",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_17",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_switch_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_switch_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_switch_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_switch_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_switch_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_switch_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_switch_6",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "folded_paper",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tissue",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "parts_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "receipt",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "parts_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cap_3",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The keyboard's left Shift mechanism and keycap are separate from the keyboard.",
+  "The two task parts rest beside the keyboard, replacing their unsupported hand-held start poses.",
+  "Many letter keycaps are removed; other keys remain integral to the base."
+ ],
+ "final_state": [
+  "The Shift mechanism is snapped into the lower-left keyboard socket.",
+  "The Shift keycap is snapped onto the seated mechanism."
+ ],
+ "success": {
+  "description": "Both Shift snap fits are engaged at their intended assembly poses.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "mechanism_to_keyboard"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "keycap_to_mechanism"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/Object_2",
+     "b": "/root/Objects/Object",
+     "b_offset": [
+      -0.1906,
+      -0.0261,
+      0.0051
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of mechanism_to_keyboard: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/Object_3",
+     "b": "/root/Objects/Object_2",
+     "b_offset": [
+      0.0,
+      0.0,
+      0.0081
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of keycap_to_mechanism: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Object",
+      "Object_10",
+      "Object_11",
+      "Object_12",
+      "Object_13",
+      "Object_14",
+      "Object_15",
+      "Object_16",
+      "Object_17",
+      "Object_18",
+      "Object_19",
+      "Object_2",
+      "Object_20",
+      "Object_21",
+      "Object_22",
+      "Object_23",
+      "Object_24",
+      "Object_25",
+      "Object_26",
+      "Object_27",
+      "Object_28",
+      "Object_29",
+      "Object_3",
+      "Object_30",
+      "Object_31",
+      "Object_32",
+      "Object_33",
+      "Object_4",
+      "Object_5",
+      "Object_6",
+      "Object_7",
+      "Object_8",
+      "Object_9",
+      "keyboard_cable_edge_body_0",
+      "keyboard_cable_edge_body_1",
+      "keyboard_cable_edge_body_10",
+      "keyboard_cable_edge_body_11",
+      "keyboard_cable_edge_body_12",
+      "keyboard_cable_edge_body_13",
+      "keyboard_cable_edge_body_2",
+      "keyboard_cable_edge_body_3",
+      "keyboard_cable_edge_body_4",
+      "keyboard_cable_edge_body_5",
+      "keyboard_cable_edge_body_6",
+      "keyboard_cable_edge_body_7",
+      "keyboard_cable_edge_body_8",
+      "keyboard_cable_edge_body_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No routine is supplied, as requested. The start is a stable tabletop staging of parts held in the person's hands in frame zero. Only the two task-operated interfaces have snap mechanisms; untouched keys are compound geometry. Phase times follow dataset annotations, with hand occlusion limiting precise contact timing. Dimensions assume conventional 19.05 mm key pitch; camera.json has calibrated intrinsics but no camera poses. Validation and scene fidelity are documented in REPORT.md and FIDELITY.md. The green parts board is staged immediately outside the pouch mouth because enclosing it caused pouch drift in the live solver. Paper and bag remain deformable. Untouched rear keyboard, backplate and phone have detailed visuals and bounding-box collision proxies. See REPORT.md for the neutral-frame correction to the MuJoCo cable and both stability check results. A fourth loose cap, two thin metal brackets and wall outlets become visible as the camera moves later in the clip and are included.",
+ "detail_checks": [
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/Object_2",
+    "b": "/root/Objects/Object"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of mechanism_to_keyboard (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/Object_3",
+    "b": "/root/Objects/Object_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of keycap_to_mechanism (z axes aligned)"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

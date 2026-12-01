@@ -1,0 +1,12 @@
+# fixer2i, 2026-11-13: eval_1__ae1ba99185eb49d1a0503b9f2d95299c STAGED
+- Gap: the 24 checks covered only on-top and height. The failure mode "hang slot not at the top, or wrong side facing up" had no check.
+- Added 24 checks, two per tag, using existing evaluator measures (upright with a/b and axis_a/axis_b, live since Release I). No evaluator change.
+  - hang_slot_top(tag, stack): upright a=tag, b=stack, axis_a = the tag's centre-to-slot axis, axis_b = the stack top tag's slot-end axis, both in body frames. Signed; passes at >= 0.866 (30 deg).
+    - Tag axis: from the geometry (the slot rows along the long axis). It matches the texture-up direction on all 12 tags.
+    - Stack axis: the texture-up direction of its top face. The atlas charts were checked by eye: the slot is at the top and the print is upright and readable. Values are in tagtop_f2i.json (f2i/tagtop.py).
+  - face_up(tag): upright local_axis +z, world_axis +z, >= 0.9659 (15 deg). Front = +z, which shows the readable print; -z shows it mirrored (texture left/right halves). Blank tags follow the same front convention.
+  - Thresholds (30 / 15 deg) are a new choice ("stacked neatly"; no precedent); recorded here.
+- Goal goal_f2i.json (f2i/ae1b_build.py): each tag centred on its stack origin (logo -> logo_tag_stack, blank -> rightmost_tag_stack), front up, slot toward the stack top, stacked 0.9 mm apart.
+- Negative probe goal_neg_f2i.json: logo tag 001 face down -> face_up -1.0 (its slot check still passes, 0.985, since the flip is about the slot axis); blank tag 001 slot at the bottom -> hang_slot_top -1.0. Both caught.
+- Result: Level 1 48/48 stable. Start stable and agreeing; rest 5 s stable; overlap clean; scene unchanged. stg PASS -> gs://rss-frozen1000-sync/fixes_staged/eval_1__ae1ba99185eb49d1a0503b9f2d95299c. Backup: staged/doab/task_rss.json.pre_f2i.
+- Note: several native OnTop regions have inverted xy (x0 > x1); the evaluator takes min/max, so this is harmless.

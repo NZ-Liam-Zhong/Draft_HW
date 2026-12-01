@@ -1,0 +1,159 @@
+{
+ "scene_id": "egoinfinity__GX011477_0608310d2dd9",
+ "clip_id": "egoinfinity:GX011477_0608310d2dd9",
+ "instruction": "Open the right refrigerator door, grasp and remove the purple Ganten water bottle from the middle shelf, and hold the bottle outside while closing the door.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.3,
+   "action": "reach",
+   "description": "Approach the paired refrigerator handles."
+  },
+  {
+   "t_start": 1.3,
+   "t_end": 3.2,
+   "action": "open",
+   "description": "Pull the right door outward by its handle; the other hand steadies the left handle."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 4.4,
+   "action": "grasp",
+   "description": "Grasp the leftmost purple bottle on the right middle shelf around its upper body."
+  },
+  {
+   "t_start": 4.4,
+   "t_end": 5.6,
+   "action": "remove",
+   "description": "Lift the bottle over the front shelf rail and withdraw it."
+  },
+  {
+   "t_start": 5.6,
+   "t_end": 8.0,
+   "action": "close",
+   "description": "Release and guide the refrigerator door closed while holding the bottle."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 9.25,
+   "action": "hold",
+   "description": "Hold the purple bottle outside the closed refrigerator."
+  }
+ ],
+ "objects": [
+  {
+   "name": "refrigerator",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "water_bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Both doors closed; the right door hinge is at zero radians.",
+  "The capped purple water bottle stands on the right middle wire shelf, inside the refrigerator.",
+  "The robot holds nothing."
+ ],
+ "final_state": [
+  "The purple water bottle is outside the refrigerator and held by the robot.",
+  "The right door is closed."
+ ],
+ "success": {
+  "description": "The target bottle is outside the cabinet, held near a robot gripper, and the right door is closed.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "outside",
+    "args": {
+     "a": "water_bottle",
+     "b": "refrigerator"
+    },
+    "op": ">=",
+    "value": 1.0
+   }
+  ]
+ },
+ "notes": "Fresh rigid reconstruction follows the corrected brief: refrigerator and water bottle are hard objects. No robot routine is requested. Bottle water is represented by the sealed container's total rigid mass; cap and unchanged printed label remain part of its assembly. The right_tcp distance needs evaluator TCP frame resolution and is only a grasp proxy; verify finger contact in evaluation. Door closure and low speed already hold initially, but the conjunction does not because the bottle is inside and unheld. Dimensions and hidden stock are inferred. Work-surface coordinates equal world coordinates in the void cell.",
+ "check_edits_tri2": [
+  {
+   "op": "to_level2",
+   "original_index": 2,
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "water_bottle",
+     "b": "yam_bimanual",
+     "frame": "right_tcp"
+    },
+    "op": "<=",
+    "value": 0.16,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "distance(water_bottle, yam_bimanual, frame=right_tcp) <= 0.16 is the 'held by the robot' grasp proxy (task notes: 'only a grasp proxy; verify finger contact in evaluation'); Level 1 lets go of everything and does not pose the robot, so no Level 1 state can hold it -> held clause, Level 2 (precedent fixer1i 019ffb05 / fixer2i ed1e6e). Moved unchanged."
+  }
+ ],
+ "level2_checks_tri2": [
+  {
+   "predicate": "held_by_robot",
+   "clause": "The purple water bottle is outside the refrigerator and held by the robot.",
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "water_bottle",
+     "b": "yam_bimanual",
+     "frame": "right_tcp"
+    },
+    "op": "<=",
+    "value": 0.16,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri2": "distance(water_bottle, yam_bimanual, frame=right_tcp) <= 0.16 is the 'held by the robot' grasp proxy (task notes: 'only a grasp proxy; verify finger contact in evaluation'); Level 1 lets go of everything and does not pose the robot, so no Level 1 state can hold it -> held clause, Level 2 (precedent fixer1i 019ffb05 / fixer2i ed1e6e). Moved unchanged."
+   },
+   "note": "moved from Level 1 by tri2 2026-11-14 (held-clause precedent); certified at Level 2, never dropped"
+  }
+ ],
+ "detail_checks": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "refrigerator",
+    "joint": "right_hinge"
+   },
+   "op": "<=",
+   "value": 0.04,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_MEASURE:held_at_end",
+   "args": {
+    "a": "water_bottle"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "tier": "PROCESS"
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

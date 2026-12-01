@@ -1,0 +1,709 @@
+diff -ruN -x __pycache__ /home/test/dev/rss_mechanisms/README.md rss_mechanisms/README.md
+--- /home/test/dev/rss_mechanisms/README.md	2026-11-03 19:24:07.498160709 -0500
++++ rss_mechanisms/README.md	2026-11-03 21:01:57.306209377 -0500
+@@ -1,6 +1,7 @@
+ # rss_mechanisms
+ 
+-Runtime state machines for RoboSimStudio mechanisms (joins, snaps, screws, seals, sticks). The same
++Runtime state machines for RoboSimStudio mechanisms (joins, snaps, screws, seals, sticks, plugs, buttons,
++switches). The same
+ logic runs inside RoboSimStudio (Newton / MuJoCo) and inside Isaac Sim 6.2 (PhysX); only the adapter differs.
+ Pure Python, no dependencies (Python >= 3.8); simulator modules are imported only by their adapter.
+ 
+@@ -39,6 +40,17 @@
+ - `stick`: a label on a body: passive (PhysX attachments do not break); `ctl.set_state(name, "peeled")` disables
+   its attachments (adapter `set_attachment_enabled`), `"stuck"` enables them.
+ 
++- `plug` (stage 5): a snap named `plugged` / `unplugged`, its trigger `triggers.plug`; with
++  `params.insert_axis` (the way the plug comes out, in the socket's frame) it re-seats only lined up on it (within
++  `pos_tol_m` sideways, no more than `pos_tol_m` short of home along it).
++- `button` / `switch` (stage 5): a part on a joint that is on in every state (`params.joint`); nothing switches.
++  The machine reads the part's coordinate off the two bodies' poses -- a button's depth along `params.axis`, a
++  switch's turn about it -- and keeps the state: momentary `released` / `pressed` (`triggers.press`,
++  `triggers.release`), latching `off` / `on` toggled each press (`triggers.toggle`), a switch `off` / `on` by the
++  side of centre (`triggers.flip`, with hysteresis). A switch's PhysX joint has an angular drive and no
++  over-centre spring: the controller sets its target (`adapter.set_drive_target`, to `params.isaac.target_on_rad`
++  / `target_off_rad`) from the first tick and as it flips, so the lever snaps through to its stop.
++
+ `ctl.set_state(name, state)` puts any mechanism in a state now (a scripted peel or reset).
+ 
+ Guarantees (a seal aside, whose closed points keep their joints while it is open): at most one state's joints are enabled (exactly one when both bodies exist); a joint is never
+diff -ruN -x __pycache__ /home/test/dev/rss_mechanisms/rss_mechanisms/adapters/base.py rss_mechanisms/rss_mechanisms/adapters/base.py
+--- /home/test/dev/rss_mechanisms/rss_mechanisms/adapters/base.py	2026-11-03 15:16:21.747774939 -0500
++++ rss_mechanisms/rss_mechanisms/adapters/base.py	2026-11-03 20:39:15.115808507 -0500
+@@ -38,3 +38,6 @@
+ 
+     # Optional (not part of the runtime-checked protocol): ``begin_tick()`` is called once at the start of every
+     # ``Controller.step()`` if the adapter has it -- e.g. to pump simulator events or batch-read poses.
++    # ``set_drive_target(path, value)`` (SI: m, rad) is called when a switch flips, for a simulator whose switch
++    # joint has a drive rather than an over-centre spring (PhysX); a controller over a descriptor with such
++    # targets needs it.
+diff -ruN -x __pycache__ /home/test/dev/rss_mechanisms/rss_mechanisms/adapters/fake.py rss_mechanisms/rss_mechanisms/adapters/fake.py
+--- /home/test/dev/rss_mechanisms/rss_mechanisms/adapters/fake.py	2026-11-03 19:00:21.617819390 -0500
++++ rss_mechanisms/rss_mechanisms/adapters/fake.py	2026-11-03 20:39:15.115808507 -0500
+@@ -14,6 +14,7 @@
+         self.frames: Dict[str, Tuple[Pose, Tuple[str, ...]]] = {}
+         self.broken: Set[str] = set()
+         self.attachments: Dict[str, bool] = {}
++        self.targets: Dict[str, float] = {}
+         self.time = 0.0
+         self.calls: List[tuple] = []
+ 
+@@ -52,3 +53,7 @@
+     def set_attachment_enabled(self, path: str, enabled: bool) -> None:
+         self.calls.append(("attachment", path, bool(enabled)))
+         self.attachments[path] = bool(enabled)
++
++    def set_drive_target(self, path: str, value: float) -> None:
++        self.calls.append(("target", path, float(value)))
++        self.targets[path] = float(value)
+diff -ruN -x __pycache__ /home/test/dev/rss_mechanisms/rss_mechanisms/adapters/isaac.py rss_mechanisms/rss_mechanisms/adapters/isaac.py
+--- /home/test/dev/rss_mechanisms/rss_mechanisms/adapters/isaac.py	2026-11-03 19:00:21.617819390 -0500
++++ rss_mechanisms/rss_mechanisms/adapters/isaac.py	2026-11-03 20:39:15.115808507 -0500
+@@ -22,6 +22,7 @@
+ - a joint's drive damping with it, when the joint carries customData ``rss:drive_damping`` (a screw's turn
+   joint): the value while enabled, 0 while disabled -- omni.physx keeps a disabled joint that has a drive acting
+   (a disabled, damped revolute still held a screw up in Isaac Sim 6.2);
++- a switch's drive target (``drive:angular:physics:targetPosition``, degrees) as it flips (``set_drive_target``);
+ - ``physics:localPos0/localRot0`` for re-anchoring (``localPos1/localRot1`` are kept; the body-0 frame is
+   recomputed so the joint holds the requested relative pose; body scale is taken into account). A joint that
+   connects other bodies than the descriptor's two (a screw's carrier) is anchored with those bodies where they
+@@ -294,5 +295,21 @@
+         if attr.Get() is None or bool(attr.Get()) != bool(enabled):
+             attr.Set(bool(enabled))
+ 
++    def set_drive_target(self, path: str, value: float) -> None:
++        """A joint's drive target, SI (m; rad, written in degrees for an angular drive): a switch flipping."""
++        import math
++
++        prim = self._joint(path).prim
++        angular = prim.GetTypeName() == "PhysicsRevoluteJoint"
++        token = "angular" if angular else "linear"
++        drive = self._UsdPhysics.DriveAPI.Get(prim, token)
++        if not drive:
++            raise KeyError(f"joint {path} has no {token} drive to set a target on")
++        want = math.degrees(float(value)) if angular else float(value)
++        attr = drive.GetTargetPositionAttr()
++        cur = attr.Get() if attr and attr.IsValid() else None
++        if cur is None or abs(float(cur) - want) > 1e-9:
++            drive.CreateTargetPositionAttr(want)
++
+     def now(self) -> float:
+         return float(self._time_fn()) if self._time_fn is not None else self._time
+diff -ruN -x __pycache__ /home/test/dev/rss_mechanisms/rss_mechanisms/controller.py rss_mechanisms/rss_mechanisms/controller.py
+--- /home/test/dev/rss_mechanisms/rss_mechanisms/controller.py	2026-11-03 19:00:21.617819390 -0500
++++ rss_mechanisms/rss_mechanisms/controller.py	2026-11-03 20:39:01.975875700 -0500
+@@ -97,9 +97,11 @@
+     def set_state(self, name: str, state: str) -> Optional[Event]:
+         """Put one mechanism in ``state`` now (an evaluation script's reset, or a scripted peel).
+ 
+-        A join, snap or screw: that state's joints on (anchored where the bodies are), every other off. A seal:
+-        every point closed or every point open. A stick: its attachments on (``stuck``) or off (``peeled``),
+-        through the adapter's ``set_attachment_enabled``. Returns the event, or None when it already was.
++        A join, snap, plug or screw: that state's joints on (anchored where the bodies are), every other off. A
++        seal: every point closed or every point open. A stick: its attachments on (``stuck``) or off (``peeled``),
++        through the adapter's ``set_attachment_enabled``. A button: its state only (its cap springs back as it
++        does); a switch: its state, and its drive's target that stop's (it swings there). Returns the event, or
++        None when it already was.
+         """
+         m = self.machines[name]
+         if state not in m.desc.states:
+@@ -145,3 +147,9 @@
+             ad.set_joint_frames(j, rel, d.frame_bodies.get(j, m.desc.bodies))
+         for j in d.enable:
+             ad.set_joint_enabled(j, True)
++        if d.targets:
++            setter = getattr(ad, "set_drive_target", None)
++            if setter is None:
++                raise TypeError("this adapter cannot set a joint's drive target (set_drive_target)")
++            for j, value in d.targets.items():
++                setter(j, value)
+diff -ruN -x __pycache__ /home/test/dev/rss_mechanisms/rss_mechanisms/descriptor.py rss_mechanisms/rss_mechanisms/descriptor.py
+--- /home/test/dev/rss_mechanisms/rss_mechanisms/descriptor.py	2026-11-03 19:00:21.617819390 -0500
++++ rss_mechanisms/rss_mechanisms/descriptor.py	2026-11-03 20:38:31.568033608 -0500
+@@ -16,7 +16,7 @@
+ from .poses import Pose, q_normalize
+ 
+ SCHEMA = "rss-mechanism/1"
+-TYPES = ("join", "snap", "screw", "seal", "stick")
++TYPES = ("join", "snap", "screw", "seal", "stick", "plug", "button", "switch")
+ USD_CUSTOM_DATA_KEY = "rss:mechanism"
+ USD_MECHANISMS_ROOT = "/root/Mechanisms"
+ 
+@@ -84,6 +84,30 @@
+ 
+ 
+ @dataclass(frozen=True)
++class DeviceParams:
++    """A button's or a switch's joint and how its state is read off it (``type: button | switch``).
++
++    The coordinate is read off the two bodies' poses: a button's depth is how far body b has moved along
++    ``axis`` (the push, in a's frame) from ``rel_pose`` (at rest); a switch's angle its turn about ``axis``
++    (right-handed off -> on, in a's frame) from ``rel_pose`` (as built, at its initial state's stop).
++    """
++
++    axis: Tuple[float, float, float]
++    joint: Tuple[str, ...]  # params.joint: its prismatic / revolute joint (on in every state)
++    rest: str  # a button's first state (released / off), a switch's "off"
++    pushed: str  # a button's second state (pressed / on), a switch's "on"
++    latch: bool = False  # a button: toggles on each press
++    trigger_m: float = 0.0  # a button: the depth that registers a press
++    release_m: float = 0.0  # a button: the depth above which a press lets go
++    off_rad: float = 0.0  # a switch: the angle of its off stop (0 = as built)
++    on_rad: float = 0.0
++    hysteresis_rad: float = 0.0
++    targets: Tuple[Optional[float], Optional[float]] = (None, None)
++    """A switch in a simulator with no over-centre spring (PhysX): its joint's drive target [rad] while off and
++    while on (``params.isaac.target_off_rad`` / ``target_on_rad``), set by the controller as it flips."""
++
++
++@dataclass(frozen=True)
+ class MechanismDescriptor:
+     name: str
+     type: str
+@@ -97,6 +121,7 @@
+     raw: Dict[str, Any] = field(default_factory=dict, compare=False, repr=False)
+     screw: Optional[ScrewParams] = None  # type screw: the helix and its triggers
+     seal: Optional[SealParams] = None  # type seal: its points and the re-close trigger
++    device: Optional[DeviceParams] = None  # type button / switch: its joint and how it is read
+ 
+     def joints(self, state: Optional[str] = None) -> Tuple[str, ...]:
+         """Joints of one state, or of every state."""
+@@ -222,16 +247,16 @@
+     for tname, tval in raw_triggers.items():
+         if not isinstance(tval, Mapping):
+             raise _err(name, f"triggers.{tname} must be an object, got {tval!r}")
+-        if tname == "snap":
+-            pos_tol = _num(name, "triggers.snap.pos_tol_m", tval.get("pos_tol_m"))
+-            rot_tol = _num(name, "triggers.snap.rot_tol_rad", tval.get("rot_tol_rad"))
+-            release = _num(name, "triggers.snap.release_pos_tol_m", tval.get("release_pos_tol_m"), allow_none=True)
++        if tname in ("snap", "plug"):
++            pos_tol = _num(name, f"triggers.{tname}.pos_tol_m", tval.get("pos_tol_m"))
++            rot_tol = _num(name, f"triggers.{tname}.rot_tol_rad", tval.get("rot_tol_rad"))
++            release = _num(name, f"triggers.{tname}.release_pos_tol_m", tval.get("release_pos_tol_m"), allow_none=True)
+             release = 2.0 * pos_tol if release is None else release  # type: ignore[operator]
+             if release < pos_tol:  # type: ignore[operator]
+-                raise _err(name, f"triggers.snap.release_pos_tol_m ({release}) must be >= pos_tol_m ({pos_tol})")
+-            triggers["snap"] = SnapTrigger(
+-                from_state=_state_ref("triggers.snap.from_state", tval.get("from_state")),
+-                to_state=_state_ref("triggers.snap.to_state", tval.get("to_state")),
++                raise _err(name, f"triggers.{tname}.release_pos_tol_m ({release}) must be >= pos_tol_m ({pos_tol})")
++            triggers[tname] = SnapTrigger(
++                from_state=_state_ref(f"triggers.{tname}.from_state", tval.get("from_state")),
++                to_state=_state_ref(f"triggers.{tname}.to_state", tval.get("to_state")),
+                 pos_tol_m=pos_tol, rot_tol_rad=rot_tol, release_pos_tol_m=release,  # type: ignore[arg-type]
+             )
+         else:
+@@ -241,16 +266,19 @@
+     if mtype == "join":
+         if "snap" in triggers:
+             raise _err(name, "a join cannot re-form: it must not have a 'snap' trigger (use type 'snap')")
+-    elif mtype == "snap":
+-        if "snap" not in triggers:
+-            raise _err(name, "a snap needs triggers.snap {from_state, to_state, pos_tol_m, rot_tol_rad, release_pos_tol_m}")
++    elif mtype in ("snap", "plug"):
++        if mtype not in triggers:
++            raise _err(name, f"a {mtype} needs triggers.{mtype} {{from_state, to_state, pos_tol_m, rot_tol_rad, "
++                             "release_pos_tol_m}")
+         if rel_pose is None:
+-            raise _err(name, "a snap needs params.rel_pose (the mated pose, body b in body a's frame)")
+-        t = triggers["snap"]
++            raise _err(name, f"a {mtype} needs params.rel_pose (the mated pose, body b in body a's frame)")
++        t = triggers[mtype]
+         if t.from_state == t.to_state:
+-            raise _err(name, "triggers.snap.from_state and to_state must differ")
++            raise _err(name, f"triggers.{mtype}.from_state and to_state must differ")
+         if not states[t.to_state].joints:
+-            raise _err(name, f"triggers.snap.to_state {t.to_state!r} has no joints to enable")
++            raise _err(name, f"triggers.{mtype}.to_state {t.to_state!r} has no joints to enable")
++        if mtype == "plug" and params.get("insert_axis") is not None:
++            _axis(name, "params.insert_axis", params.get("insert_axis"))
+ 
+     screw = None
+     if mtype == "screw":
+@@ -258,6 +286,9 @@
+     seal = None
+     if mtype == "seal":
+         seal = _parse_seal(name, states, brk, triggers, params)
++    device = None
++    if mtype in ("button", "switch"):
++        device = _parse_device(name, mtype, states, brk, triggers, params, rel_pose)
+     if mtype == "stick":
+         if set(states) != set(STICK_STATES):
+             raise _err(name, f"a stick's states are {STICK_STATES}, got {sorted(states)}")
+@@ -268,10 +299,76 @@
+     return MechanismDescriptor(
+         name=name, type=mtype, bodies=(bodies[0], bodies[1]), initial_state=initial, states=states,
+         break_=brk, triggers=triggers, params=dict(params), rel_pose=rel_pose, raw=dict(obj), screw=screw,
+-        seal=seal,
++        seal=seal, device=device,
+     )
+ 
+ 
++def _axis(name: str, where: str, v: Any) -> Tuple[float, float, float]:
++    if not (isinstance(v, (list, tuple)) and len(v) == 3):
++        raise _err(name, f"{where} must be 3 numbers, got {v!r}")
++    av = [float(_num(name, where, x, positive=False)) for x in v]  # type: ignore[arg-type]
++    n = math.sqrt(sum(x * x for x in av))
++    if n < 1e-9:
++        raise _err(name, f"{where} must not be zero")
++    return (av[0] / n, av[1] / n, av[2] / n)
++
++
++def _parse_device(name: str, mtype: str, states: Dict[str, StateSpec], brk: Optional[BreakSpec],
++                  triggers: Dict[str, Any], params: Mapping[str, Any], rel_pose: Optional[Pose]) -> DeviceParams:
++    """A button's or a switch's: two states with no joints of their own, no break, the joint in params.joint."""
++    if len(states) != 2:
++        raise _err(name, f"a {mtype} has two states, got {sorted(states)}")
++    if any(s.joints for s in states.values()):
++        raise _err(name, f"a {mtype}'s states list no joints (its joint is on in both: params.joint)")
++    if brk is not None:
++        raise _err(name, f"a {mtype} does not break")
++    if rel_pose is None:
++        raise _err(name, f"a {mtype} needs params.rel_pose (body b at rest in body a's frame)")
++    joint = params.get("joint", [])
++    if not isinstance(joint, (list, tuple)) or not all(isinstance(j, str) and j for j in joint):
++        raise _err(name, f"params.joint must be a list of joint paths, got {joint!r}")
++    axis = _axis(name, "params.axis", params.get("axis"))
++    if mtype == "switch":
++        if set(states) != {"off", "on"}:
++            raise _err(name, f"a switch's states are off and on, got {sorted(states)}")
++        t = triggers.get("flip")
++        if not isinstance(t, Mapping):
++            raise _err(name, "a switch needs triggers.flip {from_state, to_state, centre_rad, hysteresis_rad}")
++        off = float(_num(name, "params.off_rad", params.get("off_rad"), positive=False))  # type: ignore[arg-type]
++        on = float(_num(name, "params.on_rad", params.get("on_rad"), positive=False))  # type: ignore[arg-type]
++        if not on > off:
++            raise _err(name, f"params.on_rad ({on}) must be past params.off_rad ({off}) about the axis")
++        isaac = params.get("isaac") or {}
++        targets = (isaac.get("target_off_rad"), isaac.get("target_on_rad")) if isinstance(isaac, Mapping) else (None, None)
++        return DeviceParams(
++            axis=axis, joint=tuple(joint), rest="off", pushed="on", off_rad=off, on_rad=on,
++            hysteresis_rad=float(_num(name, "triggers.flip.hysteresis_rad", t.get("hysteresis_rad", 0.0), positive=False)),  # type: ignore[arg-type]
++            targets=tuple(None if v is None else float(v) for v in targets),  # type: ignore[arg-type]
++        )
++    latch = bool(params.get("latch", False))
++    keys = ("toggle",) if latch else ("press", "release")
++    for key in keys:
++        if not isinstance(triggers.get(key), Mapping):
++            raise _err(name, f"a {'latching' if latch else 'momentary'} button needs triggers.{key}")
++    if latch:
++        t = triggers["toggle"]
++        rest, pushed = t.get("from_state"), t.get("to_state")
++        trigger, release = t.get("depth_m"), t.get("rearm_depth_m")
++    else:
++        rest, pushed = triggers["press"].get("from_state"), triggers["press"].get("to_state")
++        if (triggers["release"].get("from_state"), triggers["release"].get("to_state")) != (pushed, rest):
++            raise _err(name, "triggers.release goes the other way from triggers.press")
++        trigger, release = triggers["press"].get("depth_m"), triggers["release"].get("depth_m")
++    if {rest, pushed} != set(states) or rest == pushed:
++        raise _err(name, f"a button's triggers go between its two states {sorted(states)}, got {rest!r} -> {pushed!r}")
++    trigger_m = float(_num(name, "the trigger depth_m", trigger))  # type: ignore[arg-type]
++    release_m = float(_num(name, "the release depth_m", release, positive=False))  # type: ignore[arg-type]
++    if not release_m < trigger_m:
++        raise _err(name, f"the release depth ({release_m}) must be under the trigger depth ({trigger_m})")
++    return DeviceParams(axis=axis, joint=tuple(joint), rest=rest, pushed=pushed, latch=latch, trigger_m=trigger_m,
++                        release_m=release_m)
++
++
+ SEAL_STATES = ("closed", "open")
+ STICK_STATES = ("stuck", "peeled")
+ 
+diff -ruN -x __pycache__ /home/test/dev/rss_mechanisms/rss_mechanisms/__init__.py rss_mechanisms/rss_mechanisms/__init__.py
+--- /home/test/dev/rss_mechanisms/rss_mechanisms/__init__.py	2026-11-03 19:24:04.606167986 -0500
++++ rss_mechanisms/rss_mechanisms/__init__.py	2026-11-03 20:39:15.115808507 -0500
+@@ -1,4 +1,4 @@
+-"""rss_mechanisms: runtime state machines for rss-mechanism/1 mechanisms (joins, snaps, screws, seals, sticks).
++"""rss_mechanisms: runtime state machines for rss-mechanism/1 mechanisms (joins, snaps, screws, seals, sticks, plugs, buttons, switches).
+ 
+ The same logic runs in RoboSimStudio (Newton/MuJoCo) and in Isaac Sim (PhysX) through an adapter.
+ """
+@@ -8,7 +8,7 @@
+                          parse, parse_all)
+ from .machine import Decision, Mechanism, Observation, Transition
+ 
+-__version__ = "0.3.0"
++__version__ = "0.4.0"
+ 
+ __all__ = [
+     "__version__", "SCHEMA", "Controller", "Event", "DescriptorError", "MechanismDescriptor", "parse",
+diff -ruN -x __pycache__ /home/test/dev/rss_mechanisms/rss_mechanisms/machine.py rss_mechanisms/rss_mechanisms/machine.py
+--- /home/test/dev/rss_mechanisms/rss_mechanisms/machine.py	2026-11-03 20:04:05.351600470 -0500
++++ rss_mechanisms/rss_mechanisms/machine.py	2026-11-03 20:39:15.115808507 -0500
+@@ -21,7 +21,7 @@
+ 
+ import math
+ 
+-from .descriptor import MechanismDescriptor, ScrewParams, SealParams, SnapTrigger
++from .descriptor import DeviceParams, MechanismDescriptor, ScrewParams, SealParams, SnapTrigger
+ from .poses import Pose, pose_error, q_conj, q_mul, q_normalize, q_rotate
+ 
+ 
+@@ -65,6 +65,8 @@
+     note: str = ""  # e.g. why joints were held back
+     frame_bodies: Dict[str, Tuple[str, str]] = field(default_factory=dict)
+     """Joint -> the two bodies its ``frames`` pose relates, where not the descriptor's two (a seal's points)."""
++    targets: Dict[str, float] = field(default_factory=dict)
++    """Joint -> its drive's new target position (SI: m, rad), applied after ``enable`` (a switch flipping)."""
+ 
+     @property
+     def reanchor(self) -> bool:
+@@ -72,7 +74,7 @@
+ 
+     @property
+     def empty(self) -> bool:
+-        return not (self.disable or self.enable or self.frames or self.transition)
++        return not (self.disable or self.enable or self.frames or self.transition or self.targets)
+ 
+ 
+ class Mechanism:
+@@ -214,6 +216,143 @@
+         return obs.rel_pose
+ 
+ 
++class PlugMechanism(SnapMechanism):
++    """A connector in its port (``type: plug``): a snap, ``plugged`` / ``unplugged``, its trigger ``triggers.plug``.
++
++    With ``params.insert_axis`` (in a's frame, the way the plug comes out) it re-seats only lined up on it: within
++    ``pos_tol_m`` of the axis sideways, ``rot_tol_rad`` of aligned, and at most ``pos_tol_m`` short of home along
++    it (pushed in further is home). Without, exactly a snap.
++    """
++
++    type_name = "plug"
++
++    def __init__(self, desc: MechanismDescriptor):
++        Mechanism.__init__(self, desc)
++        self.trigger = desc.triggers["plug"]
++        self.armed = False
++        self.last_error = None
++        axis = desc.params.get("insert_axis")
++        if axis is not None:
++            n = math.sqrt(sum(float(v) * float(v) for v in axis))
++            axis = tuple(float(v) / n for v in axis)
++        self.axis = axis
++
++    def check_triggers(self, obs: Observation) -> Optional[Transition]:
++        if self.axis is None:
++            return super().check_triggers(obs)
++        t = self.trigger
++        if self.state != t.from_state or not self.armed or self.last_error is None or obs.rel_pose is None:
++            return None
++        assert self.desc.rel_pose is not None
++        d = [obs.rel_pose[0][i] - self.desc.rel_pose[0][i] for i in range(3)]
++        out = sum(d[i] * self.axis[i] for i in range(3))
++        side = math.sqrt(sum((d[i] - out * self.axis[i]) ** 2 for i in range(3)))
++        dr = self.last_error[1]
++        if side <= t.pos_tol_m and out <= t.pos_tol_m and dr <= t.rot_tol_rad:
++            return Transition(self.state, t.to_state,
++                              f"pushed home on its axis (off it {side:.4g} m, short {max(out, 0.0):.4g} m, dr={dr:.4g} rad)")
++        return None
++
++
++def twist_angle(q, q_ref, axis) -> float:
++    """The turn [rad] about ``axis`` taking ``q_ref`` to ``q`` (both in one frame, ``axis`` in it), in (-pi, pi]."""
++    dq = q_mul(q, q_conj(q_ref))
++    return _wrap(2.0 * math.atan2(sum(dq[i] * axis[i] for i in range(3)), dq[3]))
++
++
++class DeviceMechanism(Mechanism):
++    """A button or a switch: a part on a joint (always on, ``params.joint``) whose state is read off where it is.
++
++    No joints switch. A button: its depth along ``axis`` from rest -- momentary, ``pressed`` past
++    ``trigger_m`` and back to ``released`` above ``release_m``; latching, toggled each time it goes past
++    ``trigger_m`` (having come back above ``release_m`` since the last). A switch: its turn about ``axis`` --
++    ``on`` once it is ``hysteresis_rad`` past the centre of its stops, ``off`` once that far back. A switch whose
++    simulator has no over-centre spring (PhysX) is given one by its drive: the controller sets the joint's drive
++    target to ``targets[on]`` as it flips on (and ``targets[off]`` off), so it snaps through to that stop.
++    """
++
++    type_name = "device"
++
++    def __init__(self, desc: MechanismDescriptor):
++        super().__init__(desc)
++        if desc.device is None or desc.rel_pose is None:
++            raise ValueError(f"mechanism {desc.name!r}: a {desc.type} descriptor without its params")
++        self.p: DeviceParams = desc.device
++        self.rest: Pose = desc.rel_pose
++        self.q = 0.0
++        self.down = False
++        self.presses = self.flips = 0
++
++    def target(self, state: str) -> Optional[float]:
++        """A switch's drive target in ``state``, if its simulator needs one set."""
++        if self.desc.type != "switch":
++            return None
++        return self.p.targets[1] if state == "on" else self.p.targets[0]
++
++    def coordinate(self, rel: Pose) -> float:
++        a = self.p.axis
++        if self.desc.type == "button":
++            return sum((rel[0][i] - self.rest[0][i]) * a[i] for i in range(3))
++        return twist_angle(rel[1], self.rest[1], a)
++
++    def step(self, obs: Observation) -> Decision:
++        first = not self.started
++        self.started = True
++        targets: Dict[str, float] = {}
++        if first:
++            want = self.target(self.state)
++            if want is not None:
++                targets = {j: want for j in self.p.joint}
++        if obs.rel_pose is None:
++            return Decision(targets=targets)
++        self.q = self.coordinate(obs.rel_pose)
++        tr = self.check_triggers(obs)
++        if tr is not None:
++            self.state = tr.to_state
++            want = self.target(self.state)
++            if want is not None:
++                targets = {j: want for j in self.p.joint}
++        return Decision(transition=tr, targets=targets)
++
++    def check_triggers(self, obs: Observation) -> Optional[Transition]:
++        p, q = self.p, self.q
++        if self.desc.type == "switch":
++            centre = 0.5 * (p.off_rad + p.on_rad)
++            if self.state == "off" and q > centre + p.hysteresis_rad:
++                self.flips += 1
++                return Transition("off", "on", f"flipped past centre ({q:.4g} rad)")
++            if self.state == "on" and q < centre - p.hysteresis_rad:
++                self.flips += 1
++                return Transition("on", "off", f"flipped back past centre ({q:.4g} rad)")
++            return None
++        if p.latch:
++            if not self.down and q >= p.trigger_m:
++                self.down = True
++                self.presses += 1
++                to = p.pushed if self.state == p.rest else p.rest
++                return Transition(self.state, to, f"pressed ({q * 1e3:.3g} mm in)")
++            if self.down and q <= p.release_m:
++                self.down = False
++            return None
++        if self.state == p.rest and q >= p.trigger_m:
++            self.presses += 1
++            return Transition(p.rest, p.pushed, f"pressed ({q * 1e3:.3g} mm in)")
++        if self.state == p.pushed and q <= p.release_m:
++            return Transition(p.pushed, p.rest, f"let go ({q * 1e3:.3g} mm in)")
++        return None
++
++    def _enter(self, tr: Transition, obs: Observation) -> Decision:
++        """``set_state``: the state now, and a switch's drive target with it."""
++        self.state = tr.to_state
++        want = self.target(self.state)
++        return Decision(transition=tr, targets={j: want for j in self.p.joint} if want is not None else {})
++
++    def report(self) -> Dict[str, float]:
++        if self.desc.type == "button":
++            return {"depth_m": self.q, "presses": float(self.presses)}
++        return {"angle_rad": self.q, "flips": float(self.flips)}
++
++
+ def _wrap(a: float) -> float:
+     return (a + math.pi) % (2.0 * math.pi) - math.pi
+ 
+@@ -511,6 +650,9 @@
+     "screw": ScrewMechanism,
+     "seal": SealMechanism,
+     "stick": StickMechanism,
++    "plug": PlugMechanism,
++    "button": DeviceMechanism,
++    "switch": DeviceMechanism,
+ }
+ 
+ 
+@@ -520,5 +662,6 @@
+ 
+ __all__: List[str] = [
+     "Observation", "Transition", "Decision", "Mechanism", "JoinMechanism", "SnapMechanism",
+-    "ScrewMechanism", "SealMechanism", "StickMechanism", "MACHINES", "make", "screw_coordinates",
++    "ScrewMechanism", "SealMechanism", "StickMechanism", "PlugMechanism", "DeviceMechanism", "MACHINES", "make",
++    "screw_coordinates", "twist_angle",
+ ]
+diff -ruN -x __pycache__ /home/test/dev/rss_mechanisms/tests/test_devices.py rss_mechanisms/tests/test_devices.py
+--- /home/test/dev/rss_mechanisms/tests/test_devices.py	1969-12-31 19:00:00.000000000 -0500
++++ rss_mechanisms/tests/test_devices.py	2026-11-03 20:39:48.019642873 -0500
+@@ -0,0 +1,184 @@
++"""Stage 5: plugs, buttons and switches in the controller (unittest-style)."""
++
++from __future__ import annotations
++
++import copy
++import math
++import os
++import sys
++import unittest
++
++sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++
++from rss_mechanisms import Controller, DescriptorError, parse  # noqa: E402
++from rss_mechanisms.adapters import FakeAdapter  # noqa: E402
++from rss_mechanisms.poses import pose  # noqa: E402
++
++PORT, PLUG_B = "/root/Objects/laptop", "/root/Objects/charger"
++PLUG_J = "/root/Mechanisms/usb/plugged_0"
++PLUG = {
++    "schema": "rss-mechanism/1", "name": "usb", "type": "plug", "bodies": [PORT, PLUG_B],
++    "initial_state": "plugged",
++    "states": {"plugged": {"joints": [PLUG_J]}, "unplugged": {"joints": []}},
++    "break": {"force": 3.0, "torque": None, "from_state": "plugged", "to_state": "unplugged"},
++    "triggers": {"plug": {"from_state": "unplugged", "to_state": "plugged", "pos_tol_m": 0.002, "rot_tol_rad": 0.05,
++                          "release_pos_tol_m": 0.004}},
++    "params": {"rel_pose": {"p": [0.156, 0.0, 0.0], "q": [0, 0, 0, 1]}, "insert_axis": [1.0, 0.0, 0.0]},
++}
++
++DEVICE, KEY, KEY_J = "/root/Static/printer", "/root/Objects/key", "/root/Mechanisms/power/joint"
++BUTTON = {
++    "schema": "rss-mechanism/1", "name": "power", "type": "button", "bodies": [DEVICE, KEY],
++    "initial_state": "released", "states": {"released": {"joints": []}, "pressed": {"joints": []}}, "break": None,
++    "triggers": {"press": {"from_state": "released", "to_state": "pressed", "depth_m": 0.0024},
++                 "release": {"from_state": "pressed", "to_state": "released", "depth_m": 0.0012}},
++    "params": {"rel_pose": {"p": [0.05, 0.0, 0.0535], "q": [0, 0, 0, 1]}, "axis": [0.0, 0.0, -1.0],
++               "joint": [KEY_J], "latch": False, "travel_m": 0.004},
++}
++
++LEVER, LEVER_J = "/root/Objects/lever", "/root/Mechanisms/mains/joint"
++SWITCH = {
++    "schema": "rss-mechanism/1", "name": "mains", "type": "switch", "bodies": [DEVICE, LEVER],
++    "initial_state": "off", "states": {"off": {"joints": []}, "on": {"joints": []}}, "break": None,
++    "triggers": {"flip": {"from_state": "off", "to_state": "on", "centre_rad": 0.3, "hysteresis_rad": 0.06}},
++    "params": {"rel_pose": {"p": [-0.05, 0.0, 0.061], "q": [0, 0, 0, 1]}, "axis": [0.0, 1.0, 0.0],
++               "pivot": [-0.05, 0.0, 0.051], "off_rad": 0.0, "on_rad": 0.6, "joint": [LEVER_J],
++               "isaac": {"target_off_rad": -0.15, "target_on_rad": 0.75}},
++}
++
++DEVICE_POSE = pose((0.0, 0.0, 0.05))
++
++
++def key_at(depth):
++    return pose((0.05, 0.0, 0.1035 - depth))
++
++
++def lever_at(angle):
++    return pose((-0.05, 0.0, 0.111), (0.0, math.sin(angle / 2), 0.0, math.cos(angle / 2)))
++
++
++class TestParse(unittest.TestCase):
++    def test_the_three_parse(self):
++        self.assertEqual(parse(PLUG).triggers["plug"].release_pos_tol_m, 0.004)
++        b = parse(BUTTON)
++        self.assertEqual((b.device.rest, b.device.pushed, b.device.latch, b.device.joint), ("released", "pressed", False, (KEY_J,)))
++        s = parse(SWITCH)
++        self.assertEqual((s.device.off_rad, s.device.on_rad, s.device.targets), (0.0, 0.6, (-0.15, 0.75)))
++
++    def test_it_refuses_bad_ones(self):
++        bad = []
++        x = copy.deepcopy(BUTTON); x["states"]["pressed"]["joints"] = [KEY_J]; bad.append(x)  # noqa: E702
++        x = copy.deepcopy(BUTTON); x["break"] = {"force": 1.0, "from_state": "released", "to_state": "pressed"}; bad.append(x)  # noqa: E702
++        x = copy.deepcopy(BUTTON); x["triggers"]["release"]["depth_m"] = 0.003; bad.append(x)  # noqa: E702
++        x = copy.deepcopy(SWITCH); x["params"]["on_rad"] = -0.1; bad.append(x)  # noqa: E702
++        x = copy.deepcopy(SWITCH); del x["triggers"]["flip"]; bad.append(x)  # noqa: E702
++        x = copy.deepcopy(PLUG); x["triggers"] = {"snap": x["triggers"]["plug"]}; bad.append(x)  # noqa: E702
++        x = copy.deepcopy(PLUG); x["params"]["insert_axis"] = [0, 0, 0]; bad.append(x)  # noqa: E702
++        for d in bad:
++            with self.assertRaises(DescriptorError):
++                parse(d)
++
++
++class TestPlug(unittest.TestCase):
++    def test_pulled_out_and_reseated_only_lined_up(self):
++        home = pose((0.156, 0.0, 0.0))
++        ad = FakeAdapter(poses={PORT: pose((0, 0, 0)), PLUG_B: home}, enabled={PLUG_J: True})
++        ctl = Controller([PLUG], ad)
++        ctl.step()
++        ad.break_joint(PLUG_J)
++        ctl.step()
++        self.assertEqual(ctl.state("usb"), "unplugged")
++        self.assertFalse(ad.enabled[PLUG_J])
++        ad.poses[PLUG_B] = pose((0.18, 0.0, 0.0))  # 24 mm out: armed
++        ctl.step()
++        ad.poses[PLUG_B] = pose((0.156, 0.0025, 0.0))  # home along the axis, 2.5 mm off it
++        ctl.step()
++        self.assertEqual(ctl.state("usb"), "unplugged")
++        ad.poses[PLUG_B] = pose((0.1575, 0.001, 0.0))  # 1.5 mm short, lined up
++        ctl.step()
++        self.assertEqual(ctl.state("usb"), "plugged")
++        self.assertTrue(ad.enabled[PLUG_J])
++        self.assertEqual(ad.frames[PLUG_J][0], ((0.156, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)))  # anchored home
++
++    def test_without_an_axis_it_is_a_snap(self):
++        d = copy.deepcopy(PLUG)
++        del d["params"]["insert_axis"]
++        ad = FakeAdapter(poses={PORT: pose((0, 0, 0)), PLUG_B: pose((0.156, 0.0, 0.0))}, enabled={PLUG_J: True})
++        ctl = Controller([d], ad)
++        ctl.step()
++        ad.break_joint(PLUG_J)
++        ctl.step()
++        ad.poses[PLUG_B] = pose((0.18, 0.0, 0.0))
++        ctl.step()
++        ad.poses[PLUG_B] = pose((0.1585, 0.0, 0.0))  # 2.5 mm short: outside pos_tol
++        ctl.step()
++        self.assertEqual(ctl.state("usb"), "unplugged")
++        ad.poses[PLUG_B] = pose((0.1575, 0.0, 0.0))
++        ctl.step()
++        self.assertEqual(ctl.state("usb"), "plugged")
++
++
++class TestButton(unittest.TestCase):
++    def run_depths(self, desc, depths):
++        ad = FakeAdapter(poses={DEVICE: DEVICE_POSE, KEY: key_at(0.0)})
++        ctl = Controller([desc], ad)
++        seen = []
++        for depth in depths:
++            ad.poses[KEY] = key_at(depth)
++            ctl.step()
++            seen.append(ctl.state("power"))
++        return ctl, ad, seen
++
++    def test_momentary(self):
++        ctl, ad, seen = self.run_depths(BUTTON, [0.0, 0.002, 0.0025, 0.004, 0.0015, 0.001, 0.0, 0.003])
++        self.assertEqual(seen, ["released", "released", "pressed", "pressed", "pressed", "released", "released", "pressed"])
++        self.assertEqual([(e["from_state"], e["to_state"]) for e in ctl.event_log()],
++                         [("released", "pressed"), ("pressed", "released"), ("released", "pressed")])
++        self.assertEqual(ad.targets, {})  # a button's joint is never touched
++        self.assertEqual(ctl.machines["power"].presses, 2)
++
++    def test_latching(self):
++        d = copy.deepcopy(BUTTON)
++        d["initial_state"] = "off"
++        d["states"] = {"off": {"joints": []}, "on": {"joints": []}}
++        d["triggers"] = {"toggle": {"from_state": "off", "to_state": "on", "depth_m": 0.0024, "rearm_depth_m": 0.0012}}
++        d["params"]["latch"] = True
++        _, _, seen = self.run_depths(d, [0.003, 0.0035, 0.0015, 0.003, 0.001, 0.003, 0.0])
++        self.assertEqual(seen, ["on", "on", "on", "on", "on", "off", "off"])
++
++    def test_set_state(self):
++        ad = FakeAdapter(poses={DEVICE: DEVICE_POSE, KEY: key_at(0.0)})
++        ctl = Controller([BUTTON], ad)
++        ctl.step()
++        ev = ctl.set_state("power", "pressed")
++        self.assertEqual((ev.to_state, ctl.state("power")), ("pressed", "pressed"))
++        ctl.step()  # it is not held down: it lets go
++        self.assertEqual(ctl.state("power"), "released")
++
++
++class TestSwitch(unittest.TestCase):
++    def test_flips_with_hysteresis_and_sets_its_drive(self):
++        ad = FakeAdapter(poses={DEVICE: DEVICE_POSE, LEVER: lever_at(0.0)})
++        ctl = Controller([SWITCH], ad)
++        ctl.step()
++        self.assertEqual(ad.targets, {LEVER_J: -0.15})  # held at its off stop from the first tick
++        seen = []
++        for angle in (0.31, 0.37, 0.6, 0.27, 0.23, 0.0):
++            ad.poses[LEVER] = lever_at(angle)
++            ctl.step()
++            seen.append((ctl.state("mains"), ad.targets[LEVER_J]))
++        self.assertEqual(seen, [("off", -0.15), ("on", 0.75), ("on", 0.75), ("on", 0.75), ("off", -0.15), ("off", -0.15)])
++        self.assertAlmostEqual(ctl.machines["mains"].q, 0.0)
++        ctl.set_state("mains", "on")
++        self.assertEqual((ctl.state("mains"), ad.targets[LEVER_J]), ("on", 0.75))
++
++    def test_a_missing_lever_reads_nothing(self):
++        ad = FakeAdapter(poses={DEVICE: DEVICE_POSE})
++        ctl = Controller([SWITCH], ad)
++        ctl.step()
++        ctl.step()
++        self.assertEqual(ctl.state("mains"), "off")
++
++
++if __name__ == "__main__":
++    unittest.main()

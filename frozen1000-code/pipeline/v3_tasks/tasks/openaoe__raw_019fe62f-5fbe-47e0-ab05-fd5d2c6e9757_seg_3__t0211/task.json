@@ -1,0 +1,261 @@
+{
+ "scene_id": "openaoe__raw_019fe62f-5fbe-47e0-ab05-fd5d2c6e9757_seg_3__t0211",
+ "clip_id": "openaoe:raw_019fe62f-5fbe-47e0-ab05-fd5d2c6e9757_seg_3",
+ "instruction": "Remove the 4 and 5 number-pad keycaps and the Shift keycap nearest the number pad, and place all three in the parts tray.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "remove",
+   "description": "Stabilize the keyboard with the left hand and pull the first remaining number-pad keycap with the right hand."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 6.0,
+   "action": "place",
+   "description": "Place the first removed number-pad keycap in the parts tray."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 10.0,
+   "action": "remove",
+   "description": "Pull a second number-pad keycap while the other hand steadies the keyboard."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 12.0,
+   "action": "place",
+   "description": "Deposit the second number-pad keycap in the tray and move to the long key."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 15.0,
+   "action": "remove",
+   "description": "Pull the long keycap free; it falls onto the desktop."
+  },
+  {
+   "t_start": 15.0,
+   "t_end": 18.0,
+   "action": "grasp",
+   "description": "Pick up the fallen long keycap from the desktop."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 25.0,
+   "action": "inspect",
+   "description": "Turn the long keycap between both hands and inspect its underside and retaining features."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 27.0,
+   "action": "place",
+   "description": "Place the long keycap in the parts tray."
+  },
+  {
+   "t_start": 27.0,
+   "t_end": 29.0,
+   "action": "return",
+   "description": "Return the hands to the keyboard, leaving the removed caps in the tray."
+  }
+ ],
+ "objects": [
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "numpad_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "numpad_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacebar",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "rubber_domes",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "previous_spacebar",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_key_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_key_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_key_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_key_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_key_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_key_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "clear_pouch",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "bit_kit",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_stand",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "tea_bottle",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_handset",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "usb_drive",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The keyboard lies flat on the desk, with the number pad on the camera-left side.",
+  "The two evaluated number-pad keycaps, numpad_4 and numpad_5, and the long keycap, spacebar, are seated on the keyboard.",
+  "Several bottom-row caps are already missing and their sockets are exposed.",
+  "The open rear keyboard cover serves as the parts_tray behind the keyboard.",
+  "Pink silicone rubber_domes, six previously removed small caps, and previous_spacebar are already in the tray.",
+  "The bit kit, screwdriver, drink bottle, phone, cable and clear pouch are on or beside the work surface."
+ ],
+ "final_state": [
+  "numpad_4 and numpad_5 have been removed from the keyboard and deposited inside parts_tray.",
+  "spacebar has been removed, recovered after falling onto the desk, inspected and deposited inside parts_tray.",
+  "The keyboard remains supported on the desktop and the other workstation objects remain in place."
+ ],
+ "success": {
+  "description": "All three evaluated keycaps are inside the tray and remain there for at least one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tray_interior"
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "numpad_4",
+      "numpad_5",
+      "spacebar"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.716
+     },
+     "statistic": "fraction",
+     "items": [
+      "keyboard",
+      "keyboard_cable",
+      "numpad_4",
+      "numpad_5",
+      "previous_spacebar",
+      "spacebar",
+      "tray_key_00",
+      "tray_key_01",
+      "tray_key_02",
+      "tray_key_03",
+      "tray_key_04",
+      "tray_key_05"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.716 m = floor z -0.746 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This 29 second segment depicts keycap removal, despite the parent task-family name referring to snap-fit assembly. The dataset calls the long removed part a spacebar; the visible approximately 47 mm cap has a Shift-like legend, so its scene name remains spacebar while the separately modelled previous_spacebar is approximately 118 mm long. Hand occlusion prevents certain identification of the two small key legends: 4 and 5 are assumed. No human or robot routine is included. The cap held over the tray at the first instant is represented by an already supported tray cap. The evaluated caps begin gravity-seated, without a simulated snap latch or retaining force. tray_interior is a named RegionSpec in scene.py; containment uses the rigid body reference point, returning 0 or 1. The three initial containment values are verified by ctl eval before delivery. The intermediate fall and visual inspection are phase annotations; final containment alone cannot verify them.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

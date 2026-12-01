@@ -1,0 +1,780 @@
+--- a/robosimstudio/robosimstudio/__init__.py
++++ b/robosimstudio/robosimstudio/__init__.py
+@@ -158,6 +158,8 @@
+     "plug": "robosimstudio.specs.mechanism",
+     "button": "robosimstudio.specs.mechanism",
+     "switch": "robosimstudio.specs.mechanism",
++    # A device's electronic state (a printer asleep / awake) toggled by a key.
++    "latch": "robosimstudio.specs.mechanism",
+ }
+ """Flat name -> the module that defines it. A table rather than a wildcard.
+ 
+--- a/robosimstudio/robosimstudio/specs/__init__.py
++++ b/robosimstudio/robosimstudio/specs/__init__.py
+@@ -89,6 +89,7 @@
+     MechanismSpec,
+     button,
+     join,
++    latch,
+     plug,
+     screw,
+     seal,
+@@ -239,6 +240,7 @@
+     "actor_consumes",
+     "backend",
+     "button",
++    "latch",
+     "contacts_with",
+     "coupler",
+     "declare_consumes",
+--- a/robosimstudio/robosimstudio/specs/mechanism.py
++++ b/robosimstudio/robosimstudio/specs/mechanism.py
+@@ -61,6 +61,16 @@
+   revolute joint between two stops with an over-centre spring, ``off`` /
+   ``on`` by which side of centre the lever is.
+ 
++Stage 6 adds an electronic state on top of a control:
++
++* :func:`latch` -- a device's electronic state (a printer's or copier's
++  ``asleep`` / ``awake``, a machine's ``standby`` / ``ready``) that a press of
++  a key toggles: the key is an asset's own joint (a ``sleep_button`` link of an
++  articulated printer, pressed past ``press``) or an :func:`button`. Nothing
++  moves: it reads the key, keeps the state (each press, after the key has come
++  back past ``release``, steps to the next state), and swaps the look of the
++  device's ``screen`` (its shapes' colour; a dark screen while asleep).
++
+ A join, snap or plug may name a **soft part** on one side (a SuperDex sponge or
+ soft body, sheet, cloth or rod): a rubber gasket on a cap, an O-ring on a
+ connector, a cord's end in its port, a ribbon cable in its connector, a
+@@ -99,6 +109,7 @@
+     "MechanismSpec",
+     "button",
+     "join",
++    "latch",
+     "plug",
+     "screw",
+     "seal",
+@@ -119,6 +130,7 @@
+     "plug": ("plugged", "unplugged"),
+     "button": ("released", "pressed"),
+     "switch": ("off", "on"),
++    "latch": ("asleep", "awake"),
+ }
+ """Type -> its states, ``(joined state, ..., free state)``: the weld is enabled in the first and every
+ row is off in the last. A screw's middle state, ``threaded``, holds it on its helix. A seal is ``closed``
+@@ -154,12 +166,23 @@
+ DEVICE_FIELDS = {
+     "button": ("throw", "trigger", "release", "actuation", "labels"),
+     "switch": ("throw", "actuation", "pivot"),
++    "latch": ("release", "labels"),
+ }
+ """The fields only a button or a switch takes."""
+ 
+ DEVICES = ("button", "switch")
+ """The types that are a real joint between a part and its device (the device may be the world), not a weld."""
+ 
++LATCH_FIELDS = ("source", "source_kind", "press", "screen", "looks", "sets")
++"""The fields only a latch takes."""
++
++LATCH_SOURCES = ("joint", "button")
++"""What a latch reads its presses off: an asset's (or any built) joint, or an :func:`button`."""
++
++SCREEN_OFF = (0.035, 0.038, 0.042)
++"""A latch's default look for its first (rest) state when it names a ``screen`` and no ``looks``: a dark,
++unlit display. Its other states show the screen as built (``None``)."""
++
+ 
+ @dataclass(frozen=True, kw_only=True)
+ class MechanismSpec:
+@@ -227,7 +250,19 @@
+         latch: A button: ``True`` toggles ``off`` / ``on`` on every press (a
+             push-on push-off key); ``False`` is ``pressed`` only while held.
+         pivot: A switch: the point its axis passes through, in the lever's frame.
+-        labels: A button: its two states' names, ``(rest, pushed)``.
++        labels: A button: its two states' names, ``(rest, pushed)``. A latch: its states, in the order a press
++            steps through them (two or more).
++        source: A latch: what it reads -- ``"entity/joint"`` (an asset's joint, by its name) or a button's name.
++        source_kind: A latch: ``"joint"`` or ``"button"``.
++        press: A latch on a joint: the joint coordinate [m, or rad for a hinge] past which a press registers,
++            signed: ``q >= press`` for a positive one, ``q <= press`` for a negative one. :attr:`release` (same
++            sign, nearer 0) is where the key must come back to before the next press counts.
++        screen: A latch: the parts whose look it swaps -- ``"entity"``, ``"entity/body"`` or
++            ``"entity/body/shape"`` (a shape by the last segment of its label).
++        looks: A latch: ``((state, colour or None), ...)`` for every state, in :attr:`states` order; ``None``
++            shows the screen as built. A colour is linear RGB in [0, 1]; on a textured screen it tints the texture.
++        sets: A latch: ``((button, state), ...)`` -- buttons that put it in one state when pressed (a separate wake
++            key and sleep key), besides (or instead of) its toggling key.
+ 
+     A plug, a button and a switch read :attr:`axis` too: a plug's in ``a``'s
+     (the socket's) frame, pointing the way the plug comes out; a button's
+@@ -266,6 +301,12 @@
+     labels: tuple[str, str] | None = None
+     restick: bool = False
+     nodes: tuple[int, ...] | None = None
++    source: str = ""
++    source_kind: str = ""
++    press: float | None = None
++    screen: tuple[str, ...] = ()
++    looks: tuple[tuple[str, tuple[float, float, float] | None], ...] | None = None
++    sets: tuple[tuple[str, str], ...] = ()
+ 
+     def __post_init__(self) -> None:
+         if not self.name:
+@@ -280,11 +321,17 @@
+         elif self.type in DEVICES:
+             if not self.b:
+                 raise ValueError(f"{self.type} {self.name!r}: name the part that moves")
++        elif self.type == "latch":
++            if not self.source and not self.sets:
++                raise ValueError(f"latch {self.name!r}: name the key it reads (joint='entity/joint' or button=...)")
+         elif not self.a or not self.b:
+             raise ValueError(f"mechanism {self.name!r}: name both parts (a={self.a!r}, b={self.b!r})")
+         if self.labels is not None:
+             labels = tuple(str(v) for v in self.labels)
+-            if self.type != "button" or len(labels) != 2 or not all(labels) or labels[0] == labels[1]:
++            if self.type == "latch":
++                if len(labels) < 2 or not all(labels) or len(set(labels)) != len(labels):
++                    raise ValueError(f"latch {self.name!r}: states are two or more different names, not {labels!r}")
++            elif self.type != "button" or len(labels) != 2 or not all(labels) or labels[0] == labels[1]:
+                 raise ValueError(f"mechanism {self.name!r}: labels are a button's two different state names")
+             object.__setattr__(self, "labels", labels)
+         if self.a == self.b:
+@@ -348,6 +395,10 @@
+             raise ValueError(f"mechanism {self.name!r}: a {self.type} takes no {stray_device or ['latch']}")
+         if self.type in DEVICES:
+             self._check_device()
++        if self.type == "latch":
++            self._check_latch()
++        elif any(getattr(self, f) not in (None, "", ()) for f in LATCH_FIELDS):
++            raise ValueError(f"mechanism {self.name!r}: a {self.type} takes no {list(LATCH_FIELDS)} (a latch's)")
+         own = {"seal": SEAL_FIELDS, "stick": STICK_FIELDS, **dict.fromkeys(("join", "snap", "plug"), SOFT_FIELDS)}
+         own = own.get(self.type, ())
+         stray = [f for f in (*SEAL_FIELDS, *STICK_FIELDS) if f not in own and getattr(self, f) is not None]
+@@ -419,6 +470,80 @@
+                 "a latching one (latch=True) may be built on"
+             )
+ 
++    def _check_latch(self) -> None:
++        """A latch's key (a joint pressed past ``press``, or a button), its states and its screen's looks."""
++        name = self.name
++        for field_name in ("break_force", "break_torque", "pos_tol", "rot_tol", "release_pos_tol", "mated", "axis"):
++            if getattr(self, field_name) is not None:
++                raise ValueError(f"latch {name!r}: takes no {field_name} (it reads a key; it holds nothing)")
++        sets = tuple((str(b), str(s)) for b, s in (self.sets.items() if isinstance(self.sets, dict) else self.sets or ()))
++        for button, to in sets:
++            if not button or to not in self.states:
++                raise ValueError(f"latch {name!r}: sets maps a button's name to one of its states {self.states}, "
++                                 f"not {button!r}: {to!r}")
++        if len({b for b, _ in sets}) != len(sets) or (self.source_kind == "button" and self.source in dict(sets)):
++            raise ValueError(f"latch {name!r}: a key is named twice (in sets, or as its toggling key too)")
++        object.__setattr__(self, "sets", sets)
++        if not self.source and sets:
++            if self.source_kind or self.press is not None or self.release is not None:
++                raise ValueError(f"latch {name!r}: no toggling key, so no source_kind, press or release")
++        elif self.source_kind not in LATCH_SOURCES:
++            raise ValueError(f"latch {name!r}: source_kind is one of {LATCH_SOURCES}, not {self.source_kind!r}")
++        if self.source_kind == "joint":
++            entity, _, joint = str(self.source).partition("/")
++            if not entity or not joint:
++                raise ValueError(f"latch {name!r}: joint is 'entity/joint' (e.g. 'printer/sleep_button'), not "
++                                 f"{self.source!r}")
++            press = None if self.press is None else float(self.press)
++            if press is None or not math.isfinite(press) or press == 0.0:
++                raise ValueError(f"latch {name!r}: press is the joint coordinate a press passes (signed, non-zero; "
++                                 f"m for a slide, rad for a hinge), not {self.press!r}")
++            release = 0.5 * press if self.release is None else float(self.release)
++            if not math.isfinite(release) or release * press < 0.0 or abs(release) >= abs(press):
++                raise ValueError(f"latch {name!r}: release ({release!r}) must be between 0 and press ({press}), "
++                                 "on the same side")
++            object.__setattr__(self, "press", press)
++            object.__setattr__(self, "release", release)
++        elif self.source and (self.press is not None or self.release is not None):
++            raise ValueError(f"latch {name!r}: a latch on a button counts the button's presses; give no press/release "
++                             "(set the button's trigger and release instead)")
++        screen = (self.screen,) if isinstance(self.screen, str) else tuple(self.screen or ())
++        if not all(isinstance(s, str) and s and not s.startswith("/") for s in screen):
++            raise ValueError(f"latch {name!r}: screen is part names ('entity', 'entity/body', 'entity/body/shape')")
++        object.__setattr__(self, "screen", screen)
++        states = self.states
++        given = self.looks
++        if given is None:
++            looks = {s: (SCREEN_OFF if (screen and i == 0) else None) for i, s in enumerate(states)}
++        else:
++            if not screen:
++                raise ValueError(f"latch {name!r}: looks are its screen's; name the screen")
++            items = given.items() if isinstance(given, dict) else given
++            looks = dict.fromkeys(states)
++            for state, colour in items:
++                if state not in states:
++                    raise ValueError(f"latch {name!r}: looks names {state!r}, which is not one of its states {states}")
++                if colour is not None:
++                    colour = tuple(float(v) for v in colour)
++                    if len(colour) != 3 or not all(math.isfinite(v) and 0.0 <= v <= 1.0 for v in colour):
++                        raise ValueError(f"latch {name!r}: a look is an RGB colour in [0, 1] or None, not {colour!r}")
++                looks[state] = colour
++        object.__setattr__(self, "looks", tuple((s, looks[s]) for s in states))
++
++    @property
++    def look(self) -> dict[str, tuple[float, float, float] | None]:
++        """A latch: state -> its screen's colour (``None``: as built)."""
++        return dict(self.looks or ())
++
++    def next_state(self, state: str) -> str:
++        """A latch: the state a press steps ``state`` to (its states in a cycle)."""
++        states = self.states
++        return states[(states.index(state) + 1) % len(states)]
++
++    @property
++    def is_latch(self) -> bool:
++        return self.type == "latch"
++
+     def _check_nodes(self) -> None:
+         """A soft part's held nodes: whole numbers, none twice, for a join, snap or plug."""
+         nodes = self.nodes
+@@ -574,6 +699,8 @@
+             return self._held_descriptor(bodies, joints, params, extra_params)
+         if self.is_device:
+             return self._device_descriptor(bodies, joints, params, rel_pose, extra_params)
++        if self.is_latch:
++            return self._latch_descriptor(bodies, joints, params, extra_params)
+         triggers: dict[str, Any] = {}
+         if self.is_plug and self.axis is not None:
+             params["insert_axis"] = [float(v) for v in self.axis]
+@@ -715,6 +842,71 @@
+             "params": {**params, **(extra_params or {})},
+         }
+ 
++    def _latch_descriptor(self, bodies, joints, params, extra_params) -> dict[str, Any]:
++        """A latch's descriptor: no joints of its own, no break; what it reads and what it shows in ``params``.
++
++        ``params.source`` is its key: ``{"kind": "joint", "joint": <the joint, as the reader names it>, "press_q",
++        "release_q"}`` (RoboSimStudio's units: m, or rad for a hinge) or ``{"kind": "button", "button": <name>}``
++        (each ``press`` of that button's descriptor counts). ``triggers.toggle`` is the rule: every press steps
++        the state to the next in ``cycle``. ``params.looks`` is state -> the screen's colour (``None``: as built);
++        an exporter adds where the screen and each look are (``extra_params``). A task reads the state, the
++        presses and the ``events`` (``(time, from, to)``) since a reset: ``params.check`` says how a
++        ``mechanism_state`` check with ``sequence`` / ``min_presses`` reads them.
++        """
++        states = list(self.states)
++        source: dict[str, Any] | None = {"kind": self.source_kind}
++        if not self.source:
++            source = None
++        elif self.source_kind == "joint":
++            source.update(
++                name=self.source,
++                joint=(joints.get("source") or [self.source])[0],
++                press_q=float(self.press),
++                release_q=float(self.release),
++                pressed_when="q >= press_q" if float(self.press) > 0 else "q <= press_q",
++            )
++        else:
++            source.update(button=self.source)
++        params.update(
++            source=source,
++            sets=[{"button": b, "to_state": s} for b, s in self.sets],
++            screen=list(self.screen),
++            looks={s: (None if c is None else [float(v) for v in c]) for s, c in (self.looks or ())},
++            check={
++                "measure": "mechanism_state",
++                "value": "the state now",
++                "sequence": "args.sequence: these states entered in this order since the reset, else 'pending'",
++                "min_presses": "args.min_presses: at least this many presses since the reset, else 'pending'",
++            },
++        )
++        triggers: dict[str, Any] = {} if source is None else {
++            "toggle": {
++                "from_state": states[0],
++                "to_state": states[1],
++                "cycle": states,
++                "per": "press",
++                "source": self.source_kind,
++                **(
++                    {"press_q": float(self.press), "release_q": float(self.release)}
++                    if self.source_kind == "joint"
++                    else {"button": self.source}
++                ),
++            }
++        }
++        for b, s in self.sets:
++            triggers[f"set:{b}"] = {"from_state": "*", "to_state": s, "per": "press", "source": "button", "button": b}
++        return {
++            "schema": MECHANISM_SCHEMA,
++            "name": self.name,
++            "type": self.type,
++            "bodies": list(bodies) if bodies is not None else [self.a or "", self.b],
++            "initial_state": self.initial_state,
++            "states": {state: {"joints": []} for state in states},
++            "break": None,
++            "triggers": triggers,
++            "params": {**params, **(extra_params or {})},
++        }
++
+     def _held_descriptor(self, bodies, joints, params, extra_params) -> dict[str, Any]:
+         """A seal's or a stick's descriptor.
+ 
+@@ -1334,3 +1526,80 @@
+         actuation=float(flip_torque),
+         pivot=tuple(float(v) for v in pivot),
+     )
++
++
++def latch(
++    name: str,
++    *,
++    joint: str | None = None,
++    button: str | None = None,
++    press: float | None = None,
++    release: float | None = None,
++    states: tuple[str, ...] = ("asleep", "awake"),
++    initial: str | None = None,
++    state: str | None = None,
++    screen: str | tuple[str, ...] = (),
++    looks: dict[str, tuple[float, float, float] | None] | None = None,
++    sets: dict[str, str] | None = None,
++) -> MechanismSpec:
++    """A device's electronic state toggled by a key: a printer's or copier's ``asleep`` / ``awake``.
++
++    It reads a key that is already in the scene and moves nothing:
++
++    * ``joint="printer/sleep_button"`` -- an articulated asset's own key joint (by its name in the asset), pressed
++      when its coordinate passes ``press`` (signed, in the joint's units: m for a slide, rad for a hinge; give the
++      sign the key moves when pushed in), let go once it is back past ``release`` (default half of ``press``);
++    * ``button="printer_power"`` -- an :func:`button` (a cap on its spring slide): each of its presses counts.
++
++    Every press (after the key has come back) steps the state to the next of ``states``, in a cycle: two states
++    toggle. A printer with a separate wake key and sleep key: ``sets={"wake_key_button": "awake",
++    "sleep_key_button": "asleep"}`` (buttons that put it in one state), with or without a toggling key. ``screen`` names the parts whose look follows the state (``"printer/panel/lcd"`` -- a shape by the last
++    segment of its label -- or a whole body or entity); ``looks`` gives each state's colour (linear RGB 0-1;
++    on a textured screen it tints the texture, so a dark colour blanks it), ``None`` meaning as built. With a
++    screen and no ``looks``, the first state is a dark screen (:data:`SCREEN_OFF`) and the others as built.
++
++    A task reads ``sim.mechanisms[name].state`` (``mechanism_state``); ``.presses`` and ``.events`` count since the
++    last reset. A wake-and-sleep task ends in the state it started in, so check it with its history:
++    ``{"measure": "mechanism_state", "args": {"a": name, "sequence": ["awake", "asleep"], "min_presses": 2},
++    "op": "==", "value": "asleep", "holds_at_start": false}`` -- ``sim.mechanisms[name].reading(sequence=...,
++    min_presses=...)`` answers it (``"pending"`` until the history is there).
++
++    Args:
++        name: The latch's name in the scene (the task checks it by this name).
++        joint: The key's joint, ``"entity/joint"``. Give ``joint`` or ``button``.
++        button: The key, an ``rss.button``'s name.
++        press: A joint key: the coordinate a press passes (signed).
++        release: A joint key: where it must come back to (same sign, nearer 0) before the next press counts.
++        states: Its states, in the order a press steps through them; the first is the default initial one.
++        initial: Its state at build and after a reset (``state`` is the same, for symmetry with the others).
++        state: See ``initial``.
++        screen: The part(s) whose colour shows the state.
++        looks: State -> colour (or ``None``: as built).
++        sets: Button name -> the state a press of it puts the latch in.
++    """
++    sets = tuple((sets or {}).items())
++    if joint is not None and button is not None or (joint is None and button is None and not sets):
++        raise ValueError(f"latch {name!r}: give the key it reads, joint='entity/joint' or button='<button name>'")
++    if initial is not None and state is not None and initial != state:
++        raise ValueError(f"latch {name!r}: initial={initial!r} and state={state!r} disagree")
++    names = tuple(str(s) for s in states)
++    start = initial if initial is not None else state
++    kind = "joint" if joint is not None else ("button" if button is not None else "")
++    source = str(joint if joint is not None else (button if button is not None else ""))
++    if kind == "joint" and "/" not in source:
++        raise ValueError(f"latch {name!r}: joint is 'entity/joint' (e.g. 'printer/sleep_button'), not {source!r}")
++    return MechanismSpec(
++        name=name,
++        type="latch",
++        a=source.partition("/")[0] if kind == "joint" else "",
++        b=source or sets[0][0],
++        initial_state=names[0] if start is None else str(start),
++        labels=names,
++        source=source,
++        source_kind=kind,
++        press=None if press is None else float(press),
++        release=None if release is None else float(release),
++        screen=(screen,) if isinstance(screen, str) else tuple(screen or ()),
++        looks=looks,
++        sets=sets,
++    )
+--- a/robosimstudio/robosimstudio/scene/mechanisms.py
++++ b/robosimstudio/robosimstudio/scene/mechanisms.py
+@@ -24,6 +24,11 @@
+ points of the body's colliders (:func:`stick_pins`), laid where the settled
+ sheet lies.
+ 
++A latch (``rss.latch``) has no row and no joint of its own: it reads a key that
++is already built -- an asset's own joint, found by its name among the joints of
++the entity it names (:func:`latch_joint`), or a button's joint -- and the
++screen shapes whose colour it sets are found here (:func:`screen_shapes`).
++
+ A join, snap or plug may name a soft part on one side (an entity with
+ particles and no body: a SuperDex sponge, soft body, sheet or rod). It has no
+ row either: :func:`soft_patch` lays out a patch of the soft part's nodes (the
+@@ -65,6 +70,8 @@
+     "SCREW_ROW",
+     "add_mechanism_rows",
+     "body_surface",
++    "latch_joint",
++    "screen_shapes",
+     "device_mounts",
+     "mounting",
+     "nearest_on_body",
+@@ -572,6 +579,8 @@
+     names = [s.name for s in specs]
+     if len(set(names)) != len(names):
+         raise ValueError(f"two mechanisms share a name: {sorted(n for n in set(names) if names.count(n) > 1)}")
++    latches = [s for s in specs if getattr(s, "type", "") == "latch"]
++    specs = [s for s in specs if getattr(s, "type", "") != "latch"]
+     soft = {s.name: _soft_side(builder, entities, s) for s in specs if getattr(s, "type", "") in ("join", "snap", "plug")}
+     welds = [
+         s.name
+@@ -650,9 +659,100 @@
+         # row a 2 g flex connector stretched 14 mm off its seat under 1.3 N, short of its 1.5 N break force.
+         row = add_row(spec, a, b, rel, enabled=spec.initial_state == spec.joined_state, stiff=spec.type == "plug")
+         built.append(Mechanism(spec=spec, body_a=int(a), body_b=int(b), row=row, rel_pose=rel))
++    # Latches last: one on a button reads that button's built joint.
++    for spec in latches:
++        built.append(_add_latch(builder, entities, spec, built))
+     return built
+ 
+ 
++def latch_joint(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any) -> int:
++    """The joint a latch reads: ``"entity/joint"``, one of that entity's joints (a hinge or a slide) by its name.
++
++    Matched by the last segment of the joint's label (or the whole label) among the joints whose child is one of
++    the entity's bodies.
++    """
++    entity_name, _, joint_name = str(spec.source).partition("/")
++    entity = _entity(entities, entity_name, spec.name)
++    owned = {int(b) for b in np.asarray(entity.owned_bodies()).reshape(-1)}
++    labels = list(builder.joint_label)
++    mine = [j for j, c in enumerate(builder.joint_child) if int(c) in owned]
++    hits = [j for j in mine if labels[j] == joint_name or str(labels[j]).split("/")[-1] == joint_name]
++    if len(hits) != 1:
++        raise KeyError(
++            f"latch {spec.name!r}: {entity_name!r} has {len(hits)} joints called {joint_name!r}; its joints are "
++            f"{[str(labels[j]).split('/')[-1] for j in mine]}"
++        )
++    j = hits[0]
++    kinds = (int(newton.JointType.REVOLUTE), int(newton.JointType.PRISMATIC))
++    if int(builder.joint_type[j]) not in kinds:
++        raise ValueError(
++            f"latch {spec.name!r}: {spec.source!r} is not a hinge or a slide (joint type {int(builder.joint_type[j])}); "
++            "a latch reads a one-coordinate key"
++        )
++    return j
++
++
++def screen_shapes(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any) -> np.ndarray:
++    """The visible shapes a latch colours: per ``screen`` entry, an entity's, one body's, or one shape's.
++
++    ``"entity"`` is every visible shape of the entity; ``"entity/body"`` those on that body (matched as
++    :func:`resolve_part` matches a body); ``"entity/body/shape"`` (or ``"entity//shape"``) the shapes whose
++    label's last segment is ``shape``.
++    """
++    visible = int(newton.ShapeFlags.VISIBLE)
++    labels = list(builder.shape_label)
++    out: list[int] = []
++    for part in spec.screen:
++        entity_name, _, rest = str(part).partition("/")
++        body_name, _, shape_name = rest.partition("/")
++        entity = _entity(entities, entity_name, spec.name)
++        shapes = [int(s) for s in np.asarray(entity.range.shape_indices, dtype=np.int64).reshape(-1)]
++        shapes = [s for s in shapes if int(builder.shape_flags[s]) & visible]
++        if body_name:
++            body = resolve_part(builder, entities, f"{entity_name}/{body_name}", spec.name)
++            shapes = [s for s in shapes if int(builder.shape_body[s]) == body]
++        if shape_name:
++            shapes = [s for s in shapes if labels[s] == shape_name or str(labels[s]).split("/")[-1] == shape_name]
++        if not shapes:
++            raise KeyError(
++                f"latch {spec.name!r}: screen {part!r} names no visible shape; {entity_name!r} has "
++                f"{sorted({str(labels[s]).split('/')[-1] for s in entity.range.shape_indices})}"
++            )
++        out.extend(s for s in shapes if s not in out)
++    return np.asarray(out, dtype=np.int64)
++
++
++def _add_latch(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any, built: Sequence[Mechanism]) -> Mechanism:
++    """A latch: the key it reads (an asset's joint, or a button's), and its screen's shapes."""
++    buttons = {}
++    for name in ([spec.source] if spec.source_kind == "button" else []) + [b for b, _ in spec.sets]:
++        key = next((m for m in built if m.name == name), None)
++        if key is None or getattr(key.spec, "type", "") != "button":
++            raise KeyError(f"latch {spec.name!r}: no rss.button called {name!r} in the scene")
++        buttons[name] = key
++    if spec.source_kind != "joint":
++        key = buttons[spec.source if spec.source_kind == "button" else spec.sets[0][0]]
++        joint, body_a, body_b, art = key.joint, key.body_a, key.body_b, key.articulation
++    else:
++        joint = latch_joint(builder, entities, spec)
++        body_a, body_b = int(builder.joint_parent[joint]), int(builder.joint_child[joint])
++        art = int(builder.joint_articulation[joint])
++    shapes = screen_shapes(builder, entities, spec) if spec.screen else np.zeros(0, dtype=np.int64)
++    return Mechanism(
++        spec=spec,
++        body_a=int(body_a),
++        body_b=int(body_b),
++        row=-1,
++        rel_pose=relative_pose(_body_pose(builder, body_a), _body_pose(builder, body_b)),
++        rows=dict.fromkeys(spec.states, ()),
++        joint=int(joint),
++        coord=int(builder.joint_q_start[joint]),
++        dof=int(builder.joint_qd_start[joint]),
++        articulation=int(art),
++        screen_shapes=shapes,
++    )
++
++
+ def _add_device(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any, made: dict | None) -> Mechanism:
+     """A button or a switch: its part already on its joint (:func:`mounting`); the device checked static, and
+     the part's contacts with it off."""
+--- a/robosimstudio/robosimstudio/core/mechanisms.py
++++ b/robosimstudio/robosimstudio/core/mechanisms.py
+@@ -121,6 +121,14 @@
+ centre the lever is on (with a tenth of its throw of hysteresis). A reset puts
+ the joint back where it was built.
+ 
++A **latch** (``rss.latch``) is a state with no joint of its own: every control
++step (after the buttons) it reads its key -- an asset's joint coordinate, or a
++button's press count -- and each press (past ``press``, after having come back
++past ``release``) steps it to its next state. Each state has a look: the
++latch's screen shapes' ``model.shape_color`` rows are written when it changes
++(the as-built colours for a state whose look is ``None``), so a dark screen
++lights when the printer wakes. A reset puts it back in its initial state and look.
++
+ One world: rows and reads address world 0 (the compiler refuses to replicate a
+ scene with mechanisms).
+ """
+@@ -483,6 +491,14 @@
+     flips: int = 0
+     """A switch: how many times it flipped since the last reset."""
+ 
++    # -- a latch ----------------------------------------------------------------------
++    screen_shapes: np.ndarray | None = None
++    """A latch: the shapes whose colour shows its state (model indices)."""
++    base_colors: np.ndarray | None = None
++    """A latch: those shapes' colours as built (a state whose look is ``None`` shows these)."""
++    seen: dict = field(default_factory=dict)
++    """A latch on buttons: each button's presses it has counted."""
++
+     def __post_init__(self) -> None:
+         if not self.rows:
+             states = self.spec.states
+@@ -510,6 +526,30 @@
+         return self.spec.type in ("button", "switch")
+ 
+     @property
++    def is_latch(self) -> bool:
++        """A latch: an electronic state stepped by presses of a key it reads."""
++        return self.spec.type == "latch"
++
++    def reading(
++        self, sequence: Sequence[str] = (), min_presses: int = 0, history: Sequence[str] = (), **_args: Any
++    ) -> str:
++        """The state, or ``"pending"`` while the history a check asks for is not there yet.
++
++        ``sequence`` (or ``history``): states that must have been entered in this order since the last reset
++        (other states may come between); ``min_presses``: how many presses (a latch's or a button's) at least.
++        What a ``mechanism_state`` check with ``args.sequence`` / ``args.min_presses`` compares --
++        ``m.reading(**check["args"])`` (other args are ignored): a wake-then-sleep task's ``"asleep"`` holds at
++        the start, ``reading(sequence=("awake", "asleep"), min_presses=2)`` does not.
++        """
++        cursor, wanted = 0, [str(s) for s in (sequence or history or ())]
++        for _, _, to in self.events:
++            if cursor < len(wanted) and to == wanted[cursor]:
++                cursor += 1
++        if cursor < len(wanted) or int(self.presses) < int(min_presses or 0):
++            return "pending"
++        return self.state
++
++    @property
+     def restick(self) -> bool:
+         """A stick whose bonds form again where it is pressed on."""
+         return self.is_stick and bool(getattr(self.spec, "restick", False))
+@@ -537,7 +577,7 @@
+     @property
+     def joined(self) -> bool:
+         """Whether its weld is on (a button or a switch has none: never)."""
+-        return self.state == self.spec.joined_state and not self.is_device
++        return self.state == self.spec.joined_state and not self.is_device and not self.is_latch
+ 
+     def report(self) -> dict[str, Any]:
+         """What it is doing, JSON-ready."""
+@@ -590,6 +630,15 @@
+             out.update(depth_m=round(self.q, 6), peak_depth_m=round(self.peak_q, 6), presses=self.presses)
+         if self.spec.type == "switch":
+             out.update(angle_rad=round(self.q, 6), flips=self.flips)
++        if self.is_latch:
++            out.update(
++                source=self.spec.source,
++                source_kind=self.spec.source_kind,
++                q=round(self.q, 6),
++                presses=self.presses,
++                screen_shapes=[int(s) for s in (self.screen_shapes if self.screen_shapes is not None else ())],
++                look=None if self.spec.look.get(self.state) is None else list(self.spec.look[self.state]),
++            )
+         if self.is_screw:
+             out.update(
+                 travel_m=round(self.travel, 6),
+@@ -647,6 +696,7 @@
+                 self._init_screw(m)
+             if m.is_seal:
+                 self._init_seal(m)
++        self._init_looks()
+         self.bridge_of: Any = None
+         """Entity name -> the host engine's bridge stepping it (:meth:`attach_host`)."""
+         self._pinned = False
+@@ -677,6 +727,81 @@
+     def __repr__(self) -> str:
+         return f"Mechanisms({self.states()})"
+ 
++    # ---------------------------------------------------------------- looks
++    def _init_looks(self) -> None:
++        """Every latch's screen colours as built, then the look of its initial state."""
++        latches = [m for m in self.items.values() if m.is_latch and m.screen_shapes is not None and len(m.screen_shapes)]
++        colors = getattr(self.model, "shape_color", None)
++        if not latches or colors is None:
++            return
++        table = np.asarray(colors.numpy(), dtype=np.float32)
++        for m in latches:
++            m.base_colors = table[m.screen_shapes, :3].copy()
++        self._show(latches)
++
++    def _show(self, latches: Sequence[Mechanism]) -> None:
++        """Write each latch's screen colours for the state it is in (``model.shape_color``)."""
++        latches = [m for m in latches if m.base_colors is not None]
++        colors = getattr(self.model, "shape_color", None)
++        if not latches or colors is None:
++            return
++        table = np.asarray(colors.numpy(), dtype=np.float32)
++        for m in latches:
++            look = m.spec.look.get(m.state)
++            table[m.screen_shapes, :3] = m.base_colors if look is None else np.asarray(look, dtype=np.float32)
++        colors.assign(table.astype(colors.numpy().dtype, copy=False))
++
++    def _button_presses(self, m: Mechanism, button: str) -> int:
++        """A latch: how many new presses of ``button`` since it last looked (a button reset on its own restarts)."""
++        key = self.items.get(button)
++        if key is None:
++            return 0
++        now, seen = int(key.presses), int(m.seen.get(button, 0))
++        m.seen[button] = now
++        return max(0, now - seen)
++
++    def _step_latch(self, m: Mechanism, joint_q: Any, time: float) -> bool:
++        """One control step of a latch: count presses of its keys, step its state. Returns whether it changed.
++
++        Its toggling key (a button's presses, or a joint pressed past ``press`` and back past ``release``) steps
++        it to the next state per press; a key of ``sets`` puts it in that key's state.
++        """
++        spec = m.spec
++        toggles = 0
++        if spec.source_kind == "button":
++            toggles = self._button_presses(m, spec.source)
++            key = self.items.get(spec.source)
++            m.q = 0.0 if key is None else float(key.q)
++        elif spec.source_kind == "joint":
++            q = float(joint_q[m.coord])
++            if math.isfinite(q):
++                m.q = q
++                sign = 1.0 if float(spec.press) > 0.0 else -1.0
++                depth = sign * q
++                m.peak_q = max(m.peak_q, depth)
++                if m.down:
++                    if depth <= sign * float(spec.release):
++                        m.down = False
++                elif depth >= sign * float(spec.press):
++                    m.down = True
++                    toggles = 1
++        target, sets = None, 0
++        for button, to in spec.sets or ():
++            n = self._button_presses(m, button)
++            if n:
++                sets += n
++                target = to
++        if not toggles and not sets:
++            return False
++        state = m.state
++        for _ in range(toggles):
++            state = spec.next_state(state)
++        if target is not None:
++            state = target
++        m.presses += toggles + sets
++        self._switch(m, state, time)
++        return True
++
+     # ---------------------------------------------------------------- wiring
+     def _read_masses(self) -> None:
+         mass = self.model.body_mass.numpy()
+@@ -1013,6 +1138,10 @@
+             if not m.joined:
+                 m.force = m.torque = 0.0
+             return
++        if m.is_latch:
++            self._switch(m, state, time)
++            self._show([m])
++            return
+         if m.is_device:
+             self._switch(m, state, time)
+             if m.spec.type == "switch" and self.pipeline is not None:
+@@ -1326,15 +1455,17 @@
+             m.sticks = 0
+             m.held = m.closing = m.patch_from = None
+             m.zip_in = 1.0
+-            if m.is_device:
++            if m.is_device or m.is_latch:
+                 m.q = m.peak_q = 0.0
+                 m.down = False
+                 m.presses = m.flips = 0
++                m.seen = {}
+         screws = [m for m in self.items.values() if m.is_screw]
+         self._write([m for m in self.items.values() if m.all_rows], friction=screws)
+         devices = [m for m in self.items.values() if m.is_device]
+         if devices and self.pipeline is not None:
+             self._place_joint(devices, {m.name: 0.0 for m in devices})
++        self._show([m for m in self.items.values() if m.is_latch])
+         if self._pinned and self.pipeline is not None:
+             # The host engine's reset took its ties and pins away (``restore_rest``).
+             self.pin(self.pipeline.state_0)
+@@ -1372,7 +1503,11 @@
+         changes: list[Mechanism] = []
+         friction: list[Mechanism] = []
+         joint_q = None
++        latches: list[Mechanism] = []
+         for i, m in enumerate(self.items.values()):
++            if m.is_latch:
++                latches.append(m)
++                continue
+             if m.is_device:
+                 if joint_q is None:
+                     joint_q = state.joint_q.numpy()
+@@ -1443,6 +1578,12 @@
+                     if self._switch(m, spec.joined_state, time):
+                         changes.append(m)
+         self._write(changes, friction=friction)
++        # Latches after the buttons they may read, so a press counts on the step it happens.
++        if latches:
++            if joint_q is None and any(m.spec.source_kind == "joint" for m in latches):
++                joint_q = state.joint_q.numpy()
++            stepped = [m for m in latches if self._step_latch(m, joint_q, time)]
++            self._show(stepped)
+ 
+     def _zip(self, m: Mechanism, rel: np.ndarray) -> bool:
+         """A plug that has just seated: its row's pose a step nearer home; returns whether it moved.
+--- a/robosimstudio/robosimstudio/scene/compiler.py
++++ b/robosimstudio/robosimstudio/scene/compiler.py
+@@ -1039,6 +1039,16 @@
+     handles.scene_name = base.binding.scene
+     handles.surface_z = float(base.scene_spec.surface_z) if base.scene_spec is not None else 0.0
+     handles.work_arm, handles.support_arm = base.work_arm, base.support_arm
++    # A latch's screen changes colour while the scene runs (rss.latch): live, for the viewers that only repack
++    # colours they are told move.
++    screens = [
++        int(s)
++        for m in (base.mechanisms or ())
++        if getattr(m, "is_latch", False) and m.screen_shapes is not None
++        for s in m.screen_shapes
++    ]
++    if screens:
++        handles.live_shapes = np.asarray(sorted({*map(int, handles.live_shapes), *screens}), dtype=np.int32)
+     scene = CompiledScene(
+         request=request,
+         episode=episode,

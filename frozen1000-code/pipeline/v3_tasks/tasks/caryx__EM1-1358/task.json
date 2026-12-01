@@ -1,0 +1,503 @@
+{
+ "scene_id": "caryx__EM1-1358",
+ "clip_id": "caryx:EM1-1358",
+ "instruction": "Use the hand brush to sweep all three crumpled tissue pieces into the dustpan and leave the loaded dustpan on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.2,
+   "action": "pause",
+   "description": "The empty dustpan and three crumpled tissue pieces rest on the marble tabletop."
+  },
+  {
+   "t_start": 1.2,
+   "t_end": 2.1,
+   "action": "grasp",
+   "description": "The left hand grasps the dustpan handle while the right hand brings in the small brush."
+  },
+  {
+   "t_start": 2.1,
+   "t_end": 2.45,
+   "action": "align",
+   "description": "Hold the dustpan lip against the table and lower the brush behind the two nearer tissue pieces."
+  },
+  {
+   "t_start": 2.45,
+   "t_end": 3.15,
+   "action": "push",
+   "description": "Sweep the two nearer tissue pieces over the dustpan lip into the scoop."
+  },
+  {
+   "t_start": 3.15,
+   "t_end": 3.65,
+   "action": "align",
+   "description": "Lift and reposition the brush behind the remaining upper tissue piece and align the pan with it."
+  },
+  {
+   "t_start": 3.65,
+   "t_end": 4.55,
+   "action": "push",
+   "description": "Sweep the remaining tissue piece into the dustpan."
+  },
+  {
+   "t_start": 4.55,
+   "t_end": 4.95,
+   "action": "lift",
+   "description": "Lift the brush away from the loaded pan and withdraw the right hand."
+  },
+  {
+   "t_start": 4.95,
+   "t_end": 5.6,
+   "action": "place",
+   "description": "Leave the loaded dustpan upright on the tabletop and release its handle."
+  }
+ ],
+ "objects": [
+  {
+   "name": "dustpan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "hand_brush",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tissue_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tissue_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "marble_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "chair_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "chair_1_seat",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "chair_2_seat",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sideboard",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The dustpan is empty, open side upward, with its mouth facing the three tissue pieces and its handle pointing toward the operator.",
+  "Three separate crumpled paper tissue pieces lie on the tabletop ahead of the pan.",
+  "The brush is outside the first-frame view, staged at the far end of the table in this reconstruction."
+ ],
+ "final_state": [
+  "All three tissue pieces are inside the dustpan and no tissue remains on the exposed work area.",
+  "The loaded dustpan rests upright on the table with its handle released.",
+  "The brush and the operator's hands have withdrawn from the pan."
+ ],
+ "success": {
+  "description": "Collect at least 90 percent of each tissue's particles inside the dustpan's body-attached interior region and retain them there for one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "prefix": "tissue_",
+     "n_items": 3,
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.8
+     }
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.718
+     },
+     "statistic": "fraction",
+     "items": [
+      "bristle000_edge_body_0",
+      "bristle000_edge_body_1",
+      "bristle000_edge_body_2",
+      "bristle001_edge_body_0",
+      "bristle001_edge_body_1",
+      "bristle001_edge_body_2",
+      "bristle002_edge_body_0",
+      "bristle002_edge_body_1",
+      "bristle002_edge_body_2",
+      "bristle003_edge_body_0",
+      "bristle003_edge_body_1",
+      "bristle003_edge_body_2",
+      "bristle004_edge_body_0",
+      "bristle004_edge_body_1",
+      "bristle004_edge_body_2",
+      "bristle005_edge_body_0",
+      "bristle005_edge_body_1",
+      "bristle005_edge_body_2",
+      "bristle006_edge_body_0",
+      "bristle006_edge_body_1",
+      "bristle006_edge_body_2",
+      "bristle007_edge_body_0",
+      "bristle007_edge_body_1",
+      "bristle007_edge_body_2",
+      "bristle008_edge_body_0",
+      "bristle008_edge_body_1",
+      "bristle008_edge_body_2",
+      "bristle009_edge_body_0",
+      "bristle009_edge_body_1",
+      "bristle009_edge_body_2",
+      "bristle010_edge_body_0",
+      "bristle010_edge_body_1",
+      "bristle010_edge_body_2",
+      "bristle011_edge_body_0",
+      "bristle011_edge_body_1",
+      "bristle011_edge_body_2",
+      "bristle012_edge_body_0",
+      "bristle012_edge_body_1",
+      "bristle012_edge_body_2",
+      "bristle013_edge_body_0",
+      "bristle013_edge_body_1",
+      "bristle013_edge_body_2",
+      "bristle014_edge_body_0",
+      "bristle014_edge_body_1",
+      "bristle014_edge_body_2",
+      "bristle015_edge_body_0",
+      "bristle015_edge_body_1",
+      "bristle015_edge_body_2",
+      "bristle016_edge_body_0",
+      "bristle016_edge_body_1",
+      "bristle016_edge_body_2",
+      "bristle017_edge_body_0",
+      "bristle017_edge_body_1",
+      "bristle017_edge_body_2",
+      "bristle018_edge_body_0",
+      "bristle018_edge_body_1",
+      "bristle018_edge_body_2",
+      "bristle019_edge_body_0",
+      "bristle019_edge_body_1",
+      "bristle019_edge_body_2",
+      "bristle020_edge_body_0",
+      "bristle020_edge_body_1",
+      "bristle020_edge_body_2",
+      "bristle021_edge_body_0",
+      "bristle021_edge_body_1",
+      "bristle021_edge_body_2",
+      "bristle022_edge_body_0",
+      "bristle022_edge_body_1",
+      "bristle022_edge_body_2",
+      "bristle023_edge_body_0",
+      "bristle023_edge_body_1",
+      "bristle023_edge_body_2",
+      "bristle024_edge_body_0",
+      "bristle024_edge_body_1",
+      "bristle024_edge_body_2",
+      "bristle025_edge_body_0",
+      "bristle025_edge_body_1",
+      "bristle025_edge_body_2",
+      "bristle026_edge_body_0",
+      "bristle026_edge_body_1",
+      "bristle026_edge_body_2",
+      "bristle027_edge_body_0",
+      "bristle027_edge_body_1",
+      "bristle027_edge_body_2",
+      "bristle028_edge_body_0",
+      "bristle028_edge_body_1",
+      "bristle028_edge_body_2",
+      "bristle029_edge_body_0",
+      "bristle029_edge_body_1",
+      "bristle029_edge_body_2",
+      "bristle030_edge_body_0",
+      "bristle030_edge_body_1",
+      "bristle030_edge_body_2",
+      "bristle031_edge_body_0",
+      "bristle031_edge_body_1",
+      "bristle031_edge_body_2",
+      "bristle032_edge_body_0",
+      "bristle032_edge_body_1",
+      "bristle032_edge_body_2",
+      "bristle033_edge_body_0",
+      "bristle033_edge_body_1",
+      "bristle033_edge_body_2",
+      "bristle034_edge_body_0",
+      "bristle034_edge_body_1",
+      "bristle034_edge_body_2",
+      "bristle035_edge_body_0",
+      "bristle035_edge_body_1",
+      "bristle035_edge_body_2",
+      "bristle036_edge_body_0",
+      "bristle036_edge_body_1",
+      "bristle036_edge_body_2",
+      "bristle037_edge_body_0",
+      "bristle037_edge_body_1",
+      "bristle037_edge_body_2",
+      "bristle038_edge_body_0",
+      "bristle038_edge_body_1",
+      "bristle038_edge_body_2",
+      "bristle039_edge_body_0",
+      "bristle039_edge_body_1",
+      "bristle039_edge_body_2",
+      "bristle040_edge_body_0",
+      "bristle040_edge_body_1",
+      "bristle040_edge_body_2",
+      "bristle041_edge_body_0",
+      "bristle041_edge_body_1",
+      "bristle041_edge_body_2",
+      "bristle042_edge_body_0",
+      "bristle042_edge_body_1",
+      "bristle042_edge_body_2",
+      "bristle043_edge_body_0",
+      "bristle043_edge_body_1",
+      "bristle043_edge_body_2",
+      "bristle044_edge_body_0",
+      "bristle044_edge_body_1",
+      "bristle044_edge_body_2",
+      "bristle045_edge_body_0",
+      "bristle045_edge_body_1",
+      "bristle045_edge_body_2",
+      "bristle046_edge_body_0",
+      "bristle046_edge_body_1",
+      "bristle046_edge_body_2",
+      "bristle047_edge_body_0",
+      "bristle047_edge_body_1",
+      "bristle047_edge_body_2",
+      "bristle048_edge_body_0",
+      "bristle048_edge_body_1",
+      "bristle048_edge_body_2",
+      "bristle049_edge_body_0",
+      "bristle049_edge_body_1",
+      "bristle049_edge_body_2",
+      "bristle050_edge_body_0",
+      "bristle050_edge_body_1",
+      "bristle050_edge_body_2",
+      "bristle051_edge_body_0",
+      "bristle051_edge_body_1",
+      "bristle051_edge_body_2",
+      "bristle052_edge_body_0",
+      "bristle052_edge_body_1",
+      "bristle052_edge_body_2",
+      "bristle053_edge_body_0",
+      "bristle053_edge_body_1",
+      "bristle053_edge_body_2",
+      "bristle054_edge_body_0",
+      "bristle054_edge_body_1",
+      "bristle054_edge_body_2",
+      "bristle055_edge_body_0",
+      "bristle055_edge_body_1",
+      "bristle055_edge_body_2",
+      "bristle056_edge_body_0",
+      "bristle056_edge_body_1",
+      "bristle056_edge_body_2",
+      "bristle057_edge_body_0",
+      "bristle057_edge_body_1",
+      "bristle057_edge_body_2",
+      "bristle058_edge_body_0",
+      "bristle058_edge_body_1",
+      "bristle058_edge_body_2",
+      "bristle059_edge_body_0",
+      "bristle059_edge_body_1",
+      "bristle059_edge_body_2",
+      "bristle060_edge_body_0",
+      "bristle060_edge_body_1",
+      "bristle060_edge_body_2",
+      "bristle061_edge_body_0",
+      "bristle061_edge_body_1",
+      "bristle061_edge_body_2",
+      "bristle062_edge_body_0",
+      "bristle062_edge_body_1",
+      "bristle062_edge_body_2",
+      "bristle063_edge_body_0",
+      "bristle063_edge_body_1",
+      "bristle063_edge_body_2",
+      "bristle064_edge_body_0",
+      "bristle064_edge_body_1",
+      "bristle064_edge_body_2",
+      "bristle065_edge_body_0",
+      "bristle065_edge_body_1",
+      "bristle065_edge_body_2",
+      "bristle066_edge_body_0",
+      "bristle066_edge_body_1",
+      "bristle066_edge_body_2",
+      "bristle067_edge_body_0",
+      "bristle067_edge_body_1",
+      "bristle067_edge_body_2",
+      "bristle068_edge_body_0",
+      "bristle068_edge_body_1",
+      "bristle068_edge_body_2",
+      "bristle069_edge_body_0",
+      "bristle069_edge_body_1",
+      "bristle069_edge_body_2",
+      "bristle070_edge_body_0",
+      "bristle070_edge_body_1",
+      "bristle070_edge_body_2",
+      "bristle071_edge_body_0",
+      "bristle071_edge_body_1",
+      "bristle071_edge_body_2",
+      "bristle072_edge_body_0",
+      "bristle072_edge_body_1",
+      "bristle072_edge_body_2",
+      "bristle073_edge_body_0",
+      "bristle073_edge_body_1",
+      "bristle073_edge_body_2",
+      "bristle074_edge_body_0",
+      "bristle074_edge_body_1",
+      "bristle074_edge_body_2",
+      "bristle075_edge_body_0",
+      "bristle075_edge_body_1",
+      "bristle075_edge_body_2",
+      "bristle076_edge_body_0",
+      "bristle076_edge_body_1",
+      "bristle076_edge_body_2",
+      "bristle077_edge_body_0",
+      "bristle077_edge_body_1",
+      "bristle077_edge_body_2",
+      "bristle078_edge_body_0",
+      "bristle078_edge_body_1",
+      "bristle078_edge_body_2",
+      "bristle079_edge_body_0",
+      "bristle079_edge_body_1",
+      "bristle079_edge_body_2",
+      "dustpan",
+      "hand_brush_articulation"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.718 m = floor z -0.748 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Times use the encoded 84-frame, 15 fps video (5.6 s); camera.json spans approximately twice that duration (11.17 s), with poses matched by frame index. The scene reconstructs the initial state only and intentionally has no manipulation routine. The brush has a rigid handle/sole and 80 flexible rod-chain nylon tufts; its material field describes its bulk rigid tool body. Tissues use the paper material kind with preset crumpled rest geometry. dustpan_inside is a body-attached rectangular approximation to the open scoop, with local x/y ranges [-0.084,-0.064,0.084,0.064] m and z range [0.001,0.075] m. Rounded rear corners need visual inspection. The containment checks do not independently validate the brush trajectory, hand clearance, or exact final pan pose. The offscreen brush staging and background cable continuation are assumptions. Initial holds_at_start flags are assessed from the initial placement and reference; final live fraction readback was blocked behind a render that exceeded its 600 s timeout.",
+ "detail_checks": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "dustpan",
+    "b": "marble_table"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "holds_at_start": true,
+   "demoted_by": "rule f: holds at start (negative control)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_1",
+    "b": "dustpan_inside"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_2",
+    "b": "dustpan_inside"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_3",
+    "b": "dustpan_inside"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "interim_core_v2": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_1",
+    "b": "dustpan_inside"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_2",
+    "b": "dustpan_inside"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_3",
+    "b": "dustpan_inside"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "rule_f_notes": [
+  "EM1-1358: CORE on(dustpan, marble_table) holds at start -> DETAIL; count args hand-respelled (soft point share >=0.8)"
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "sid": "egoinfinity__Video_bf036a05b465",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g1_00",
+ "owner": "v3g",
+ "change": "leg_frame_b moved off the seat and stacked flat on top of leg_frame_a (same orientation/xy, origin z 0.787 = a's settled 0.7608 + 21.6 mm tube thickness + ~5 mm), 0.46 m from the seat; rest unchanged",
+ "presettle_goal_md5": "01ade2d48209790719d68db0c01ba531",
+ "settled_goal_md5": "3706794319dfd74e70f94be2a2009283",
+ "core_hold_on_rested": true,
+ "L1_core": "7/7",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 0,
+  "total": 1,
+  "unmeasurable": 0,
+  "score": 0.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "seat": {
+    "body": "/root/Objects/seat",
+    "moved_m": 0.0005,
+    "turned_deg": 0.003
+   },
+   "leg_frame_a": {
+    "body": "/root/Objects/leg_frame_a",
+    "moved_m": 0.00075,
+    "turned_deg": 0.048
+   },
+   "leg_frame_b": {
+    "body": "/root/Objects/leg_frame_b",
+    "moved_m": 0.00474,
+    "turned_deg": 0.191
+   },
+   "seat_screw_a1": {
+    "body": "/root/Objects/seat_screw_a1",
+    "moved_m": 0.00115,
+    "turned_deg": 10.282
+   },
+   "seat_screw_a1_collar": {
+    "body": "/root/Objects/seat_screw_a1_collar",
+    "moved_m": 0.0005,
+    "turned_deg": 0.0
+   },
+   "seat_screw_a2": {
+    "body": "/root/Objects/seat_screw_a2",
+    "moved_m": 0.00115,
+    "turned_deg": 10.282
+   },
+   "seat_screw_a2_collar": {
+    "body": "/root/Objects/seat_screw_a2_collar",
+    "moved_m": 0.0005,
+    "turned_deg": 0.0
+   },
+   "seat_screw_b1": {
+    "body": "/root/Objects/seat_screw_b1",
+    "moved_m": 0.00115,
+    "turned_deg": 10.282
+   },
+   "seat_screw_b1_collar": {
+    "body": "/root/Objects/seat_screw_b1_collar",
+    "moved_m": 0.0005,
+    "turned_deg": 0.0
+   },
+   "seat_screw_b2": {
+    "body": "/root/Objects/seat_screw_b2",
+    "moved_m": 0.00115,
+    "turned_deg": 10.282
+   },
+   "seat_screw_b2_collar": {
+    "body": "/root/Objects/seat_screw_b2_collar",
+    "moved_m": 0.0005,
+    "turned_deg": 0.0
+   },
+   "center_nut": {
+    "body": "/root/Objects/center_nut",
+    "moved_m": 0.0005,
+    "turned_deg": 0.0
+   },
+   "/root/Mechanisms/seat_screw_a1_thread/carrier": {
+    "body": "/root/Mechanisms/seat_screw_a1_thread/carrier",
+    "moved_m": 0.00052,
+    "turned_deg": 0.0
+   },
+   "/root/Mechanisms/seat_screw_a2_thread/carrier": {
+    "body": "/root/Mechanisms/seat_screw_a2_thread/carrier",
+    "moved_m": 0.00052,
+    "turned_deg": 0.0
+   },
+   "/root/Mechanisms/seat_screw_b1_thread/carrier": {
+    "body": "/root/Mechanisms/seat_screw_b1_thread/carrier",
+    "moved_m": 0.00052,
+    "turned_deg": 0.0
+   },
+   "/root/Mechanisms/seat_screw_b2_thread/carrier": {
+    "body": "/root/Mechanisms/seat_screw_b2_thread/carrier",
+    "moved_m": 0.00052,
+    "turned_deg": 0.0
+   },
+   "/root/Mechanisms/center_nut_thread/carrier": {
+    "body": "/root/Mechanisms/center_nut_thread/carrier",
+    "moved_m": 0.00051,
+    "turned_deg": 0.052
+   }
+  },
+  "deformable_points": {},
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

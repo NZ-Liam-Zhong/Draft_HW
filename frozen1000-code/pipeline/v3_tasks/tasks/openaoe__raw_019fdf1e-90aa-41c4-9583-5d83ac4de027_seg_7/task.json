@@ -1,0 +1,289 @@
+{
+ "scene_id": "openaoe__raw_019fdf1e-90aa-41c4-9583-5d83ac4de027_seg_7",
+ "clip_id": "openaoe:raw_019fdf1e-90aa-41c4-9583-5d83ac4de027_seg_7",
+ "instruction": "Loosen the optical drive’s retaining screws, lift out its spindle carriage, and place the removed parts beside the open drive.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3.5,
+   "action": "grasp",
+   "description": "Hold the metal spindle bracket over the exposed circuit board while the other hand steadies the drive."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 8.8,
+   "action": "lift",
+   "description": "Lift and turn the spindle motor bracket, exposing the white flex lead and the mechanism beneath it."
+  },
+  {
+   "t_start": 8.8,
+   "t_end": 18.5,
+   "action": "reposition",
+   "description": "Lower and reseat the bracket while supporting the circuit board and inspecting the motor."
+  },
+  {
+   "t_start": 18.5,
+   "t_end": 31.5,
+   "action": "unscrew",
+   "description": "Manipulate the retaining points and spindle assembly repeatedly with the fingertips while stabilizing the drive."
+  },
+  {
+   "t_start": 31.5,
+   "t_end": 40.5,
+   "action": "prepare_tool",
+   "description": "Reach to the precision bit kit and select the driver handle and extension shaft."
+  },
+  {
+   "t_start": 40.5,
+   "t_end": 44.5,
+   "action": "loosen",
+   "description": "Bring the precision driver to the exposed mechanism and continue working at the fasteners."
+  },
+  {
+   "t_start": 44.5,
+   "t_end": 47.31,
+   "action": "place",
+   "description": "Set or rearrange loose parts and the open bit kit beside the drive; the left hand continues to steady the mechanism."
+  }
+ ],
+ "objects": [
+  {
+   "name": "drive_chassis",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "circuit_board",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_bracket",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retaining_screw_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retaining_screw_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "top_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bottom_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "front_bezel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "control_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "extension_shaft",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_kit",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "compact_disc",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "ribbon_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "loose_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "file_rack",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The drive chassis is open on the repair counter with its circuit board exposed.",
+  "The top cover, bottom panel and front trim are already separate from the chassis.",
+  "The spindle bracket rests on the exposed motor seat; in the exact first video frame it is held just above this seat by the person.",
+  "Two retaining screw heads are at the bracket tabs; the precision driver and open bit kit lie to the right."
+ ],
+ "final_state": [
+  "The intended dataset outcome is an open drive with its spindle carriage removed and placed beside it.",
+  "The retaining screws are separated from their bracket seats.",
+  "The top cover remains separate behind the drive and the tools remain on the counter."
+ ],
+ "success": {
+  "description": "The spindle carriage and its two retaining screws have been removed from their initial seats and placed beside the open chassis.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "spindle_bracket",
+     "b": "drive_chassis"
+    },
+    "op": ">=",
+    "value": 0.13,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "loose"
+     },
+     "items": [
+      "retaining_screw_left_screw",
+      "retaining_screw_right_screw"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Kit",
+      "bottom_panel",
+      "circuit_board",
+      "compact_disc",
+      "control_panel",
+      "drive_chassis",
+      "extension_shaft",
+      "front_bezel",
+      "loose_screw",
+      "retaining_screw_left",
+      "retaining_screw_right",
+      "ribbon_cable",
+      "screwdriver",
+      "spindle_bracket",
+      "top_cover"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The dataset notes specify loosening, lifting, extraction and placement. The visible clip starts after the top cover is removed, repeatedly lifts and reseats the spindle bracket, and does not unambiguously show its final separation because of hand occlusion and tool handling. The extraction goal follows the supplied task notes; its final distance thresholds are an assumed evaluation target, not a measured final-frame displacement. Screw threads and their release torque are not modeled: the screw heads and bracket are free rigid bodies. The geometric checks assess separation only. The narrow white flex lead is a loose deformable cable with a round section, without electrical connector attachments. Dimensions and masses are estimates. No robot routine or demonstration take is included. Initial distances were measured live after reset at time 0.0 s: bracket/chassis 0.036379 m and each screw/bracket 0.028629 m; all checks are false initially. The initial cover is already detached. The final scene passes all seven live gate lines; see REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "retaining_screw_left",
+    "b": "spindle_bracket"
+   },
+   "op": ">=",
+   "value": 0.06,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "retaining_screw_right",
+    "b": "spindle_bracket"
+   },
+   "op": ">=",
+   "value": 0.06,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spindle_bracket",
+    "b": "drive_chassis"
+   },
+   "op": "<=",
+   "value": 0.3,
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "units": "m"
+  }
+ ],
+ "level2_checks_v3": [],
+ "count_interim_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "retaining_screw_left_screw"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "retaining_screw_right_screw"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "removed parts beside drive: bracket within 0.3 m; screws distance to spindle DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

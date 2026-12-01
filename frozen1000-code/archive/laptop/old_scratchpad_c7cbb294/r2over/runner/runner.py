@@ -1,0 +1,781 @@
+"""Scene host side: build one RoboSimStudio twin per queued clip, several at once, each agent capped at an hour.
+
+For each job (a clip and an agent), in its slot (a GPU and a page port):
+
+1. ``./ctl new <name> --ref clip.mp4 [--ref camera.json]`` in examples/live: the twin folder, ``job.json`` beside it.
+2. ``CUDA_VISIBLE_DEVICES=<gpu> ./ctl up --port <port>``: the live page on that GPU, started by the runner,
+   outside any agent sandbox.
+3. The agent in the twin folder with prompt.md, sandboxed, killed at the deadline; it may finish early.
+   - Codex: ``codex exec -s workspace-write`` with sockets allowed (./ctl needs the page's socket); writes only
+     inside the twin folder.
+   - Gemini (gemini-4-argon): file tools plus a shell allowlist (./ctl, date, read-only commands); anything else is
+     refused, since headless mode has nobody to approve it.
+4. ``./ctl check``, ``./ctl quit``; then the Isaac export and its three gates into ``~/rss/results/<name>/isaac``.
+5. ``~/rss/results/<name>/status.json``: timings, exits, check, gates, deliverables -- written last (done marker).
+
+Jobs come from ``~/rss/sources/<scene_id>/job.json`` (put there by push_sources.py) in queue order. A job whose
+status.json exists is skipped; one that was cut short is started again from a clean twin.
+
+    python runner.py --gpus 0,1 --per-gpu 3 --agents codex,gemini [--both] [--limit N]
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import csv
+import itertools
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import retry  # noqa: E402
+
+HOME = Path.home()
+# RSS_ROOT: a separate tree (the mechanisms test runs beside the batch with its own checkout and results)
+ROOT = Path(os.environ.get("RSS_ROOT") or HOME / "rss")
+REPO = ROOT / "robosimstudio"
+LIVE = REPO / "examples" / "live"
+PIPE = ROOT / "rss_real2sim_pipeline"
+SOURCES = ROOT / "sources"
+RESULTS = ROOT / "results"
+LOGS = ROOT / "runner" / "logs"
+PY = REPO / ".venv" / "bin" / "python"
+ISAAC_PY = ROOT / "isaac" / "bin" / "python"
+NODE_BIN = sorted((HOME / ".nvm" / "versions" / "node").glob("v22*/bin"))
+CODEX_KEYS = sorted((HOME / ".codex-rss").glob("k*"))
+AGENT_SECONDS = 3600
+SETTLE_STEPS = 100
+MAX_RESTARTS = 2
+REPAIR_SECONDS = 1800  # a repair session: the layout stands, a few things move
+REPAIR_SECONDS_SLOW = 3600  # ... for a scene whose page took long to come up (each rebuild costs that again)
+MAX_RETRIES = 2  # after the first build: e.g. a repair, then a fresh build
+CHECK_STEPS = 100  # ./ctl check's rest window (2 s at 50 Hz; Isaac checks 1.5 s), the agent's and the runner's
+ATTEMPTS = ROOT / "attempts"
+RETRIES_ON = True
+RESUME_NOTE = """CONTINUING: an earlier session on this twin stopped early with an error (an API or network failure), \
+not by your choice. The folder holds its work. Before anything else read REPORT.md, scene.py and task.json if \
+present, run `./ctl log` and open the last look sheet it names; then carry on from there, don't start over. \
+About {minutes} minutes remain.
+
+"""
+# Gemini's shell allowlist: the page's command line and read-only inspection. Prefix match, per Gemini CLI.
+GEMINI_SHELL = ["./ctl", "date", "ls", "cat", "head", "tail", "wc", "grep", "find", "pwd", "file"]
+
+_lock = threading.RLock()  # re-entrant: refresh() logs while the job lock is held (a plain Lock deadlocked)
+_stop = threading.Event()
+
+
+def now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S%z")
+
+
+def log(msg: str) -> None:
+    line = f"{now()} {msg}"
+    print(line, flush=True)
+    # a full disk (AutoDL's file-count limit, 2026-11-04) made this raise inside a worker's error handler, which
+    # killed the slot's thread: 8 of 15 slots went silent. Logging must never take a slot down.
+    try:
+        with _lock, open(LOGS / "runner.log", "a") as f:
+            f.write(line + "\n")
+    except OSError:
+        pass
+
+
+def base_env(gpu: int) -> dict:
+    env = dict(os.environ)
+    env["CUDA_VISIBLE_DEVICES"] = str(gpu)
+    env["OMNI_KIT_ACCEPT_EULA"] = "YES"
+    # usd-core's UsdPhysics parser races with more than one work thread (double free, segfault): a page whose
+    # scene loads a USD asset died on start up now and then, and a repair session could not start
+    env["PXR_WORK_THREAD_LIMIT"] = "1"
+    # SuperDex (cables, bags) starts a pool of every core per page: a cable scene stepped 28% faster capped at 4
+    # with the batch running (0.84 -> 1.07 steps/s) and used half the CPU
+    env["ROBOSIMSTUDIO_SUPERDEX_THREADS"] = "4"
+    env["PATH"] = ":".join([str(p) for p in NODE_BIN] + [str(HOME / ".local" / "bin"), env.get("PATH", "")])
+    env.pop("ROBOSIMSTUDIO_DEVICE", None)
+    # this root's checkout before the venv's editable install (the same path in the batch; the test's own branch)
+    env["PYTHONPATH"] = str(REPO)
+    return env
+
+
+def gemini_env(env: dict) -> dict:
+    # Gemini CLI 0.66 headless ignores ~/.gemini/.env; the key goes in the environment, and the folder is trusted.
+    for line in (HOME / ".gemini" / ".env").read_text().splitlines():
+        if line.startswith("GEMINI_API_KEY="):
+            env["GEMINI_API_KEY"] = line.split("=", 1)[1].strip()
+    env["GEMINI_CLI_TRUST_WORKSPACE"] = "true"
+    return env
+
+
+def run(cmd, *, cwd, env, log_path: Path, timeout: float, stdin_text: str | None = None) -> dict:
+    """Run in its own process group; kill the whole group at the timeout. Returns exit code and seconds."""
+    t0 = time.time()
+    with open(log_path, "ab") as out:
+        # every run in an appended log starts with a header, so a reader can take the latest run alone
+        if log_path.suffix != ".jsonl":  # not into the agent's JSON-lines log
+            out.write(f"=== {now()} {' '.join(str(c) for c in cmd)[:300]}\n".encode())
+            out.flush()
+        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT,
+                             stdin=subprocess.PIPE if stdin_text is not None else subprocess.DEVNULL,
+                             start_new_session=True)
+        try:
+            if stdin_text is not None:
+                p.stdin.write(stdin_text.encode())
+                p.stdin.close()
+            code = p.wait(timeout=timeout)
+            timed_out = False
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGTERM)
+            try:
+                p.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                os.killpg(p.pid, signal.SIGKILL)
+                p.wait()
+            code, timed_out = p.returncode, True
+    return {"exit": code, "timed_out": timed_out, "seconds": round(time.time() - t0, 1)}
+
+
+def ctl_json(twin: Path, args: list[str], env: dict, timeout: float = 600) -> dict:
+    try:
+        p = subprocess.run([str(twin / "ctl"), *args, "--json"], cwd=twin, env=env, capture_output=True,
+                           text=True, timeout=timeout)
+        try:
+            return json.loads(p.stdout)
+        except ValueError:
+            return {"ok": False, "error": (p.stderr or p.stdout)[-2000:], "exit": p.returncode}
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": f"timed out after {timeout} s"}
+
+
+def agent_command(agent: str, key_home: Path | None, twin: Path, env: dict, logs: Path):
+    if agent == "codex":
+        env["CODEX_HOME"] = str(key_home)
+        # workspace-write blocks every socket, AF_UNIX included, and ./ctl reaches the page over run/ctl.sock:
+        # sockets on, writes still confined to the twin folder (tested: a write outside is "Read-only file system").
+        cmd = ["codex", "exec", "--skip-git-repo-check", "-s", "workspace-write",
+               "-c", "sandbox_workspace_write.network_access=true", "--json", "-C", str(twin),
+               "--output-last-message", str(logs / "agent_last_message.txt"), "-"]
+        if os.environ.get("RSS_EXTERNAL_SANDBOX") == "1":
+            # AutoDL containers forbid user namespaces, so Codex's own (bubblewrap) sandbox cannot start and every
+            # command failed. There the whole runner runs as an unprivileged user that can write only its own scene
+            # folders (the user approved this as the sandbox, 2026-11-03); Codex's flag is meant for exactly that.
+            if os.geteuid() == 0:
+                raise RuntimeError("RSS_EXTERNAL_SANDBOX=1 but the runner is root: refusing to run Codex unsandboxed")
+            cmd = ["codex", "exec", "--skip-git-repo-check", "--dangerously-bypass-approvals-and-sandbox",
+                   "--json", "-C", str(twin), "--output-last-message", str(logs / "agent_last_message.txt"), "-"]
+        return cmd, env
+    if agent == "gemini":
+        env = gemini_env(env)
+        # tools are allowed by a policy file (the CLI's --allowed-tools is deprecated and refused `./ctl check`)
+        cmd = ["gemini", "-m", os.environ.get("RSS_GEMINI_MODEL", "gemini-3.1-pro-preview"), "--approval-mode", "yolo",
+               "-o", "stream-json", "-p", "Follow the batch instructions given on standard input.",
+               "--policy", str(PIPE / "runner" / "gemini_policy.toml")]
+        return cmd, env
+    raise ValueError(agent)
+
+
+def prepare_prompt(job: dict, twin: Path, deadline: float) -> str:
+    camera_note = ""
+    if (twin / "ref" / "camera.json").exists():
+        camera_note = ("   This clip is a phone capture with its true camera: ref/camera.json has the intrinsics "
+                       "(K_rgb, rgb_size) and per-frame camera poses. Use them for the scene camera's field of view "
+                       "and for sizes.\n")
+    return (PIPE / "runner" / "prompt.md").read_text().format(
+        twin=twin, clip_rel="ref/clip.mp4", clip_name="clip.mp4", duration_s=job["duration_s"],
+        dataset=job["dataset"], family=job["family"], material=job.get("material", ""),
+        work_description=job.get("work_description", "") or "(none)",
+        deadline=time.strftime("%H:%M:%S %Z", time.localtime(deadline)),
+        minutes=int((deadline - time.time()) / 60), camera_note=camera_note,
+        scene_id=job["scene_id"], clip_id=job["clip_id"])
+
+
+def deliverables(twin: Path) -> dict:
+    out = {"scene_py": (twin / "scene.py").exists()}
+    report = (twin / "REPORT.md").read_text(errors="replace") if (twin / "REPORT.md").exists() else ""
+    out["report_chars"] = len(report)
+    try:
+        task = json.loads((twin / "task.json").read_text())
+        out["task_json"] = "ok"
+        out["task_instruction"] = task.get("instruction", "")
+        out["task_checks"] = len((task.get("success") or {}).get("checks") or [])
+    except FileNotFoundError:
+        out["task_json"] = "missing"
+    except ValueError as exc:
+        out["task_json"] = f"invalid: {exc}"
+    run_dir = twin / "run"
+    out["compares"] = len(list(run_dir.glob("cmp_*_look.png"))) if run_dir.exists() else 0
+    return out
+
+
+def isaac_export(twin: Path, out: Path, gpu: int, logs: Path) -> dict:
+    env = base_env(gpu)
+    env["PYTHONPATH"] = f"{PIPE}:{REPO}"
+    res = {}
+    # Building a scene that loads a USD asset goes through usd-core's UsdPhysics parser, which crashes
+    # intermittently in native code (segfault): retry a crash, keep a real failure (exit 1 = validator).
+    for attempt in range(3):
+        if attempt:
+            shutil.rmtree(out, ignore_errors=True)  # nothing of a crashed attempt carries over
+        res["export"] = run([str(PY), "-m", "rss_isaac_export", str(twin), "--out", str(out), "--settle",
+                             str(SETTLE_STEPS)], cwd=REPO, env=env, log_path=logs / "isaac_export.log", timeout=1200)
+        res["export"]["attempts"] = attempt + 1
+        # exit 1 is the validator's verdict only when it wrote validation.json; an exception before that (D after
+        # 2026-11-04: SuperDex init, articulated reset slices -- the same scene exported fine when re-run) is a
+        # crash like any other: run the export again before an agent is sent to repair a scene that is fine
+        if res["export"]["exit"] == 0 or (res["export"]["exit"] == 1 and (out / "validation.json").exists()):
+            break
+        if res["export"]["timed_out"]:
+            # A very large model (thousands of joint coords: many cables or bristles) cannot step the export's
+            # settle in time. Export it as built instead; the Isaac check still simulates it and fails it if
+            # anything was not at rest.
+            res["export"] = run([str(PY), "-m", "rss_isaac_export", str(twin), "--out", str(out), "--settle", "0"],
+                                cwd=REPO, env=env, log_path=logs / "isaac_export.log", timeout=2400)
+            res["export"]["settle"] = 0
+            break
+        if res["export"]["timed_out"]:
+            # a very large model (thousands of joint coords: many cables or bristles) cannot step the export's
+            # settle in time; the page already settled it, so export the state the agent left
+            res["export"] = run([str(PY), "-m", "rss_isaac_export", str(twin), "--out", str(out), "--settle", "0"],
+                                cwd=REPO, env=env, log_path=logs / "isaac_export.log", timeout=2400)
+            res["export"]["settle"] = 0
+            break
+    if res["export"]["exit"] not in (0, 1):  # 1 = validator failed, the bundle is still written
+        return res
+    # usd-core's UsdPhysics parser (which Newton's importer calls) crashes intermittently in native code
+    # (segfault / double free) on stages that parse fine on the next try; retry a native crash, not a failed gate.
+    for attempt in range(3):
+        res["roundtrip"] = run([str(PY), "-m", "rss_isaac_export.roundtrip", str(out)], cwd=REPO, env=env,
+                               log_path=logs / "isaac_roundtrip.log", timeout=900)
+        res["roundtrip"]["attempts"] = attempt + 1
+        if res["roundtrip"]["exit"] in (0, 1):
+            break
+    res["isaac_check"] = run([str(ISAAC_PY), str(PIPE / "rss_isaac_export" / "isaac_check.py"), str(out),
+                              "--gpu", "0"], cwd=REPO, env=env, log_path=logs / "isaac_check.log", timeout=900)
+    # grains (Newton MPM points): stepped with the Newton bundled in Isaac's env; a no-op on a scene without any
+    res["grain_check"] = run([str(ISAAC_PY), str(PIPE / "rss_isaac_export" / "grain_check.py"), str(out), "--gpu", "0"],
+                             cwd=REPO, env=env, log_path=logs / "grain_check.log", timeout=900)
+    for name in ("validation", "roundtrip", "isaac_check", "grain_check"):
+        try:
+            j = json.loads((out / f"{name}.json").read_text())
+            res[f"{name}_ok"] = j.get("ok")
+        except (FileNotFoundError, ValueError):
+            res[f"{name}_ok"] = None
+    return res
+
+
+def final_check(twin: Path, env: dict, port: int) -> dict:
+    """``./ctl check`` after the agent, made to run: a quarter of the batch's checks never did (the page had died,
+    or was mid-rebuild), and those scenes went to export unmeasured. Bring the page back or wait for it, then check
+    with the same longer rest window the agent was held to."""
+    res = {}
+    for _ in range(3):
+        res = ctl_json(twin, ["check", "--steps", str(CHECK_STEPS)], env, timeout=900)
+        err = str(res.get("error") or "")
+        if not err:
+            return res
+        if "no server" in err or "the server at" in err:
+            ctl_json(twin, ["up", "--port", str(port), "--timeout", "600"], env, timeout=700)
+        else:  # rebuilding or rendering: let it finish
+            ctl_json(twin, ["status", "--wait"], env, timeout=900)
+    return res
+
+
+def kill_pages(twin: Path) -> None:
+    """Stop every page serving this twin's scene.py (``ctl quit`` reaches only the one its socket names)."""
+    p = subprocess.run(["pgrep", "-f", "--", f"--scene {twin}/scene.py"], capture_output=True, text=True)
+    for pid in p.stdout.split():
+        try:
+            os.kill(int(pid), signal.SIGTERM)
+        except (ProcessLookupError, ValueError):
+            pass
+    time.sleep(10)
+    p = subprocess.run(["pgrep", "-f", "--", f"--scene {twin}/scene.py"], capture_output=True, text=True)
+    for pid in p.stdout.split():
+        try:
+            os.kill(int(pid), signal.SIGKILL)
+        except (ProcessLookupError, ValueError):
+            pass
+
+
+def run_agent(name: str, agent: str, key_home: Path | None, twin: Path, env: dict, logs: Path, prompt: str,
+              deadline: float) -> list[dict]:
+    runs = []
+    for attempt in range(1 + MAX_RESTARTS):
+        cmd, aenv = agent_command(agent, key_home, twin, dict(env), logs)
+        # AutoDL cannot reach the OpenAI API: there RSS_CODEX_PROXY names an HTTPS proxy (a reverse tunnel to an
+        # allow-listed proxy on the laptop). Only the agent gets it; pages, ctl and Isaac talk to localhost.
+        if os.environ.get("RSS_CODEX_PROXY"):
+            aenv.update(HTTPS_PROXY=os.environ["RSS_CODEX_PROXY"], HTTP_PROXY=os.environ["RSS_CODEX_PROXY"],
+                        NO_PROXY="localhost,127.0.0.1,::1", no_proxy="localhost,127.0.0.1,::1")
+        text = prompt if attempt == 0 else RESUME_NOTE.format(minutes=int((deadline - time.time()) / 60)) + prompt
+        r = run(cmd, cwd=twin, env=aenv, log_path=logs / "agent.jsonl",
+                timeout=max(60.0, deadline - time.time()), stdin_text=text)
+        runs.append(r)
+        delivered = (twin / "task.json").exists() and (twin / "REPORT.md").exists() \
+            and (twin / "REPORT.md").stat().st_size > 300
+        # An agent that stops with an error (an API or network failure) before delivering, with time left,
+        # is started again on the same folder; a clean exit or the deadline ends the session.
+        if r["timed_out"] or r["exit"] == 0 or delivered or deadline - time.time() < 300:
+            break
+        log(f"{name}: agent exited {r['exit']} after {r['seconds']:.0f} s without delivering; restarting")
+    return runs
+
+
+def attempt(job: dict, agent: str, key_home: Path | None, gpu: int, port: int, mode: str, failure: dict | None,
+            logs: Path, result: Path) -> dict:
+    """One build of the twin: ``build`` (the first), ``fresh`` (a clean folder) or ``repair`` (the same folder,
+    told what failed). Exports and gates it into ``result/isaac``. Returns the attempt's record."""
+    name = f"{job['scene_id']}__{agent}"
+    twin = LIVE / "twins" / name
+    env = base_env(gpu)
+    rec: dict = {"mode": mode, "started_at": now()}
+    if mode in ("build", "fresh"):
+        if mode == "fresh":
+            ctl_json(twin, ["quit"], env, timeout=60)
+            kill_pages(twin)
+        shutil.rmtree(twin, ignore_errors=True)
+        src = SOURCES / job["scene_id"]
+        refs = ["--ref", str(src / "clip.mp4")]
+        if (src / "camera.json").exists():
+            refs += ["--ref", str(src / "camera.json")]
+        rec["new"] = ctl_json(LIVE, ["new", name, *refs], env, timeout=120)
+        if not rec["new"].get("ok"):
+            rec["outcome"] = "new failed"
+            return rec
+        (twin / "job.json").write_text(json.dumps(job, indent=2, ensure_ascii=False))
+    t0 = time.time()
+    for _ in range(3):  # a native crash on start up is retried; a scene that cannot build fails all three
+        rec["up"] = ctl_json(twin, ["up", "--port", str(port), "--timeout", "600"], env, timeout=700)
+        if "error" not in rec["up"] or "already" in str(rec["up"].get("error")):
+            break
+        # An `up` that timed out leaves its page still starting; another `up` would start a second one beside it
+        # (EM1-1274 ran two pages, one orphaned, for the whole repair). Stop every page on this folder first.
+        kill_pages(twin)
+    rec["up_seconds"] = round(time.time() - t0, 1)
+    if "error" in rec["up"] and "already" not in str(rec["up"].get("error")):
+        rec["outcome"] = "page did not come up"
+        return rec
+    seconds = AGENT_SECONDS
+    if mode == "repair":
+        # 150782's page took 10 min to come up and 17 per rebuild: a 30-min repair verified one edit, not its last
+        seconds = REPAIR_SECONDS_SLOW if rec.get("up_seconds", 0) > 300 else REPAIR_SECONDS
+    deadline = time.time() + seconds
+    rec["deadline"] = time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(deadline))
+    prompt = prepare_prompt(job, twin, deadline)
+    if mode == "repair":
+        prompt = retry.REPAIR_PROMPT.format(
+            report=retry.failure_report(result / "isaac"), why=failure.get("why", ""),
+            deadline=time.strftime("%H:%M:%S %Z", time.localtime(deadline)), minutes=int(seconds / 60)) + prompt
+    (logs / f"prompt_{mode}.txt").write_text(prompt)
+    log(f"{name}: {mode} with {agent} on gpu {gpu} port {port}, deadline {rec['deadline']}")
+    runs = run_agent(name, agent, key_home, twin, env, logs, prompt, deadline)
+    rec["agent_runs"] = runs
+    rec["agent_run"] = {"exit": runs[-1]["exit"], "timed_out": runs[-1]["timed_out"],
+                        "seconds": round(sum(r["seconds"] for r in runs), 1), "restarts": len(runs) - 1}
+    rec["check"] = final_check(twin, env, port)
+    ctl_json(twin, ["quit"], env, timeout=60)
+    # A page busy in a long check or render ignores quit and ran on through the export (reka 7bf0b61c: 2 h)
+    kill_pages(twin)
+    rec["deliverables"] = deliverables(twin)
+    shutil.rmtree(result / "isaac", ignore_errors=True)
+    rec["isaac"] = isaac_export(twin, result / "isaac", gpu, logs)
+    importlib.reload(retry)  # retry.py is edited while the batch runs: each verdict uses the file on disk
+    rec["verdict"] = retry.classify(result / "isaac")
+    rec["outcome"] = "finished early" if not rec["agent_run"]["timed_out"] else "hit the time cap"
+    return rec
+
+
+def save_attempt(name: str, k: int, result: Path) -> Path:
+    """Keep attempt k's twin folder and export outside results/ (results/ goes to the NAS whole)."""
+    dst = ATTEMPTS / name / str(k)
+    shutil.rmtree(dst, ignore_errors=True)
+    dst.mkdir(parents=True)
+    twin = LIVE / "twins" / name
+    # An agent that ran Isaac itself leaves a Kit runtime in run/ (019ff5d4: an unreadable screenshots dir there made
+    # copytree raise and the whole job died without a status). Runtime caches are not the twin: skip them, and copy
+    # what can be read rather than fail the job.
+    skip = shutil.ignore_patterns("*.sock", "*isaac_runtime*", "*kit_cache*", "*.nv", "ov_cache", "ComputeCache")
+    for src, sub in ((twin, "twin"), (result / "isaac", "isaac")):
+        if src.exists():
+            try:
+                shutil.copytree(src, dst / sub, symlinks=True, ignore=skip)
+            except shutil.Error as exc:
+                log(f"{name}: attempt {k} copy skipped {len(exc.args[0])} unreadable file(s) in {sub}")
+    return dst
+
+
+def restore_attempt(name: str, k: int, result: Path) -> None:
+    src = ATTEMPTS / name / str(k)
+    twin = LIVE / "twins" / name
+    if (src / "twin").exists():
+        shutil.rmtree(twin, ignore_errors=True)
+        shutil.copytree(src / "twin", twin, symlinks=True)
+    if (src / "isaac").exists():
+        shutil.rmtree(result / "isaac", ignore_errors=True)
+        shutil.copytree(src / "isaac", result / "isaac", symlinks=True)
+
+
+def next_mode(verdict: dict, last_mode: str) -> str:
+    """A local failure gets one repair in place; a scene-wide one, or a repair that did not fix it, a fresh build."""
+    if verdict.get("class") == "local" and last_mode != "repair" and not verdict.get("guard_violations"):
+        return "repair"
+    return "fresh"
+
+
+def improve(job: dict, agent: str, key_home: Path | None, gpu: int, port: int, status: dict, result: Path,
+            logs: Path, first: dict, start_k: int = 0) -> None:
+    """Retry a failed twin (repair or rebuild) up to MAX_RETRIES times; keep the best attempt in place."""
+    name = status["name"]
+    records = [first]
+    save_attempt(name, start_k, result)
+    # an export that did not produce a report is the exporter's failure, not the twin's: no rebuild for it
+    while (records[-1].get("verdict") or {}).get("class") in ("local", "scene_wide") and len(records) <= MAX_RETRIES:
+        prev = records[-1]
+        mode = next_mode(prev["verdict"], prev["mode"])
+        before = None
+        if mode == "repair":
+            before = (retry.body_kinds(result / "isaac" / "scene.usda", str(PY), base_env(gpu)),
+                      retry._load(result / "isaac" / "manifest.json"))
+        log(f"{name}: attempt {len(records)} failed ({prev['verdict']['class']}: {prev['verdict']['why']}); {mode}")
+        rec = attempt(job, agent, key_home, gpu, port, mode, prev["verdict"], logs, result)
+        if mode == "repair" and "verdict" in rec:
+            after = (retry.body_kinds(result / "isaac" / "scene.usda", str(PY), base_env(gpu)),
+                     retry._load(result / "isaac" / "manifest.json"))
+            v = retry.guard(before[0], after[0], before[1], after[1])
+            if v:
+                rec["verdict"]["guard_violations"] = v
+                log(f"{name}: repair broke the rules: {'; '.join(v)[:300]}")
+        records.append(rec)
+        if "verdict" not in rec:
+            if mode == "repair":  # the page would not start on the old folder: rebuild it instead
+                rec["verdict"] = {"class": "scene_wide", "why": f"repair could not start: {rec.get('outcome')}",
+                                  "no_attempt": True}
+                continue
+            break
+        save_attempt(name, start_k + len(records) - 1, result)
+    scored = [(retry.rank(r["verdict"]), k) for k, r in enumerate(records)
+              if "verdict" in r and not r["verdict"].get("no_attempt")]
+    best = min(scored)[1] if scored else len(records) - 1
+    if best != len(records) - 1:
+        restore_attempt(name, start_k + best, result)
+    status["attempts"] = [{k: r.get(k) for k in ("mode", "started_at", "deadline", "agent_run", "verdict", "outcome")}
+                          for r in records]
+    status["kept_attempt"] = start_k + best
+    for k in ("check", "deliverables", "isaac", "agent_run"):
+        if k in records[best]:
+            status[k] = records[best][k]
+    status["outcome"] = records[best].get("outcome", status.get("outcome"))
+    # The agent cannot always verify its last edit before its time is up; the gates did. Say so in the report.
+    report = LIVE / "twins" / name / "REPORT.md"
+    if report.exists() and len(records) > 1:
+        lines = ["", "## Gate result (runner)", "",
+                 f"Attempts: {', '.join(r['mode'] for r in records)}; kept attempt {best} ({records[best]['mode']}).", ""]
+        for k, r in enumerate(records):
+            v = r.get("verdict") or {}
+            lines.append(f"- {k} {r['mode']}: {v.get('class')} -- {v.get('why')}"
+                         + (f"; rule breaks: {'; '.join(v['guard_violations'])}" if v.get("guard_violations") else ""))
+        with open(report, "a") as f:
+            f.write("\n".join(lines) + "\n")
+
+
+def do_job(job: dict, agent: str, key_home: Path | None, gpu: int, port: int) -> None:
+    name = f"{job['scene_id']}__{agent}"
+    result = RESULTS / name
+    if (result / "status.json").exists():
+        return
+    logs = LOGS / name
+    shutil.rmtree(logs, ignore_errors=True)
+    logs.mkdir(parents=True)
+    shutil.rmtree(result, ignore_errors=True)  # a job cut short starts clean
+    result.mkdir(parents=True)
+    status = {"name": name, "scene_id": job["scene_id"], "clip_id": job["clip_id"], "agent": agent,
+              "model": os.environ.get("RSS_GEMINI_MODEL", "gemini-3.1-pro-preview") if agent == "gemini" else "codex (CODEX_HOME config)",
+              "codex_key": key_home.name if key_home else None, "gpu": gpu, "port": port,
+              "material": job.get("material"), "started_at": now()}
+    t_start = time.time()
+    first = attempt(job, agent, key_home, gpu, port, "build", None, logs, result)
+    for k in ("new", "up", "deadline", "agent_runs", "agent_run", "check", "deliverables", "isaac", "outcome"):
+        if k in first:
+            status[k] = first[k]
+    if "verdict" in first and RETRIES_ON:
+        improve(job, agent, key_home, gpu, port, status, result, logs, first)
+    elif "verdict" in first:
+        status["attempts"] = [{"mode": "build", "verdict": first["verdict"]}]
+    finish(status, result, t_start)
+
+
+def redo_failed(name: str, agent: str, key_home: Path | None, gpu: int, port: int) -> None:
+    """A twin that finished before retries existed and failed the gates: run the retry ladder on it now. Its
+    status.json is moved aside while it runs (the scene is in progress again) and rewritten at the end."""
+    result = RESULTS / name
+    old = json.loads((result / "status.json").read_text())
+    job = json.loads((SOURCES / old["scene_id"] / "job.json").read_text())
+    (result / "status.json").rename(result / "status.prev.json")
+    logs = LOGS / name
+    logs.mkdir(parents=True, exist_ok=True)
+    t_start = time.time()
+    status = dict(old, gpu=gpu, port=port, retried_at=now())
+    # Re-export first with today's exporter: the fixes since may pass it with no agent at all.
+    shutil.rmtree(result / "isaac", ignore_errors=True)
+    isaac = isaac_export(LIVE / "twins" / name, result / "isaac", gpu, logs)
+    first = {"mode": "build", "verdict": retry.classify(result / "isaac"), "outcome": old.get("outcome"),
+             **{k: old[k] for k in ("check", "deliverables", "agent_run") if k in old}, "isaac": isaac}
+    status["isaac"] = isaac
+    log(f"{name}: re-exported: {first['verdict']['class']} ({first['verdict']['why']})")
+    improve(job, agent, key_home, gpu, port, status, result, logs, first)
+    status["total_seconds"] = round(old.get("total_seconds", 0) + time.time() - t_start, 1)
+    status["finished_at"] = now()
+    (result / "status.json").write_text(json.dumps(status, indent=2, ensure_ascii=False))
+    kept = status["attempts"][status["kept_attempt"]] if status.get("attempts") else {}
+    log(f"{name}: retried, kept attempt {status.get('kept_attempt')}: {(kept.get('verdict') or {}).get('class')}")
+
+
+RETROFIT_SECONDS = int(os.environ.get("RSS_RETROFIT_SECONDS", "1800"))  # retrofits are edits: 20 min (1200) is enough
+
+
+def retrofit_prompt(row: dict, deadline: float, seconds: int) -> str:
+    text = (PIPE / "runner" / "prompt_mechanisms.md").read_text()
+    rules = text.split("## Retrofit repair prompt")[0].split("\n", 1)[1].strip()
+    retro = text.split("## Retrofit repair prompt", 1)[1].split("\n", 1)[1].strip()
+    retro = retro.format(mechanisms_hint=row.get("mechanisms_hint") or row.get("mechanisms") or "a join",
+                         instruction=row.get("instruction", ""), minutes=int(seconds / 60),
+                         deadline=time.strftime("%H:%M:%S %Z", time.localtime(deadline)))
+    return retro + "\n\nThe join rules:\n" + rules + "\n"
+
+
+def do_retrofit(row: dict, agent: str, key_home: Path | None, gpu: int, port: int) -> None:
+    """Retrofit a delivered twin: its folder (from the NAS, under sources/<id>/twin) gets the joins its task operates,
+    nothing else; then the same export and gates as a build. The original scene.py/task.json/REPORT.md are kept in
+    result/orig and the change in result/retrofit.diff, for review before anything is delivered."""
+    sid = row["scene_id"]
+    name = f"{sid}__{agent}"
+    result, logs, twin = RESULTS / name, LOGS / name, LIVE / "twins" / name
+    if (result / "status.json").exists():
+        return
+    shutil.rmtree(logs, ignore_errors=True)
+    logs.mkdir(parents=True)
+    shutil.rmtree(result, ignore_errors=True)
+    (result / "orig").mkdir(parents=True)
+    kill_pages(twin)
+    shutil.rmtree(twin, ignore_errors=True)
+    shutil.copytree(SOURCES / sid / "twin", twin, ignore=shutil.ignore_patterns("run"), symlinks=True)
+    for f in ("scene.py", "task.json", "REPORT.md"):
+        if (twin / f).exists():
+            shutil.copy2(twin / f, result / "orig" / f)
+    status = {"name": name, "scene_id": sid, "mode": "retrofit", "agent": agent,
+              "codex_key": key_home.name if key_home else None, "gpu": gpu, "port": port,
+              "retrofit": row, "started_at": now()}
+    t_start = time.time()
+    env = base_env(gpu)
+    for _ in range(3):
+        status["up"] = ctl_json(twin, ["up", "--port", str(port), "--timeout", "600"], env, timeout=700)
+        if "error" not in status["up"] or "already" in str(status["up"].get("error")):
+            break
+        kill_pages(twin)
+    if "error" in status["up"] and "already" not in str(status["up"].get("error")):
+        status["outcome"] = "page did not come up"
+        finish(status, result, t_start)
+        return
+    deadline = time.time() + RETROFIT_SECONDS
+    status["deadline"] = time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(deadline))
+    prompt = retrofit_prompt(row, deadline, RETROFIT_SECONDS)
+    (logs / "prompt_retrofit.txt").write_text(prompt)
+    log(f"{name}: retrofit with {agent} on gpu {gpu} port {port}, deadline {status['deadline']}")
+    runs = run_agent(name, agent, key_home, twin, env, logs, prompt, deadline)
+    status["agent_run"] = {"exit": runs[-1]["exit"], "timed_out": runs[-1]["timed_out"],
+                           "seconds": round(sum(r["seconds"] for r in runs), 1), "restarts": len(runs) - 1}
+    status["check"] = final_check(twin, env, port)
+    ctl_json(twin, ["quit"], env, timeout=60)
+    kill_pages(twin)
+    status["deliverables"] = deliverables(twin)
+    diff = subprocess.run(["diff", "-u", str(result / "orig" / "scene.py"), str(twin / "scene.py")],
+                          capture_output=True, text=True).stdout
+    diff += subprocess.run(["diff", "-u", str(result / "orig" / "task.json"), str(twin / "task.json")],
+                           capture_output=True, text=True).stdout
+    (result / "retrofit.diff").write_text(diff)
+    status["changed_lines"] = sum(1 for l in diff.splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---"))
+    status["isaac"] = isaac_export(twin, result / "isaac", gpu, logs)
+    importlib.reload(retry)
+    status["verdict"] = retry.classify(result / "isaac")
+    status["outcome"] = "finished early" if not runs[-1]["timed_out"] else "hit the time cap"
+    finish(status, result, t_start)
+
+
+def finish(status: dict, result: Path, t_start: float) -> None:
+    status["finished_at"] = now()
+    status["total_seconds"] = round(time.time() - t_start, 1)
+    (result / "status.json").write_text(json.dumps(status, indent=2, ensure_ascii=False))
+    log(f"{status['name']}: {status.get('outcome')} in {status['total_seconds']:.0f} s")
+
+
+def jobs_in_order(queue: Path, agents: list[str], both: bool, limit: int, material: str, only: list[str]):
+    rows = list(csv.DictReader(open(queue)))
+    if material:
+        rows = [r for r in rows if r.get("material") == material]
+    if only:
+        rows = [r for r in rows if r["scene_id"] in only]
+    if limit:
+        rows = rows[:limit]
+    alt = itertools.cycle(agents)
+    for r in rows:
+        for agent in (agents if both else [next(alt)]):
+            yield r["scene_id"], agent
+
+
+def failed_results(which: str) -> list[tuple[str, str]]:
+    """(scene_id, agent) of finished twins whose Isaac gates failed (status.json's isaac fields)."""
+    names = [n for n in which.split(",") if n and n != "all"]
+    out = []
+    for st in sorted(RESULTS.glob("*/status.json")):
+        if names and st.parent.name not in names:
+            continue
+        s = json.loads(st.read_text())
+        i = s.get("isaac") or {}
+        if "attempts" in s and len(s["attempts"]) > 1:
+            continue  # already been through the ladder
+        # named twins whose export never produced a report (no_export) are retried too: re-exported with today's
+        # exporter, then repaired with the export error (D 2026-11-04: 4 of its first 14 jobs)
+        if i.get("isaac_check_ok") is False or i.get("grain_check_ok") is False or (names and i.get("isaac_check_ok") is None):
+            out.append((s["scene_id"], s["agent"]))
+    return out
+
+
+def warm(gpus: list[int]) -> None:
+    """The first path-traced picture on a GPU compiles shaders for minutes (cached on disk after); do it first."""
+    code = ("import robosimstudio as rss\ns=rss.Scene(); s.add(rss.box(name='c', half=(0.03,0.03,0.03), "
+            "at=(0,0,0.03)))\nsim=s.build(); sim.render()\nprint('warm')")
+    ps = [subprocess.Popen([str(PY), "-c", code], env=base_env(g), cwd=REPO, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL) for g in gpus]
+    for p in ps:
+        p.wait()
+    log(f"warmed GPUs {gpus}")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--queue", default=str(PIPE / "queue" / "queue.csv"))
+    ap.add_argument("--gpus", default="0,1")
+    ap.add_argument("--per-gpu", type=int, default=3)
+    ap.add_argument("--agents", default="codex", help="codex (the batch default) or codex,gemini")
+    ap.add_argument("--both", action="store_true", help="run every clip with every agent (for comparing them)")
+    ap.add_argument("--material", default="rigid")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--only", default="")
+    ap.add_argument("--port-base", type=int, default=8100)
+    ap.add_argument("--no-retries", action="store_true", help="no repair or rebuild after a failed gate")
+    ap.add_argument("--retrofit", default="", help="instead of the queue: a CSV of delivered twins to retrofit "
+                    "(scene_id, instruction, mechanisms_hint); each twin's folder is sources/<scene_id>/twin")
+    ap.add_argument("--retry-failed", default="", help="instead of the queue: run the retry ladder on finished "
+                    "twins that failed the gates (all, or a comma list of result names)")
+    a = ap.parse_args(argv)
+    LOGS.mkdir(parents=True, exist_ok=True)
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    gpus = [int(g) for g in a.gpus.split(",")]
+    agents = a.agents.split(",")
+    only = [s for s in a.only.split(",") if s]
+    global RETRIES_ON
+    RETRIES_ON = not a.no_retries
+    retro_rows = {}
+    if a.retrofit:
+        retro_rows = {r["scene_id"]: r for r in csv.DictReader(open(a.retrofit))}
+        pending = [(sid, agents[0]) for sid in retro_rows]
+    elif a.retry_failed:
+        pending = failed_results(a.retry_failed)
+    else:
+        pending = list(jobs_in_order(Path(a.queue), agents, a.both, a.limit, a.material, only))
+    keys = itertools.cycle(CODEX_KEYS)
+    log(f"runner: {len(pending)} jobs, gpus {gpus} x {a.per_gpu}, agents {agents}, both={a.both}")
+    warm(gpus)
+    slots = [(g, i) for i in range(a.per_gpu) for g in gpus]
+    taken: set = set()
+    last_refresh = [0.0]
+
+    def refresh() -> None:
+        """Queue mode: pick up rows added to queue.csv since start (new segments are queued while the batch runs).
+        Called under _lock when no slot has a job ready, at most once a minute."""
+        if a.retry_failed or a.retrofit or time.time() - last_refresh[0] < 60:
+            return
+        last_refresh[0] = time.time()
+        have = set(pending) | taken
+        try:
+            new = [j for j in jobs_in_order(Path(a.queue), agents, a.both, a.limit, a.material, only) if j not in have]
+        except Exception as exc:  # noqa: BLE001  (a queue.csv mid-write)
+            log(f"queue re-read failed: {exc}")
+            return
+        if new:
+            pending.extend(new)
+            log(f"queue re-read: {len(new)} new jobs")
+
+    def worker(slot_index: int, gpu: int) -> None:
+        while not _stop.is_set():
+            try:
+                worker_loop(slot_index, gpu)
+                return
+            except Exception as exc:  # noqa: BLE001 - a slot must outlive any error (a full disk killed 8 at once)
+                print(f"{now()} slot {slot_index}: {type(exc).__name__}: {exc}; restarting the slot in 60 s", flush=True)
+                time.sleep(60)
+
+    def worker_loop(slot_index: int, gpu: int) -> None:
+        port = a.port_base + slot_index
+        while not _stop.is_set():
+            with _lock:
+                job = None
+                # Scan; when nothing here can start, re-read queue.csv (new rows) and scan again. (Checking "any
+                # pending job has a job.json" first never re-read: finished jobs keep theirs and stay in pending.)
+                for scan in (0, 1):
+                    if scan:
+                        if a.retry_failed or a.retrofit:
+                            break
+                        refresh()
+                    for k, (sid, agent) in enumerate(pending):
+                        res = RESULTS / f"{sid}__{agent}"
+                        # status.prev.json alone: the retry runner has this twin (redo_failed moves status.json aside)
+                        if not a.retry_failed and ((res / "status.json").exists()
+                                                   or (res / "status.prev.json").exists()):
+                            continue
+                        if a.retrofit and (SOURCES / sid / "twin").is_dir() or (SOURCES / sid / "job.json").exists():
+                            job = pending.pop(k)
+                            taken.add(job)
+                            break
+                    if job:
+                        break
+                key = next(keys) if job and job[1] == "codex" else None
+                left = len(pending)
+            if job is None:
+                if not left and (a.retry_failed or a.retrofit):
+                    return  # queue mode keeps waiting: more rows may be queued
+                time.sleep(30)  # the next clip is still uploading
+                continue
+            sid, agent = job
+            try:
+                if a.retrofit:
+                    do_retrofit(retro_rows[sid], agent, key, gpu, port)
+                    continue
+                if a.retry_failed:
+                    redo_failed(f"{sid}__{agent}", agent, key, gpu, port)
+                    continue
+                data = json.loads((SOURCES / sid / "job.json").read_text())
+                do_job(data, agent, key, gpu, port)
+            except Exception as exc:  # noqa: BLE001 - one bad job must not stop the slot
+                log(f"{sid}__{agent}: runner error {type(exc).__name__}: {exc}")
+
+    threads = [threading.Thread(target=worker, args=(n, g), daemon=True) for n, (g, _) in enumerate(slots)]
+    for t in threads:
+        t.start()
+        time.sleep(20)  # stagger page start-ups
+    for t in threads:
+        t.join()
+    log("runner: queue empty")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

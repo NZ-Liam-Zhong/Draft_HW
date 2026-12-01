@@ -1,0 +1,162 @@
+{
+  "scene_id": "egoinfinity__GX011183_614a03e9a94c",
+  "clip_id": "egoinfinity:GX011183_614a03e9a94c",
+  "instruction": "Place the folded black sports support strap inside the resealable pouch, press its zip seal fully closed, and set the filled pouch on the wooden desk.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.8,
+      "action": "grasp",
+      "description": "Hold the pouch with the left hand and grasp the folded support strap with the right hand."
+    },
+    {
+      "t_start": 1.8,
+      "t_end": 4.3,
+      "action": "insert",
+      "description": "Lift and open the pouch mouth and slide the black strap completely inside."
+    },
+    {
+      "t_start": 4.3,
+      "t_end": 7.1,
+      "action": "seal",
+      "description": "Align the mouth and press along the zip closure with both hands."
+    },
+    {
+      "t_start": 7.1,
+      "t_end": 9.46,
+      "action": "place",
+      "description": "Lay the closed filled pouch flat near the centre of the wooden desk and release it."
+    }
+  ],
+  "objects": [
+    {
+      "name": "support_strap",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "pouch",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "desk",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "pink_band",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "silicone_pad_0",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "silicone_pad_1",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "silicone_pad_2",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "phone",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "keyboard",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "power_strip",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "blue_partition",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_base",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_left",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_right",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_near",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_far",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The empty pouch lies on the desk with its zip mechanism open.",
+    "The folded black support strap lies separately to the right and nearer the wearer."
+  ],
+  "final_state": [
+    "The black support strap is entirely inside the pouch.",
+    "All three points of pouch_zip are closed.",
+    "The filled pouch rests flat on the desk and the hands are clear."
+  ],
+  "success": {
+    "description": "The strap is contained by the pouch, the zip seal is closed, and the filled pouch has been set down on the desk.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "support_strap",
+          "b": "pouch"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "pouch",
+          "b": "desk_drop_zone"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Free SuperDex pouch and folded cloth support under SEAL_500HZ. Read pouch_zip mechanism_state for closure; a visually flat mouth is not proof of sealing. Evaluate strap containment against the moving two-layer pouch pocket, including the thickness between its top and bottom shell, not merely XY overlap. desk_drop_zone is the central set-down region on the desk, authored in the void cell work frame (world coordinates): x -0.09..0.20, y -0.17..0.13, z 0.749..0.785 m. The three checks must all become true together. No robot routine is supplied. Size and stiffness are inferred. Initial-state readings are recorded in REPORT.md and run/initial_checks.json. Measured as built: strap-in-pouch fraction 0.0; pouch_zip open with all three ties disabled; pouch-in-drop-zone fraction 0.29105. Every success check is false initially. Untouched background props are included for visual context. The near-desk placement region approximates the clip end position; height and one-second persistence enforce a low set-down pose but do not independently prove release from the fingers.",
+  "detail_checks": [],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "pouch_zip_seal"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

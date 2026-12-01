@@ -1,0 +1,1393 @@
+diff -ruN --exclude __pycache__ --exclude .pytest_cache stage3/rss_mechanisms.orig/MECHANISM_SCHEMA.md rss_mechanisms/MECHANISM_SCHEMA.md
+--- stage3/rss_mechanisms.orig/MECHANISM_SCHEMA.md	2026-11-03 15:00:20.497601545 -0500
++++ rss_mechanisms/MECHANISM_SCHEMA.md	2026-11-03 19:24:04.582168047 -0500
+@@ -1,6 +1,6 @@
+ # rss-mechanism/1 -- the descriptor shared by RSS, the Isaac exporter and the runtime controller
+ 
+-One descriptor per mechanism (a join, snap, screw or seal between two parts).
++One descriptor per mechanism (a join, snap or screw between two parts; a seal or a stick holding a deformable).
+ 
+ ## In RSS
+ A `MechanismSpec` (stage 1: `rss.join`, `rss.snap`) names two entities/bodies, an initial state, and break
+@@ -19,7 +19,7 @@
+ {
+   "schema": "rss-mechanism/1",
+   "name": "lid_snap",
+-  "type": "join | snap | screw | seal",
++  "type": "join | snap | screw | seal | stick",
+   "bodies": ["/root/Objects/lid/...body prim", "/root/Objects/case/...body prim"],
+   "initial_state": "snapped",
+   "states": {
+@@ -38,3 +38,104 @@
+ - The mated pose is the bodies' relative pose at build time, stored as `params.rel_pose` =
+   `{"p": [x,y,z], "q": [x,y,z,w]}` (body b in body a's frame).
+ - Exactly one state's joints are enabled at t=0: `initial_state`.
++
++## Screws (`type: "screw"`, stage 3)
++Body a is the part with the threaded hole (may be the world / a static collider), body b the screw (bolt, cap).
++States `seated` / `threaded` / `loose`; travel is measured from the seat, out along the axis.
++
++```json
++{
++  "type": "screw", "bodies": ["/root/Objects/block", "/root/Objects/bolt"], "initial_state": "seated",
++  "states": {"seated":   {"joints": [".../seated_0"]},
++             "threaded": {"joints": [".../threaded_turn", ".../threaded_gear"]},
++             "loose":    {"joints": []}},
++  "break": {"force": null, "torque": 0.05, "from_state": "seated", "to_state": "threaded"},
++  "triggers": {
++    "crack":    {"from_state": "seated", "to_state": "threaded", "torque_nm": 0.05},
++    "unthread": {"from_state": "threaded", "to_state": "loose", "travel_m": 0.008},
++    "seat":     {"from_state": "threaded", "to_state": "seated", "travel_m": 0.0003},
++    "thread":   {"from_state": "loose", "to_state": "threaded", "pos_tol_m": 0.002, "rot_tol_rad": 0.08,
++                 "entry_tol_m": 0.002, "release_pos_tol_m": 0.004},
++    "strip":    {"from_state": "threaded", "to_state": "loose", "force_n": 40.0}
++  },
++  "params": {"rel_pose": {"p": [0, 0, 0.015], "q": [0, 0, 0, 1]},
++             "axis": [0, 0, 1], "pitch_m": 0.00125, "thread_len_m": 0.008, "seated_depth_m": 0.008,
++             "thread_friction_nm": 0.005,
++             "carrier": {"body": ".../carrier", "joints": [".../threaded_slide"]},
++             "isaac": {"gear_ratio_deg_per_m": -288000.0, "turn_damping_nm_s_per_deg": 1.39e-05}}
++}
++```
++- `params.rel_pose`: the **seated** pose (b in a). `params.axis`: unit, in a's frame, pointing **out** of the hole;
++  it passes through b's origin. `pitch_m`: travel per turn, right-handed (a positive turn about `axis` moves the
++  screw out). `thread_len_m`: travel from seated to free; `seated_depth_m` = the same (the engaged length when
++  seated). `thread_friction_nm`: the thread's friction torque.
++- `break` is the crack: seated -> threaded when the seated joint breaks (`torque` = the crack torque; `force` =
++  a pull that rips it out). `strip` (only with a break force): a threaded joint broke -> loose.
++- `unthread`: threaded -> loose past `travel_m`. `seat`: threaded -> seated when turned in to within `travel_m`
++  of the seat (once it has been out twice that). `thread`: loose -> threaded within `pos_tol_m` of the axis and
++  `rot_tol_rad` of aligned, at travel <= thread_len + `entry_tol_m`, once it has first got `release_pos_tol_m`
++  away from the entry/axis since it came free; it engages at most `seat.travel_m` inside the entry.
++- In the exported USD (`/root/Mechanisms/<name>/`): `seated_0` (FixedJoint, `breakTorque` = crack torque,
++  `breakForce` = break force), `carrier` (a rigid body on the axis: the screw's mass, no collider, no gravity),
++  `threaded_slide` (PrismaticJoint a -> carrier along the axis, **always enabled**, not a state's joint: listed
++  in `params.carrier.joints`, re-anchored where the carrier is when the screw engages), `threaded_turn`
++  (RevoluteJoint carrier -> screw, angular damping drive; customData `rss:drive_damping` = its value while
++  enabled, it is 0 while disabled) and `threaded_gear` (`PhysxPhysicsRackAndPinionJoint`, hinge = turn,
++  prismatic = slide, `physics:ratio` = -360 / pitch [deg/m]).
++- In RoboSimStudio a screw is three MuJoCo weld rows (seated; two `torquescale` 0 rows pinning two points of
++  the screw's axis to the hole's axis, moved along it each control step by `pitch * turn / 2 pi`).
++
++
++## Seals (`type: "seal"`, stage 4)
++A bag's mouth closed by a zip-lock, a pouch's adhesive flap or a mailer's strip. States `closed` / `open`. It holds at
++`points` places side by side across the mouth; each point is a snap of its own, and the seal is `closed` while every
++point is.
++
++```json
++{
++  "type": "seal", "bodies": ["/root/Mechanisms/zip/bottom_0", "/root/Mechanisms/zip/top_0"], "initial_state": "closed",
++  "states": {"closed": {"joints": [".../closed_0", ".../closed_1", ".../closed_2"]}, "open": {"joints": []}},
++  "break": {"force": 2.0, "torque": null, "from_state": "closed", "to_state": "open"},
++  "triggers": {"close": {"from_state": "open", "to_state": "closed", "pos_tol_m": 0.003, "rot_tol_rad": 0.35,
++                         "release_pos_tol_m": 0.006}},
++  "params": {"bag": "/root/Deformables/bag", "points_count": 3, "hold_n_per_m": 500.0, "zip_in_s": 0.2,
++             "rel_pose": {"p": [...], "q": [...]},
++             "points": [{"bodies": [".../bottom_0", ".../top_0"], "joint": ".../closed_0",
++                         "rel_pose": {"p": [0, 0, 0.0077], "q": [0, 0, 0, 1]}, "nodes": 8}, ...],
++             "attachments": [".../bottom_0_attachment", ".../top_0_attachment", ...],
++             "strip": {"mass_kg": 0.002, "half_thickness_m": 0.00075}}
++}
++```
++- `break.force` is **one point's** peel force. `triggers.close` re-closes **one point**: its top strip within
++  `pos_tol_m` / `rot_tol_rad` of `params.points[k].rel_pose` (top strip in bottom strip's frame), once it has first
++  been more than `release_pos_tol_m` away since it opened.
++- A point's joint is on while that point is closed, so in `open` some joints may be on (the points still closed);
++  `bodies` is point 0's pair (bottom, top). `params.rel_pose` = point 0's.
++- On closing, the joint is anchored where the strips are and re-anchored toward `rel_pose` over `params.zip_in_s`
++  (a joint anchored 3 mm off at once would yank the strips in and break again).
++- In the exported USD (`/root/Mechanisms/<name>/`): per point `bottom_<k>`, `top_<k>` (rigid bodies, a thin box
++  collider each, filtered against the bag and against each other), `bottom_<k>_attachment`, `top_<k>_attachment`
++  (`OmniPhysicsVtxXformAttachment`: the bag's surface-deformable vertices of that lip's rows to the strip), and
++  `closed_<k>` (`FixedJoint` bottom -> top, `breakForce` = `break.force`, enabled when the seal starts closed).
++- In RoboSimStudio a seal has no bodies: the two lips' mouth nodes are tied in pairs inside SuperDex's own solve
++  (`SuperdexBridge.tie`); a point peels when `hold` x half of its pairs' stretch, summed (squeeze excluded), passes
++  `break.force`.
++
++## Sticks (`type: "stick"`, stage 4)
++A label, sticker or tape stuck on a body. States `stuck` / `peeled`; no joints.
++
++```json
++{
++  "type": "stick", "bodies": ["/root/Deformables/label", "/root/Objects/phone"], "initial_state": "stuck",
++  "states": {"stuck": {"joints": []}, "peeled": {"joints": []}},
++  "break": {"force": 0.05, "torque": null, "from_state": "stuck", "to_state": "peeled"},
++  "triggers": {}, "params": {"sheet": "/root/Deformables/label", "attachments": ["/root/Mechanisms/label_glue/bonds"],
++                             "bonds": 63, "hold_n_per_m": 2000.0, "reach_m": 0.004}
++}
++```
++- `bodies` = the sheet's deformable prim and the body. `break.force` is **one bond's**.
++- In the exported USD: `/root/Mechanisms/<name>/bonds`, one `OmniPhysicsVtxXformAttachment` from the bonded vertices
++  to the body at the bonds' anchors (the nearest points of the body's colliders, in its frame). PhysX attachments
++  have no strength, so a stick does not peel by itself in Isaac: the controller's `set_state(name, "peeled")`
++  switches `omniphysics:attachmentEnabled` off (`"stuck"` on again).
++- In RoboSimStudio each bond is a SuperDex node pin riding the body; one pulled past `break.force` lets go for good.
+diff -ruN --exclude __pycache__ --exclude .pytest_cache stage3/rss_mechanisms.orig/README.md rss_mechanisms/README.md
+--- stage3/rss_mechanisms.orig/README.md	2026-11-03 15:12:25.827149751 -0500
++++ rss_mechanisms/README.md	2026-11-03 19:24:07.498160709 -0500
+@@ -1,6 +1,6 @@
+ # rss_mechanisms
+ 
+-Runtime state machines for RoboSimStudio mechanisms (joins and snaps now; screws and seals later). The same
++Runtime state machines for RoboSimStudio mechanisms (joins, snaps, screws, seals, sticks). The same
+ logic runs inside RoboSimStudio (Newton / MuJoCo) and inside Isaac Sim 6.2 (PhysX); only the adapter differs.
+ Pure Python, no dependencies (Python >= 3.8); simulator modules are imported only by their adapter.
+ 
+@@ -22,9 +22,26 @@
+ - `snap`: breaks like a join; `separate -> snapped` when the relative pose is within `pos_tol_m` /
+   `rot_tol_rad` of `params.rel_pose`, but only after the parts first moved farther than `release_pos_tol_m`
+   (hysteresis). The re-formed joint is anchored at the mated pose.
+-- `screw`, `seal`: reserved (`NotImplementedError`); see the class docstrings in `machine.py` for how they fit.
++- `screw`: `seated` -> `threaded` when the seated joint breaks (PhysX `breakTorque` = the crack torque);
++  `threaded` -> `loose` past `thread_len_m` (or `strip`: a threaded joint broke); `threaded` -> `seated` when
++  turned back in to within `triggers.seat.travel_m` of the seat; `loose` -> `threaded` when brought back onto
++  the axis at the thread entry, after first getting clear of it (hysteresis). It reads the screw's travel /
++  lateral offset / tilt / turn (unwrapped tick to tick: under half a turn a tick) off the two bodies' poses;
++  the simulator holds the helix (Isaac: revolute + prismatic + rack-and-pinion on a carrier body). Entering
++  `threaded` it re-anchors the turn joint on the axis and the always-on slide (`params.carrier.joints`) where
++  the carrier is, so the gear, re-created on enabling, starts from zero.
++- `seal`: a bag's mouth, held at `params.points` places, each a snap on its own pair of strips: a point opens
++  when PhysX breaks its joint (`breakForce` = the per-point peel force), and closes when its top strip is brought
++  back within `triggers.close` tolerances of `points[k].rel_pose` after having got `release_pos_tol_m` clear; the
++  joint is anchored where the strips are and drawn to the closed pose over `params.zip_in_s`. The seal is `closed`
++  while every point is (transitions are reported on that; each point's in `machine.log`). While `open` the points
++  still closed keep their joints on.
++- `stick`: a label on a body: passive (PhysX attachments do not break); `ctl.set_state(name, "peeled")` disables
++  its attachments (adapter `set_attachment_enabled`), `"stuck"` enables them.
+ 
+-Guarantees: at most one state's joints are enabled (exactly one when both bodies exist); a joint is never
++`ctl.set_state(name, state)` puts any mechanism in a state now (a scripted peel or reset).
++
++Guarantees (a seal aside, whose closed points keep their joints while it is open): at most one state's joints are enabled (exactly one when both bodies exist); a joint is never
+ enabled while either body is missing or has a non-finite pose; when a state is entered its joints are
+ re-anchored (snap: mated pose; others: current poses) before being enabled. The initial state keeps the
+ exported frames.
+@@ -46,7 +63,10 @@
+ 
+ `IsaacAdapter` reads body poses from PhysX (`get_rigidbody_transformation`, not stale USD), learns of breaks
+ from PhysX `SimulationEvent.JOINT_BREAK` (plus a joint-frame residual backup), and writes
+-`physics:jointEnabled` / `physics:localPos0` / `physics:localRot0`. Time defaults to the summed PhysX step dt
++`physics:jointEnabled` / `physics:localPos0` / `physics:localRot0`. A joint with customData `rss:drive_damping`
++gets that drive damping while enabled and 0 while disabled (omni.physx keeps a disabled joint's drive acting);
++a joint between other bodies than the descriptor's two is anchored with those where they are now; gear joints
++have no frames and are left alone. Time defaults to the summed PhysX step dt
+ (`time_fn=` to override). `scripts/isaac_smoke.py` is a runnable end-to-end example.
+ 
+ In RSS, `adapters/newton_rss.py` is the interface the RSS side fills (weld equality rows:
+diff -ruN --exclude __pycache__ --exclude .pytest_cache stage3/rss_mechanisms.orig/rss_mechanisms/adapters/fake.py rss_mechanisms/rss_mechanisms/adapters/fake.py
+--- stage3/rss_mechanisms.orig/rss_mechanisms/adapters/fake.py	2026-11-03 15:05:38.682224240 -0500
++++ rss_mechanisms/rss_mechanisms/adapters/fake.py	2026-11-03 19:00:21.617819390 -0500
+@@ -13,6 +13,7 @@
+         self.enabled: Dict[str, bool] = dict(enabled or {})
+         self.frames: Dict[str, Tuple[Pose, Tuple[str, ...]]] = {}
+         self.broken: Set[str] = set()
++        self.attachments: Dict[str, bool] = {}
+         self.time = 0.0
+         self.calls: List[tuple] = []
+ 
+@@ -47,3 +48,7 @@
+ 
+     def now(self) -> float:
+         return self.time
++
++    def set_attachment_enabled(self, path: str, enabled: bool) -> None:
++        self.calls.append(("attachment", path, bool(enabled)))
++        self.attachments[path] = bool(enabled)
+diff -ruN --exclude __pycache__ --exclude .pytest_cache stage3/rss_mechanisms.orig/rss_mechanisms/adapters/isaac.py rss_mechanisms/rss_mechanisms/adapters/isaac.py
+--- stage3/rss_mechanisms.orig/rss_mechanisms/adapters/isaac.py	2026-11-03 15:16:21.747774939 -0500
++++ rss_mechanisms/rss_mechanisms/adapters/isaac.py	2026-11-03 19:00:21.617819390 -0500
+@@ -19,8 +19,14 @@
+ 
+ Writes (USD attributes; omni.physx's USD change listener applies them at the next simulate)
+ - ``physics:jointEnabled`` (only when the value changes -- rewriting the same value would make PhysX recreate it),
++- a joint's drive damping with it, when the joint carries customData ``rss:drive_damping`` (a screw's turn
++  joint): the value while enabled, 0 while disabled -- omni.physx keeps a disabled joint that has a drive acting
++  (a disabled, damped revolute still held a screw up in Isaac Sim 6.2);
+ - ``physics:localPos0/localRot0`` for re-anchoring (``localPos1/localRot1`` are kept; the body-0 frame is
+-  recomputed so the joint holds the requested relative pose; body scale is taken into account).
++  recomputed so the joint holds the requested relative pose; body scale is taken into account). A joint that
++  connects other bodies than the descriptor's two (a screw's carrier) is anchored with those bodies where they
++  are now and the descriptor's body b where ``rel_pose`` puts it; a gear or rack-and-pinion joint has no frames
++  to anchor and is left alone.
+ """
+ 
+ from __future__ import annotations
+@@ -30,6 +36,8 @@
+ from ..poses import Pose, angle_between, compose, distance, inverse, q_normalize
+ 
+ _FIXED = "PhysicsFixedJoint"
++_NO_FRAMES = ("PhysxPhysicsRackAndPinionJoint", "PhysxPhysicsGearJoint")
++DRIVE_DAMPING_KEY = "rss:drive_damping"
+ 
+ 
+ def _gf_quat_to_xyzw(q: Any) -> Tuple[float, float, float, float]:
+@@ -207,6 +215,7 @@
+             self._broken.discard(path)
+             self.break_source.pop(path, None)
+             self._over.pop(path, None)
++        self._sync_drive(info.prim, enabled)
+         attr = info.prim.GetAttribute("physics:jointEnabled")
+         cur = attr.Get() if attr and attr.IsValid() else None
+         if cur is not None and bool(cur) == bool(enabled):
+@@ -215,16 +224,53 @@
+             attr = self._UsdPhysics.Joint(info.prim).CreateJointEnabledAttr()
+         attr.Set(bool(enabled))
+ 
++    def _sync_drive(self, prim: Any, enabled: bool) -> None:
++        """A joint with a nominal drive damping (customData): that damping while enabled, 0 while disabled."""
++        nominal = prim.GetCustomDataByKey(DRIVE_DAMPING_KEY)
++        if nominal is None:
++            return
++        want = float(nominal) if enabled else 0.0
++        for attr in prim.GetAttributes():
++            name = attr.GetName()
++            if name.startswith("drive:") and name.endswith(":physics:damping"):
++                cur = attr.Get()
++                if cur is None or abs(float(cur) - want) > 1e-12:
++                    attr.Set(want)
++
++    def _rel_for(self, info: _JointInfo, rel_pose: Pose, bodies: Sequence[str]) -> Optional[Pose]:
++        """body1 in body0 for a joint that does not connect exactly the descriptor's two bodies: its other
++        bodies where they are now, the descriptor's body b where ``rel_pose`` (b in a) puts it."""
++        a, b = bodies[0], bodies[1]
++        pa = self.body_pose(a)
++        if pa is None:
++            return None
++        target_b = compose(pa, rel_pose)
++
++        def where(body: Optional[str]) -> Optional[Pose]:
++            if body is None:
++                return ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0))  # the world
++            return target_b if body == b else self.body_pose(body)
++
++        w0, w1 = where(info.body0), where(info.body1)
++        if w0 is None or w1 is None:
++            return None
++        return compose(inverse(w0), w1)
++
+     def set_joint_frames(self, path: str, rel_pose: Pose, bodies: Optional[Sequence[str]] = None) -> None:
+         from pxr import Gf
+ 
+         info = self._joint(path)
++        if info.prim.GetTypeName() in _NO_FRAMES:
++            return  # a gear couples two other joints: nothing of its own to anchor
+         rel01 = rel_pose  # body1 in body0
+         if bodies is not None and len(bodies) == 2:
+             if (info.body0, info.body1) == (bodies[1], bodies[0]):
+                 rel01 = inverse(rel_pose)
+             elif (info.body0, info.body1) != (bodies[0], bodies[1]):
+-                raise ValueError(f"joint {path} connects {info.body0} and {info.body1}, not {tuple(bodies)}")
++                got = self._rel_for(info, rel_pose, bodies)
++                if got is None:
++                    raise ValueError(f"joint {path}: a body of {info.body0}, {info.body1} is missing; cannot anchor")
++                rel01 = got
+         # frame0 (in body0) = rel01 * frame1 (in body1): the joint is satisfied exactly at rel_pose.
+         f0 = compose(rel01, self._local(info, 1))
+         s0 = self._body_scale(info.body0) if info.body0 else (1.0, 1.0, 1.0)
+@@ -235,5 +281,18 @@
+         j.CreateLocalPos0Attr().Set(lp)
+         j.CreateLocalRot0Attr().Set(lr)
+ 
++    def set_attachment_enabled(self, path: str, enabled: bool) -> None:
++        """Switch an ``OmniPhysicsVtxXformAttachment`` (a stick's bonds) on or off: ``omniphysics:attachmentEnabled``."""
++        from pxr import Sdf
++
++        prim = self.stage.GetPrimAtPath(path)
++        if not prim or not prim.IsValid():
++            raise KeyError(f"attachment prim {path} not in the stage")
++        attr = prim.GetAttribute("omniphysics:attachmentEnabled")
++        if not attr or not attr.IsValid():
++            attr = prim.CreateAttribute("omniphysics:attachmentEnabled", Sdf.ValueTypeNames.Bool)
++        if attr.Get() is None or bool(attr.Get()) != bool(enabled):
++            attr.Set(bool(enabled))
++
+     def now(self) -> float:
+         return float(self._time_fn()) if self._time_fn is not None else self._time
+diff -ruN --exclude __pycache__ --exclude .pytest_cache stage3/rss_mechanisms.orig/rss_mechanisms/controller.py rss_mechanisms/rss_mechanisms/controller.py
+--- stage3/rss_mechanisms.orig/rss_mechanisms/controller.py	2026-11-03 15:16:21.747774939 -0500
++++ rss_mechanisms/rss_mechanisms/controller.py	2026-11-03 19:00:21.617819390 -0500
+@@ -7,7 +7,7 @@
+ 
+ from . import descriptor as _desc
+ from .descriptor import MechanismDescriptor
+-from .machine import Decision, Mechanism, Observation, make
++from .machine import Decision, Mechanism, Observation, SealMechanism, StickMechanism, Transition, make
+ from .poses import is_finite, relative
+ 
+ 
+@@ -68,7 +68,12 @@
+         if rel is not None and not is_finite(rel):
+             rel = None  # a body that blew up counts as missing: never anchor a joint to NaNs
+         broken = {j: bool(self.adapter.joint_broken(j)) for j in sorted(m.enabled)}
+-        return Observation(rel_pose=rel, broken=broken, time=self.adapter.now())
++        pairs = {}
++        for k, (pa_path, pb_path) in enumerate(m.pairs()):
++            qa, qb = self.adapter.body_pose(pa_path), self.adapter.body_pose(pb_path)
++            r = relative(qa, qb) if (qa is not None and qb is not None) else None
++            pairs[k] = r if (r is not None and is_finite(r)) else None
++        return Observation(rel_pose=rel, broken=broken, time=self.adapter.now(), pairs=pairs)
+ 
+     def step(self) -> List[Event]:
+         """One control tick for every mechanism. Returns the transitions that happened in this tick."""
+@@ -89,11 +94,54 @@
+         self.ticks += 1
+         return new
+ 
++    def set_state(self, name: str, state: str) -> Optional[Event]:
++        """Put one mechanism in ``state`` now (an evaluation script's reset, or a scripted peel).
++
++        A join, snap or screw: that state's joints on (anchored where the bodies are), every other off. A seal:
++        every point closed or every point open. A stick: its attachments on (``stuck``) or off (``peeled``),
++        through the adapter's ``set_attachment_enabled``. Returns the event, or None when it already was.
++        """
++        m = self.machines[name]
++        if state not in m.desc.states:
++            raise ValueError(f"mechanism {name!r} is {' or '.join(m.desc.states)}, not {state!r}")
++        if state == m.state:
++            return None
++        obs = self.observe(m)
++        before = m.state
++        if isinstance(m, SealMechanism):
++            for k, s in enumerate(m.points):
++                s.joined = state == "closed"
++                s.armed = False
++                s.closing, s.zip = None, 1.0
++            on = [pt.joint for k, pt in enumerate(m.p.points) if state == "closed" and obs.pairs.get(k) is not None]
++            d = Decision(disable=tuple(sorted(set(m.desc.joints()) - set(on))), enable=tuple(sorted(on)),
++                         frames={pt.joint: obs.pairs[k] for k, pt in enumerate(m.p.points) if pt.joint in on},
++                         frame_bodies={pt.joint: pt.bodies for pt in m.p.points})
++            m.enabled = frozenset(on)
++            m.state = state
++        elif isinstance(m, StickMechanism):
++            setter = getattr(self.adapter, "set_attachment_enabled", None)
++            if setter is None:
++                raise TypeError("this adapter cannot switch attachments (set_attachment_enabled)")
++            for att in m.desc.params.get("attachments", []):
++                setter(att, state == "stuck")
++            d = Decision()
++            m.state = state
++        else:
++            m.started = True
++            d = m._enter(Transition(before, state, "set_state"), obs)
++        self.apply(m, d)
++        ev = Event(obs.time, name, before, state, "set_state")
++        self.events.append(ev)
++        if self.on_event is not None:
++            self.on_event(ev)
++        return ev
++
+     def apply(self, m: Mechanism, d: Decision) -> None:
+         ad = self.adapter
+         for j in d.disable:
+             ad.set_joint_enabled(j, False)
+         for j, rel in d.frames.items():
+-            ad.set_joint_frames(j, rel, m.desc.bodies)
++            ad.set_joint_frames(j, rel, d.frame_bodies.get(j, m.desc.bodies))
+         for j in d.enable:
+             ad.set_joint_enabled(j, True)
+diff -ruN --exclude __pycache__ --exclude .pytest_cache stage3/rss_mechanisms.orig/rss_mechanisms/descriptor.py rss_mechanisms/rss_mechanisms/descriptor.py
+--- stage3/rss_mechanisms.orig/rss_mechanisms/descriptor.py	2026-11-03 15:04:45.694133263 -0500
++++ rss_mechanisms/rss_mechanisms/descriptor.py	2026-11-03 19:00:21.617819390 -0500
+@@ -16,7 +16,7 @@
+ from .poses import Pose, q_normalize
+ 
+ SCHEMA = "rss-mechanism/1"
+-TYPES = ("join", "snap", "screw", "seal")
++TYPES = ("join", "snap", "screw", "seal", "stick")
+ USD_CUSTOM_DATA_KEY = "rss:mechanism"
+ USD_MECHANISMS_ROOT = "/root/Mechanisms"
+ 
+@@ -49,6 +49,41 @@
+ 
+ 
+ @dataclass(frozen=True)
++class ScrewParams:
++    """A screw's helix and triggers (``type: screw``). Travel is measured from the seat, out along ``axis``."""
++
++    axis: Tuple[float, float, float]  # unit, in body a's (the hole's) frame, pointing out of the hole
++    pitch_m: float
++    thread_len_m: float
++    seat_travel_m: float  # triggers.seat.travel_m: turned in to within this of the seat, it seats
++    pos_tol_m: float  # triggers.thread: how close to the axis a loose screw engages
++    rot_tol_rad: float
++    entry_tol_m: float  # how far past the thread entry it may still engage
++    release_pos_tol_m: float  # how far it must first get from the entry/axis after coming free
++    carrier_joints: Tuple[str, ...] = ()  # params.carrier.joints: re-anchored where they are on engaging
++
++
++@dataclass(frozen=True)
++class SealPoint:
++    """One place a seal holds across the mouth: a bottom and a top strip, the joint between them, closed pose."""
++
++    bodies: Tuple[str, str]  # (bottom strip, top strip)
++    joint: str
++    rel_pose: Pose  # the top strip in the bottom one's frame, closed
++
++
++@dataclass(frozen=True)
++class SealParams:
++    """A seal's points and its re-close trigger (``type: seal``)."""
++
++    points: Tuple[SealPoint, ...]
++    pos_tol_m: float
++    rot_tol_rad: float
++    release_pos_tol_m: float
++    zip_in_s: float = 0.2  # a point just closed is drawn from where it was pressed to closed over this long
++
++
++@dataclass(frozen=True)
+ class MechanismDescriptor:
+     name: str
+     type: str
+@@ -60,6 +95,8 @@
+     params: Dict[str, Any] = field(default_factory=dict)  # raw params as in the JSON
+     rel_pose: Optional[Pose] = None  # params.rel_pose parsed: body b in body a's frame (the mated pose)
+     raw: Dict[str, Any] = field(default_factory=dict, compare=False, repr=False)
++    screw: Optional[ScrewParams] = None  # type screw: the helix and its triggers
++    seal: Optional[SealParams] = None  # type seal: its points and the re-close trigger
+ 
+     def joints(self, state: Optional[str] = None) -> Tuple[str, ...]:
+         """Joints of one state, or of every state."""
+@@ -168,7 +205,7 @@
+         )
+         if brk.from_state == brk.to_state:
+             raise _err(name, "break.from_state and break.to_state must differ")
+-        if not states[brk.from_state].joints:
++        if not states[brk.from_state].joints and mtype != "stick":  # a stick's bonds are attachments, not joints
+             raise _err(name, f"break.from_state {brk.from_state!r} has no joints, nothing can break")
+ 
+     params = obj.get("params", {})
+@@ -215,9 +252,121 @@
+         if not states[t.to_state].joints:
+             raise _err(name, f"triggers.snap.to_state {t.to_state!r} has no joints to enable")
+ 
++    screw = None
++    if mtype == "screw":
++        screw = _parse_screw(name, states, brk, triggers, params, rel_pose)
++    seal = None
++    if mtype == "seal":
++        seal = _parse_seal(name, states, brk, triggers, params)
++    if mtype == "stick":
++        if set(states) != set(STICK_STATES):
++            raise _err(name, f"a stick's states are {STICK_STATES}, got {sorted(states)}")
++        atts = params.get("attachments", [])
++        if not isinstance(atts, (list, tuple)) or not all(isinstance(x, str) and x for x in atts):
++            raise _err(name, f"params.attachments must be a list of attachment prim paths, got {atts!r}")
++
+     return MechanismDescriptor(
+         name=name, type=mtype, bodies=(bodies[0], bodies[1]), initial_state=initial, states=states,
+-        break_=brk, triggers=triggers, params=dict(params), rel_pose=rel_pose, raw=dict(obj),
++        break_=brk, triggers=triggers, params=dict(params), rel_pose=rel_pose, raw=dict(obj), screw=screw,
++        seal=seal,
++    )
++
++
++SEAL_STATES = ("closed", "open")
++STICK_STATES = ("stuck", "peeled")
++
++
++def _parse_seal(name: str, states: Dict[str, StateSpec], brk: Optional[BreakSpec], triggers: Dict[str, Any],
++                params: Mapping[str, Any]) -> SealParams:
++    if set(states) != set(SEAL_STATES):
++        raise _err(name, f"a seal's states are {SEAL_STATES}, got {sorted(states)}")
++    if states["open"].joints:
++        raise _err(name, "a seal's open state has no joints (a point's joint is on while that point is closed)")
++    if brk is not None and (brk.from_state, brk.to_state) != ("closed", "open"):
++        raise _err(name, "a seal's break goes closed -> open")
++    raw_points = params.get("points")
++    if not isinstance(raw_points, (list, tuple)) or not raw_points:
++        raise _err(name, "a seal needs params.points: [{bodies, joint, rel_pose}, ...]")
++    points = []
++    closed = set(states["closed"].joints)
++    for k, rp in enumerate(raw_points):
++        if not isinstance(rp, Mapping):
++            raise _err(name, f"params.points[{k}] must be an object, got {rp!r}")
++        b = rp.get("bodies")
++        if not (isinstance(b, (list, tuple)) and len(b) == 2 and all(isinstance(x, str) and x for x in b)) or b[0] == b[1]:
++            raise _err(name, f"params.points[{k}].bodies must be two different prim paths, got {b!r}")
++        j = rp.get("joint")
++        if j not in closed:
++            raise _err(name, f"params.points[{k}].joint {j!r} is not one of the closed state's joints")
++        points.append(SealPoint(bodies=(b[0], b[1]), joint=j,
++                                rel_pose=_parse_pose(name, f"params.points[{k}].rel_pose", rp.get("rel_pose"))))
++    if {p.joint for p in points} != closed:
++        raise _err(name, "every closed-state joint must be one point's joint, and every point's joint closed's")
++    t = triggers.get("close")
++    if not isinstance(t, Mapping):
++        raise _err(name, "a seal needs triggers.close {from_state, to_state, pos_tol_m, rot_tol_rad, release_pos_tol_m}")
++    if (t.get("from_state"), t.get("to_state")) != ("open", "closed"):
++        raise _err(name, "triggers.close goes open -> closed")
++    pos_tol = float(_num(name, "triggers.close.pos_tol_m", t.get("pos_tol_m")))  # type: ignore[arg-type]
++    release = _num(name, "triggers.close.release_pos_tol_m", t.get("release_pos_tol_m"), allow_none=True)
++    release = 2.0 * pos_tol if release is None else float(release)
++    if release < pos_tol:
++        raise _err(name, f"triggers.close.release_pos_tol_m ({release}) must be >= pos_tol_m ({pos_tol})")
++    zip_in = params.get("zip_in_s", 0.2)
++    zip_in = 0.0 if zip_in is None else float(_num(name, "params.zip_in_s", zip_in, positive=False))  # type: ignore[arg-type]
++    return SealParams(
++        points=tuple(points),
++        pos_tol_m=pos_tol,
++        rot_tol_rad=float(_num(name, "triggers.close.rot_tol_rad", t.get("rot_tol_rad"))),  # type: ignore[arg-type]
++        release_pos_tol_m=release,
++        zip_in_s=max(0.0, zip_in),
++    )
++
++
++SCREW_STATES = ("seated", "threaded", "loose")
++
++
++def _parse_screw(name: str, states: Dict[str, StateSpec], brk: Optional[BreakSpec], triggers: Dict[str, Any],
++                 params: Mapping[str, Any], rel_pose: Optional[Pose]) -> ScrewParams:
++    if set(states) != set(SCREW_STATES):
++        raise _err(name, f"a screw's states are {SCREW_STATES}, got {sorted(states)}")
++    if rel_pose is None:
++        raise _err(name, "a screw needs params.rel_pose (its seated pose, body b in body a's frame)")
++    if not states["seated"].joints or not states["threaded"].joints:
++        raise _err(name, "a screw needs joints in its seated and threaded states")
++    if brk is not None and (brk.from_state, brk.to_state) != ("seated", "threaded"):
++        raise _err(name, "a screw's break goes seated -> threaded (the crack)")
++    axis = params.get("axis")
++    if not (isinstance(axis, (list, tuple)) and len(axis) == 3):
++        raise _err(name, f"params.axis must be 3 numbers, got {axis!r}")
++    av = [float(_num(name, "params.axis", x, positive=False)) for x in axis]  # type: ignore[arg-type]
++    n = math.sqrt(sum(v * v for v in av))
++    if n < 1e-9:
++        raise _err(name, "params.axis must not be zero")
++    for key in ("thread", "seat", "unthread"):
++        if not isinstance(triggers.get(key), Mapping):
++            raise _err(name, f"a screw needs triggers.{key}")
++    t, seat = triggers["thread"], triggers["seat"]
++    for key, want in (("thread", ("loose", "threaded")), ("seat", ("threaded", "seated")), ("unthread", ("threaded", "loose"))):
++        got = (triggers[key].get("from_state"), triggers[key].get("to_state"))
++        if got != want:
++            raise _err(name, f"triggers.{key} goes {want[0]} -> {want[1]}, got {got}")
++    pos_tol = float(_num(name, "triggers.thread.pos_tol_m", t.get("pos_tol_m")))  # type: ignore[arg-type]
++    release = _num(name, "triggers.thread.release_pos_tol_m", t.get("release_pos_tol_m"), allow_none=True)
++    carrier = params.get("carrier") or {}
++    joints = carrier.get("joints", []) if isinstance(carrier, Mapping) else []
++    if not isinstance(joints, (list, tuple)) or not all(isinstance(j, str) and j for j in joints):
++        raise _err(name, f"params.carrier.joints must be a list of joint paths, got {joints!r}")
++    return ScrewParams(
++        axis=(av[0] / n, av[1] / n, av[2] / n),
++        pitch_m=float(_num(name, "params.pitch_m", params.get("pitch_m"))),  # type: ignore[arg-type]
++        thread_len_m=float(_num(name, "params.thread_len_m", params.get("thread_len_m"))),  # type: ignore[arg-type]
++        seat_travel_m=float(_num(name, "triggers.seat.travel_m", seat.get("travel_m"))),  # type: ignore[arg-type]
++        pos_tol_m=pos_tol,
++        rot_tol_rad=float(_num(name, "triggers.thread.rot_tol_rad", t.get("rot_tol_rad"))),  # type: ignore[arg-type]
++        entry_tol_m=float(_num(name, "triggers.thread.entry_tol_m", t.get("entry_tol_m", pos_tol))),  # type: ignore[arg-type]
++        release_pos_tol_m=2.0 * pos_tol if release is None else float(release),
++        carrier_joints=tuple(joints),
+     )
+ 
+ 
+diff -ruN --exclude __pycache__ --exclude .pytest_cache stage3/rss_mechanisms.orig/rss_mechanisms/__init__.py rss_mechanisms/rss_mechanisms/__init__.py
+--- stage3/rss_mechanisms.orig/rss_mechanisms/__init__.py	2026-11-03 15:05:56.074253218 -0500
++++ rss_mechanisms/rss_mechanisms/__init__.py	2026-11-03 19:24:04.606167986 -0500
+@@ -1,4 +1,4 @@
+-"""rss_mechanisms: runtime state machines for rss-mechanism/1 mechanisms (joins, snaps; later screws, seals).
++"""rss_mechanisms: runtime state machines for rss-mechanism/1 mechanisms (joins, snaps, screws, seals, sticks).
+ 
+ The same logic runs in RoboSimStudio (Newton/MuJoCo) and in Isaac Sim (PhysX) through an adapter.
+ """
+@@ -8,7 +8,7 @@
+                          parse, parse_all)
+ from .machine import Decision, Mechanism, Observation, Transition
+ 
+-__version__ = "0.1.0"
++__version__ = "0.3.0"
+ 
+ __all__ = [
+     "__version__", "SCHEMA", "Controller", "Event", "DescriptorError", "MechanismDescriptor", "parse",
+diff -ruN --exclude __pycache__ --exclude .pytest_cache stage3/rss_mechanisms.orig/rss_mechanisms/machine.py rss_mechanisms/rss_mechanisms/machine.py
+--- stage3/rss_mechanisms.orig/rss_mechanisms/machine.py	2026-11-03 15:05:25.974202797 -0500
++++ rss_mechanisms/rss_mechanisms/machine.py	2026-11-03 20:04:05.351600470 -0500
+@@ -19,8 +19,10 @@
+ from dataclasses import dataclass, field
+ from typing import Dict, FrozenSet, List, Optional, Tuple, Type
+ 
+-from .descriptor import MechanismDescriptor, SnapTrigger
+-from .poses import Pose, pose_error
++import math
++
++from .descriptor import MechanismDescriptor, ScrewParams, SealParams, SnapTrigger
++from .poses import Pose, pose_error, q_conj, q_mul, q_normalize, q_rotate
+ 
+ 
+ @dataclass(frozen=True)
+@@ -35,6 +37,10 @@
+     rel_pose: Optional[Pose]
+     broken: Dict[str, bool] = field(default_factory=dict)
+     time: float = 0.0
++    pairs: Dict[int, Optional[Pose]] = field(default_factory=dict)
++    """A machine with more body pairs than its descriptor's two (a seal's points): pair k's relative pose
++    (its second body in its first's frame), or None when a body of it is missing. Filled for the pairs
++    :meth:`Mechanism.pairs` names."""
+ 
+     @property
+     def bodies_present(self) -> bool:
+@@ -57,6 +63,8 @@
+     frames: Dict[str, Pose] = field(default_factory=dict)  # joint -> rel pose (b in a) to anchor at; re-anchor
+     transition: Optional[Transition] = None
+     note: str = ""  # e.g. why joints were held back
++    frame_bodies: Dict[str, Tuple[str, str]] = field(default_factory=dict)
++    """Joint -> the two bodies its ``frames`` pose relates, where not the descriptor's two (a seal's points)."""
+ 
+     @property
+     def reanchor(self) -> bool:
+@@ -82,6 +90,10 @@
+         self._use_authored_frames = True
+ 
+     # --- hooks for subclasses -------------------------------------------------------------------------------
++    def pairs(self) -> Tuple[Tuple[str, str], ...]:
++        """Body pairs besides the descriptor's two whose relative pose the controller observes (``obs.pairs``)."""
++        return ()
++
+     def check_break(self, obs: Observation) -> Optional[Transition]:
+         """Break: any enabled joint of ``break.from_state`` that the simulator reports broken."""
+         b = self.desc.break_
+@@ -202,28 +214,295 @@
+         return obs.rel_pose
+ 
+ 
++def _wrap(a: float) -> float:
++    return (a + math.pi) % (2.0 * math.pi) - math.pi
++
++
++def _axis_angle(axis, angle: float):
++    h = 0.5 * angle
++    s = math.sin(h)
++    return (axis[0] * s, axis[1] * s, axis[2] * s, math.cos(h))
++
++
++def screw_coordinates(rel: Pose, seat: Pose, axis, axis_b) -> Tuple[float, float, float, float]:
++    """``(travel m, lateral m, tilt rad, twist rad)`` of a screw at ``rel`` (b in a) against its ``seat`` pose.
++
++    Travel is how far out of the seat along ``axis`` (a's frame), lateral how far off the axis, tilt the angle
++    between the screw's own axis (``axis_b``, b's frame) and the hole's, twist its turn about the axis from the
++    seated orientation, in (-pi, pi]. The same as RoboSimStudio's ``robosimstudio.core.mechanisms.screw_coordinates``.
++    """
++    (p, q), (ps, qs) = rel, seat
++    d = (p[0] - ps[0], p[1] - ps[1], p[2] - ps[2])
++    travel = sum(d[i] * axis[i] for i in range(3))
++    lat = [d[i] - travel * axis[i] for i in range(3)]
++    lateral = math.sqrt(sum(v * v for v in lat))
++    now = q_rotate(q, axis_b)
++    tilt = math.acos(max(-1.0, min(1.0, sum(now[i] * axis[i] for i in range(3)))))
++    dq = q_mul(q, q_conj(qs))
++    twist = _wrap(2.0 * math.atan2(sum(dq[i] * axis[i] for i in range(3)), dq[3]))
++    return travel, lateral, tilt, twist
++
++
+ class ScrewMechanism(Mechanism):
+-    """seated / threaded / loose along ``params.axis`` with ``pitch_m`` and ``thread_len_m`` (not yet).
++    """A screw (bolt, cap) in a threaded hole: ``seated`` / ``threaded`` / ``loose``, along ``params.axis``.
++
++    * seated -> threaded: the seated joint breaks (the crack: ``break``, its ``torque`` the crack torque; in
++      PhysX the FixedJoint's ``breakTorque``).
++    * threaded -> loose: turned out past ``thread_len_m`` (``triggers.unthread``), or a threaded joint broke
++      (stripped, ``triggers.strip``).
++    * threaded -> seated: turned back in to within ``triggers.seat.travel_m`` of the seat, once it has been
++      out twice that since it engaged.
++    * loose -> threaded: within ``pos_tol_m`` of the axis and ``rot_tol_rad`` of aligned, no further out than
++      ``entry_tol_m`` past the thread entry -- once it has first got ``release_pos_tol_m`` away from there
++      (``triggers.thread``) since it came free.
++
++    The simulator holds the helix (in Isaac: a revolute + prismatic + rack-and-pinion on a carrier body); this
++    machine reads where the screw is along it. Anchors: entering ``seated``, the seated joint at the seat with
++    the screw's turn (nothing spins back); entering ``threaded``, the threaded joints at the screw's pose put on
++    the axis at its travel (at most one seat tolerance inside the entry), and ``params.carrier.joints`` (the
++    always-on slide) where the carrier is -- so the gear, re-created on enabling, starts from zero.
+ 
+-    Planned fit: ``observe`` projects ``rel_pose`` onto the axis to get engagement depth and turn angle;
+-    ``check_triggers`` moves loose -> threaded when the parts are coaxial within tolerance at the thread start,
+-    threaded -> seated at ``thread_len_m``, threaded -> loose when backed out; ``anchor_for`` returns the pose
+-    on the helix at the current depth so the threaded state's (helical/prismatic+revolute) joints don't jump.
++    The turn is unwrapped from tick to tick, so it needs under half a turn a tick.
+     """
+ 
+     type_name = "screw"
+ 
+     def __init__(self, desc: MechanismDescriptor):
+-        raise NotImplementedError("rss-mechanism/1 type 'screw' is not implemented yet")
++        super().__init__(desc)
++        if desc.screw is None or desc.rel_pose is None:
++            raise ValueError(f"mechanism {desc.name!r}: a screw descriptor without its params")
++        self.p: ScrewParams = desc.screw
++        self.seat: Pose = desc.rel_pose
++        self.axis = self.p.axis
++        self.axis_b = q_rotate(q_conj(self.seat[1]), self.axis)  # the axis in the screw's frame
++        self.travel = self.lateral = self.tilt = self.twist = 0.0
++        self.turn = 0.0
++        self._prev: Optional[float] = None
++        self.armed = False  # threaded: may seat; loose: may engage
++        self._first = True
++
++    def step(self, obs: Observation) -> Decision:
++        if not self.started and obs.bodies_present:
++            self.observe(obs)  # the first tick only switches joints; read where the screw starts all the same
++        return super().step(obs)
++
++    # --- reading the screw ------------------------------------------------------------------------------------
++    def observe(self, obs: Observation) -> None:
++        assert obs.rel_pose is not None
++        self.travel, self.lateral, self.tilt, self.twist = screw_coordinates(obs.rel_pose, self.seat, self.axis,
++                                                                             self.axis_b)
++        if self._prev is None:
++            self.turn = self.twist
++        else:
++            self.turn += _wrap(self.twist - self._prev)
++        self._prev = self.twist
++        if self._first:
++            self._first = False
++            self.armed = self.state == "threaded" and self.travel > 2.0 * self.p.seat_travel_m
++
++    def check_break(self, obs: Observation) -> Optional[Transition]:
++        tr = super().check_break(obs)
++        if tr is not None:
++            return tr
++        if self.state == "threaded":
++            broken = sorted(j for j in self.enabled if obs.broken.get(j))
++            if broken:
++                return Transition("threaded", "loose", f"stripped: {', '.join(broken)} broke")
++        return None
++
++    def check_triggers(self, obs: Observation) -> Optional[Transition]:
++        p = self.p
++        if self.state == "threaded":
++            if self.travel > p.thread_len_m:
++                return Transition("threaded", "loose", f"turned out past the thread ({self.travel:.4g} m)")
++            if not self.armed and self.travel > 2.0 * p.seat_travel_m:
++                self.armed = True
++            if self.armed and self.travel <= p.seat_travel_m:
++                return Transition("threaded", "seated", f"turned in to the seat ({self.travel:.4g} m)")
++        elif self.state == "loose":
++            if not self.armed:
++                if (self.lateral > p.release_pos_tol_m or self.travel > p.thread_len_m + p.release_pos_tol_m
++                        or self.tilt > 2.0 * p.rot_tol_rad):
++                    self.armed = True
++                return None
++            if (self.lateral <= p.pos_tol_m and self.tilt <= p.rot_tol_rad
++                    and -p.pos_tol_m <= self.travel <= p.thread_len_m + p.entry_tol_m):
++                return Transition("loose", "threaded",
++                                  f"on the axis at the entry (travel {self.travel:.4g} m, off {self.lateral:.3g} m, "
++                                  f"tilt {self.tilt:.3g} rad)")
++        return None
++
++    def _enter(self, tr: Transition, obs: Observation) -> Decision:
++        d = super()._enter(tr, obs)
++        if tr.to_state == "threaded":
++            depth = self._engage_travel()
++            self.armed = depth > 2.0 * self.p.seat_travel_m
++            anchor = self.anchor_for("threaded", obs)
++            if anchor is not None and self.p.carrier_joints:
++                frames = dict(d.frames)
++                for j in self.p.carrier_joints:
++                    frames[j] = anchor
++                d = Decision(disable=d.disable, enable=d.enable, frames=frames, transition=d.transition, note=d.note)
++        else:
++            self.armed = False
++        return d
++
++    def _engage_travel(self) -> float:
++        p = self.p
++        return max(0.0, min(self.travel, p.thread_len_m - p.seat_travel_m))
++
++    def anchor_for(self, state: str, obs: Observation) -> Optional[Pose]:
++        """Seated: the seat, turned as the screw is. Threaded: the screw put on the axis at its travel."""
++        turned = q_normalize(q_mul(_axis_angle(self.axis, self.twist), self.seat[1]))
++        ps = self.seat[0]
++        if state == "seated":
++            return (ps, turned)
++        if state == "threaded":
++            s = self._engage_travel()
++            return ((ps[0] + s * self.axis[0], ps[1] + s * self.axis[1], ps[2] + s * self.axis[2]), turned)
++        return obs.rel_pose
++
++    def report(self) -> Dict[str, float]:
++        return {"travel_m": self.travel, "lateral_m": self.lateral, "tilt_rad": self.tilt,
++                "turns": self.turn / (2.0 * math.pi), "armed": float(self.armed)}
++
++
++class _Point:
++    __slots__ = ("joined", "armed", "closing", "zip", "zip_t0", "breaks", "closes", "error")
++
++    def __init__(self, joined: bool):
++        self.joined, self.armed = joined, False
++        self.closing: Optional[Pose] = None
++        self.zip, self.zip_t0 = 1.0, 0.0
++        self.breaks = self.closes = 0
++        self.error: Optional[Tuple[float, float]] = None
++
++
++def _blend(a: Pose, b: Pose, t: float) -> Pose:
++    """``a`` -> ``b`` by ``t`` in [0, 1]: positions linearly, rotations along the shorter arc (normalised lerp)."""
++    qa, qb = a[1], b[1]
++    if sum(x * y for x, y in zip(qa, qb)) < 0.0:
++        qb = tuple(-v for v in qb)  # type: ignore[assignment]
++    p = tuple(a[0][i] + t * (b[0][i] - a[0][i]) for i in range(3))
++    q = q_normalize([qa[i] + t * (qb[i] - qa[i]) for i in range(4)])
++    return (p, q)  # type: ignore[return-value]
+ 
+ 
+ class SealMechanism(Mechanism):
+-    """closed / open (not yet). Planned fit: like a snap with a pressure/force break and a pose trigger."""
++    """A bag's seal: ``closed`` / ``open``, held at ``params.points`` places across the mouth, each a snap.
++
++    Each point is a pair of strips (bottom, top) and one joint between them, on while that point is closed:
++
++    * closed -> open (that point): the simulator broke its joint (PhysX ``breakForce`` = the seal's break force
++      per point) -- a pull on one end peels the mouth open point by point;
++    * open -> closed (that point): its strips come back within ``triggers.close.pos_tol_m`` / ``rot_tol_rad``
++      of the closed pose (``points[k].rel_pose``), once they have first got ``release_pos_tol_m`` apart since
++      it opened. The joint is anchored where the strips are as it closes (nothing jumps: a joint anchored at
++      the closed pose 3 mm away would yank them in and break again), then re-anchored a little nearer the
++      closed pose every tick over ``params.zip_in_s``. A joint the simulator breaks within that window (a jolt as
++      the hand lets go: PhysX breaks on the instantaneous joint force, and the strips weigh grams) is made again
++      where the strips are, and the window starts over; past it a break opens the point.
++
++    The seal is ``closed`` while every point is, else ``open``; a transition is reported when that changes
++    (each point's opening and closing is in :meth:`report` and the transition's ``why``). Unlike the other
++    machines, while ``open`` some points' joints may be on: those of the points still closed.
++    """
+ 
+     type_name = "seal"
+ 
+     def __init__(self, desc: MechanismDescriptor):
+-        raise NotImplementedError("rss-mechanism/1 type 'seal' is not implemented yet")
++        super().__init__(desc)
++        if desc.seal is None:
++            raise ValueError(f"mechanism {desc.name!r}: a seal descriptor without its params")
++        self.p: SealParams = desc.seal
++        closed = desc.initial_state == "closed"
++        self.points = [_Point(closed) for _ in self.p.points]
++        self.log: List[Tuple[float, int, str]] = []  # (time, point, "opened" | "closed")
++        self.remade = 0  # joints PhysX broke while their point was zipping in, made again
++
++    def pairs(self) -> Tuple[Tuple[str, str], ...]:
++        return tuple(pt.bodies for pt in self.p.points)
++
++    def step(self, obs: Observation) -> Decision:
++        p = self.p
++        if not self.started:
++            self.started = True
++            on = tuple(sorted(pt.joint for pt, s in zip(p.points, self.points)
++                              if s.joined and obs.pairs.get(p.points.index(pt)) is not None))
++            off = tuple(sorted(set(self.desc.joints()) - set(on)))
++            self.enabled = frozenset(on)
++            return Decision(disable=off, enable=on)
++        disable: List[str] = []
++        enable: List[str] = []
++        frames: Dict[str, Pose] = {}
++        frame_bodies: Dict[str, Tuple[str, str]] = {}
++        changes: List[str] = []
++        for k, (pt, s) in enumerate(zip(p.points, self.points)):
++            rel = obs.pairs.get(k)
++            if rel is None:
++                if pt.joint in self.enabled:  # a strip is missing: its joint off until it is back
++                    disable.append(pt.joint)
++                continue
++            s.error = pose_error(rel, pt.rel_pose)
++            if s.joined:
++                if obs.broken.get(pt.joint) and s.zip < 1.0:
++                    # broken while zipping in: the strips' jolt as the hand lets go, not a pull; made again
++                    disable.append(pt.joint)
++                    enable.append(pt.joint)
++                    frames[pt.joint], frame_bodies[pt.joint] = rel, pt.bodies
++                    s.closing, s.zip_t0 = rel, obs.time
++                    self.remade += 1
++                    continue
++                if obs.broken.get(pt.joint):
++                    s.joined, s.armed = False, False
++                    s.breaks += 1
++                    disable.append(pt.joint)
++                    self.log.append((obs.time, k, "opened"))
++                    changes.append(f"point {k} peeled open (its joint broke)")
++                    continue
++                if pt.joint not in self.enabled:  # bodies came back
++                    frames[pt.joint], frame_bodies[pt.joint] = rel, pt.bodies
++                    enable.append(pt.joint)
++                    continue
++                if s.zip < 1.0 and s.closing is not None:
++                    span = p.zip_in_s
++                    s.zip = 1.0 if span <= 0.0 else min(1.0, (obs.time - s.zip_t0) / span)
++                    frames[pt.joint], frame_bodies[pt.joint] = _blend(s.closing, pt.rel_pose, s.zip), pt.bodies
++            else:
++                dp, dr = s.error
++                if not s.armed and dp > p.release_pos_tol_m:
++                    s.armed = True
++                elif s.armed and dp <= p.pos_tol_m and dr <= p.rot_tol_rad:
++                    s.joined = True
++                    s.closes += 1
++                    s.closing, s.zip, s.zip_t0 = rel, (1.0 if p.zip_in_s <= 0.0 else 0.0), obs.time
++                    frames[pt.joint], frame_bodies[pt.joint] = rel, pt.bodies
++                    enable.append(pt.joint)
++                    self.log.append((obs.time, k, "closed"))
++                    changes.append(f"point {k} pressed closed (dp={dp:.4g} m, dr={dr:.4g} rad)")
++        self.enabled = frozenset((set(self.enabled) - set(disable)) | set(enable))
++        want = "closed" if all(s.joined for s in self.points) else "open"
++        tr = None
++        if want != self.state:
++            tr = Transition(self.state, want, "; ".join(changes) or "points changed")
++            self.state = want
++        return Decision(disable=tuple(sorted(set(disable))), enable=tuple(sorted(set(enable))), frames=frames,
++                        frame_bodies=frame_bodies, transition=tr, note="; ".join(changes))
++
++    def report(self) -> Dict[str, float]:
++        return {"points_closed": float(sum(s.joined for s in self.points)), "points": float(len(self.points))}
++
++
++class StickMechanism(Mechanism):
++    """A label or tape stuck on a body (``type: stick``): ``stuck`` / ``peeled``. Its bonds are attachments
++    (``params.attachments``), which have no strength in PhysX; nothing breaks them, so the machine stays where
++    it is put: :meth:`Controller.set_state` peels it (disables the attachments) or sticks it again."""
++
++    type_name = "stick"
++
++    def step(self, obs: Observation) -> Decision:
++        self.started = True
++        return Decision()
+ 
+ 
+ MACHINES: Dict[str, Type[Mechanism]] = {
+@@ -231,6 +510,7 @@
+     "snap": SnapMechanism,
+     "screw": ScrewMechanism,
+     "seal": SealMechanism,
++    "stick": StickMechanism,
+ }
+ 
+ 
+@@ -240,5 +520,5 @@
+ 
+ __all__: List[str] = [
+     "Observation", "Transition", "Decision", "Mechanism", "JoinMechanism", "SnapMechanism",
+-    "ScrewMechanism", "SealMechanism", "MACHINES", "make",
++    "ScrewMechanism", "SealMechanism", "StickMechanism", "MACHINES", "make", "screw_coordinates",
+ ]
+diff -ruN --exclude __pycache__ --exclude .pytest_cache stage3/rss_mechanisms.orig/tests/test_mechanisms.py rss_mechanisms/tests/test_mechanisms.py
+--- stage3/rss_mechanisms.orig/tests/test_mechanisms.py	2026-11-03 15:08:03.330453564 -0500
++++ rss_mechanisms/tests/test_mechanisms.py	2026-11-03 20:04:05.351600470 -0500
+@@ -140,15 +140,15 @@
+             with self.assertRaises(DescriptorError):
+                 load_from_manifest(p)
+ 
+-    def test_screw_seal_stubbed(self):
++    def test_a_join_shaped_screw_or_seal_refused(self):
+         s = copy.deepcopy(JOIN)
+         s["type"] = "screw"
+         s["params"] = {"axis": [0, 0, 1], "pitch_m": 0.001, "thread_len_m": 0.01}
+-        with self.assertRaises(NotImplementedError):
+-            make(parse(s))
++        with self.assertRaises(DescriptorError):  # a screw has seated/threaded/loose and its triggers
++            parse(s)
+         s["type"] = "seal"
+-        with self.assertRaises(NotImplementedError):
+-            make(parse(s))
++        with self.assertRaises(DescriptorError):  # a seal has closed/open, its points and triggers.close
++            parse(s)
+ 
+ 
+ class TestJoin(unittest.TestCase):
+@@ -376,5 +376,401 @@
+         self.assertIn("/root/Mechanisms/lid_snap", str(cm.exception))
+ 
+ 
++
++
++# ----------------------------------------------------------------------------------------------------- screws
++BLOCK, BOLT = "/root/Objects/block", "/root/Objects/bolt"
++SCOPE = "/root/Mechanisms/bolt_screw"
++SEATED_J, TURN_J, GEAR_J, SLIDE_J = (f"{SCOPE}/seated_0", f"{SCOPE}/threaded_turn", f"{SCOPE}/threaded_gear",
++                                     f"{SCOPE}/threaded_slide")
++PITCH, THREAD, SEAT_TOL = 0.00125, 0.008, 0.0003125
++SEAT_P = (0.0, 0.0, 0.015)
++
++SCREW = {
++    "schema": "rss-mechanism/1",
++    "name": "bolt_screw",
++    "type": "screw",
++    "bodies": [BLOCK, BOLT],
++    "initial_state": "seated",
++    "states": {"seated": {"joints": [SEATED_J]}, "threaded": {"joints": [TURN_J, GEAR_J]}, "loose": {"joints": []}},
++    "break": {"force": None, "torque": 0.05, "from_state": "seated", "to_state": "threaded"},
++    "triggers": {
++        "crack": {"from_state": "seated", "to_state": "threaded", "torque_nm": 0.05},
++        "unthread": {"from_state": "threaded", "to_state": "loose", "travel_m": THREAD},
++        "seat": {"from_state": "threaded", "to_state": "seated", "travel_m": SEAT_TOL},
++        "thread": {"from_state": "loose", "to_state": "threaded", "pos_tol_m": 0.002, "rot_tol_rad": 0.08,
++                   "entry_tol_m": 0.002, "release_pos_tol_m": 0.004},
++    },
++    "params": {
++        "rel_pose": {"p": list(SEAT_P), "q": [0.0, 0.0, 0.0, 1.0]},
++        "axis": [0.0, 0.0, 1.0],
++        "pitch_m": PITCH,
++        "thread_len_m": THREAD,
++        "seated_depth_m": THREAD,
++        "carrier": {"body": f"{SCOPE}/carrier", "joints": [SLIDE_J]},
++    },
++}
++
++
++def bolt_at(travel=0.0, turn=0.0, x=0.0, tilt=0.0):
++    """The bolt's world pose: the block sits at the origin, the bolt ``travel`` out of its seat, turned ``turn``
++    about +z (the axis), ``x`` off it, tilted ``tilt`` about x."""
++    from rss_mechanisms.poses import q_mul
++
++    q = q_mul((0.0, 0.0, math.sin(turn / 2), math.cos(turn / 2)), (math.sin(tilt / 2), 0.0, 0.0, math.cos(tilt / 2)))
++    return pose((x, 0.0, SEAT_P[2] + travel), q)
++
++
++def screw_setup(desc=None):
++    ad = FakeAdapter(poses={BLOCK: pose((0.0, 0.0, 0.0)), BOLT: bolt_at()})
++    ctl = Controller([desc or SCREW], ad)
++    return ctl, ad
++
++
++def turn_to(ctl, ad, travel, turn, steps=8):
++    """Move the bolt along its helix from where it is to (travel, turn), a few ticks."""
++    from rss_mechanisms.poses import relative
++
++    rel = relative(ad.poses[BLOCK], ad.poses[BOLT])
++    m = ctl.machines["bolt_screw"]
++    s0, t0 = rel[0][2] - SEAT_P[2], m.turn
++    for k in range(1, steps + 1):
++        ad.poses[BOLT] = bolt_at(s0 + (travel - s0) * k / steps, t0 + (turn - t0) * k / steps)
++        ad.advance(0.02)
++        ctl.step()
++
++
++class TestScrewDescriptor(unittest.TestCase):
++    def test_parse(self):
++        d = parse(SCREW)
++        self.assertEqual(d.type, "screw")
++        self.assertEqual(d.screw.axis, (0.0, 0.0, 1.0))
++        self.assertEqual((d.screw.pitch_m, d.screw.thread_len_m, d.screw.seat_travel_m), (PITCH, THREAD, SEAT_TOL))
++        self.assertEqual(d.screw.carrier_joints, (SLIDE_J,))
++        self.assertEqual(make(d).type_name, "screw")
++
++    def test_errors(self):
++        for mutate in (
++            lambda s: s["params"].pop("axis"),
++            lambda s: s["params"].__setitem__("axis", [0, 0, 0]),
++            lambda s: s["params"].pop("pitch_m"),
++            lambda s: s["params"].pop("rel_pose"),
++            lambda s: s["triggers"].pop("thread"),
++            lambda s: s["triggers"]["seat"].__setitem__("to_state", "loose"),
++            lambda s: s["states"].pop("loose"),
++            lambda s: s["states"]["threaded"].__setitem__("joints", []),
++            lambda s: s["break"].__setitem__("to_state", "loose"),
++        ):
++            bad = copy.deepcopy(SCREW)
++            mutate(bad)
++            with self.assertRaises(DescriptorError):
++                parse(bad)
++
++
++class TestScrew(unittest.TestCase):
++    def test_first_tick_seated_only(self):
++        ctl, ad = screw_setup()
++        ctl.step()
++        self.assertEqual(ad.enabled_joints(), {SEATED_J})
++        self.assertFalse(ad.enabled[TURN_J] or ad.enabled[GEAR_J])
++        self.assertNotIn(SLIDE_J, ad.enabled)  # the carrier's slide is not a state's: never switched
++        self.assertEqual(ad.frames, {})  # the initial state keeps its exported frames
++
++    def test_the_whole_cycle(self):
++        ctl, ad = screw_setup()
++        ctl.step()
++        ad.poses[BOLT] = bolt_at(0.0, 0.01)  # cracked: PhysX broke the seated joint, the bolt turned a little
++        ad.break_joint(SEATED_J)
++        ad.advance(0.02)
++        ev = ctl.step()
++        self.assertEqual([(e.from_state, e.to_state) for e in ev], [("seated", "threaded")])
++        self.assertEqual(ad.enabled_joints(), {TURN_J, GEAR_J})
++        self.assertEqual(set(ad.frames), {TURN_J, GEAR_J, SLIDE_J})  # the slide re-anchored where the carrier is
++        anchored, _bodies = ad.frames[TURN_J]
++        self.assertAlmostEqual(anchored[0][2], SEAT_P[2], places=9)  # on the axis, at the seat
++        self.assertAlmostEqual(2 * math.atan2(anchored[1][2], anchored[1][3]), 0.01, places=9)  # as turned
++        # out along the helix: 6 turns = 7.5 mm, still threaded; then past the thread: loose
++        turn_to(ctl, ad, 6 * PITCH, 0.01 + 6 * 2 * math.pi, steps=60)
++        self.assertEqual(ctl.state("bolt_screw"), "threaded")
++        m = ctl.machines["bolt_screw"]
++        self.assertAlmostEqual(m.turn, 0.01 + 6 * 2 * math.pi, places=6)  # unwrapped
++        turn_to(ctl, ad, 8.2e-3, 0.01 + 6.56 * 2 * math.pi, steps=10)
++        self.assertEqual(ctl.state("bolt_screw"), "loose")
++        self.assertEqual(ad.enabled_joints(), set())
++        # at the entry, not yet clear of it: stays loose
++        ad.poses[BOLT] = bolt_at(8.5e-3)
++        ctl.step()
++        self.assertEqual(ctl.state("bolt_screw"), "loose")
++        ad.poses[BOLT] = bolt_at(0.02)  # lifted clear: armed
++        ctl.step()
++        ad.poses[BOLT] = bolt_at(8.5e-3, tilt=0.2)  # back, but tilted
++        ctl.step()
++        self.assertEqual(ctl.state("bolt_screw"), "loose")
++        ad.frames.clear()
++        ad.poses[BOLT] = bolt_at(9.5e-3, turn=0.4, x=0.001)  # on the axis within 2 mm, 1.5 mm past the entry
++        ev = ctl.step()
++        self.assertEqual([(e.from_state, e.to_state) for e in ev], [("loose", "threaded")])
++        anchored, _ = ad.frames[TURN_J]
++        self.assertAlmostEqual(anchored[0][2], SEAT_P[2] + THREAD - SEAT_TOL, places=9)  # just inside the entry
++        self.assertAlmostEqual(anchored[0][0], 0.0, places=9)  # pulled onto the axis
++        self.assertEqual(ad.enabled_joints(), {TURN_J, GEAR_J})
++        # turned in until it seats
++        ad.poses[BOLT] = bolt_at(THREAD - SEAT_TOL, turn=0.4)
++        ctl.step()
++        turn_to(ctl, ad, 0.0002, 0.4 - 6.15 * 2 * math.pi, steps=80)
++        self.assertEqual(ctl.state("bolt_screw"), "seated")
++        self.assertEqual(ad.enabled_joints(), {SEATED_J})
++        anchored, _ = ad.frames[SEATED_J]
++        self.assertEqual(anchored[0], SEAT_P)  # at the seat, aligned, turned as it was when it seated
++        self.assertAlmostEqual(anchored[1][0], 0.0, places=9)
++        self.assertAlmostEqual(anchored[1][1], 0.0, places=9)
++        self.assertEqual([(e["from_state"], e["to_state"]) for e in ctl.event_log()],
++                         [("seated", "threaded"), ("threaded", "loose"), ("loose", "threaded"), ("threaded", "seated")])
++
++    def test_a_threaded_joint_breaking_strips_it(self):
++        ctl, ad = screw_setup()
++        ctl.step()
++        ad.break_joint(SEATED_J)
++        ctl.step()
++        turn_to(ctl, ad, 0.003, 0.003 / PITCH * 2 * math.pi, steps=30)
++        ad.break_joint(TURN_J)
++        ev = ctl.step()
++        self.assertEqual([(e.from_state, e.to_state) for e in ev], [("threaded", "loose")])
++        self.assertIn("stripped", ev[0].why)
++        self.assertEqual(ad.enabled_joints(), set())
++
++    def test_built_threaded_and_a_missing_body(self):
++        desc = copy.deepcopy(SCREW)
++        desc["initial_state"] = "threaded"
++        ctl, ad = screw_setup(desc)
++        ad.poses[BOLT] = bolt_at(0.004, 0.004 / PITCH * 2 * math.pi)
++        ctl.step()
++        self.assertEqual(ad.enabled_joints(), {TURN_J, GEAR_J})
++        self.assertTrue(ctl.machines["bolt_screw"].armed)  # far enough out that turning in seats it
++        del ad.poses[BOLT]
++        ctl.step()
++        self.assertEqual(ad.enabled_joints(), set())
++        self.assertEqual(ctl.state("bolt_screw"), "threaded")
++
++
+ if __name__ == "__main__":
+     unittest.main()
++
++
++# --------------------------------------------------------------------------------------------- seal & stick
++SEAL_SCOPE = "/root/Mechanisms/zip"
++
++
++def seal_desc(points=3, initial="closed", zip_in=0.0):
++    pts = [{"bodies": [f"{SEAL_SCOPE}/bottom_{k}", f"{SEAL_SCOPE}/top_{k}"], "joint": f"{SEAL_SCOPE}/closed_{k}",
++            "rel_pose": {"p": [0.0, 0.0, 0.008], "q": [0.0, 0.0, 0.0, 1.0]}} for k in range(points)]
++    return {
++        "schema": "rss-mechanism/1", "name": "zip", "type": "seal",
++        "bodies": pts[0]["bodies"], "initial_state": initial,
++        "states": {"closed": {"joints": [p["joint"] for p in pts]}, "open": {"joints": []}},
++        "break": {"force": 2.0, "torque": None, "from_state": "closed", "to_state": "open"},
++        "triggers": {"close": {"from_state": "open", "to_state": "closed", "pos_tol_m": 0.003, "rot_tol_rad": 0.35,
++                               "release_pos_tol_m": 0.006}},
++        "params": {"points": pts, "bag": "/root/Deformables/bag", "zip_in_s": zip_in, "points_count": points},
++    }
++
++
++def seal_world(points=3, gap=0.008):
++    """Strips side by side across y, each top strip ``gap`` over its bottom one."""
++    poses = {}
++    for k in range(points):
++        poses[f"{SEAL_SCOPE}/bottom_{k}"] = pose((0.0, 0.04 * k, 0.001))
++        poses[f"{SEAL_SCOPE}/top_{k}"] = pose((0.0, 0.04 * k, 0.001 + gap))
++    return poses
++
++
++def top(k):
++    return f"{SEAL_SCOPE}/top_{k}"
++
++
++def joint(k):
++    return f"{SEAL_SCOPE}/closed_{k}"
++
++
++class TestSeal(unittest.TestCase):
++    def test_parse_refuses_a_bad_seal(self):
++        parse(seal_desc())
++        for mutate in (
++            lambda d: d["states"]["open"].update(joints=[f"{SEAL_SCOPE}/x"]),
++            lambda d: d["params"].update(points=[]),
++            lambda d: d["params"]["points"][0].update(joint="/elsewhere"),
++            lambda d: d["triggers"].pop("close"),
++            lambda d: d["triggers"]["close"].update(release_pos_tol_m=0.001),
++            lambda d: d["params"]["points"][1].update(bodies=[top(1), top(1)]),
++        ):
++            d = seal_desc()
++            mutate(d)
++            with self.assertRaises(DescriptorError):
++                parse(d)
++
++    def test_closed_at_start_every_point_on(self):
++        ad = FakeAdapter(poses=seal_world())
++        ctl = Controller([seal_desc()], ad)
++        ctl.step()
++        self.assertEqual(ctl.state("zip"), "closed")
++        self.assertEqual(ad.enabled_joints(), {joint(k) for k in range(3)})
++        self.assertFalse([c for c in ad.calls if c[0] == "frames"])  # the exported frames kept
++
++    def test_peels_point_by_point_then_presses_shut(self):
++        ad = FakeAdapter(poses=seal_world())
++        ctl = Controller([seal_desc()], ad)
++        ctl.step()
++        # a pull on one end: PhysX breaks point 0's joint: the seal is open, points 1 and 2 still on
++        ad.advance(0.02)
++        ad.break_joint(joint(0))
++        ad.poses[top(0)] = pose((0.0, 0.0, 0.020))
++        ev = ctl.step()
++        self.assertEqual([(e.from_state, e.to_state) for e in ev], [("closed", "open")])
++        self.assertIn("point 0", ev[0].why)
++        self.assertEqual(ad.enabled_joints(), {joint(1), joint(2)})
++        self.assertEqual(ctl.enabled_joints("zip"), [joint(1), joint(2)])
++        # the peel runs on: points 1 and 2 break too; no new transition (it already is open)
++        for k in (1, 2):
++            ad.advance(0.02)
++            ad.break_joint(joint(k))
++            ad.poses[top(k)] = pose((0.0, 0.04 * k, 0.020))
++            self.assertEqual(ctl.step(), [])
++        self.assertEqual(ad.enabled_joints(), set())
++        # pressed back: within pos_tol of closed (after having been 12 mm apart, past release): each point closes
++        # where it is pressed (anchored there, nothing jumps); the seal is closed once all are
++        for k in range(3):
++            ad.advance(0.02)
++            ad.poses[top(k)] = pose((0.0, 0.04 * k, 0.001 + 0.008 + 0.002))
++            ev = ctl.step()
++            self.assertEqual(ad.enabled[joint(k)], True)
++            rel, bodies = ad.frames[joint(k)]
++            self.assertEqual(bodies, (f"{SEAL_SCOPE}/bottom_{k}", top(k)))
++            self.assertAlmostEqual(rel[0][2], 0.010, places=9)
++            self.assertEqual([(e.from_state, e.to_state) for e in ev], [("open", "closed")] if k == 2 else [])
++        self.assertEqual(ad.enabled_joints(), {joint(k) for k in range(3)})
++
++    def test_a_point_that_just_broke_does_not_close_on_the_spot(self):
++        ad = FakeAdapter(poses=seal_world(points=1))
++        ctl = Controller([seal_desc(points=1)], ad)
++        ctl.step()
++        ad.break_joint(joint(0))
++        ad.poses[top(0)] = pose((0.0, 0.0, 0.001 + 0.010))  # 2 mm off: inside pos_tol, but never got clear
++        ctl.step()
++        for _ in range(5):
++            ad.advance(0.02)
++            ctl.step()
++        self.assertEqual(ctl.state("zip"), "open")
++        ad.poses[top(0)] = pose((0.0, 0.0, 0.001 + 0.016))  # 8 mm off: past release (6 mm), armed
++        ctl.step()
++        ad.poses[top(0)] = pose((0.0, 0.0, 0.001 + 0.0085))
++        ctl.step()
++        self.assertEqual(ctl.state("zip"), "closed")
++
++    def test_zip_in_draws_the_anchor_to_closed(self):
++        ad = FakeAdapter(poses=seal_world(points=1))
++        ctl = Controller([seal_desc(points=1, initial="open", zip_in=0.2)], ad)
++        ctl.step()
++        self.assertEqual(ad.enabled_joints(), set())
++        ad.poses[top(0)] = pose((0.0, 0.0, 0.020))  # apart: armed
++        ad.advance(0.02)
++        ctl.step()
++        ad.poses[top(0)] = pose((0.0, 0.0, 0.001 + 0.0105))  # pressed to 2.5 mm over closed
++        ad.advance(0.02)
++        ctl.step()
++        self.assertEqual(ctl.state("zip"), "closed")
++        z = [ad.frames[joint(0)][0][0][2]]
++        for _ in range(12):
++            ad.advance(0.02)
++            ctl.step()
++            z.append(ad.frames[joint(0)][0][0][2])
++        self.assertAlmostEqual(z[0], 0.0105, places=9)  # anchored where pressed
++        self.assertTrue(all(b <= a + 1e-12 for a, b in zip(z, z[1:])))  # then drawn in, monotonically
++        self.assertAlmostEqual(z[-1], 0.008, places=9)  # to closed, after zip_in_s
++
++    def test_a_break_while_zipping_in_remakes_the_joint(self):
++        ad = FakeAdapter(poses=seal_world(points=1))
++        ctl = Controller([seal_desc(points=1, initial="open", zip_in=0.2)], ad)
++        ctl.step()
++        ad.poses[top(0)] = pose((0.0, 0.0, 0.020))
++        ad.advance(0.02)
++        ctl.step()
++        ad.poses[top(0)] = pose((0.0, 0.0, 0.001 + 0.0105))
++        ad.advance(0.02)
++        ctl.step()
++        ad.break_joint(joint(0))  # a jolt right after it closed
++        ad.advance(0.02)
++        ctl.step()
++        self.assertEqual((ctl.state("zip"), ad.enabled_joints(), ctl.machines["zip"].remade), ("closed", {joint(0)}, 1))
++        for _ in range(15):  # past the window a break opens it
++            ad.advance(0.02)
++            ctl.step()
++        ad.break_joint(joint(0))
++        ad.advance(0.02)
++        ctl.step()
++        self.assertEqual(ctl.state("zip"), "open")
++
++    def test_a_missing_strip_holds_its_joint_off_and_set_state(self):
++        ad = FakeAdapter(poses=seal_world())
++        ctl = Controller([seal_desc()], ad)
++        ctl.step()
++        del ad.poses[top(1)]
++        ctl.step()
++        self.assertEqual(ad.enabled_joints(), {joint(0), joint(2)})
++        ad.poses.update(seal_world())
++        ctl.step()
++        self.assertEqual(ad.enabled_joints(), {joint(k) for k in range(3)})
++        ev = ctl.set_state("zip", "open")
++        self.assertEqual((ev.from_state, ev.to_state), ("closed", "open"))
++        self.assertEqual(ad.enabled_joints(), set())
++        ctl.set_state("zip", "closed")
++        self.assertEqual(ad.enabled_joints(), {joint(k) for k in range(3)})
++        self.assertEqual(ctl.state("zip"), "closed")
++
++
++STICK = {
++    "schema": "rss-mechanism/1", "name": "label_glue", "type": "stick",
++    "bodies": ["/root/Deformables/label", "/root/Objects/phone"], "initial_state": "stuck",
++    "states": {"stuck": {"joints": []}, "peeled": {"joints": []}},
++    "break": {"force": 0.05, "torque": None, "from_state": "stuck", "to_state": "peeled"},
++    "triggers": {},
++    "params": {"attachments": ["/root/Mechanisms/label_glue/bonds"], "bonds": 63},
++}
++
++
++class TestStick(unittest.TestCase):
++    def test_passive_until_set_state_switches_its_attachments(self):
++        ad = FakeAdapter(poses={"/root/Objects/phone": pose((0.1, 0, 0))})
++        ctl = Controller([STICK], ad)
++        for _ in range(3):
++            self.assertEqual(ctl.step(), [])
++        self.assertEqual(ctl.state("label_glue"), "stuck")
++        ctl.set_state("label_glue", "peeled")
++        self.assertEqual(ad.attachments, {"/root/Mechanisms/label_glue/bonds": False})
++        ctl.set_state("label_glue", "stuck")
++        self.assertEqual(ad.attachments, {"/root/Mechanisms/label_glue/bonds": True})
++        self.assertEqual([(e["from_state"], e["to_state"]) for e in ctl.event_log()],
++                         [("stuck", "peeled"), ("peeled", "stuck")])
++
++    def test_parse(self):
++        d = copy.deepcopy(STICK)
++        d["params"]["attachments"] = [""]
++        with self.assertRaises(DescriptorError):
++            parse(d)
++        d = copy.deepcopy(STICK)
++        d["states"] = {"joined": {"joints": []}, "broken": {"joints": []}}
++        d["initial_state"] = "joined"
++        d["break"] = None
++        with self.assertRaises(DescriptorError):
++            parse(d)
++
++
++class TestSetStateOnASnap(unittest.TestCase):
++    def test_set_state_separates_and_resnaps(self):
++        ad = FakeAdapter(poses={A: pose((0, 0, 0)), B: at(0.05)})
++        ctl = Controller([SNAP], ad)
++        ctl.step()
++        ctl.set_state("lid_snap", "separate")
++        self.assertEqual(ad.enabled_joints(), set())
++        ctl.set_state("lid_snap", "snapped")
++        self.assertEqual(ad.enabled_joints(), {SNAP_J})
++        self.assertEqual(ctl.state("lid_snap"), "snapped")

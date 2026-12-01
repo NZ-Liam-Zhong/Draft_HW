@@ -1,0 +1,1 @@
+CATCH REGRESSION (catch_test.py, after/catch.json): holds_at_rest True, opens_over_cap True, relatches_on_close FALSE (re-forms, then breaks again under the closing push and once more right after it, t=4.51 s). The 0.12 N m cap on this light lid does not survive closing. NOT accepted until the catch relatches (the task needs the case opened and closed).

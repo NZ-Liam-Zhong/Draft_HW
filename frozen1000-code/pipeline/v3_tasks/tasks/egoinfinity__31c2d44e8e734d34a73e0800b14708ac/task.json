@@ -1,0 +1,301 @@
+{
+ "scene_id": "egoinfinity__31c2d44e8e734d34a73e0800b14708ac",
+ "clip_id": "egoinfinity:31c2d44e8e734d34a73e0800b14708ac",
+ "instruction": "Load the paper stack into the top paper drawer and close it, then replace the leftmost black toner cartridge with the replacement from the windowsill, leave the old cartridge on the windowsill, and close the front cover.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 23.5,
+   "action": "touch_control_panel",
+   "description": "Wake, inspect and sleep the copier display; device state is not simulated."
+  },
+  {
+   "t_start": 23.5,
+   "t_end": 30.5,
+   "action": "grasp_and_lift",
+   "description": "Lift the selected white paper stack from the toner cartons with both hands."
+  },
+  {
+   "t_start": 30.5,
+   "t_end": 34.2,
+   "action": "open_drawer",
+   "description": "Pull the upper paper drawer outward by its front handle."
+  },
+  {
+   "t_start": 34.2,
+   "t_end": 39.2,
+   "action": "load_paper",
+   "description": "Lay the stack flat in the drawer and align it against the guides."
+  },
+  {
+   "t_start": 39.2,
+   "t_end": 42.0,
+   "action": "close_drawer",
+   "description": "Push the loaded paper drawer fully closed."
+  },
+  {
+   "t_start": 42.0,
+   "t_end": 53.5,
+   "action": "inspect",
+   "description": "Pause and inspect the copier and adjacent area."
+  },
+  {
+   "t_start": 53.5,
+   "t_end": 62.5,
+   "action": "inspect_feeder",
+   "description": "Lift and lower the small document-feeder flap; the twin approximates this with its scanner/feeder lid hinge."
+  },
+  {
+   "t_start": 62.5,
+   "t_end": 68.7,
+   "action": "open_cover",
+   "description": "Pull the front toner access cover down on its bottom hinge."
+  },
+  {
+   "t_start": 68.7,
+   "t_end": 75.8,
+   "action": "remove_and_set_down",
+   "description": "Pull the leftmost black toner cartridge out and put it on the windowsill."
+  },
+  {
+   "t_start": 75.8,
+   "t_end": 78.3,
+   "action": "grasp_replacement",
+   "description": "Pick up the replacement black cartridge from the windowsill."
+  },
+  {
+   "t_start": 78.3,
+   "t_end": 80.46,
+   "action": "insert",
+   "description": "Align and begin inserting the replacement into the leftmost bay; the supplied clip ends during insertion."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "paper_stack",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "installed_black",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_black",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_cyan",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_magenta",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_yellow",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_cyan",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_yellow",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_carton",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "magenta_carton",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_carton",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "windowsill",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "left_cabinet",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "The upper paper drawer is closed and empty.",
+  "The selected white paper stack rests on the top yellow toner carton beside the printer.",
+  "The front toner access cover and scanner lid are closed.",
+  "The four installed cartridges are snapped into their bays; installed_black is the leftmost one.",
+  "replacement_black is separate from the printer and rests on the windowsill beside spare_cyan and spare_yellow."
+ ],
+ "final_state": [
+  "The paper stack lies flat inside the upper paper drawer and that drawer is closed.",
+  "installed_black is separate from its bay and rests on the windowsill.",
+  "replacement_black is snapped into the leftmost bay.",
+  "The front toner access cover is closed."
+ ],
+ "success": {
+  "description": "Paper has been transferred into the closed upper drawer, the old black cartridge is on the sill, and the replacement is seated behind the closed front cover.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paper_stack",
+     "b": {
+      "ranges": [
+       -0.245,
+       -0.25,
+       0.245,
+       0.25
+      ],
+      "z_range": [
+       0.586,
+       0.697
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.98,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "installed_black",
+     "b": {
+      "ranges": [
+       0.48,
+       -0.4,
+       1.57,
+       0.49
+      ],
+      "z_range": [
+       0.702,
+       0.81
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.98,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "carton",
+      "carton_2",
+      "carton_3",
+      "cartridge",
+      "cartridge_2",
+      "cartridge_3",
+      "cartridge_4",
+      "cartridge_5",
+      "cartridge_6",
+      "cartridge_7"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Times are relative to this supplied 80.5 s excerpt, not the original video. Its final frame shows insertion in progress: full seating and final cover closure follow the dataset task description and are extrapolated goals. Display state and printing are unsupported and not success conditions. One A4 paper slab represents approximately 120 unseparated sheets; it uses the paper material with one-way rigid/deformable contact, so it does not transmit its weight to the cartons. The five snaps are black_seat, cyan_seat, magenta_seat, yellow_seat and replacement_seat; break force is 18 N. Region coordinates use the floor/work-surface frame (cell void). Evaluate paper containment on its particles and toner containment on its body geometry. The two closure checks already hold initially, but all four transfer/replacement checks are initially false, so the combined goal is false. No routine or demonstration take is supplied.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "black_seat"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "paper_slide"
+   },
+   "op": ">=",
+   "value": -0.005,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "front_cover_hinge"
+   },
+   "op": "<=",
+   "value": 0.05,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

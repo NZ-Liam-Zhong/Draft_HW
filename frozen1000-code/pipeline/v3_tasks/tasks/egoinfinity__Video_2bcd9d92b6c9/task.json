@@ -1,0 +1,641 @@
+{
+ "scene_id": "egoinfinity__Video_2bcd9d92b6c9",
+ "clip_id": "egoinfinity:Video_2bcd9d92b6c9",
+ "instruction": "Wake the printer, put it back to sleep, load and align the paper in the closed tray, then replace the black toner cartridge and close the front cover.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 5,
+   "action": "press",
+   "description": "Wake the sleeping printer using its control panel key."
+  },
+  {
+   "t_start": 5,
+   "t_end": 18,
+   "action": "press",
+   "description": "Press the sleep key and wait for the screen to go dark."
+  },
+  {
+   "t_start": 18,
+   "t_end": 25,
+   "action": "pull",
+   "description": "Pull open the upper paper drawer."
+  },
+  {
+   "t_start": 25,
+   "t_end": 31,
+   "action": "grasp",
+   "description": "Lift the paper stack from the side cabinet and square its edges."
+  },
+  {
+   "t_start": 31,
+   "t_end": 40,
+   "action": "place",
+   "description": "Lay the aligned stack between the tray guides."
+  },
+  {
+   "t_start": 40,
+   "t_end": 44,
+   "action": "push",
+   "description": "Close the loaded drawer."
+  },
+  {
+   "t_start": 44,
+   "t_end": 51,
+   "action": "open",
+   "description": "Pull the bottom-hinged toner cover open."
+  },
+  {
+   "t_start": 51,
+   "t_end": 58,
+   "action": "remove",
+   "description": "Turn the black cartridge lock and slide the old cartridge out."
+  },
+  {
+   "t_start": 58,
+   "t_end": 62,
+   "action": "place",
+   "description": "Set the old cartridge on the cabinet and grasp its replacement."
+  },
+  {
+   "t_start": 62,
+   "t_end": 66.53,
+   "action": "insert",
+   "description": "Insert the replacement black toner cartridge and close the front cover."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sleep_cap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "old_toner_cartridge",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "new_toner_cartridge",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_sleeve",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_01",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_02",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_03",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_04",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_05",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_06",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_07",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_08",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_09",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_10",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_paper_00",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_paper_01",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_paper_02",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_paper_03",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_paper_04",
+   "role": "fixture",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "Printer asleep; drawer and toner cover closed.",
+  "Paper stack on the cabinet.",
+  "Old black toner seated in the leftmost slot; new toner on cabinet."
+ ],
+ "final_state": [
+  "Printer has woken and returned to sleep.",
+  "Paper aligned inside the closed drawer.",
+  "Old toner on the cabinet, new toner seated, front cover closed."
+ ],
+ "success": {
+  "description": "Wake/sleep history completed, every paper layer in the closed tray, replacement seated and old toner on cabinet, cover closed.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "new_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.152,
+         -0.23,
+         0.152,
+         0.23
+        ],
+        "z_range": [
+         0.5,
+         0.58
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "paper_stack",
+      "paper_stack_01",
+      "paper_stack_02",
+      "paper_stack_03",
+      "paper_stack_04",
+      "paper_stack_05",
+      "paper_stack_06",
+      "paper_stack_07",
+      "paper_stack_08",
+      "paper_stack_09",
+      "paper_stack_10"
+     ]
+    },
+    "op": ">=",
+    "value": 10,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "cartridge",
+      "cartridge_2",
+      "jar",
+      "sleep_cap"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Final live rest gate and strict Isaac rest/USD validation pass. See REPORT.md and FIDELITY.md for remaining visual differences. The target stack is 11 independent deformable A4 layers; five loose cabinet sheets remain behind. Sheet count is unresolved in the video; contact spacing is about 1.1 mm. The toner sleeve is deformable card. Cartridge seating uses 25 N breakable snaps rather than a detented rotary lock. Live rigid/paper coupling is one-way; Isaac independently simulates all 17 unpinned deformable surfaces. No robot routine or take is included. Initial state verified in run/initial_state_verified.json: wake/sleep history pending, old seat snapped, new seat separate, all paper containment fractions zero; closure subchecks hold initially, but task success does not. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "old_toner_cartridge",
+    "b": {
+     "ranges": [
+      0.313,
+      -0.415,
+      0.943,
+      0.315
+     ],
+     "z_range": [
+      0.84,
+      1.0
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_01",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_02",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_03",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_04",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_05",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_06",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_07",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_08",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_09",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_10",
+    "b": {
+     "ranges": [
+      -0.152,
+      -0.23,
+      0.152,
+      0.23
+     ],
+     "z_range": [
+      0.5,
+      0.58
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_power",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "sleep_key"
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": true
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "paper_drawer"
+   },
+   "op": ">=",
+   "value": -0.005,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": true
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "front_cover"
+   },
+   "op": "<=",
+   "value": 0.04,
+   "units": "rad",
+   "hold_s": 1,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

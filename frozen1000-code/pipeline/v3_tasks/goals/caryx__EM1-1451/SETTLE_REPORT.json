@@ -1,0 +1,53 @@
+{
+ "sid": "caryx__EM1-1451",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "sm_00",
+ "owner": "v3g",
+ "change": "brush moved 65 mm left (x 0.126->0.061) toward the dustpan, same z/orientation, resting on counter right of pan lip (origin dist 0.242->0.177, est. gap ~12 mm); paper_towel unchanged",
+ "presettle_goal_md5": "ed115fbd830fbf3f615b2b186a25edb1",
+ "settled_goal_md5": "610161b3ffcd18ae67dc78f0dee5988b",
+ "core_hold_on_rested": true,
+ "L1_core": "2/2",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 1,
+  "total": 1,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "paper_towel": "deformable: pose kept, rested points written",
+   "brush": {
+    "body": "/root/Objects/brush",
+    "moved_m": 1e-05,
+    "turned_deg": 0.04
+   }
+  },
+  "deformable_points": {
+   "paper_towel": {
+    "n": 784,
+    "file": "paper_towel_goal_points.npy"
+   }
+  },
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

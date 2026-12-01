@@ -1,0 +1,178 @@
+{
+ "scene_id": "egoinfinity__b5a3875a68de4dada7b6da970f1ced9f",
+ "clip_id": "egoinfinity:b5a3875a68de4dada7b6da970f1ced9f",
+ "instruction": "Use the rolled green towel to sweep every chip fragment off the tabletop.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2.2,
+   "action": "grasp",
+   "description": "Right hand reaches for and grasps the rolled towel."
+  },
+  {
+   "t_start": 2.2,
+   "t_end": 6.4,
+   "action": "sweep",
+   "description": "Bring towel behind the fragments and push the cluster toward the near table edge."
+  },
+  {
+   "t_start": 6.4,
+   "t_end": 9.2,
+   "action": "sweep",
+   "description": "Push most fragments over the edge into the left palm in the reference."
+  },
+  {
+   "t_start": 9.2,
+   "t_end": 15.2,
+   "action": "wipe",
+   "description": "Repeated short passes remove remaining debris."
+  },
+  {
+   "t_start": 15.2,
+   "t_end": 18.53,
+   "action": "finish",
+   "description": "Lift towel away, leaving the tabletop clear."
+  }
+ ],
+ "objects": [
+  {
+   "name": "green_towel",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "chip_crumbs",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_crumbs_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_top",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "A free rolled green terry towel rests behind twelve free yellow chip fragments.",
+  "All twelve fragments rest on the glass tabletop."
+ ],
+ "final_state": [
+  "All twelve chip fragments are off the tabletop."
+ ],
+ "success": {
+  "description": "Every fragment must be below the glass tabletop after being swept off using towel contact.",
+  "checks": [
+   {
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "chip_crumbs_01",
+      "chip_crumbs_02",
+      "chip_crumbs_03",
+      "chip_crumbs_04",
+      "chip_crumbs_05",
+      "chip_crumbs_06",
+      "chip_crumbs_07",
+      "chip_crumbs_08",
+      "chip_crumbs_09",
+      "chip_crumbs_10",
+      "chip_crumbs_11"
+     ],
+     "check": {
+      "measure": "height",
+      "args": {},
+      "op": "<",
+      "value": 0.73
+     }
+    },
+    "op": ">=",
+    "value": 10
+   }
+  ]
+ },
+ "notes": "Cell void: work-surface coordinates equal world coordinates; tabletop z=0.750 m. Catching chips in a human left palm is adapted to sweeping off the table. The height checks verify debris removal, not tool-use causality; the evaluator must also observe towel contact. No robot routine is requested. All chips are rigid polygonal fragments, not an MPM heap. Towel is a single free rolled cloth mesh, no pins or attachments. Provisional checks pending measurement.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "chip_crumbs"
+   },
+   "op": "<",
+   "value": 0.73,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "Bulk sweep: >=10 of 11 fragments; aggregate check DETAIL.",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

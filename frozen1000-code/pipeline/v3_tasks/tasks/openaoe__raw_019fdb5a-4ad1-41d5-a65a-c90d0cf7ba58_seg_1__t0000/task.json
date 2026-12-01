@@ -1,0 +1,284 @@
+{
+ "scene_id": "openaoe__raw_019fdb5a-4ad1-41d5-a65a-c90d0cf7ba58_seg_1__t0000",
+ "clip_id": "openaoe:raw_019fdb5a-4ad1-41d5-a65a-c90d0cf7ba58_seg_1",
+ "instruction": "Wipe the closed laptop's lid, turn it bottom-up, wipe its base, then use the screwdriver to remove the two service-panel screws and deposit them in the green bowl.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 6.0,
+   "action": "wipe",
+   "description": "The right hand wipes the closed laptop lid with the white cloth while the left hand steadies the laptop."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 9.0,
+   "action": "flip",
+   "description": "Both hands lift and turn the closed laptop over, then place it bottom-up on the covered table."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 15.0,
+   "action": "wipe",
+   "description": "The right hand wipes the underside, including the central service panel; the left hand steadies the chassis."
+  },
+  {
+   "t_start": 15.0,
+   "t_end": 25.3,
+   "action": "unscrew",
+   "description": "The right hand picks up the precision screwdriver and repeatedly turns the first central-panel screw while the left hand holds the laptop."
+  },
+  {
+   "t_start": 25.3,
+   "t_end": 26.5,
+   "action": "deposit",
+   "description": "The right hand carries the first loosened fastener to the green bowl."
+  },
+  {
+   "t_start": 26.5,
+   "t_end": 35.2,
+   "action": "unscrew",
+   "description": "The right hand turns the second central-panel screw with the screwdriver; the panel stays seated."
+  },
+  {
+   "t_start": 35.2,
+   "t_end": 36.4,
+   "action": "deposit",
+   "description": "The right hand moves the second loosened fastener toward the green bowl."
+  },
+  {
+   "t_start": 36.4,
+   "t_end": 38.0,
+   "action": "place",
+   "description": "The screwdriver is lowered to the table at the right of the upside-down laptop; the central panel remains fitted."
+  }
+ ],
+ "objects": [
+  {
+   "name": "laptop",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "service_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wiping_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "utility_knife",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tweezers",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "mallet",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cotton_swabs",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "swab_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "green_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "work_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tablecloth",
+   "role": "support",
+   "material": "cloth"
+  }
+ ],
+ "initial_state": [
+  "The white laptop is closed, lid upward, near the front middle of the grid-covered table.",
+  "The central underside service panel is fitted and two named task screws are at its two seats.",
+  "The precision screwdriver and yellow utility knife lie to the right of the laptop.",
+  "The white wiping cloth rests near the front right of the laptop.",
+  "The green bowl is behind and to the right of the laptop and already contains three earlier fasteners."
+ ],
+ "final_state": [
+  "The closed laptop rests bottom-up on the table.",
+  "Both named service-panel screws have been removed and placed inside the green bowl.",
+  "The central service panel remains fitted; removal of the panel is outside this 38-second clip.",
+  "Both exterior faces have been wiped and the cloth is set to the right.",
+  "The screwdriver is set on the table to the right of the laptop."
+ ],
+ "success": {
+  "description": "Both named service-panel screws are unscrewed from the laptop chassis and collected inside the green bowl after the laptop has been wiped and turned bottom-up.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "screw_left",
+      "screw_right"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "bowl"
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "laptop"
+    },
+    "op": "<=",
+    "value": -0.9,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "bowl",
+      "driver",
+      "knife",
+      "mallet",
+      "panel",
+      "phone",
+      "screw",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screw_5",
+      "swabs",
+      "tweezers",
+      "wipe_stack"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Initial-frame scene only, with no robot routine as requested. Timing is read from the contact sheet and anchor stills; the precise screw-deposit instants are approximate. Two panel screws are assumed from the two visible panel seats and two tool-to-bowl transfers; the three pre-existing bowl fasteners are an assumed count and must not satisfy the two named checks. The screws are independent unthreaded rigid bodies; physical screw-thread engagement, torque, and retention through the flip are not implemented. Small contact seating lips support the separate panel. The two distance checks are practical bowl-collection proxies, not full cavity containment; wiping cleanliness, rotation history, laptop inversion, panel retention, and screwdriver return need visual or future evaluator checks. holds_at_start=false is inferred from declared geometry, with nominal distances 0.311 m and 0.256 m, not measured in a built sim: the supplied live page became unavailable during rebuild and was not restarted under the batch rule. The final scene has static constructor/USD validation only and still requires a successful live build, render comparison, and physics gate. Intrinsics are supplied; camera pose, scale, masses and friction are assumed. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_left_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_right_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "count_interim_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_left",
+    "b": "bowl"
+   },
+   "op": "<=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_right",
+    "b": "bowl"
+   },
+   "op": "<=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "wipe lid/base"
+ ],
+ "rubric": "v3",
+ "v3_notes": "bottom-up = upright<=-0.9 (assumes laptop z axis up when open/closed top-up; verify)",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

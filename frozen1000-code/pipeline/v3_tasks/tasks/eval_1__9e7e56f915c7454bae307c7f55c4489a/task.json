@@ -1,0 +1,420 @@
+{
+  "task": "Retrieve the empty yellow 5-compartment organizer bin from the right shelf, then pick 8 black plastic parts one at a time from the cardboard box and stack 5 parts in the first compartment and 3 parts in the second compartment of the yellow bin.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0001/authored/base_link",
+            "/World/asset_0002/authored/base_link",
+            "/World/asset_0003/authored/base_link",
+            "/World/asset_0004/authored/base_link",
+            "/World/asset_0005/authored/base_link",
+            "/World/asset_0006/authored/base_link",
+            "/World/asset_0007/authored/base_link",
+            "/World/asset_0008/authored/base_link"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "frame": "/World/asset_0000/authored/base_link",
+                "compartments": [
+                  {
+                    "xy_ranges": [
+                      -0.0532,
+                      0.1459,
+                      0.0229,
+                      0.206
+                    ],
+                    "z_range": [
+                      -0.0357,
+                      0.074
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0472,
+                      0.0559,
+                      0.0289,
+                      0.12
+                    ],
+                    "z_range": [
+                      -0.0357,
+                      0.074
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0372,
+                      -0.0321,
+                      0.0369,
+                      0.03
+                    ],
+                    "z_range": [
+                      -0.0357,
+                      0.074
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0312,
+                      -0.1181,
+                      0.0449,
+                      -0.058
+                    ],
+                    "z_range": [
+                      -0.0357,
+                      0.074
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0212,
+                      -0.2061,
+                      0.0529,
+                      -0.146
+                    ],
+                    "z_range": [
+                      -0.0357,
+                      0.074
+                    ]
+                  }
+                ],
+                "ordinal": 1,
+                "view_right_world": [
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "view_right_source": "the wearer faces the back wall (+y, y=0.49) with left_shelf at x=-0.38 and right_shelf at x=+0.40, so viewer right = world +x; the scene has no camera"
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 5
+      },
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0001/authored/base_link",
+            "/World/asset_0002/authored/base_link",
+            "/World/asset_0003/authored/base_link",
+            "/World/asset_0004/authored/base_link",
+            "/World/asset_0005/authored/base_link",
+            "/World/asset_0006/authored/base_link",
+            "/World/asset_0007/authored/base_link",
+            "/World/asset_0008/authored/base_link"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "frame": "/World/asset_0000/authored/base_link",
+                "compartments": [
+                  {
+                    "xy_ranges": [
+                      -0.0532,
+                      0.1459,
+                      0.0229,
+                      0.206
+                    ],
+                    "z_range": [
+                      -0.0357,
+                      0.074
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0472,
+                      0.0559,
+                      0.0289,
+                      0.12
+                    ],
+                    "z_range": [
+                      -0.0357,
+                      0.074
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0372,
+                      -0.0321,
+                      0.0369,
+                      0.03
+                    ],
+                    "z_range": [
+                      -0.0357,
+                      0.074
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0312,
+                      -0.1181,
+                      0.0449,
+                      -0.058
+                    ],
+                    "z_range": [
+                      -0.0357,
+                      0.074
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0212,
+                      -0.2061,
+                      0.0529,
+                      -0.146
+                    ],
+                    "z_range": [
+                      -0.0357,
+                      0.074
+                    ]
+                  }
+                ],
+                "ordinal": 2,
+                "view_right_world": [
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "view_right_source": "the wearer faces the back wall (+y, y=0.49) with left_shelf at x=-0.38 and right_shelf at x=+0.40, so viewer right = world +x; the scene has no camera"
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "native_coverage_fixer2": {
+    "Inside(black_part_1,yellow_bin_2)": "1 check(s): containment(hold 1.0s)[inside_first_compartment_of]",
+    "Inside(black_part_2,yellow_bin_2)": "1 check(s): containment(hold 1.0s)[inside_first_compartment_of]",
+    "Inside(black_part_3,yellow_bin_2)": "1 check(s): containment(hold 1.0s)[inside_first_compartment_of]",
+    "Inside(black_part_4,yellow_bin_2)": "1 check(s): containment(hold 1.0s)[inside_first_compartment_of]",
+    "Inside(black_part_5,yellow_bin_2)": "1 check(s): containment(hold 1.0s)[inside_first_compartment_of]",
+    "Inside(black_part_6,yellow_bin_2)": "1 check(s): containment(hold 1.0s)[inside_second_compartment_of]",
+    "Inside(black_part_7,yellow_bin_2)": "1 check(s): containment(hold 1.0s)[inside_second_compartment_of]",
+    "Inside(black_part_8,yellow_bin_2)": "1 check(s): containment(hold 1.0s)[inside_second_compartment_of]",
+    "Upright(yellow_bin_2)": "1 check(s): upright(hold 1.0s)",
+    "clause: yellow_bin_2 is upright and contains black_part_1, black_part_2, black_part_3, black_part_4, and black_part_5 stacked inside its first compartment.": "restates native predicates; checked by containment(hold 1.0s)(black_part_1,yellow_bin_2); containment(hold 1.0s)(black_part_2,yellow_bin_2); containment(hold 1.0s)(black_part_3,yellow_bin_2); containment(hold 1.0s)(black_part_4,yellow_bin_2); containment(hold 1.0s)(black_part_5,yellow_bin_2); containment(hold 1.0s)(black_part_6,yellow_bin_2); containment(hold 1.0s)(black_part_7,yellow_bin_2); containment(hold 1.0s)(black_part_8,yellow_bin_2); upright(hold 1.0s)(yellow_bin_2)",
+    "clause: yellow_bin_2 contains black_part_6, black_part_7, and black_part_8 stacked inside its second compartment.": "restates native predicates; checked by containment(hold 1.0s)(black_part_1,yellow_bin_2); containment(hold 1.0s)(black_part_2,yellow_bin_2); containment(hold 1.0s)(black_part_3,yellow_bin_2); containment(hold 1.0s)(black_part_4,yellow_bin_2); containment(hold 1.0s)(black_part_5,yellow_bin_2); containment(hold 1.0s)(black_part_6,yellow_bin_2); containment(hold 1.0s)(black_part_7,yellow_bin_2); containment(hold 1.0s)(black_part_8,yellow_bin_2); upright(hold 1.0s)(yellow_bin_2)"
+  },
+  "replaced_by_compartment_fixer2": [
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "black_part_1",
+        "yellow_bin_2"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0000/authored/base_link",
+        "xy_ranges": [
+          -0.0172,
+          -0.0092,
+          0.0172,
+          0.0092
+        ],
+        "z_range": [
+          -0.029,
+          0.0093
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "black_part_2",
+        "yellow_bin_2"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0000/authored/base_link",
+        "xy_ranges": [
+          -0.0171,
+          -0.0091,
+          0.0171,
+          0.0091
+        ],
+        "z_range": [
+          -0.029,
+          0.0094
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "black_part_3",
+        "yellow_bin_2"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0000/authored/base_link",
+        "xy_ranges": [
+          -0.0171,
+          -0.0091,
+          0.0171,
+          0.0091
+        ],
+        "z_range": [
+          -0.029,
+          0.0094
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "black_part_4",
+        "yellow_bin_2"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0000/authored/base_link",
+        "xy_ranges": [
+          -0.0173,
+          -0.0093,
+          0.0173,
+          0.0093
+        ],
+        "z_range": [
+          -0.029,
+          0.0094
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "black_part_5",
+        "yellow_bin_2"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0000/authored/base_link",
+        "xy_ranges": [
+          -0.0177,
+          -0.0097,
+          0.0177,
+          0.0097
+        ],
+        "z_range": [
+          -0.029,
+          0.0093
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "black_part_6",
+        "yellow_bin_2"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0000/authored/base_link",
+        "xy_ranges": [
+          -0.017,
+          -0.009,
+          0.017,
+          0.009
+        ],
+        "z_range": [
+          -0.029,
+          0.0094
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "black_part_7",
+        "yellow_bin_2"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0000/authored/base_link",
+        "xy_ranges": [
+          -0.017,
+          -0.009,
+          0.017,
+          0.009
+        ],
+        "z_range": [
+          -0.029,
+          0.0095
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "black_part_8",
+        "yellow_bin_2"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0000/authored/base_link",
+        "xy_ranges": [
+          -0.017,
+          -0.009,
+          0.017,
+          0.009
+        ],
+        "z_range": [
+          -0.029,
+          0.0095
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    }
+  ],
+  "instruction": "Retrieve the empty yellow 5-compartment organizer bin from the right shelf, then pick 8 black plastic parts one at a time from the cardboard box and stack 5 parts in the first compartment and 3 parts in the second compartment of the yellow bin.",
+  "scene_id": "eval_1__9e7e56f915c7454bae307c7f55c4489a",
+  "detail_checks": [
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.99619,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:419 tilt<=5deg (config.py:42)",
+      "predicate": "Upright",
+      "pred_args": [
+        "yellow_bin_2"
+      ],
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "compartment ordinal from detail check region",
+    "compartment ordinal from detail check region"
+  ]
+}

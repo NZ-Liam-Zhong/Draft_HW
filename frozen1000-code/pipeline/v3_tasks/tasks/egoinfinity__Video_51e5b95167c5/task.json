@@ -1,0 +1,287 @@
+{
+ "scene_id": "egoinfinity__Video_51e5b95167c5",
+ "clip_id": "egoinfinity:Video_51e5b95167c5",
+ "instruction": "Bolt the two crossed leg frames together, fasten them beneath the white stool seat using all four spacers and screws, tighten the centre nut with the wrench, and place the stool upright on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "survey",
+   "description": "two leg frames lie flat on the desk, the seat lies upside down beside them, screws, spacers, bolt, nut, wrench and screwdriver in front"
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 28.0,
+   "action": "assemble",
+   "description": "both hands pick up the two U-shaped leg frames, cross their top rails at the centre and push the centre bolt through both rails"
+  },
+  {
+   "t_start": 28.0,
+   "t_end": 34.0,
+   "action": "grasp",
+   "description": "right hand picks up the spacers and seat screws from the desk"
+  },
+  {
+   "t_start": 34.0,
+   "t_end": 47.0,
+   "action": "place",
+   "description": "the seat is turned upside down and the crossed frames are laid on its underside, legs up"
+  },
+  {
+   "t_start": 47.0,
+   "t_end": 61.0,
+   "action": "insert",
+   "description": "the four spacers and seat screws are put through the rail holes into the seat bosses"
+  },
+  {
+   "t_start": 61.0,
+   "t_end": 80.5,
+   "action": "screw",
+   "description": "the screwdriver drives the four seat screws home and the centre nut is fitted and tightened on the bolt with the wrench"
+  },
+  {
+   "t_start": 80.5,
+   "t_end": 80.5,
+   "action": "place",
+   "description": "(after the clip) the finished stool is turned over and stood upright on the desk"
+  }
+ ],
+ "objects": [
+  {
+   "name": "frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "frame_a and frame_b lie flat on the desk, apart, nested the opposite way round",
+  "the seat lies upside down on the desk right of the frames",
+  "four seat screws, four spacers, the centre bolt and nut lie loose in front of the seat",
+  "the wrench and the screwdriver lie on the desk at the right",
+  "every screw is loose and both clamps are separate"
+ ],
+ "final_state": [
+  "frame_b crosses frame_a at 90 deg about the stool's vertical axis, rails stacked at the seat centre",
+  "the centre bolt passes vertically through both rails, seated, with the nut seated below the lower rail",
+  "the four seat screws pass through the rail holes and the spacers into the seat bosses, seated",
+  "the crossed frames are held under the seat",
+  "the stool stands upright on its four feet on the desk, seat on top (seat about 0.45 m above the desk)"
+ ],
+ "success": {
+  "description": "Centre bolt and nut seated through both crossed frames, all four seat screws seated, both clamps snapped, and the stool standing upright with its seat above 1.1 m (desk top at 0.75 m).",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_bolt_thread"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_nut_thread"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_1"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_2"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_3"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_4"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "cross_frame_clamp"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_frame_clamp"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "seat"
+    },
+    "op": ">",
+    "value": 1.1,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "part",
+      "part_10",
+      "part_11",
+      "part_12",
+      "part_13",
+      "part_14",
+      "part_15",
+      "part_2",
+      "part_3",
+      "part_4",
+      "part_5",
+      "part_6",
+      "part_7",
+      "part_8",
+      "part_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Every mechanism is modelled and built apart with its mated pose: rss.screw center_bolt_thread (bolt into frame_a, axis +z of frame_a, vertical through holes in both rails), center_nut_thread (nut onto the bolt, axis -z of the bolt, below the lower rail), seat_thread_1..4 (screws into the seat bosses, axis -z of the seat); rss.snap cross_frame_clamp (frame_b on frame_a turned 90 deg about the vertical axis, rails stacked 0.6 mm apart) and seat_frame_clamp (frame_a under the seat). The spacers are free parts that end clamped on the screws between rail and seat boss; they carry no check of their own. The clip ends with the stool still upside down; standing it upright is the brief's last step. Height is world z of the seat body (desk top 0.75 m; the assembled stool's seat origin is at 1.199 m). Self-check: the assembled, upright stool built with every mechanism joined (scene.py GOAL mode, run/goal_mode flag) holds all eight states for 1.6 s with no part moving more than 0.83 mm.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

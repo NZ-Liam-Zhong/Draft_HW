@@ -1,0 +1,106 @@
+{
+ "sid": "reka__71471c9a-f8aa-42ec-a247-4f3a2dae7c5b__t0037",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/reka__71471c9a-f8aa-42ec-a247-4f3a2dae7c5b__t0037",
+ "drv": "v2",
+ "task_md5": "c2d6bc63135ce59b1a49bd26d0fb00c1",
+ "n_scored": 3,
+ "kind": "to_gcp",
+ "usda": "4744587ce188c72636d6fd0cb86d3190",
+ "verified": true,
+ "cand_md5": "16768588c15d2e6913a724161128ba6d",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "settle_goal_errors": [],
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "workpiece_152",
+   0.0001,
+   0.0
+  ],
+  [
+   "workpiece_153",
+   0.0001,
+   0.0
+  ],
+  [
+   "feed_strip",
+   0.0,
+   0.0
+  ]
+ ],
+ "l1_goal_errors": [],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "distance",
+   "args": {
+    "a": "feed_strip",
+    "b": "die_feed_support"
+   },
+   "tier": null,
+   "op": ">",
+   "threshold": 0.04,
+   "value": 0.072431,
+   "margin": 0.03243,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "count",
+   "args": {
+    "items": [
+     "workpiece_150",
+     "workpiece_151"
+    ],
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": "blue_bin"
+     },
+     "op": ">=",
+     "value": 0.9
+    }
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 2,
+   "value": 2.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": 0.03
+    },
+    "statistic": "fraction",
+    "match": "*"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

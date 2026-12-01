@@ -1,0 +1,13 @@
+1364a1365
+>     ap.add_argument("--pre-attach", default=None, help="l2op bag spike: python file exec'd before attach_stage (test apparatus in the gripper layer)")
+1536a1538,1547
+>         if getattr(a, "pre_attach", None):  # l2op bag spike (2026-11-18): pins etc. authored in the gripper layer
+>             _old_et = stage.GetEditTarget()
+>             stage.SetEditTarget(Usd.EditTarget(glayer))
+>             try:
+>                 _pa = {"stage": stage, "glayer": glayer, "manifest": manifest, "bundle": bundle, "log": log, "args": a,
+>                        "__name__": "__pre_attach__"}
+>                 exec(compile(Path(a.pre_attach).read_text(), str(a.pre_attach), "exec"), _pa)
+>             finally:
+>                 stage.SetEditTarget(_old_et)
+>             glayer.Export(str(out / "doab_gripper_layer.usda"))

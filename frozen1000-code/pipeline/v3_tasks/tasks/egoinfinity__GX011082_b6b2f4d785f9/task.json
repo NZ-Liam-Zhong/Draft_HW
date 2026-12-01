@@ -1,0 +1,270 @@
+{
+ "scene_id": "egoinfinity__GX011082_b6b2f4d785f9",
+ "clip_id": "egoinfinity:GX011082_b6b2f4d785f9",
+ "instruction": "Move the purple jelly candy pack from the shopping basket into the left shelf display, the two green packs into the right display, and the red pack into the middle display.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.8,
+   "action": "grasp",
+   "description": "Lift and turn the purple pack from the basket using both hands."
+  },
+  {
+   "t_start": 0.8,
+   "t_end": 4.8,
+   "action": "place",
+   "description": "Carry the purple pack to the left display and place it in front of the existing purple stock."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 8.5,
+   "action": "grasp",
+   "description": "Return to the basket and take the two green packs, one in each hand."
+  },
+  {
+   "t_start": 8.5,
+   "t_end": 12.3,
+   "action": "place",
+   "description": "Place the first green pack into the empty right display."
+  },
+  {
+   "t_start": 12.3,
+   "t_end": 16.4,
+   "action": "place",
+   "description": "Place the second green pack in front of the first and align both in the right display."
+  },
+  {
+   "t_start": 16.4,
+   "t_end": 19.1,
+   "action": "grasp",
+   "description": "Take the red pack from the basket and turn its molded face outward."
+  },
+  {
+   "t_start": 19.1,
+   "t_end": 21.8,
+   "action": "place",
+   "description": "Place the red pack in the middle display in front of the existing red stock."
+  },
+  {
+   "t_start": 21.8,
+   "t_end": 23.27,
+   "action": "release",
+   "description": "Withdraw the hands, leaving all four transferred packs on the shelf."
+  }
+ ],
+ "objects": [
+  {
+   "name": "purple_pack",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "green_pack_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "green_pack_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "red_pack",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shopping_basket",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "display_left",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "display_middle",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "display_right",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_display_stock",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_display_stock",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tea_bottle_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tea_bottle_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tea_bottle_front",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "dark_drink",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "snack_cup",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "shelf_deck_2",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "basket_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "small_cup_purple",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "small_cup_yellow",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "small_cup_white",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "All four task packs are in the shopping basket, with the two green packs beneath the red and purple packs.",
+  "The red pack and one green pack have their printed rear faces upward; the purple pack and the other green pack have their molded faces upward.",
+  "The left display contains existing purple stock, the middle display contains existing red stock, and the right display is empty.",
+  "Three tea bottles, a dark drink bottle, a sealed snack cup, and purple-, yellow- and white-lidded small cups remain in the basket."
+ ],
+ "final_state": [
+  "purple_pack is supported inside display_left, in front of the original purple stock.",
+  "green_pack_1 and green_pack_2 are supported inside display_right, with their molded faces outward.",
+  "red_pack is supported inside display_middle, in front of the original red stock.",
+  "All four task packs have left the shopping basket and the hands have released them."
+ ],
+ "success": {
+  "description": "All four identified task packs remain inside their color-assigned shelf displays for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "purple_pack",
+     "b": "display_left_inside"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "display_right_inside"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "green_pack_1",
+      "green_pack_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "red_pack",
+     "b": "display_middle_inside"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.033
+     },
+     "statistic": "fraction",
+     "items": [
+      "dark_drink",
+      "green_pack_1",
+      "green_pack_2",
+      "purple_pack",
+      "red_pack",
+      "shopping_basket",
+      "small_cup_purple",
+      "small_cup_white",
+      "small_cup_yellow",
+      "snack_cup",
+      "tea_bottle_front",
+      "tea_bottle_left",
+      "tea_bottle_right"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.033 m = floor z 0.003 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The three named *_inside regions are explicitly attached to their display bodies in scene.py. Evaluate containment using the identified task pack geometry, not the visually similar pre-existing stock. All task packs and all basket groceries are free rigid bodies; fixtures and undisturbed shelf stock are static. The fused molded plastic and backing cards are treated as rigid sealed units, and cardboard trays are rigid fixtures because no deformation is visible. A low stand replaces the omitted person's lap. Camera and metric dimensions are inferred from monocular video. The scene delivers the initial state only; the batch excludes any robot routine or scripted transfer. Containment is a geometric task criterion; face orientation and exact front-to-back stocking order are qualitative reference details. The initial state was audited through ./ctl eval: all four assigned-region bbox overlap fractions and mesh-vertex containment fractions are exactly 0.0; all 13 free rigid bodies have positive mass and active colliders. Small remaining cups and the dark bottle were spaced upright for stable support. The observed task is retail restocking of sealed rigid packs despite the dataset packaging_bagging_sealing family label; there is no bagging or sealing action in this excerpt.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

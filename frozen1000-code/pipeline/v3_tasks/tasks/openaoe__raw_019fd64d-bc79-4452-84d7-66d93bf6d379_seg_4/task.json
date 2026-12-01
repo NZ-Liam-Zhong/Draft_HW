@@ -1,0 +1,226 @@
+{
+ "scene_id": "openaoe__raw_019fd64d-bc79-4452-84d7-66d93bf6d379_seg_4",
+ "clip_id": "openaoe:raw_019fd64d-bc79-4452-84d7-66d93bf6d379_seg_4",
+ "instruction": "Inspect the disassembled phone bezel, wipe the black inner frame with the pale blue cloth, and return the frame to the other phone parts on the cardboard box.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.9,
+   "action": "prepare",
+   "description": "Adjust and fold the pale blue cleaning cloth below the repair box."
+  },
+  {
+   "t_start": 2.9,
+   "t_end": 6.8,
+   "action": "grasp",
+   "description": "Lift the black front bezel from the front-left of the box and bring it between both hands."
+  },
+  {
+   "t_start": 6.8,
+   "t_end": 22.7,
+   "action": "inspect",
+   "description": "Turn the front bezel and inspect its screen aperture, navigation area and edges with both hands."
+  },
+  {
+   "t_start": 22.7,
+   "t_end": 26.5,
+   "action": "exchange",
+   "description": "Return the front bezel to the box and take up the second black inner frame."
+  },
+  {
+   "t_start": 26.5,
+   "t_end": 28.1,
+   "action": "prepare",
+   "description": "Hold the inner frame in the left hand and bring the cloth to it with the right hand."
+  },
+  {
+   "t_start": 28.1,
+   "t_end": 34.0,
+   "action": "wipe",
+   "description": "Rub the cloth over the broad surfaces and openings while rotating the inner frame."
+  },
+  {
+   "t_start": 34.0,
+   "t_end": 38.8,
+   "action": "wipe",
+   "description": "Wipe the back and narrow edges, turning the frame to expose each side."
+  },
+  {
+   "t_start": 38.8,
+   "t_end": 39.6,
+   "action": "place",
+   "description": "Lower the cleaned frame back onto the front-left phone parts on the cardboard box."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_housing",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cleaning_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "motherboard",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keypad_board",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_shield",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "display",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_display",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_rear_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "earpiece",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "pry_tool",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_organizer",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "work_box",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The phone_housing front bezel lies flat at the front-left of work_box.",
+  "The separate rear_cover inner frame lies behind phone_housing, with their centers about 64 mm apart.",
+  "The loose circuit boards, LCD, silver shield and spare black shell are spread in front of parts_organizer.",
+  "The blue parts organizer is open; its detached lid rests on the right counter.",
+  "The cleaning_cloth is a free deformable cloth on an added near-side rest, substituting for the human lap and hand support visible in the clip."
+ ],
+ "final_state": [
+  "The inspected phone_housing is back on the front-left of work_box.",
+  "The wiped rear_cover inner frame is returned immediately beside or over phone_housing at the front-left of the box.",
+  "The remaining phone parts remain on the cardboard work surface and the organizer remains open."
+ ],
+ "success": {
+  "description": "Wipe both sides and the edges of the black inner frame with the cloth, then return it flat to the front-left phone parts on the box; the geometric check verifies close return placement only.",
+  "checks": [
+   {
+    "measure": "on",
+    "args": {
+     "a": "phone_housing",
+     "b": "work_box"
+    },
+    "op": ">=",
+    "value": 0.5,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.051
+     },
+     "statistic": "fraction",
+     "items": [
+      "battery_0",
+      "battery_1",
+      "display",
+      "earpiece",
+      "keypad_board",
+      "metal_shield",
+      "motherboard",
+      "organizer_lid",
+      "phone_housing",
+      "pry_tool",
+      "rear_cover",
+      "screw_0",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screw_5",
+      "screwdriver",
+      "shelf_phone",
+      "small_socket",
+      "spare_display",
+      "spare_rear_cover"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.051 m = floor z 0.021 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The visible objects are disassembled phone parts; this is more specific than the dataset note about a metal plate and black equipment. The two black shell identities and their exchange around 23-26 s are inferred from the visible apertures. The final placement is partly hidden by the left hand, so a 25 mm center-distance proxy accepts a close stack or immediately adjacent placement. No dirt, cleanliness, abrasion or liquid model exists: evaluate wiping from cloth-surface contact and tangential stroke history, not from this distance check alone. The initial distance check was measured with ctl eval as false at 64.43 mm separation (25 mm threshold); run/task_initial_measurement.json records the readout. The pry tool is relocated to the clear right edge of the carton for contact stability; see REPORT.md. The fixed camera matches the first frame while the real camera moves. No robot routine or take is provided, as required for this batch. Two right-side stock packets were repositioned onto fully supported counter patches. The delivered full-scene gate remains advisory-failed because the tiny free screw_3 drifts 49.34 mm in 60 steps; build, finite state, camera and penetration pass. The scene is reset and paused.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "rear_cover",
+    "b": "phone_housing"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe frame"
+ ],
+ "rubric": "v3",
+ "v3_notes": "existing rear_cover~housing distance -> DETAIL | MISSING: frame identity ambiguous (phone_housing vs rear_cover)",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "no_discriminating_core": true,
+ "no_discriminating_core_note": "every CORE check passes at the start (round-trip, round-trip-by-touch, goal==start, or already-satisfied state); not tightenable by meaning without inventing a different outcome; kept unchanged (FIX2 precedent)"
+}

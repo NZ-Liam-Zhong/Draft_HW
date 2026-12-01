@@ -1,0 +1,2410 @@
+"""Measure a RoboSimStudio task.json's success checks on an exported Isaac bundle (PhysX attached).
+
+Import inside Isaac Sim's python after the bundle's stage is open (and, for a live run, attached to PhysX with
+``get_physx_simulation_interface().attach_stage``)::
+
+    scene = Scene(bundle_dir, twin_dir, stage)
+    scene.on_step(t)            # every physics step: buttons / latches count presses (cheap)
+    scene.sample(t)             # every sample: caches origins for speed
+    scene.measure(check) -> {"value", "pass", "detail"};  scene.measure_all(checks)
+    HoldTracker(checks)         # hold_s windows over many samples
+
+Names: an object name is the shallowest prim with that name under the stage (``/root/Objects``, ``/root/Static``
+first); the embodiment name (twin_info ``robot``) is ``/root/Robots``; regions and cavities come from the twin's
+scene.py via ``twin_info.json`` (written by twin_info.py with RoboSimStudio's venv); mechanisms come from the
+manifest's rss-mechanism/1 descriptors.
+
+A thing's *origin* is its rigid body's frame (PhysX pose); for an object prim that is not itself a rigid body, its
+shallowest rigid-body descendant, else its USD world transform (static). Its *points* are its world collision
+geometry (mesh vertices subsampled to <= 400; a Cube/other gprim collider gives its 8 bound corners), or, for a
+deformable, its current simulated points.
+
+MEASURE DEFINITIONS -- RoboSimStudio's own where it defines the measure
+(robosimstudio/assetlib/vocabulary/regions.py, motion.py; domains/rigid/measures/regions.py, jaws.py):
+
+* containment(a, b) [fraction]  -- RSS regions.py ``containment``; a FRAME-ATTACHED region's box is placed with the
+  frame's full current pose (rotation included): identical to RSS ``region_bounds`` (translation only) while the
+  frame has no rotation, physically right when it has (019fdeed's flipped keyboard). An object's cavity is such a
+  box in the object's frame. A region without a frame (work surface) stays a world-axis box; an object without a
+  cavity is the world AABB of its current collision points (fcf71's yawed boxes). b is a region
+  (scene.py RegionSpec: xy_ranges / z_range relative to its frame object's origin; empty frame = the work-surface
+  frame), an object (its cavity, else its local collision AABB, both offset from its origin the same way), or an
+  inline ``{"ranges"|"xy_ranges", "z_range", "frame"?}``. A RIGID a tests its ORIGIN POINT only (0.0 or 1.0, as
+  domains/rigid/measures/regions.py does); a deformable a gives the fraction of its points inside.
+  ``detail.vertex_fraction`` also reports the fraction of a's collision points inside (extra, not judged).
+* height(a[, b]) [m]  -- RSS motion.py ``body_height`` (z of a's origin; mean z of a deformable's points), stated
+  in the WORK-SURFACE frame like every RSS ``at=`` / region: world z minus the cell's surface_frame z (0 on cell
+  'void', 0.75 on bench cells). Calibrated: GX011176 (cell exercise_desk) heights "<= 0.07" hold at start only so.
+  With b (not in RSS; the builders' stated readings): z of a's origin minus b's ORIGIN z when b is an object
+  (rss.body / articulated, static or free: caryx EM1-0586 "signed world z(a)-z(b)" between origins, a bottle in a
+  dish's recessed well), minus b's TOP when b is a support (rss.slab / StaticSpec: EM1-0721 "above the tabletop")
+  or a deformable.
+* height(a, statistic="z_extent") [m] -- its vertical extent, max z - min z over its points (deformable vertices).
+* containment(a, b=[region, ...] | {"any_of": [...]}) -- inside ANY of several regions: the max over them.
+* containment(a, b={"frame", "compartments": [{xy_ranges, z_range}...], "ordinal": n | "middle", "view_right_world" |
+  "view_frame"}) -- the n-th compartment left to right as the viewer sees the container NOW (centres projected on
+  the viewer's right; neighbours within 5 mm: unmeasurable).
+* fill_fraction(a, b) [fraction] -- the share of a's particles (a granular / particle body's points, e.g. Newton MPM
+  pins, or a deformable's points) inside b (region / inline box / container), by containment's point test.
+* joint_cycles(a, joint, high, low, history="count_over_episode") [count] -- full cycles of a joint coordinate (>= high,
+  down to <= low, back to >= high) since the start; Level 1 defers it to Level 2 (history).
+* wiped_with(a=cloth, b=device) [fraction] -- contact-sweep coverage: the share of b's top-surface cells (cell_m grid)
+  touched by a's points within contact_m of that surface since the start. History: Level 1 defers it to Level 2.
+* speed(a) [m/s]  -- RSS motion.py ``linear_speed``: |linear velocity| of a (mean over a deformable's points);
+  here the NET displacement of a's origin (or point mean) over the last SPEED_WINDOW_S (0.2 s) of samples / that
+  span (2026-11-13: a one-sample finite difference failed resting things on one-frame jitter, 8752272's pile tags at
+  0.021-0.027 m/s with no net motion; a sustained slide still reads its speed). Angular excluded.
+* distance(a, b) [m]  -- not in RSS's vocabulary; the twin builders measured ``holds_at_start`` as the distance
+  between the two things' positions (``sim[a].position``: body origin, a deformable's point mean -- e.g. the stool
+  twin's run/initial_checks.json "frame_to_seat_origin_distance_m"), so: ORIGIN-TO-ORIGIN distance. With a_points /
+  b_points (indices into a's / b's full point arrays) and reduction centroid_distance: those points' centroids;
+  a_set / b_set / feature_a / feature_b name a deformable's particle set in the bundle's manifest particle_sets
+  (else UNMEASURABLE), and landmark "<set>_centroid" is that set's centroid.
+  b a region (scene.py RegionSpec name or inline ranges): distance from a's origin to the region's CENTRE, the box
+  taken in its frame's FULL pose (RegionSpec: "in the frame of whatever it is attached to"; containment keeps RSS's
+  translation-only region_bounds, which the builders ran); ``detail.distance_to_box`` is 0 inside it.
+  ``detail`` also reports the AABB-centre distance and the closest collision-point gap. b a support SLAB
+  (StaticSpec): the gap between a's collision points and the slab's box (0 resting on it; 3f3b9721's "closest
+  surface gap" for "tool resting on the table"); a static box-declared body without cavity counts as a slab. Only
+  for contact-scale thresholds (<= 1 cm): larger ones (a screw within 0.12 m of a drop zone) stay origin-to-origin,
+  the builders' convention.
+* upright(a) [cos]  -- not in RSS: dot(a's local +z axis in world, world +z). Variants: ``axis`` / ``local_axis``
+  (which local axis), ``world_axis`` (against which world axis), ``unsigned`` (absolute value). With units
+  "rad"/"deg" (or a b): the ANGLE between a's local +z and b's local +z (world +z without b), in those units.
+  ``axis: "sewn_bottom_to_mouth"`` (a bag): cos between world up and (mouth-end centroid - sewn-end centroid) of
+  its particles (rss.bag's local +x runs sewn end -> mouth; the builders' stated definition). A bag with no axis
+  given uses it too (a bag's film normal says nothing about standing up: 39fc7ea2, 81aae).
+* containment in a THIN object (< 3 cm tall: a floor slab, tray, plate) with no cavity/region: its footprint with
+  RSS's default region window: from its bottom to 0.15 m above its top (RegionSpec.z_range default, BDDL
+  "resting on it is in it").
+* containment extras: ``region`` {ranges, z_range} with b an object (``frame: "b"``): that box offset from b's
+  origin; ``mode: "full_object"``: the share of a's collision points inside instead of its origin.
+* history args (``actor``, ``arm``, ``after_contact_sequence``, ``minimum_contact_s``, ``requires_prior_lift_m``,
+  ``prior_lift_hold_s``): Level 1 is a goal-state test, so the FINAL-STATE part is measured, the args are listed
+  in ``detail.history_deferred``, and the run is flagged ``needs_level2_history``.
+* landmarks (distance / height): ``point_a`` / ``point_b`` are points in a's / b's BODY frame through their live
+  poses (the twins' stated definition, caryx EM1-0616); height then is (pa - pb) along ``axis`` (x/y/z or a
+  vector, default z), ``absolute`` for |.|. containment ``geometry: "collision_vertices"`` = ``mode: full_object``.
+* encircles(a = a band / closed rod, b = object or region[, axis = x|y|z|[vector]|"auto" (the band's plane normal);
+  default z, RSS's vertical peg]) -- robosimstudio_materials.rod.band
+  ``loop_winding`` + ``encircles``: |turns| of the band's segment chain round b's axis line (through b's box centre),
+  counted only if at least half a turn lies within b's extent along the axis; 0 otherwise. With value true/false:
+  the encircles boolean. Use e.g. {"measure": "encircles", "args": {"a": "band", "b": "stack"}, "op": ">=", "value": 0.9}.
+* ``history``: "minimum_over_episode" (least value sampled so far) or "minimum_while_near" (joint_position: least
+  value while ``part`` is within ``near_m`` of ``region``; +inf before).
+* joint_position(a, joint) [rad | m]  -- not in RSS's vocabulary as such: the joint's coordinate, frame 1 in frame 0
+  about (revolute, radians) or along (prismatic, metres) its axis, from the two bodies' current poses.
+* hands_clear(a[, b]) [m]  -- RSS jaws.py ``hands_clear``: distance from a's origin to the NEAREST tool-centre point
+  of any arm. TCP here = midpoint of the arm's two finger bodies (else its last link's origin): RSS's ee_offset is
+  not in the bundle, so this is an approximation. If a is the embodiment itself (no part named): the minimum over
+  every dynamic object under /root/Objects.
+* mechanism_state(a) [state]  -- from the manifest descriptor of mechanism a:
+  - snap / join (states[0] joined, states[-1] free): joined iff the joined state's joints are enabled, no break
+    event was seen for them, and b's pose in a's frame is within 5 mm and 5 deg of ``params.rel_pose``; else free.
+  - screw (seated / threaded / loose): seated iff seated joints enabled, within 5 mm of rel_pose and its axis tilted
+    <= 5 deg (rotation ABOUT the screw axis is free: a seated screw stops at any angle);
+    threaded iff threaded joints enabled, lateral offset <= 5 mm, tilt <= 5 deg, axial offset <= thread_len + 5 mm;
+    else loose.
+  - button / switch: from its key joint (rss_isaac_export/latch_runtime.py ``_Key``): momentary -> pressed while
+    the key is past trigger_m, else released; ``params.latch`` true -> toggles through its states per press,
+    counted every physics step from the run's start.
+  - latch (awake / asleep): latch_runtime.py ``LatchController`` stepped every physics step; with args.sequence /
+    min_presses its ``reading`` (``pending`` until met).
+  - seal / stick (hold a deformable: no rigid mated pose) or any descriptor without rel_pose: the state whose
+    joints are all enabled and unbroken, else the joint-free state (soft attachment flag reported in detail).
+  No exporter controller implements snap/seal/screw ``triggers`` in Isaac (only latch_runtime.py exists), so
+  those states change only by joint enables / PhysX breaks, never by parts coming within pos_tol_m.
+  Anything else -> ``pass: null`` with the reason (never guessed).
+* hold_s: a check passes only if it passes at every sample in its last hold_s window (``HoldTracker``).
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+POS_TOL_M = 5e-3
+THIN_M = 0.03
+ENCIRCLE_MARGIN_M = 0.005
+BAG_RAY_R_M = 0.012
+SPEED_WINDOW_S = 0.2  # speed = net displacement over this window of samples (not one-frame jitter)
+FILM_SUPPORT_TOL_M = 1e-3  # an item resting on film sits restOffset (0.4-0.5 mm) above it (film agent's rule)
+FILM_FOOTPRINT_SHRINK = 0.8  # film counted as under an item: its xy footprint shrunk to this share...
+FILM_FOOTPRINT_MIN_HALF_M = 0.015  # ...but at least this half-width (sim meshes have 1-2 cm edges)
+FILM_PEN_M = 0.001  # film points deeper than this inside an item's collision box = the film runs through it  # xy radius for "film above and below" (a bag's particle spacing is ~7-9 mm)
+SLAB_GAP_MAX_M = 0.01  # a distance-to-slab threshold this small is a contact test: measured as the surface gap
+ORIGIN_TOL_M = 1e-3  # a rigid origin test's slack on every bound: PhysX rests bodies ~um below a support (contact offset)
+TEMPORAL_HISTORY_ARGS = {"after_contact_sequence", "minimum_contact_s", "requires_prior_lift_m", "prior_lift_hold_s",
+                         "sequence", "min_presses"}
+HISTORY_ARGS = {"actor", "arm", "after_contact_sequence", "minimum_contact_s", "requires_prior_lift_m",
+                "prior_lift_hold_s", "sequence", "min_presses"}  # a container thinner than this is a floor/tray: its footprint + RSS's 0.15 m region window
+ROT_TOL_RAD = math.radians(5.0)
+MAX_POINTS = 400
+EXPORT_DIR_CANDIDATES = [os.path.expanduser("~/rss/rss_real2sim_pipeline/rss_isaac_export"),
+                         str(Path(__file__).resolve().parent)]
+RSS_PYTHON = os.path.expanduser("~/rss/robosimstudio/.venv/bin/python")
+
+
+# ----------------------------------------------------------------------------------------------- small math
+def qmul(a, b):
+    ax, ay, az, aw = a
+    bx, by, bz, bw = b
+    return np.array([aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
+                     aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz])
+
+
+def qconj(q):
+    return np.array([-q[0], -q[1], -q[2], q[3]])
+
+
+def qmat(q):
+    x, y, z, w = np.asarray(q, float) / (np.linalg.norm(q) or 1.0)
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
+def qangle(q0, q1):
+    d = min(1.0, abs(float(np.dot(np.asarray(q0, float) / np.linalg.norm(q0), np.asarray(q1, float) / np.linalg.norm(q1)))))
+    return 2.0 * math.acos(d)
+
+
+def pose_inv(p, q):
+    qi = qconj(q)
+    return -qmat(qi) @ np.asarray(p, float), qi
+
+
+def pose_mul(a, b):
+    (pa, qa), (pb, qb) = a, b
+    return np.asarray(pa, float) + qmat(qa) @ np.asarray(pb, float), qmul(qa, qb)
+
+
+def gf_to_np(m):
+    """A Gf.Matrix4d (row-vector convention) as a 4x4 column-vector numpy matrix."""
+    return np.array([[m[i][j] for j in range(4)] for i in range(4)], float).T
+
+
+def subsample(pts, n=MAX_POINTS):
+    pts = np.asarray(pts, float).reshape(-1, 3)
+    if len(pts) <= n:
+        return pts
+    return pts[np.linspace(0, len(pts) - 1, n).astype(int)]
+
+
+OPS = {">=": lambda x, y: x >= y, "<=": lambda x, y: x <= y, ">": lambda x, y: x > y, "<": lambda x, y: x < y,
+       "==": lambda x, y: x == y, "!=": lambda x, y: x != y}
+
+
+def compare(value, op, target):
+    if value is None:
+        return None
+    if isinstance(value, float) and not math.isfinite(value):
+        return False
+    try:
+        return bool(OPS[op](value, target))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+class _HistoryDeferred(Exception):
+    """A history mode Level 1 cannot evaluate from a goal state (ever_held, ...): deferred to Level 2."""
+
+
+class Unmeasurable(Exception):
+    pass
+
+
+# ----------------------------------------------------------------------------------------------- twin info
+def _scene_sha(twin_dir: Path) -> str:
+    import hashlib
+
+    return hashlib.sha1((Path(twin_dir) / "scene.py").read_bytes()).hexdigest()
+
+
+TWIN_INFO_VERSION = 6
+# the first build gets 600 s (2026-11-13: 240 s left single-pass Level 1 runs -- film replays, fixer verifies, fresh
+# feeder runs -- with a skipped map on loaded VMs); a cached timeout is retried once at 900 s
+POSE_MAP_TIMEOUT_S = int(os.environ.get("DOAB_POSE_MAP_TIMEOUT_S", "600"))
+POSE_MAP_RETRY_TIMEOUT_S = int(os.environ.get("DOAB_POSE_MAP_RETRY_TIMEOUT_S", "900"))  # one retry of a timed-out map
+
+
+def load_twin_info(twin_dir: Path, cache: Path | None = None, bundle: Path | None = None) -> dict:
+    """The twin's regions / cavities / aliases (twin_info.py under RoboSimStudio's venv), cached PER TWIN.
+
+    The cache is ``<twin>/twin_info.json`` (else /tmp/doab_twin_info/<sha>.json when the twin is read-only) and is
+    used only when its ``scene_py_sha1`` matches this twin's scene.py -- never a file from a parent folder (twins
+    under one ``twins/`` folder used to share, and so mix up, one twin_info.json).
+    """
+    twin_dir = Path(twin_dir).resolve()
+    sha = _scene_sha(twin_dir)
+    if bundle is not None:
+        import hashlib
+
+        sha = hashlib.sha1((sha + hashlib.sha1((Path(bundle) / "manifest.json").read_bytes()).hexdigest()).encode()).hexdigest()
+    cands = [Path(cache)] if cache else [twin_dir / "twin_info.json", Path("/tmp/doab_twin_info") / f"{sha}.json"]
+    retry_pm = False
+    for p in cands:
+        try:
+            if p.exists():
+                info = json.loads(p.read_text())
+                if info.get("key_sha1") == sha and info.get("version") == TWIN_INFO_VERSION:
+                    # a pose map that timed out (a loaded VM) is retried ONCE with a longer limit, not trusted forever
+                    # (2026-11-13: ~60 twins' caches had none; names fell back and collapsed: GX011109's blue_latch
+                    # read as the carton)
+                    if bundle is not None and info.get("pose_map_error") and not info.get("pose_map_retried") \
+                            and " over " in str(info.get("pose_map_error")):
+                        retry_pm = True
+                        break
+                    return info
+        except Exception:  # noqa: BLE001
+            pass
+    out = cands[0]
+    if not cache and not os.access(twin_dir, os.W_OK):
+        out = cands[1]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_name(out.name + f".{os.getpid()}.tmp")
+    tool = Path(__file__).resolve().parent / "twin_info.py"
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "CARB", "EXP_PATH", "ISAAC", "LD_PRELOAD"))}
+    # pass 1 (seconds): regions, cavities, surface frame, aliases -- no build
+    r = subprocess.run([RSS_PYTHON, str(tool), str(twin_dir), str(tmp)], capture_output=True, text=True, env=env,
+                       timeout=300, cwd=str(twin_dir))
+    if r.returncode != 0 or not tmp.exists():
+        raise RuntimeError(f"twin_info.py failed: {r.stderr[-2000:]}")
+    info = json.loads(tmp.read_text())
+    if bundle:
+        # pass 2 (builds the scene): the pose-matched name map, time-limited -- some scenes build for many minutes
+        tmp2 = out.with_name(out.name + f".{os.getpid()}.pm.tmp")
+        log = out.with_name(out.name + f".{os.getpid()}.pm.log")
+        # its own process group, output to a file: on timeout the whole group is killed (a build's worker processes
+        # keep inherited pipes open, so subprocess.run(timeout=) waited on them forever -- 8435c)
+        limit = POSE_MAP_RETRY_TIMEOUT_S if retry_pm else POSE_MAP_TIMEOUT_S
+        with open(log, "w") as fh:
+            proc = subprocess.Popen([RSS_PYTHON, str(tool), str(twin_dir), str(tmp2), str(Path(bundle).resolve())],
+                                    stdout=fh, stderr=subprocess.STDOUT, cwd=str(twin_dir),
+                                    env={**env, "DOAB_TWIN_INFO_ALARM_S": str(limit + 20)},
+                                    start_new_session=True)
+            try:
+                rc = proc.wait(timeout=limit)
+                if rc == 0 and tmp2.exists():
+                    info = json.loads(tmp2.read_text())
+                else:
+                    info["pose_map_error"] = f"twin_info.py (pose map) failed: {log.read_text()[-800:]}"
+            except subprocess.TimeoutExpired:
+                import signal
+
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except Exception:  # noqa: BLE001
+                    proc.kill()
+                proc.wait(timeout=30)
+                info["pose_map_error"] = (f"pose map: scene build over {limit} s, skipped "
+                                          "(exact / _N / alias / family names only)")
+        for f in (tmp2, log):
+            if f.exists():
+                f.unlink()
+        if retry_pm:
+            info["pose_map_retried"] = True
+    info["key_sha1"] = sha
+    tmp.write_text(json.dumps(info, indent=1))
+    os.replace(tmp, out)
+    return info
+
+
+def eval_package(bundle: Path, task_file: Path, info_file: Path):
+    """An Isaac-native eval package (no RoboSimStudio twin): (manifest, checks, twin_info) for Scene / level1.
+
+    task_rss.json: our check format, objects named by prim path, regions {frame: <prim path>, xy_ranges, z_range}
+    (RSS region_bounds convention). doab_info.json: stage file and objects {name: {body_prim, asset_root}}, which
+    become the name map. Physics at 120 Hz (the eval pipeline's step); work surface = world (heights are world z).
+    """
+    task = json.loads(Path(task_file).read_text())
+    info_in = json.loads(Path(info_file).read_text())
+    stage = str(info_in.get("stage_file") or "scene.usda").split()[0]
+    manifest = {"stage": stage, "physics_hz": 120, "mechanisms": [], "articulations": [], "joints": {},
+                "body_poses_xyz_xyzw": {}, "cameras": [c for c in info_in.get("cameras") or [] if isinstance(c, str)]}
+    pm = {n: [o["body_prim"]] for n, o in (info_in.get("objects") or {}).items() if o.get("body_prim")}
+    info = {"cell": "", "surface_frame": [0, 0, 0, 0, 0, 0, 1], "regions": {}, "bodies": {}, "mechanisms": {},
+            "robot": None, "pose_map": pm, "aliases": {}, "eval_package": True}
+    return manifest, (task.get("success") or {}).get("checks") or [], info
+
+
+# ----------------------------------------------------------------------------------------------- the scene
+class Scene:
+    def __init__(self, bundle_dir, twin_dir, stage, twin_info: dict | None = None, physx=None, manifest=None):
+        from pxr import Usd, UsdGeom, UsdPhysics
+
+        self.bundle, self.twin = Path(bundle_dir), Path(twin_dir or bundle_dir)
+        self.stage = stage
+        self.manifest = manifest if manifest is not None else json.loads((self.bundle / "manifest.json").read_text())
+        self.info = twin_info if twin_info is not None else load_twin_info(self.twin, bundle=self.bundle)
+        if physx is None:
+            try:
+                from omni.physx import get_physx_interface
+                physx = get_physx_interface()
+            except Exception:  # noqa: BLE001
+                physx = None
+        self.physx = physx
+        self.t = 0.0
+        self.prev, self.last = None, None  # (t, {name: origin}) samples for speed
+        self.broken_joints: set[str] = set()
+        # name index: shallowest prim per name, /root/Objects and /root/Static first
+        self.index: dict[str, str] = {}
+        rank = {}
+        self.rigid: set[str] = set()
+        self.deformables: dict[str, str] = {}  # body prim -> points prim
+        self.granular: set[str] = set()  # particle / granular point bodies (MPM)
+        self._open_rim: dict = {}  # open-top containers measured with the rim window: their rim z
+        self.colliders: list[str] = []
+        for p in stage.Traverse():
+            path = str(p.GetPath())
+            depth = path.count("/") - (0 if path.startswith(("/root/Objects/", "/root/Static/")) else 0.5)
+            name = p.GetName()
+            if name not in self.index or depth < rank[name]:
+                self.index[name], rank[name] = path, depth
+            if p.HasAPI(UsdPhysics.RigidBodyAPI):
+                self.rigid.add(path)
+            if p.HasAPI(UsdPhysics.CollisionAPI):
+                self.colliders.append(path)
+            if "OmniPhysicsDeformableBodyAPI" in p.GetAppliedSchemas():
+                if p.GetAttribute("points"):
+                    self.deformables[path] = path
+                else:
+                    kids = [c for c in p.GetChildren() if any(a in c.GetAppliedSchemas() for a in (
+                        "OmniPhysicsSurfaceDeformableSimAPI", "OmniPhysicsVolumeDeformableSimAPI"))]
+                    self.deformables[path] = str((kids[:1] or [p])[0].GetPath())
+            elif p.GetTypeName() == "Points" and p.GetAttribute("points") and any(
+                    a == "PhysicsDeformableBodyAPI" or a.startswith("Newton") for a in p.GetAppliedSchemas()):
+                # a particle / granular body (GX011574's metal_pins: Newton MPM points): its points are its state
+                self.deformables[path] = path
+                self.granular.add(path)
+        self.robot = self.info.get("robot")
+        self.mech = {d["name"]: d for d in (self.manifest.get("mechanisms") or [])}
+        self.surface = np.asarray((self.info.get("surface_frame") or [0, 0, 0])[:3], float)
+        self._local_pts: dict[str, list] = {}
+        self._parts: dict[str, list] = {}
+        self._kind: dict[str, str] = {}
+        self._units = None
+        self._cur_value = None
+        self.all_paths = [str(p.GetPath()) for p in stage.Traverse()]
+        self._devices = None
+        self.deform_ref = {}
+        for pts_prim in self.deformables.values():
+            try:
+                self.deform_ref[pts_prim] = self.deform_points(pts_prim)
+            except Exception:  # noqa: BLE001
+                pass
+        self._bbcache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default", "render", "proxy", "guide"])
+
+    # -------------------------------------------------------------------------------- poses / points
+    def usd_pose(self, path):
+        from pxr import UsdGeom
+
+        prim = self.stage.GetPrimAtPath(path) if path and path != "/" else None
+        if not prim:
+            return np.zeros(3), np.array([0.0, 0.0, 0.0, 1.0])
+        m = UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0)
+        t, q = m.ExtractTranslation(), m.RemoveScaleShear().ExtractRotationQuat()
+        return np.array([float(v) for v in t]), np.array([*map(float, q.GetImaginary()), float(q.GetReal())])
+
+    def pose(self, path):
+        """World (p, q xyzw): PhysX for a simulated rigid body / link, the USD xform otherwise."""
+        if self.physx is not None and path in self.rigid:
+            got = self.physx.get_rigidbody_transformation(path)
+            if got and got.get("ret_val"):
+                return np.array(got["position"], float), np.array(got["rotation"], float)
+        return self.usd_pose(path)
+
+    def parts_of(self, name: str) -> list:
+        """Every prim that makes up a named thing, first = its frame.
+
+        The prim named exactly so; else its asset's own body names (twin_info aliases); else the prims a flattened
+        static compound became (``<name>_0 .. <name>_N``, numeric order); else manifest objects /
+        body_poses_xyz_xyzw paths ending in the name. Several parts are treated as one object.
+        """
+        if not isinstance(name, str):
+            raise Unmeasurable(f"name {name!r} is not a string")
+        if name in self._parts:
+            return self._parts[name]
+        out = []
+        if self.robot and name == self.robot:
+            out = ["/root/Robots"]
+        elif name.startswith("/"):
+            out = [name] if self.stage.GetPrimAtPath(name) else []
+        elif name in self.index and not self._claimed_by_other(name):
+            out = [self.index[name]]
+        if not out:
+            # the scene name -> exported prims map, matched by start pose (twin_info.py pose_map)
+            out = [p for p in (self.info.get("pose_map") or {}).get(name) or [] if self.stage.GetPrimAtPath(p)]
+            if out:
+                self._kind[name] = "pose_map"
+        if not out:
+            # a static usd asset flattened into /root/Static: each child base name's prim (or _N variant) nearest the
+            # spec's pose (2dc16d71's white_bin)
+            spec = (self.info.get("bodies") or {}).get(name) or {}
+            kids = spec.get("static_children") or []
+            if kids and spec.get("pose"):
+                import re
+
+                want = self.surface + np.asarray(spec["pose"][:3], float)
+                for k in kids:
+                    pat = re.compile(r"^" + re.escape(k) + r"(_\d+)?$")
+                    cands = [p for p in self.all_paths if p.startswith("/root/Static/") and p.count("/") == 3
+                             and pat.match(p.rsplit("/", 1)[-1])]
+                    if cands:
+                        out.append(min(cands, key=lambda p: float(np.linalg.norm(self.usd_pose(p)[0] - want))))
+                if out:
+                    self._kind[name] = "static_children_by_place"
+        if not out and not (self.info.get("pose_map") or {}) and (self.manifest.get("articulations") or []):
+            # no pose map (the rebuild failed or timed out): an articulated thing is the exported articulation root
+            # whose start pose is nearest its scene.py at= (work-surface frame), within 5 cm and unambiguous
+            spec = (self.info.get("bodies") or {}).get(name) or {}
+            if spec.get("pose") and not spec.get("static"):  # any spec kind (ArticulatedSpec, a twin's CaseSpec...)
+                want = self.surface + np.asarray(spec["pose"][:3], float)
+                start = self.manifest.get("body_poses_xyz_xyzw") or {}
+
+                def _d(r):  # its first link's START pose (manifest: a goal may have moved it), or the root's xform
+                    link = self._body_of_path(r)
+                    cands = [np.asarray(start[link][:3], float)] if link in start else []
+                    cands += [self.usd_pose(r)[0]] + ([self.usd_pose(link)[0]] if link and link not in start else [])
+                    return min(float(np.linalg.norm(c - want)) for c in cands)
+
+                ds = sorted((_d(r), r) for r in self.manifest["articulations"] if not r.rsplit("/", 1)[-1].endswith("_arm"))
+                if ds and ds[0][0] <= 0.05 and (len(ds) == 1 or ds[1][0] > ds[0][0] + 0.02):
+                    out = [ds[0][1]]
+                    self._kind[name] = "articulation_by_at"
+        if not out and not (self.info.get("pose_map") or {}):
+            hit = self._articulation_order_map().get(name)
+            if hit:
+                out = [hit]
+                self._kind[name] = "articulation_by_order"
+        if not out and "/" in name and not name.startswith("/"):
+            # "object/part" (f727486c's region frame 'printer/tray1'): the part's prim under the object's prims
+            obj, part = name.split("/", 1)
+            try:
+                roots = self.parts_of(obj)
+                cands = [p for p in self.all_paths if p.rsplit("/", 1)[-1] == part.rsplit("/", 1)[-1]
+                         and any(p.startswith(r + "/") or p == r for r in roots)]
+                if not cands:  # an articulated asset's root is often /root/Robots/<Asset>: search its siblings' trees
+                    base = os.path.commonpath(roots)
+                    cands = [p for p in self.all_paths if p.rsplit("/", 1)[-1] == part.rsplit("/", 1)[-1]
+                             and p.startswith(base.rsplit("/", 1)[0] + "/")]
+                if len(cands) >= 1:
+                    out = [sorted(cands, key=lambda p: p.count("/"))[0]]
+                    self._kind[name] = "object/part"
+            except Unmeasurable:
+                pass
+        if not out:
+            out = [self.index[a] for a in (self.info.get("aliases") or {}).get(name) or [] if a in self.index]
+            # an articulated asset's links (base, lid) sit under one exported root (/root/Robots/<Asset>): use it
+            roots = [r for r in (self.manifest.get("articulations") or []) if out and all(p.startswith(r + "/") for p in out)]
+            if roots:
+                out = [roots[0]]
+            elif out:
+                self._kind[name] = "alias"
+        if not out:
+            import re
+
+            pat = re.compile(r"^" + re.escape(name) + r"_(\d+)$")
+            hits = [(int(m.group(1)), p) for p in self.all_paths for m in [pat.match(p.rsplit("/", 1)[-1])] if m]
+            # only the shallowest level that has them (a compound's own parts, not a namesake's children)
+            if hits:
+                depth = min(p.count("/") for _, p in hits)
+                out = [p for _, p in sorted(h for h in hits if h[1].count("/") == depth)]
+        if not out:
+            keys = list((self.manifest.get("body_poses_xyz_xyzw") or {}).keys())
+            out = [k for k in keys if k.rsplit("/", 1)[-1] == name and self.stage.GetPrimAtPath(k)]
+        if not out:
+            # a thing made of links joined by mechanisms named <name>_link_XX (019fe473's finished_strip exported as
+            # /root/Objects/segment_00..08): the union of those mechanisms' bodies, in order
+            pre = name + "_"
+            bodies = []
+            for mname in sorted(self.mech):
+                if mname.startswith(pre):
+                    for b in self.mech[mname].get("bodies") or []:
+                        if b and b != "/root" and b not in bodies and self.stage.GetPrimAtPath(b):
+                            bodies.append(b)
+            if len(bodies) > 1:
+                out = bodies
+                self._kind[name] = "family"
+        if not out:
+            # a family of loose links (a rope / chain exported as <name>_edge_body_<i>): every prim at the shallowest
+            # level whose name is <name>_<more>, excluding names that are another known thing's own family
+            pre = name + "_"
+            others = [n for n in ((self.info.get("bodies") or {}).keys()) if n != name and n.startswith(pre)]
+            hits = [p for p in self.all_paths if p.rsplit("/", 1)[-1].startswith(pre)
+                    and not any(p.rsplit("/", 1)[-1] == o or p.rsplit("/", 1)[-1].startswith(o + "_") for o in others)]
+            if hits:
+                depth = min(p.count("/") for p in hits)
+                import re
+
+                def _nat(p):
+                    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", p)]
+
+                out = sorted((p for p in hits if p.count("/") == depth), key=_nat)
+                self._kind[name] = "family"
+        if not out:
+            raise Unmeasurable(f"no prim named {name!r} in the stage (nor {name}_N parts, aliases or manifest paths)")
+        self._parts[name] = out
+        return out
+
+    def _particle_set(self, obj, args, keys):
+        """Vertex indices of a deformable's named set from manifest particle_sets, or None if none of keys is given."""
+        for k in keys:
+            if k in args:
+                got = ((self.manifest.get("particle_sets") or {}).get(obj) or {}).get(args[k]) if isinstance(obj, str) else None
+                if not got:
+                    raise Unmeasurable(f"named particle set {k}={args[k]!r} of {obj!r} is not in the bundle's manifest "
+                                       "particle_sets (twin-only geometry)")
+                if self.deformable_of(obj) is None:
+                    raise Unmeasurable(f"particle set {args[k]!r}: {obj!r} is not a deformable")
+                n = len(self.deform_points(self.deformable_of(obj)))
+                idx = [int(i) for i in got]
+                if max(idx) >= n or min(idx) < 0:
+                    raise Unmeasurable(f"particle set {args[k]!r} of {obj!r}: indices out of range ({n} points)")
+                return idx
+        return None
+
+    def landmark(self, name, local):
+        """A named thing's landmark: ``local`` [x,y,z] in its body frame, through its live pose (the twins' own
+        definition, e.g. caryx EM1-0616: "point_a and point_b are local coordinates in the named bodies; transform
+        both through their live xyz+xyzw poses"). A deformable has no body frame: refused."""
+        if isinstance(local, str):
+            if local in ("body_origin", "origin"):
+                return self.origin(name)
+            if local in ("particle_centroid", "points_centroid"):
+                # a deformable's point mean (GX011116); a rigid thing has no particles
+                if self.deformable_of(name) is None:
+                    raise Unmeasurable(f"landmark {local!r}: {name!r} is not a deformable")
+                return self.deform_points(self.deformable_of(name)).mean(axis=0)
+            if local == "center":
+                reg = (self.info.get("regions") or {}).get(name) if isinstance(name, str) else None
+                if reg is not None or isinstance(name, dict):
+                    lo, hi, _ = self.box(name)
+                    rf = self.region_frame(reg if reg is not None else name)
+                    if rf is not None:
+                        llo, lhi, fp, fq = rf
+                        return fp + qmat(fq) @ ((llo + lhi) / 2)
+                    return (lo + hi) / 2
+                lo, hi = self.aabb(name)
+                return (lo + hi) / 2
+            if local in ("lowest_collision_point", "lowest_point"):
+                pts = self.points(name, full=True)
+                return pts[int(np.argmin(pts[:, 2]))]
+            if local in ("highest", "highest_point", "highest_collision_point", "top"):
+                pts = self.points(name, full=True)
+                return pts[int(np.argmax(pts[:, 2]))]
+            if local.endswith(("_centroid", "_tip")) or (isinstance(name, str) and local in (
+                    (self.manifest.get("particle_sets") or {}).get(name) or {})):
+                # "<set>_centroid" / "<set>_tip" / "<set>": the centroid of a deformable's named particle set
+                # (manifest particle_sets; a tip set is a small cluster at the flap's tip)
+                st = local[: -len("_centroid")] if local.endswith("_centroid") else local
+                if st not in ((self.manifest.get("particle_sets") or {}).get(name) or {}) and st.endswith("_tip"):
+                    st = st[: -len("_tip")] + "_tip" if st in ((self.manifest.get("particle_sets") or {}).get(name) or {}) \
+                        else st[: -len("_tip")]
+                idx = self._particle_set(name, {"set": st}, ("set",))
+                return self.deform_points(self.deformable_of(name))[idx].mean(axis=0)
+            raise Unmeasurable(f"landmark {local!r} not defined")
+        if self.deformable_of(name) is not None:
+            raise Unmeasurable(f"landmark on deformable {name!r}: no body frame")
+        try:
+            fr = self.body_of(name) or self.prim_of(name)
+            p, q = self.pose(fr)
+        except Unmeasurable:
+            vs = self._virtual_static(name)
+            if vs is None:
+                raise
+            spec = (self.info.get("bodies") or {}).get(name) or {}
+            p = vs[0]
+            q = np.asarray(spec["pose"][3:7], float) if len(spec.get("pose", [])) >= 7 else np.array([0, 0, 0, 1.0])
+        return np.asarray(p, float) + qmat(q) @ np.asarray(local, float)
+
+    def _bag_axis(self, name, dpath, cur):
+        """A bag's film normal now (its spec frame's +z through the best-fit rotation of its particles since the
+        start) and the lateral radius for "film on both sides" (1.5 x the median particle spacing)."""
+        ref = self.deform_ref.get(dpath)
+        q0 = ((self.info.get("bodies") or {}).get(name) or {}).get("quat") or [0, 0, 0, 1]
+        R = np.eye(3)
+        if ref is not None and len(ref) == len(cur):
+            A, B = ref - ref.mean(axis=0), cur - cur.mean(axis=0)
+            U, _, Vt = np.linalg.svd(A.T @ B)
+            D = np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))])
+            R = Vt.T @ D @ U.T
+        n = R @ qmat(q0) @ np.array([0.0, 0.0, 1.0])
+        sub = subsample(cur, 300)
+        dd = np.sqrt(((sub[:, None, :] - sub[None]) ** 2).sum(-1))
+        np.fill_diagonal(dd, np.inf)
+        spacing = float(np.median(dd.min(axis=1)))
+        return n / (np.linalg.norm(n) or 1.0), max(BAG_RAY_R_M, 1.5 * spacing)
+
+    def region_frame(self, reg):
+        """(local lo, local hi, frame position, frame quat) of a frame-attached region, else None."""
+        if not isinstance(reg, dict) or not reg.get("frame"):
+            return None
+        xy = reg.get("xy_ranges") or reg.get("ranges")
+        if not xy:
+            return None
+        z = reg.get("z_range", (0.0, 0.15))
+        frame = reg["frame"]
+        llo = np.array([min(xy[0], xy[2]), min(xy[1], xy[3]), min(z)], float)
+        lhi = np.array([max(xy[0], xy[2]), max(xy[1], xy[3]), max(z)], float)
+        fb = self.body_of(frame) if not self.is_family(frame) else None
+        if fb:
+            fp, fq = self.pose(fb)
+        else:
+            try:
+                fp, fq = self.pose(self.prim_of(frame))
+            except Unmeasurable:
+                vs = self._virtual_static(frame)
+                if vs is None:
+                    raise
+                spec = (self.info.get("bodies") or {}).get(frame) or {}
+                q = spec.get("pose", [0] * 7)[3:7] if len(spec.get("pose", [])) >= 7 else [0, 0, 0, 1]
+                fp, fq = vs[0], np.asarray(q, float)
+            if self.is_family(frame):
+                fp = self.origin(frame)
+        return llo, lhi, np.asarray(fp, float), np.asarray(fq, float)
+
+    def _articulation_order_map(self) -> dict:
+        """Without a pose map: articulated scene things matched to exported articulation roots by ORDER of creation.
+
+        The exporter names an articulated asset's root after the asset (``articulation``, ``articulation_2``, ...
+        -- fcf71's plastic_box_0..2, built in a loop so no ``at=`` is readable). Unresolved articulated specs are
+        grouped by asset path (scene.py order); unclaimed non-arm roots by family (name less its ``_N``, numeric
+        order). A group and a family pair up only when theirs are the only sizes that match -- else nothing."""
+        if getattr(self, "_order_map", None) is not None:
+            return self._order_map
+        import re
+
+        self._order_map = {}
+        bodies = self.info.get("bodies") or {}
+        roots = [r for r in (self.manifest.get("articulations") or []) if not r.rsplit("/", 1)[-1].endswith("_arm")]
+        claimed = {self.index[n] for n in bodies if n in self.index}
+        groups: dict = {}
+        for n, b in bodies.items():  # insertion order = scene.py order
+            if "rticulat" in str(b.get("kind", "")) and n not in self.index:
+                groups.setdefault(b.get("asset") or "?", []).append(n)
+        fams: dict = {}
+        for r in roots:
+            if r in claimed:
+                continue
+            leaf = r.rsplit("/", 1)[-1]
+            m = re.match(r"^(.*?)(?:_(\d+))?$", leaf)
+            fams.setdefault(m.group(1), []).append((int(m.group(2) or 1), r))
+        for g, names in groups.items():
+            fit = [f for f, rs in fams.items() if len(rs) == len(names)]
+            others = [gg for gg, nn in groups.items() if gg != g and len(nn) == len(names)]
+            if len(fit) == 1 and not others:
+                for n, (_, r) in zip(names, sorted(fams[fit[0]])):
+                    self._order_map[n] = r
+        return self._order_map
+
+    def _claimed_by_other(self, name) -> bool:
+        """The prim named exactly like this task name is ANOTHER scene thing's export (its asset's own body name):
+        GX011109's task 'carton' vs the spare carton asset whose body prim is /root/Objects/carton."""
+        if name not in (self.info.get("bodies") or {}):
+            return False  # not a scene thing's name (a prim name used directly, e.g. 'cartridge'): exact match wins
+        for other, al in (self.info.get("aliases") or {}).items():
+            if other != name and name in (al or []):
+                return True
+        return False
+
+    def prim_of(self, name: str) -> str:
+        return self.parts_of(name)[0]
+
+    def is_family(self, name) -> bool:
+        """Several rigid links read as one thing: a chain of loose links (<name>_edge_body_<i>), or one Xform holding
+        several rigid bodies (a rod / cable's segments: /root/Rods/<name>/seg_*). Its origin is their mean, its
+        containment their share."""
+        if not isinstance(name, str):
+            return False
+        try:
+            parts = self.parts_of(name)
+        except Unmeasurable:
+            return False
+        if self._kind.get(name) == "family" and len(parts) > 1:
+            return True
+        return len(parts) == 1 and parts[0] not in self.rigid and len(self._links(parts[0])) > 1 \
+            and self.deformable_of(name) is None and parts[0].startswith("/root/Rods/")
+
+    def _links(self, path):
+        return sorted((b for b in self.rigid if b.startswith(path + "/")),
+                      key=lambda b: [int(t) if t.isdigit() else t for t in __import__("re").split(r"(\d+)", b)])
+
+    def link_origins(self, name):
+        parts = self.parts_of(name)
+        if len(parts) == 1 and parts[0] not in self.rigid:
+            return np.array([self.pose(b)[0] for b in self._links(parts[0])])
+        return np.array([self.pose(self._body_of_path(p) or p)[0] for p in parts])
+
+    def body_of(self, name):
+        """The rigid body that carries a named thing (itself, else its shallowest rigid descendant), or None."""
+        path = self.prim_of(name)
+        if path in self.rigid:
+            return path
+        kids = sorted((b for b in self.rigid if b.startswith(path + "/")), key=lambda b: (b.count("/"), b))
+        return kids[0] if kids else None
+
+    def _deformable_or_none(self, name):
+        """deformable_of for a name that may be a region / frame, not a thing (91ab9c25's packaged_pile): None."""
+        try:
+            return self.deformable_of(name)
+        except Unmeasurable:
+            return None
+
+    def deformable_of(self, name):
+        for path in self.parts_of(name):
+            for body, pts in self.deformables.items():
+                if body == path or body.startswith(path + "/") or pts == path:
+                    return pts
+        return None
+
+    def deform_points(self, pts_prim):
+        prim = self.stage.GetPrimAtPath(pts_prim)
+        pts = prim.GetAttribute("points").Get()
+        if pts is None:
+            raise Unmeasurable(f"{pts_prim}: points unreadable")
+        from pxr import UsdGeom
+
+        m = gf_to_np(UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0))
+        a = np.asarray(pts, float).reshape(-1, 3)
+        return a @ m[:3, :3].T + m[:3, 3]
+
+    def _virtual_static(self, name):
+        """A static thing the export left out of the stage (a marker slab with no collision, e.g. GX011603's
+        press_slot): its scene.py pose (work-surface frame) and half extents, from twin_info -- it never moves."""
+        spec = (self.info.get("bodies") or {}).get(name) if isinstance(name, str) else None
+        if not spec or not spec.get("pose") or not (spec.get("static") or "Static" in str(spec.get("kind", ""))
+                                                    or spec.get("half")):
+            return None
+        if not any(abs(float(v)) > 1e-9 for v in spec["pose"][:3]):
+            return None  # no pose given at all: not a place to measure from (019fe473 fell back to the world origin)
+        return self.surface + np.asarray(spec["pose"][:3], float), np.asarray(spec.get("half") or [0, 0, 0], float)
+
+    def origin(self, name):
+        reg = (self.info.get("regions") or {}).get(name) if isinstance(name, str) else None
+        if reg is not None and name not in self.index:
+            # a RegionSpec used as a thing (019fd53b: distance(swab_cleaning_tip, ...)): its centre, in its frame's pose
+            rf = self.region_frame(reg)
+            if rf is not None:
+                llo, lhi, fp, fq = rf
+                return fp + qmat(fq) @ ((llo + lhi) / 2)
+            lo, hi, _ = self.box(name)
+            return (lo + hi) / 2
+        try:
+            self.parts_of(name)
+        except Unmeasurable:
+            vs = self._virtual_static(name)
+            if vs is None:
+                raise
+            return vs[0]
+        d = self.deformable_of(name)
+        if d is not None:
+            return self.deform_points(d).mean(axis=0)
+        if self.is_family(name):
+            return self.link_origins(name).mean(axis=0)
+        b = self.body_of(name)
+        parts = self.parts_of(name)
+        if not b and len(parts) > 1:
+            # a flattened static compound: its declared pose (twin_info), else its union box's bottom centre
+            pose = ((self.info.get("bodies") or {}).get(name) or {}).get("pose")
+            if pose:
+                return np.asarray(pose[:3], float)
+            lo, hi = self.aabb(name)
+            return np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+        return self.pose(b if b else parts[0])[0]
+
+    def _body_of_path(self, path):
+        if path in self.rigid:
+            return path
+        kids = sorted((b for b in self.rigid if b.startswith(path + "/")), key=lambda b: (b.count("/"), b))
+        return kids[0] if kids else None
+
+    def _open_top(self, b, lo, hi):
+        """b is open-topped: a ray straight up from mid-height over its footprint centre meets none of its colliders
+        (a dustpan, a tray, a cup; not a shut case or a lidded box)."""
+        try:
+            obbs = self._collider_obbs(b)
+        except Unmeasurable:
+            return False
+        if not obbs:
+            return False
+        x = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2])
+        d = np.array([0.0, 0.0, 1.0])
+        for blo, bhi, p, q in obbs:
+            Q = qmat(q)
+            o, dl = (x - p) @ Q, d @ Q
+            t0, t1, ok = 0.0, np.inf, True
+            for k in range(3):
+                if abs(dl[k]) < 1e-12:
+                    if o[k] < blo[k] or o[k] > bhi[k]:
+                        ok = False
+                        break
+                else:
+                    ta, tb = (blo[k] - o[k]) / dl[k], (bhi[k] - o[k]) / dl[k]
+                    t0, t1 = max(t0, min(ta, tb)), min(t1, max(ta, tb))
+            if ok and t0 <= t1:
+                return False
+        return True
+
+    def _collider_obbs(self, name):
+        """Each collider of a thing as an oriented box: (lo, hi) in its own rigid carrier's frame, posed live --
+        [(lo, hi, p, q)]. A lid on its hinge is its own body: its panel is placed by the lid's pose, not the base's."""
+        from pxr import UsdGeom
+
+        if not hasattr(self, "_obb_local"):
+            self._obb_local = {}
+        roots = self.parts_of(name)
+        key = tuple(roots)
+        if key not in self._obb_local:
+            out = []
+            for c in self.colliders:
+                if not any(c == r or c.startswith(r + "/") for r in roots):
+                    continue
+                car = c
+                while car and car not in self.rigid:
+                    car = car.rsplit("/", 1)[0]
+                car = car or c
+                prim = self.stage.GetPrimAtPath(c)
+                m = gf_to_np(UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0))
+                if prim.IsA(UsdGeom.Mesh) and prim.GetAttribute("points").Get() is not None:
+                    local = np.asarray(prim.GetAttribute("points").Get(), float).reshape(-1, 3)
+                else:
+                    ext = UsdGeom.Boundable(prim).ComputeExtent(0) if prim.IsA(UsdGeom.Boundable) else None
+                    if not ext:
+                        continue
+                    lo, hi = np.asarray(ext[0], float), np.asarray(ext[1], float)
+                    local = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+                cp, cq = self.usd_pose(car)
+                L = (local @ m[:3, :3].T + m[:3, 3] - cp) @ qmat(cq)
+                out.append((car, L.min(axis=0), L.max(axis=0)))
+            self._obb_local[key] = out
+        res = []
+        for car, lo, hi in self._obb_local[key]:
+            p, q = self.pose(car)
+            res.append((lo, hi, np.asarray(p, float), np.asarray(q, float)))
+        return res
+
+    def _film_inside_item(self, a, film):
+        """Film points inside rigid thing a: inside one of its colliders (deeper than FILM_PEN_M), or in a hollow it
+        ENCLOSES -- a ray along each of its frame's 6 axes hits one of its colliders (a closed case: 00be8c5b's film
+        runs through the walls into the shut case). An open tray's hollow is not inside it (d6784057: the film sags
+        into the tray, its lid open, and escapes upward)."""
+        fr = self.body_of(a) or self.prim_of(a)
+        fp, fq = self.pose(fr)
+        R = qmat(fq)
+        obbs = self._collider_obbs(a)
+        # candidates: inside the oriented hull of all its colliders, in its frame
+        corners = []
+        for lo, hi, p, q in obbs:
+            cc = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+            corners.append(((cc @ qmat(q).T + p) - fp) @ R)
+        if not corners:
+            return 0
+        cc = np.concatenate(corners)
+        hlo, hhi = cc.min(axis=0) + FILM_PEN_M, cc.max(axis=0) - FILM_PEN_M
+        L = (np.asarray(film, float) - fp) @ R
+        cand = np.where(np.all((L > hlo) & (L < hhi), axis=1))[0]
+        n = 0
+        dirs = np.vstack([R[:, i] for i in range(3)] + [-R[:, i] for i in range(3)])  # its frame's axes, world
+        for i in cand:
+            x = np.asarray(film[i], float)
+            solid = False
+            for lo, hi, p, q in obbs:
+                Q = qmat(q)
+                xl = (x - p) @ Q
+                if np.all((xl > lo + FILM_PEN_M) & (xl < hi - FILM_PEN_M)):
+                    solid = True
+                    break
+            if not solid:
+                blocked = 0
+                for d in dirs:
+                    hit = False
+                    for lo, hi, p, q in obbs:
+                        Q = qmat(q)
+                        o, dl = (x - p) @ Q, d @ Q
+                        t0, t1 = 0.0, np.inf
+                        ok = True
+                        for k in range(3):
+                            if abs(dl[k]) < 1e-12:
+                                if o[k] < lo[k] or o[k] > hi[k]:
+                                    ok = False
+                                    break
+                            else:
+                                ta, tb = (lo[k] - o[k]) / dl[k], (hi[k] - o[k]) / dl[k]
+                                t0, t1 = max(t0, min(ta, tb)), min(t1, max(ta, tb))
+                        if ok and t0 <= t1:
+                            hit = True
+                            break
+                    if not hit:
+                        break
+                    blocked += 1
+                solid = blocked == 6
+            n += solid
+        return n
+
+    def _collider_points_local(self, name):
+        """Collision points of a single-part thing (``name``) or one prim path, in its carrying frame."""
+        path = name if name.startswith("/") else self.prim_of(name)
+        if path in self._local_pts:
+            return self._local_pts[path]
+        from pxr import UsdGeom
+
+        frame = self._body_of_path(path) or path
+        fp, fq = self.usd_pose(frame)
+        inv = pose_inv(fp, fq)
+        pts = []
+        for c in self.colliders:
+            if not (c == path or c.startswith(path + "/")):
+                continue
+            prim = self.stage.GetPrimAtPath(c)
+            m = gf_to_np(UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0))
+            if prim.IsA(UsdGeom.Mesh) and prim.GetAttribute("points").Get() is not None:
+                local = np.asarray(prim.GetAttribute("points").Get(), float).reshape(-1, 3)
+            else:
+                ext = UsdGeom.Boundable(prim).ComputeExtent(0) if prim.IsA(UsdGeom.Boundable) else None
+                if not ext:
+                    continue
+                lo, hi = np.asarray(ext[0], float), np.asarray(ext[1], float)
+                local = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+            world = local @ m[:3, :3].T + m[:3, 3]
+            pts.append((world - fp) @ qmat(fq))  # world -> frame-local: R^T (x - p)
+        if not pts:  # no collider: the prim's bound corners
+            rng = self._bbcache.ComputeWorldBound(self.stage.GetPrimAtPath(path)).ComputeAlignedRange()
+            if rng.IsEmpty():
+                raise Unmeasurable(f"{name}: no collision geometry and an empty bound")
+            lo, hi = np.asarray(rng.GetMin(), float), np.asarray(rng.GetMax(), float)
+            world = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+            pts.append((world - fp) @ qmat(fq))
+        full = np.concatenate(pts)
+        self._local_pts[path] = [frame, full, subsample(full)]
+        return self._local_pts[path]
+
+    def points(self, name, full=False):
+        """World points: a deformable's current points, else its collision points at its current pose."""
+        d = self.deformable_of(name)
+        if d is not None:
+            pts = self.deform_points(d)
+            return pts if full else subsample(pts)
+        out = []
+        parts = self.parts_of(name)
+        if len(parts) == 1 and parts[0] not in self.rigid and len(self._links(parts[0])) > 1:
+            parts = self._links(parts[0])  # a rod's segments move each on its own: their collision points each
+        for path in parts:
+            frame, allp, sub = self._collider_points_local(path)
+            p, q = self.pose(frame)
+            out.append((allp if full or len(parts) > 1 else sub) @ qmat(q).T + p)
+        pts = np.concatenate(out)
+        return pts if full or len(parts) == 1 else subsample(pts)
+
+    def aabb(self, name):
+        try:
+            self.parts_of(name)
+        except Unmeasurable:
+            vs = self._virtual_static(name)
+            if vs is None:
+                raise
+            return vs[0] - vs[1], vs[0] + vs[1]
+        pts = self.points(name)
+        return pts.min(axis=0), pts.max(axis=0)
+
+    # -------------------------------------------------------------------------------- regions
+    def box(self, b):
+        """(lo, hi, how) world box of containment target b, RSS's region convention (world axes, origin offset)."""
+        if isinstance(b, dict):
+            xy = b.get("xy_ranges") or b.get("ranges")
+            z = b.get("z_range", (0.0, 0.15))
+            frame = b.get("frame", "")
+            how = "inline"
+        elif isinstance(b, str) and b in (self.info.get("regions") or {}):
+            r = self.info["regions"][b]
+            xy, z, frame, how = r["xy_ranges"], r.get("z_range", (0.0, 0.15)), r.get("frame", ""), "region"
+        elif isinstance(b, str) and (self.deformable_of(b) is not None or self.is_family(b)):
+            # a deformable (its points are world points) or a chain: the world AABB of its current points
+            pts = self.points(b, full=True)
+            return pts.min(axis=0), pts.max(axis=0), "deformable_points_aabb" if self.deformable_of(b) else "family_aabb"
+        elif isinstance(b, str):
+            cav = ((self.info.get("bodies") or {}).get(b) or {}).get("cavity")
+            org = self.origin(b)
+            if cav:
+                lo, hi = np.asarray(cav[:3], float), np.asarray(cav[3:], float)
+                return org + np.minimum(lo, hi), org + np.maximum(lo, hi), "cavity"
+            # the world AABB of its CURRENT collision points: right for a yawed / turned container (fcf71's
+            # boxes at 2.75 rad), where frame-local extents added to the origin are not
+            pts = self.points(b, full=True)
+            n = len(self.parts_of(b))
+            lo, hi, how = pts.min(axis=0), pts.max(axis=0), (f"union_aabb_of_{n}_parts" if n > 1 else "world_aabb")
+            if hi[2] - lo[2] < THIN_M:
+                # a thin thing (a floor slab, a tray, a plate) as a container: its footprint with RSS's default
+                # region window, 0 to 0.15 m above it (specs/asset.py RegionSpec.z_range / regions.py region_bounds:
+                # BDDL's "resting on the bin floor is in it")
+                # from its BOTTOM (floor): a dustpan's 20 mm walls must not lift the box over what lies on its floor
+                # (58def560's crumpled tissues); up to 0.15 m above its top
+                lo = np.array([lo[0], lo[1], lo[2]])
+                hi = np.array([hi[0], hi[1], hi[2] + 0.15])
+                how += f"+footprint_window_0.15(thin<{THIN_M})"
+            elif self._open_top(b, lo, hi):
+                # an OPEN container with no cavity (fe5f0e5e's dustpan, 2026-11-13): its footprint from its floor to
+                # 0.15 m over its rim (RSS's tray window), for things it SUPPORTS -- their lowest point at or below
+                # its rim (checked in containment); a crumpled pile may rise over the rim
+                self._open_rim[b] = float(hi[2])
+                hi = np.array([hi[0], hi[1], hi[2] + 0.15])
+                how += "+open_top_window_0.15(supported)"
+            return lo, hi, how
+        else:
+            raise Unmeasurable(f"containment target {b!r} not understood")
+        origin = self.origin(frame) if frame else self.surface
+        x0, y0, x1, y1 = (float(v) for v in xy)
+        z0, z1 = (float(v) for v in z)
+        lo = origin + np.array([min(x0, x1), min(y0, y1), min(z0, z1)])
+        hi = origin + np.array([max(x0, x1), max(y0, y1), max(z0, z1)])
+        return lo, hi, f"{how}:{frame or 'work_surface'}"
+
+    # -------------------------------------------------------------------------------- devices (buttons, latches)
+    def _export_mod(self, name):
+        for d in [str(self.bundle)] + EXPORT_DIR_CANDIDATES:
+            for fn in (f"{name}.py", f"rss_{name}.py"):
+                if (Path(d) / fn).exists():
+                    import importlib.util
+
+                    spec = importlib.util.spec_from_file_location(f"_doab_{name}", Path(d) / fn)
+                    mod = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(mod)
+                    return mod
+        raise Unmeasurable(f"{name}.py not found")
+
+    def devices(self):
+        if self._devices is not None:
+            return self._devices
+        dev = {"latches": None, "buttons": {}, "errors": {}}
+        if not any(d.get("type") in ("latch", "button", "switch") for d in self.mech.values()):
+            self._devices = dev
+            return dev
+        try:
+            lr = self._export_mod("latch_runtime")
+        except Unmeasurable as exc:
+            dev["errors"]["*"] = str(exc)
+            self._devices = dev
+            return dev
+        self._lr = lr
+        self._pose_of = lambda path: tuple(map(lambda a: [float(v) for v in a], self.pose(path)))
+        if any(d.get("type") == "latch" for d in self.mech.values()):
+            try:
+                dev["latches"] = lr.LatchController(self.stage)
+            except Exception as exc:  # noqa: BLE001
+                dev["errors"]["latch"] = f"{type(exc).__name__}: {exc}"
+        for name, d in self.mech.items():
+            if d.get("type") not in ("button", "switch"):
+                continue
+            joints = (d.get("params") or {}).get("joint") or []
+            try:
+                key = lr._button_key(self.stage, name, joints[0])
+                dev["buttons"][name] = {"key": key, "state": d.get("initial_state"), "presses": 0,
+                                        "toggle": bool((d.get("params") or {}).get("latch")),
+                                        "states": list(d.get("states") or {})}
+            except Exception as exc:  # noqa: BLE001
+                dev["errors"][name] = f"{type(exc).__name__}: {exc}"
+        self._devices = dev
+        return dev
+
+    def set_device_state(self, name, state):
+        dev = self.devices()
+        if dev["latches"] is not None and name in dev["latches"].items:
+            latch = dev["latches"].items[name]
+            latch.state = state
+            latch.write()
+            return True
+        if name in dev["buttons"]:
+            dev["buttons"][name]["state"] = state
+            return True
+        return False
+
+    def on_step(self, t):
+        """Call every physics step: buttons and latches count presses as the stage's own controller would."""
+        self.t = t
+        dev = self.devices()
+        if dev["latches"] is not None:
+            dev["latches"].step(self._pose_of, t)
+        for name, b in dev["buttons"].items():
+            if b["key"].pressed(self._pose_of):
+                b["presses"] += 1
+                if b["toggle"] and len(b["states"]) >= 2:
+                    st = b["states"]
+                    b["state"] = st[(st.index(b["state"]) + 1) % len(st)] if b["state"] in st else st[0]
+
+    def _lift_seen(self, a, args):
+        """Whether a has stayed >= requires_prior_lift_m above its first-sampled height for prior_lift_hold_s."""
+        self._lift = getattr(self, "_lift", {})
+        st = self._lift.setdefault(a, {"z0": None, "since": None, "seen": False})
+        if st["seen"]:
+            return True
+        z = float(self.origin(a)[2])
+        if st["z0"] is None:
+            st["z0"] = z
+        if z - st["z0"] >= float(args["requires_prior_lift_m"]):
+            st["since"] = self.t if st["since"] is None else st["since"]
+            if self.t - st["since"] >= float(args.get("prior_lift_hold_s") or 0.0):
+                st["seen"] = True
+        else:
+            st["since"] = None
+        return st["seen"]
+
+    def sample(self, t):
+        """Call at every sample time (before measure_all): keeps the two latest origins for speed."""
+        self.t = t
+        self.prev = self.last
+        self.last = (t, {})
+
+    def _windowed_speed(self, key, cur):
+        """|net displacement| / span over the samples of the last SPEED_WINDOW_S (the oldest one in the window)."""
+        if not hasattr(self, "_pos_hist"):
+            self._pos_hist = {}
+        h = self._pos_hist.setdefault(key, [])
+        t = self.last[0] if self.last else 0.0
+        if not h or t > h[-1][0]:
+            h.append((t, np.asarray(cur, float)))
+        else:
+            h[-1] = (t, np.asarray(cur, float))
+        while len(h) > 2 and h[1][0] <= t - SPEED_WINDOW_S + 1e-9:
+            h.pop(0)
+        if len(h) < 2 or h[-1][0] <= h[0][0]:
+            return None, "needs two samples"
+        return float(np.linalg.norm(h[-1][1] - h[0][1]) / (h[-1][0] - h[0][0])), None
+
+    def _speed(self, name):
+        cur = self.origin(name)
+        self.last[1][name] = cur
+        return self._windowed_speed(name, cur)
+
+    # -------------------------------------------------------------------------------- mechanisms
+    def _joint_enabled(self, path):
+        from pxr import UsdPhysics
+
+        prim = self.stage.GetPrimAtPath(path)
+        if not prim or not prim.IsA(UsdPhysics.Joint):
+            return None
+        attr = UsdPhysics.Joint(prim).GetJointEnabledAttr()
+        return bool(attr.Get()) if attr and attr.HasAuthoredValue() else True
+
+    def _rel(self, d):
+        a, b = (d.get("bodies") or [None, None])[:2]
+        pa, qa = self.pose(a) if a and a != "/root" else (np.zeros(3), np.array([0, 0, 0, 1.0]))
+        pb, qb = self.pose(b)
+        return pose_mul(pose_inv(pa, qa), (pb, qb))
+
+    def mechanism_state(self, name, args):
+        d = self.mech.get(name)
+        if d is None:
+            raise Unmeasurable(f"no mechanism {name!r} in the manifest")
+        typ = d.get("type")
+        states = list(d.get("states") or {})
+        if typ == "latch":
+            dev = self.devices()
+            if dev["latches"] is None or name not in dev["latches"].items:
+                raise Unmeasurable(f"latch {name}: controller unavailable ({dev['errors']})")
+            latch = dev["latches"].items[name]
+            if "stamped" in args:
+                # a stamp latch (2026-11-13, fixer's GX011519 diff): was this part stamped -- any press with it under
+                # the face (the controller records the body under the face per press: latch_runtime >= 1.1.0)
+                paths = latch.stamped_paths() if hasattr(latch, "stamped_paths") else None
+                if paths is None:
+                    raise Unmeasurable(f"latch {name}: its controller records no stamped bodies (latch_runtime < 1.1.0)")
+                parts = self.parts_of(args["stamped"])
+                hit = any(p == q or p.startswith(q + "/") for p in paths for q in parts)
+                return hit, {"type": typ, "stamped_paths": paths[-8:], "part": parts, "presses": latch.presses,
+                             "stamp_events": getattr(latch, "stamp_events", [])[-8:]}
+            extra = {k: args[k] for k in ("sequence", "min_presses", "history") if k in args}
+            st = latch.reading(**extra) if extra else latch.state
+            return st, {"type": typ, "state_now": latch.state, "presses": latch.presses, "events": latch.events[-6:]}
+        prm = d.get("params") or {}
+        if typ == "switch" and "on_rad" in prm and "off_rad" in prm and prm.get("rel_pose"):
+            # a lever (toggle) switch (83e3e570's main_disconnect, 2026-11-13: read as a push key it was "on" either
+            # way): the lever's signed angle about params.axis from the base->lever pose at rel_pose (on_rad), and
+            # the side of the flip centre (triggers' centre_rad, else midway) it rests on
+            p_, q_ = self._rel(d)
+            q_ref = np.asarray(prm["rel_pose"]["q"], float)
+            axis = np.asarray(prm.get("axis") or [0, 0, 1], float)
+            axis /= np.linalg.norm(axis) or 1.0
+            dq = qmul(q_, qconj(q_ref))
+            ang = 2.0 * math.atan2(float(np.asarray(dq[:3]) @ axis), float(dq[3]))
+            ang = (ang + math.pi) % (2 * math.pi) - math.pi
+            ang += float(prm.get("on_rad", 0.0))
+            on_r, off_r = float(prm["on_rad"]), float(prm["off_rad"])
+            centre = next((float(tr["centre_rad"]) for tr in (d.get("triggers") or {}).values() if "centre_rad" in tr),
+                          (on_r + off_r) / 2)
+            on_name = "on" if "on" in states else states[-1]
+            off_name = "off" if "off" in states else states[0]
+            st = off_name if (ang - centre) * (off_r - centre) > 0 else on_name
+            return st, {"type": typ, "mode": "lever_angle", "angle_rad": round(ang, 4), "centre_rad": centre,
+                        "on_rad": on_r, "off_rad": off_r}
+        if typ in ("button", "switch"):
+            dev = self.devices()
+            if name not in dev["buttons"]:
+                raise Unmeasurable(f"button {name}: key unavailable ({dev['errors'].get(name) or dev['errors']})")
+            b = dev["buttons"][name]
+            q = b["key"].coordinate(self._pose_of)
+            if b["toggle"]:
+                return b["state"], {"type": typ, "toggle": True, "presses": b["presses"], "key_m": q}
+            pressed_state = next((tr["to_state"] for tr in (d.get("triggers") or {}).values()
+                                  if tr.get("from_state") == d.get("initial_state")), states[-1])
+            p = (d.get("params") or {}).get("trigger_m", 0.0)
+            sign = 1.0 if p > 0 else -1.0
+            st = pressed_state if sign * q >= sign * p else d.get("initial_state")
+            return st, {"type": typ, "key_m": q, "trigger_m": p}
+        params = d.get("params") or {}
+        rp = params.get("rel_pose")
+        soft = (params.get("soft") or {}).get("attachment")
+        if not soft and params.get("attachments") and typ == "stick":  # r3 2026-11-13: a seal's attachments hold its strips on the lips (always on); its state is its joints
+            # a stick's bonds as an attachment prim (2cfc8bb3: /root/Mechanisms/tape_left_bond/bonds)
+            att = params["attachments"]
+            soft = att[0] if isinstance(att, list) and att and isinstance(att[0], str) else \
+                (att[0].get("path") if isinstance(att, list) and att and isinstance(att[0], dict) else None)
+        if soft or not rp or len(d.get("bodies") or []) < 2:
+            # no rigid mated pose to test (a seal / stick holding a deformable, or no rel_pose): the state is the one
+            # whose joints are all enabled and unbroken (a joined state also needs its soft attachment on); else
+            # the state with no joints.
+            joined = [s for s, info in (d.get("states") or {}).items() if info.get("joints")
+                      and all(self._joint_enabled(j) is True and j not in self.broken_joints for j in info["joints"])]
+            det = {"type": typ, "mode": "enabled_joints", "enabled_states": joined}
+            if soft:
+                att = self.stage.GetPrimAtPath(soft)
+                on = att.GetAttribute("omniphysics:attachmentEnabled") if att else None
+                det["soft_attachment_enabled"] = bool(on.Get()) if on else None
+            if len(joined) > 1:
+                raise Unmeasurable(f"mechanism {name}: several states enabled at once {joined}")
+            if joined:
+                return joined[0], det
+            brk = d.get("break") or {}
+            if soft:
+                # the attachment IS the joint (019fea0b's membrane_seat: no state has joints): on -> the mated
+                # state (break.from_state), off -> the state it breaks to
+                if det.get("soft_attachment_enabled") is None:
+                    raise Unmeasurable(f"mechanism {name}: soft attachment {soft} has no attachmentEnabled")
+                mated = brk.get("from_state") or states[0]
+                other = brk.get("to_state") or next((x for x in states if x != mated), None)
+                det["mode"] = "soft_attachment_enabled"
+                return (mated if det["soft_attachment_enabled"] else other), det
+            free = [s for s, info in (d.get("states") or {}).items() if not info.get("joints")]
+            if len(free) != 1:
+                # several joint-free states: which one holds cannot be read from joints (no guessing)
+                raise Unmeasurable(f"mechanism {name}: no state enabled and {len(free)} joint-free states {free}")
+            return free[0], det
+        p, q = self._rel(d)
+        p_ref, q_ref = np.asarray(rp["p"], float), np.asarray(rp["q"], float)
+        err_p, err_r = float(np.linalg.norm(p - p_ref)), qangle(q, q_ref)
+        enabled = {s: [self._joint_enabled(j) for j in (info.get("joints") or [])] for s, info in (d.get("states") or {}).items()}
+        on = {s: bool(v) and all(x is True for x in v) and not any(j in self.broken_joints for j in d["states"][s]["joints"])
+              for s, v in enabled.items()}
+        det = {"type": typ, "pos_err_m": round(err_p, 5), "rot_err_deg": round(math.degrees(err_r), 3),
+               "joints_enabled": {s: v for s, v in enabled.items() if v}}
+        if typ == "screw":
+            axis = np.asarray(params.get("axis") or [0, 0, 1], float)
+            axis /= np.linalg.norm(axis)
+            off = p - p_ref
+            ax = float(off @ axis)
+            lateral = float(np.linalg.norm(off - ax * axis))
+            tilt = math.acos(max(-1.0, min(1.0, float((qmat(qmul(q, qconj(q_ref))) @ axis) @ axis))))
+            det.update(axial_m=round(ax, 5), lateral_m=round(lateral, 5), tilt_deg=round(math.degrees(tilt), 3))
+            tl = float(params.get("thread_len_m") or 0.0)
+            if on.get("seated") and err_p <= POS_TOL_M and tilt <= ROT_TOL_RAD:  # spin about the screw axis is free
+                return "seated", det
+            if on.get("seated"):
+                # the weld PhysX holds: its own frames coincide (019fdb5a: rel_pose disagrees with the exported weld,
+                # 0.11 m lateral, while the screw sits still in its seat)
+                try:
+                    jp, jr = self._joint_frame_error(d["states"]["seated"]["joints"][0])
+                    det["joint_frame_err"] = [round(jp, 5), round(math.degrees(jr), 3)]
+                    if jp <= POS_TOL_M:
+                        return "seated", det
+                except Exception:  # noqa: BLE001
+                    pass
+            if on.get("threaded") and lateral <= POS_TOL_M and tilt <= ROT_TOL_RAD and abs(ax) <= tl + POS_TOL_M:
+                return "threaded", det
+            return ("loose" if "loose" in states else states[-1]), det
+        if len(states) != 2:
+            raise Unmeasurable(f"mechanism {name}: type {typ!r} with states {states} not handled")
+        joined, free = states[0], states[-1]
+        if not any((d["states"][x].get("joints")) for x in states):
+            # no joints in either state and no attachment (b1c4600e's cord plugs): the pose alone decides --
+            # mated (break.from_state, else the first state) iff within 5 mm / 5 deg of rel_pose
+            mated = (d.get("break") or {}).get("from_state") or states[0]
+            other = next(x for x in states if x != mated)
+            det["mode"] = "pose_only (no joints, no attachment)"
+            return (mated if err_p <= POS_TOL_M and err_r <= ROT_TOL_RAD else other), det
+        if not (d["states"][joined].get("joints")):
+            joined, free = free, joined
+        ok = on.get(joined) and err_p <= POS_TOL_M and err_r <= ROT_TOL_RAD
+        if not ok and on.get(joined):
+            # the weld PhysX actually holds: its own two frames coincide (019fd6d4: the exported localRot0 is ~6 deg
+            # off params.rel_pose, so a held pin reads 5.7 deg from rel_pose)
+            try:
+                jerr = self._joint_frame_error(d["states"][joined]["joints"][0])
+                det["joint_frame_err"] = [round(jerr[0], 5), round(math.degrees(jerr[1]), 3)]
+                ok = jerr[0] <= POS_TOL_M and jerr[1] <= ROT_TOL_RAD
+            except Exception:  # noqa: BLE001
+                pass
+        return (joined if ok else free), det
+
+    def _encircles(self, a, b, args):
+        """robosimstudio_materials.rod.band ``loop_winding`` / ``encircles``: the closed band's segment chain (in
+        order) winds round b's axis line -- turns = sum of the angles its segments subtend about the axis / 2 pi,
+        the closing segment included -- and at least half a turn is made within b's extent along the axis (the
+        band is ON b, not hanging past its end). b: an object (its current collision AABB) or a region (its box in its
+        frame's pose); the axis runs through the box centre along ``axis`` (x / y / z or a vector; default z).
+        Value: |turns|, or the encircles boolean when the check compares with true/false."""
+        if not self.is_family(a):
+            raise Unmeasurable(f"encircles: {a!r} is not a rod / chain of links (a band)")
+        pts = self.link_origins(a)
+        ax = args.get("axis", "z")
+        if ax == "auto":
+            # the band's own plane normal (its points' least-variance direction): a band round a stack lying on its
+            # side wraps a horizontal axis (8b05e381's bundles)
+            _, _, vt = np.linalg.svd(pts - pts.mean(axis=0), full_matrices=False)
+            d = vt[-1]
+        else:
+            d = np.eye(3)["xyz".index(ax)] if isinstance(ax, str) and ax in ("x", "y", "z") else np.asarray(ax, float)
+        d = d / np.linalg.norm(d)
+        reg = (self.info.get("regions") or {}).get(b) if isinstance(b, str) else (b if isinstance(b, dict) else None)
+        rf = self.region_frame(reg) if reg is not None else None
+        if rf is not None:
+            llo, lhi, fp, fq = rf
+            R = qmat(fq)
+            corners = np.array([[x, y, z] for x in (llo[0], lhi[0]) for y in (llo[1], lhi[1]) for z in (llo[2], lhi[2])])
+            world = corners @ R.T + fp
+            lo, hi = world.min(axis=0), world.max(axis=0)
+        elif reg is not None:
+            lo, hi, _ = self.box(b)
+        else:
+            lo, hi = self.aabb(b)
+        c = (lo + hi) / 2
+        extent = float(np.abs(hi - lo) @ np.abs(d))
+        root = c - d * (extent / 2)
+        u = np.cross(d, [1.0, 0.0, 0.0] if abs(d[0]) < 0.9 else [0.0, 1.0, 0.0])
+        u /= np.linalg.norm(u)
+        v = np.cross(d, u)
+        rel = pts - root
+        ang = np.arctan2(rel @ v, rel @ u)
+        delta = np.diff(np.concatenate([ang, ang[:1]]))
+        sub = np.arctan2(np.sin(delta), np.cos(delta))
+        turns = float(sub.sum() / (2 * math.pi))
+        along = rel @ d
+        middle = 0.5 * (along + np.roll(along, -1))
+        if extent < 1e-3:
+            # b has no extent along the axis here (a name resolved to a point: 8b05e381's bundles): RSS's length=None,
+            # the turns round the whole line
+            enc = abs(turns) >= 0.5
+        else:
+            # a band rests a few mm past the thing's own extent (on the table under a sheet stack: 8b05e381's bundle bands
+            # sit 2 mm below the cards): ENCIRCLE_MARGIN_M of slack at each end
+            # (bottom only: a band lying flat ON TOP of a stack sits just above it and must not count)
+            lo_m = -ENCIRCLE_MARGIN_M if float(d[2]) >= 0 else 0.0
+            hi_m = ENCIRCLE_MARGIN_M if float(d[2]) < 0 else 0.0
+            on = (middle >= lo_m) & (middle <= extent + hi_m)
+            enc = abs(turns) >= 0.5 and abs(float(sub[on].sum())) >= math.pi
+        det = {"turns": round(turns, 4), "encircles": bool(enc), "n_links": len(pts),
+               "axis_root": [round(x, 4) for x in root], "axis_length": round(extent, 4)}
+        if isinstance(self._cur_value, bool):
+            return enc, det
+        return abs(turns) if enc else 0.0, det
+
+    def _joint_frame_error(self, jpath):
+        """(position m, rotation rad) between a joint's frame 0 (on body0) and frame 1 (on body1), as posed now."""
+        from pxr import UsdPhysics
+
+        j = UsdPhysics.Joint(self.stage.GetPrimAtPath(jpath))
+        def frame(rel, pos, rot):
+            t = rel.GetTargets()
+            body = str(t[0]) if t else ""
+            bp, bq = self.pose(body) if body else (np.zeros(3), np.array([0, 0, 0, 1.0]))
+            p, r = pos.Get(), rot.Get()
+            lp = np.array([float(v) for v in p]) if p is not None else np.zeros(3)
+            lq = np.array([*map(float, r.GetImaginary()), float(r.GetReal())]) if r is not None else np.array([0, 0, 0, 1.0])
+            return pose_mul((bp, bq), (lp, lq))
+        p0, q0 = frame(j.GetBody0Rel(), j.GetLocalPos0Attr(), j.GetLocalRot0Attr())
+        p1, q1 = frame(j.GetBody1Rel(), j.GetLocalPos1Attr(), j.GetLocalRot1Attr())
+        return float(np.linalg.norm(p0 - p1)), qangle(q0, q1)
+
+    # -------------------------------------------------------------------------------- joints / robot
+    def joint_prim(self, a, joint):
+        """A joint's prim path from a full prim path, a manifest ``joints`` key, or a short name.
+
+        A short name must be unique -- within thing ``a`` when given (joints under a's prims / their common
+        articulation root) -- else this refuses (Unmeasurable) rather than pick one: several articulations often
+        share a joint name (base/hinge, base_2/hinge, base_3/hinge).
+        """
+        from pxr import UsdPhysics
+
+        joints = self.manifest.get("joints") or {}
+        self._joint_scope_root = None
+        if isinstance(joint, str) and joint.startswith("/") and self.stage.GetPrimAtPath(joint):
+            return joint
+        if a and isinstance(joint, str):
+            # first: a joint of that name (or the exporter's <name>_<N>) under a's own prims -- two copies of one
+            # asset share joint names and the manifest maps the name to only one of them (GX011115)
+            import re
+
+            try:
+                parts = self.parts_of(a)
+                scope = os.path.commonpath(parts) if len(parts) > 1 else parts[0]
+                pat = re.compile(r"^" + re.escape(joint) + r"(_\d+)?$")
+                # within a's articulation only, the exporter's decorated names too (019fee26:
+                # joint_active_carton_flap_hinge for joint 'flap' of active_carton)
+                pat_root = re.compile(r"^(joint_)?(" + re.escape(str(a)) + r"_)?" + re.escape(joint) + r"(_hinge|_joint|_slide)?(_\d+)?$")
+                # a's own prims, then the articulation root that holds them (019fd7c0: the carton's flap joints are
+                # its SIBLINGS under /root/Robots/Asset, and the manifest maps the bare name to another carton's)
+                roots = [r for r in (self.manifest.get("articulations") or []) if scope == r or scope.startswith(r + "/")]
+                for sc_, pt in [(scope, pat)] + [(r, pat) for r in roots[:1]] + [(r, pat_root) for r in roots[:1]]:
+                    mine = [str(p.GetPath()) for p in self.stage.Traverse() if p.IsA(UsdPhysics.Joint)
+                            and str(p.GetPath()).startswith(sc_ + "/") and pt.match(p.GetName())]
+                    if len(mine) == 1:
+                        return mine[0]
+                    if len(mine) > 1:
+                        raise Unmeasurable(f"joint {joint!r} of {a!r}: several under {sc_} {mine[:4]}")
+                if roots:
+                    self._joint_scope_root = roots[0]
+            except Unmeasurable as exc:
+                if "several under" in str(exc):
+                    raise
+        if joint in joints:
+            return joints[joint]
+        cands = sorted({v for k, v in joints.items() if k.split("/")[-1] == joint})
+        root = getattr(self, "_joint_scope_root", None) if a else None
+        self._joint_scope_root = None
+        if root and cands and not any(c.startswith(root + "/") for c in cands):
+            # the only candidates belong to ANOTHER articulation than a's: never read a namesake's joint
+            raise Unmeasurable(f"joint {joint!r} of {a!r}: none under its articulation {root} "
+                               f"(manifest name maps to {cands[:2]})")
+        cands += sorted({str(p.GetPath()) for p in self.stage.Traverse()
+                         if p.GetName() == joint and p.IsA(UsdPhysics.Joint)} - set(cands))
+        if a and len(cands) > 1:
+            try:
+                parts = self.parts_of(a)
+                # the most specific scope that holds any of them: a's own prim(s), else their common parent
+                for scope in ([os.path.commonpath(parts)] if len(parts) > 1 else [parts[0], parts[0].rsplit("/", 1)[0]]):
+                    mine = [c for c in cands if c.startswith(scope + "/")]
+                    if mine:
+                        cands = mine
+                        break
+            except Unmeasurable:
+                pass
+        if not cands and a and isinstance(joint, str):
+            # a scene-local joint name: the export prefixes it with its owner (Video_pitchshift: hinge ->
+            # electrical_door_hinge / tool_lid_hinge). <a>_<joint> anywhere, else a joint ending in _<joint> under
+            # a's prims / articulation, else a manifest joints key ending in <a>/<joint> or <a>_<joint>.
+            alljoints = [str(p.GetPath()) for p in self.stage.Traverse() if p.IsA(UsdPhysics.Joint)]
+            cands = [j for j in alljoints if j.rsplit("/", 1)[-1] == f"{a}_{joint}"]
+            if not cands:
+                try:
+                    parts = self.parts_of(a)
+                    scopes = [os.path.commonpath(parts)] if len(parts) > 1 else [parts[0], parts[0].rsplit("/", 1)[0]]
+                except Unmeasurable:
+                    scopes = []
+                for scope in scopes:
+                    cands = [j for j in alljoints if j.startswith(scope + "/") and j.rsplit("/", 1)[-1].endswith("_" + joint)]
+                    if cands:
+                        break
+            if not cands:
+                cands = sorted({v for k, v in joints.items() if k.endswith(f"{a}/{joint}") or k.endswith(f"{a}_{joint}")})
+        if not cands and a and isinstance(joint, str):
+            # an RSS handle key vs the asset's joint name (019fe16f: 'top_flap' -> joint_<box>_top_fold): a joint under
+            # a's articulation whose name has every non-generic token of the key
+            generic = {"flap", "hinge", "joint", "fold", "axis"}
+            toks = [t for t in joint.lower().split("_") if t and t not in generic]
+            try:
+                parts = self.parts_of(a)
+                scope = os.path.commonpath(parts) if len(parts) > 1 else parts[0]
+                mine = [str(p.GetPath()) for p in self.stage.Traverse() if p.IsA(UsdPhysics.Joint)
+                        and str(p.GetPath()).startswith(scope.rsplit("/", 1)[0] if scope.count("/") > 3 else scope)]
+                tok_hits = [j for j in mine if toks and all(t in j.rsplit("/", 1)[-1].lower().split("_") for t in toks)
+                            and (not a or a.lower() in j.lower() or j.startswith(scope + "/"))]
+                if len(tok_hits) == 1:
+                    cands = tok_hits
+            except Unmeasurable:
+                pass
+        if not cands:
+            raise Unmeasurable(f"joint {joint!r} not found")
+        if len(cands) > 1:
+            raise Unmeasurable(f"joint name {joint!r} is ambiguous ({cands}); give its full prim path")
+        return cands[0]
+
+    def joint_key(self, path):
+        lr = self._export_mod("latch_runtime")
+        return lr._Key(self.stage, path, 0.0, 0.0)
+
+    def joint_position(self, a, joint):
+        path = self.joint_prim(a, joint)
+        key = self.joint_key(path)
+        q = key.coordinate(lambda p: tuple(map(lambda x: [float(v) for v in x], self.pose(p))))
+        if not key.revolute:
+            return q, {"joint": path, "kind": "prismatic"}
+        q = math.radians(q)
+        # the pose-derived angle is wrapped to (-pi, pi]; a hinge travelling past +-180 deg (7af68b32's 270 deg
+        # flaps) is unwrapped continuously, starting from the joint's authored state (the goal's value) or 0
+        self._unwrap = getattr(self, "_unwrap", {})
+        ref = self._unwrap.get(path)
+        if ref is None:
+            st = self.stage.GetPrimAtPath(path).GetAttribute("state:angular:physics:position")
+            ref = math.radians(float(st.Get())) if st and st.Get() is not None else 0.0
+        q = q + 2 * math.pi * round((ref - q) / (2 * math.pi))
+        self._unwrap[path] = q
+        return q, {"joint": path, "kind": "revolute", "unwrapped_from": round(ref, 4)}
+
+    def tcps(self):
+        out = {}
+        for arm in self.manifest.get("articulations") or []:
+            links = sorted(b for b in self.rigid if b.startswith(arm + "/"))
+            fingers = [b for b in links if "finger" in b.rsplit("/", 1)[-1]]
+            if not fingers and "arm" not in arm.rsplit("/", 1)[-1]:
+                continue  # an articulated OBJECT (a box, a leg exerciser) exported as an articulation: not a hand
+            if len(fingers) >= 2:
+                out[arm] = np.mean([self.pose(f)[0] for f in fingers[:2]], axis=0)
+            elif links:
+                out[arm] = self.pose(links[-1])[0]
+        return out
+
+    # -------------------------------------------------------------------------------- measure
+    def measure(self, check: dict) -> dict:
+        m, args = check.get("measure"), check.get("args") or {}
+        # Level 1 is a goal-state test: history conditions (a prior lift, the robot's contact sequence, which
+        # actor/arm) cannot be shown without a manipulation run. The FINAL-STATE part is measured and the history
+        # args are recorded as deferred to Level 2 (coordinator decision 2026-11-12).
+        deferred = sorted(k for k in args if k in HISTORY_ARGS)
+        if m == "joint_cycles" and args.get("history") == "count_over_episode":
+            deferred = sorted(set(deferred) | {"history"})  # a count over the whole manipulation: Level 2
+        if m == "wiped_with":
+            deferred = sorted(set(deferred) | {"sweep"})  # a sweep over the run: Level 2
+        if m == "distance" and any(w in str(args.get("metric", "")) for w in ("contact", "coverage", "trace")):
+            # a contact-trace coverage metric (GX011062's scribed lines: directed_hausdorff_contact_coverage) is
+            # history -- what the tool tip swept over the episode: Level 2 (fixer 4's proposal, 2026-11-13)
+            return {"value": None, "pass": None, "detail": {"history_deferred": sorted(set(deferred) | {"contact_trace"}),
+                                                            "metric": args.get("metric")}}
+        if deferred:
+            args = {k: v for k, v in args.items() if k not in HISTORY_ARGS}
+            if m == "hands_clear" and args.get("a") == self.robot and args.get("b"):
+                args = {**args, "a": args["b"], "b": self.robot}  # the part, against the hands
+        op, target = check.get("op"), check.get("value")
+        self._units = check.get("units")
+        self._cur_value = check.get("value")
+        try:
+            self._check_name_collapse(args)
+            value, detail = self._value(m, args)
+            hist = args.get("history")
+            if m == "wiped_with":
+                return {"value": None, "pass": None, "detail": {**(detail or {}), "coverage": value,
+                                                                "history_deferred": deferred}}
+            if m == "joint_cycles" and hist == "count_over_episode":
+                # counted (detail.count) but judged in Level 2: no pass / fail on a goal state
+                return {"value": None, "pass": None, "detail": {**(detail or {}), "count": value,
+                                                                "history_deferred": deferred}}
+            if hist and value is not None and not isinstance(value, str):
+                try:
+                    value, detail = self._history(check, hist, float(value), detail)
+                except _HistoryDeferred:
+                    # a history Level 1 cannot show (2026-11-13: ever_held, GX011187's modes): pending for Level 2
+                    return {"value": None, "pass": None,
+                            "detail": {**(detail or {}), "final_state_value": round(float(value), 6),
+                                       "history_deferred": sorted(set(deferred) | {"history:" + str(hist)})}}
+        except Unmeasurable as exc:
+            return {"value": None, "pass": None, "detail": {"unmeasurable": str(exc), **({"history_deferred": deferred}
+                                                                                       if deferred else {})}}
+        except Exception as exc:  # noqa: BLE001
+            return {"value": None, "pass": None, "detail": {"unmeasurable": f"{type(exc).__name__}: {exc}"}}
+        if deferred:
+            detail = {**(detail or {}), "history_deferred": deferred}
+        if value is None:
+            return {"value": None, "pass": None, "detail": detail}
+        ok = compare(value, op, target)
+        if ok and set(deferred) & TEMPORAL_HISTORY_ARGS:
+            # a sequence / contact / prior-lift condition is history: the final state passing is not the check passing
+            # (2026-11-13: EM1-0405's after_contact_sequence, 019fe9be's [pressed, released] x2 read as met at the
+            # start). Pending for Level 2; a final state that FAILS still fails.
+            detail = {**detail, "final_state_pass": True, "history_pending": True}
+            ok = None
+        return {"value": value if isinstance(value, str) else round(float(value), 6), "pass": ok, "detail": detail}
+
+    @staticmethod
+    def _pick_compartment(comps, fp, fq, view_right, ordinal=1, tie_m=0.005):
+        """(index, left-to-right order, projections): body-frame compartment box centres through the container's pose
+        (fp, fq), projected on the viewer's right; ordinal 1 = leftmost, or "middle" of an odd count. Two neighbours
+        within tie_m (the container pointing along the view axis): unmeasurable, never a guess."""
+        R = qmat(fq)
+        vr = np.asarray(view_right, float)
+        vr = vr / (np.linalg.norm(vr) or 1.0)
+        proj = []
+        for c in comps:
+            xy = c["xy_ranges"]
+            z = c.get("z_range", (0.0, 0.15))
+            ctr = np.array([(xy[0] + xy[2]) / 2, (xy[1] + xy[3]) / 2, (min(z) + max(z)) / 2], float)
+            proj.append(float((R @ ctr + np.asarray(fp, float)) @ vr))
+        order = sorted(range(len(comps)), key=lambda i: proj[i])
+        gaps = [proj[order[k + 1]] - proj[order[k]] for k in range(len(order) - 1)]
+        if gaps and min(gaps) < tie_m:
+            raise Unmeasurable(f"compartment order ambiguous: neighbouring centres {min(gaps) * 1000:.1f} mm apart "
+                               "along the view (the container points along the view axis)")
+        if ordinal == "middle":
+            if len(order) % 2 == 0:
+                raise Unmeasurable("compartment ordinal 'middle' needs an odd count")
+            k = len(order) // 2
+        else:
+            k = int(ordinal) - 1
+            if not 0 <= k < len(order):
+                raise Unmeasurable(f"compartment ordinal {ordinal} out of 1..{len(order)}")
+        return order[k], order, proj
+
+    def _support_under(self, a, gap_m, pen_m=0.003, near_m=0.4):
+        """What a rests on: the collider (not a's own) whose top under a's xy footprint is within [-pen_m, gap_m] of
+        a's lowest point (live poses). {"body", "gap_m"} or {"body": None, "nearest_gap_m"}."""
+        own = set(self.parts_of(a))
+        ap = self.points(a, full=True)
+        lo, hi = ap.min(axis=0), ap.max(axis=0)
+        bottom = float(lo[2])
+        best = None
+        for c in self.colliders:
+            if any(c == r or c.startswith(r + "/") for r in own):
+                continue
+            try:
+                frame, allp, _ = self._collider_points_local(c)
+                p, q = self.pose(frame)
+            except Exception:  # noqa: BLE001
+                continue
+            if float(np.linalg.norm(np.asarray(p) - (lo + hi) / 2)) > near_m + 1.0:
+                continue
+            w = allp @ qmat(q).T + p
+            under = w[(w[:, 0] >= lo[0]) & (w[:, 0] <= hi[0]) & (w[:, 1] >= lo[1]) & (w[:, 1] <= hi[1])
+                      & (w[:, 2] <= bottom + pen_m)]
+            if not len(under):
+                # a box collider larger than the footprint has no corner under it: test its top face span
+                cmin, cmax = w.min(axis=0), w.max(axis=0)
+                if cmin[0] <= hi[0] and cmax[0] >= lo[0] and cmin[1] <= hi[1] and cmax[1] >= lo[1] \
+                        and cmax[2] <= bottom + pen_m:
+                    top = float(cmax[2])
+                else:
+                    continue
+            else:
+                top = float(under[:, 2].max())
+            g = bottom - top
+            if best is None or abs(g) < abs(best[1]):
+                best = (c, g)
+        if best is not None and -pen_m <= best[1] <= gap_m:
+            return {"body": best[0], "gap_m": round(best[1], 5)}
+        return {"body": None, "nearest_gap_m": None if best is None else round(best[1], 5), "nearest": best and best[0]}
+
+    def _check_name_collapse(self, args):
+        """Two different scene names that a FALLBACK name map put on the same prims (no pose map: GX011109's
+        blue_latch and carton both on the carton's articulation root) cannot be told apart: unmeasurable, never a
+        same-thing reading (distance 0, containment of itself)."""
+        a, b = args.get("a"), args.get("b")
+        if not (isinstance(a, str) and isinstance(b, str)) or a == b:
+            return
+        try:
+            pa, pb = self.parts_of(a), self.parts_of(b)
+        except Unmeasurable:
+            return
+        fallback = {"articulation_by_at", "articulation_by_order", "alias"}
+        if pa == pb and (self._kind.get(a) in fallback or self._kind.get(b) in fallback):
+            raise Unmeasurable(f"name map ambiguous: {a!r} and {b!r} both resolve to {pa[0]} "
+                               f"({self._kind.get(a)} / {self._kind.get(b)}; pose map: "
+                               f"{(self.info.get('pose_map_error') or 'ok')[:60]})")
+
+    def _history(self, check, hist, value, detail):
+        """``history``: "minimum_over_episode" -- the least value sampled since the run began (each sample);
+        "minimum_while_near" -- the least value over samples while ``part`` was within ``near_m`` of ``region``
+        (origin to region centre); +inf until it has been near."""
+        key = json.dumps(check, sort_keys=True, default=str)
+        self._hist = getattr(self, "_hist", {})
+        args = check.get("args") or {}
+        if hist == "minimum_over_episode":
+            best = min(self._hist.get(key, float("inf")), value)
+        elif hist == "minimum_while_near":
+            # the near test is its own distance check, at near_m (not the outer check's value, which switched the
+            # distance mode: GX011603's ram -0.0225 <= the slab-gap threshold)
+            saved = self._cur_value
+            self._cur_value = float(args.get("near_m") or 0.0)
+            try:
+                d, _ = self._value("distance", {"a": args.get("part"), "b": args.get("region")})
+            finally:
+                self._cur_value = saved
+            near = d <= float(args.get("near_m") or 0.0)
+            best = min(self._hist.get(key, float("inf")), value) if near else self._hist.get(key, float("inf"))
+            detail = {**detail, "part_distance": round(d, 5), "near_now": near}
+        else:
+            raise _HistoryDeferred(hist)
+        self._hist[key] = best
+        return best, {**detail, "history": hist, "current": round(value, 6)}
+
+    def measure_all(self, checks):
+        return [self.measure(c) for c in checks]
+
+    def _value(self, m, args):
+        # synonyms the twins write (2026-11-13 L1 reconciliation: EM1-0729 a_point/b_point, 019fdc6e / EM1-0750
+        # a_local/b_local), and keys that change the meaning but are not implemented: refused, never ignored
+        for alias, name in (("a_local", "a_offset"), ("b_local", "b_offset"), ("a_point", "point_a"), ("b_point", "point_b")):
+            if alias in args and name not in args:
+                args = {**{k: v for k, v in args.items() if k != alias}, name: args[alias]}
+        if m == "distance":
+            bad = [k for k in ("frame", "surface_offset_a", "surface_offset_b", "metric") if k in args]
+            if bad:
+                raise Unmeasurable(f"distance args {bad} not implemented (would change what is measured)")
+        if m == "joint_position" and isinstance(args.get("a"), str) and "/" in args["a"] and not args.get("joint") \
+                and not args.get("b"):
+            obj, jn = args["a"].split("/", 1)  # "printer/tray_slide" (10eff463)
+            args = {**args, "a": obj, "joint": jn}
+        a, b = args.get("a"), args.get("b")
+        if m == "height" and ("point" in args or "relative_to" in args):
+            pa = self.landmark(a, args.get("point", "body_origin"))
+            rel = args.get("relative_to", "origin")
+            if b and rel in ("support_top", "top"):
+                ref = float(self.aabb(b)[1][2])
+            elif b:
+                ref = float(self.origin(b)[2])
+            else:
+                ref = float(self.surface[2])
+            return float(pa[2]) - ref, {"mode": f"{args.get('point', 'body_origin')} - {rel}", "ref_z": round(ref, 5)}
+        if m == "speed" and isinstance(b, str) and b:
+            # relative linear speed: finite difference of a's origin relative to b's
+            cur = self.origin(a) - self.origin(b)
+            key = f"__rel__{a}__{b}"
+            self.last[1][key] = cur
+            v, why = self._windowed_speed(key, cur)
+            return v, ({"note": why} if why else {"mode": f"relative_linear_speed(net over {SPEED_WINDOW_S}s)"})
+        if m == "joint_position" and not args.get("joint") and isinstance(b, str):
+            args = {**args, "joint": b}  # a joint named in b (016591a: {"a": box, "b": "end_flap_hinge"})
+        if m == "hands_clear" and args.get("definition") == "minimum_collision_surface_distance":
+            part = a if a != self.robot else b
+            pts = self.points(part, full=True)
+            grip = []
+            for arm in self.manifest.get("articulations") or []:
+                for link in sorted(x for x in self.rigid if x.startswith(arm + "/") and "finger" in x.rsplit("/", 1)[-1]):
+                    grip.append(self.points(link, full=True))
+            if not grip:
+                return float("inf"), {"note": "no gripper finger links"}
+            g = np.concatenate(grip)
+            sub = subsample(pts, 400)
+            d = float(np.sqrt(((sub[:, None, :] - subsample(g, 400)[None]) ** 2).sum(-1).min()))
+            return d, {"mode": "min collision point distance to finger links"}
+        if m == "containment" and isinstance(b, dict) and "compartments" in b:
+            # the ordinal-th compartment counted left to right AS THE VIEWER SEES IT, from the container's pose NOW
+            # (eval_1 9e7e56f9: a dynamic bin whose "first compartment" depends on how it ends up)
+            frame = b.get("frame")
+            fb = self.body_of(frame) or self.prim_of(frame)
+            fp, fq = self.pose(fb)
+            if b.get("view_frame"):
+                vr = qmat(self.usd_pose(b["view_frame"])[1])[:, 0]
+            else:
+                vr = np.asarray(b.get("view_right_world") or [1.0, 0.0, 0.0], float)
+            idx, order, proj = self._pick_compartment(b["compartments"], fp, fq, vr, b.get("ordinal", 1))
+            comp = b["compartments"][idx]
+            reg = {"frame": frame, "xy_ranges": comp["xy_ranges"], "z_range": comp.get("z_range", (0.0, 0.15))}
+            v, det = self._value("containment", {**{k: x for k, x in args.items() if k != "b"}, "b": reg})
+            return v, {**(det or {}), "compartment_index": idx, "order_left_to_right": order,
+                       "projections_m": [round(x, 4) for x in proj], "view_right": [round(float(x), 3) for x in vr]}
+        if m == "containment" and (isinstance(b, list) or (isinstance(b, dict) and "any_of" in b)):
+            # inside ANY of several regions (GX011078's 48 free ring holders): the max over them, each by the
+            # ordinary containment rule; an unmeasurable member is skipped unless all are
+            members = b if isinstance(b, list) else b["any_of"]
+            if not members:
+                raise Unmeasurable("containment: empty region list")
+            best, best_i, per, why = None, None, [], []
+            for i, r in enumerate(members):
+                try:
+                    v, _ = self._value("containment", {**args, "b": r})
+                except Unmeasurable as exc:
+                    why.append(str(exc)[:80])
+                    per.append(None)
+                    continue
+                per.append(round(float(v), 4))
+                if best is None or v > best:
+                    best, best_i = float(v), i
+            if best is None:
+                raise Unmeasurable(f"containment: no region of the {len(members)} measurable ({why[:2]})")
+            return best, {"mode": f"max over {len(members)} regions", "best_index": best_i,
+                          "best_region": members[best_i] if isinstance(members[best_i], str) else best_i,
+                          "n_unmeasurable": sum(1 for x in per if x is None), "values": per[:64]}
+        if m == "containment":
+            if isinstance(args.get("region"), dict):
+                # a region given relative to object b (frame "b")
+                reg = dict(args["region"])
+                reg.setdefault("frame", b if isinstance(b, str) else "")
+                lo, hi, how = self.box(reg)
+                how = f"region_rel:{reg['frame']}"
+            else:
+                reg = b if isinstance(b, dict) else (self.info.get("regions") or {}).get(b) if isinstance(b, str) else None
+                cav = ((self.info.get("bodies") or {}).get(b) or {}).get("cavity") if isinstance(b, str) and reg is None \
+                    else None
+                if cav:  # an object's cavity: a box in its body frame, placed with the body's full pose
+                    reg = {"frame": b, "xy_ranges": [cav[0], cav[1], cav[3], cav[4]], "z_range": [cav[2], cav[5]]}
+                lo, hi, how = self.box(b)
+            rf = self.region_frame(reg) if reg else None
+            if rf is not None:
+                # a frame-attached region: the box in its frame's FULL current pose (rotation included) --
+                # identical to RSS's translation-only region_bounds while the frame has no rotation, and right
+                # when it has turned (019fdeed's flipped keyboard, its scene.py site_contains); the same
+                # convention as distance-to-region
+                llo, lhi, fp, fq = rf
+
+                def inside(X, tol=0.0):
+                    L = (np.atleast_2d(X) - fp) @ qmat(fq)
+                    return np.all((L >= llo - tol) & (L <= lhi + tol), axis=1)
+                how += "(frame pose)"
+            else:
+                def inside(X, tol=0.0):
+                    return np.all((np.atleast_2d(X) >= lo - tol) & (np.atleast_2d(X) <= hi + tol), axis=1)
+            self._bag_pocket = None
+            box_inside = inside
+            bspec = ((self.info.get("bodies") or {}).get(b) or {}) if isinstance(b, str) else {}
+            if isinstance(b, str) and reg is None and not args.get("region") and self._deformable_or_none(b) is not None:
+                # a BAG (any deformable container: a pouch, a cloth sleeve) as the container: inside its pocket, i.e. film both above and below the point within a
+                # small xy radius (and inside the film's box) -- not merely inside the flat film's AABB, which a
+                # thing lying ON the empty bag also is (6899141a; its notes: "must use the actual deforming pocket")
+                dpath = self.deformable_of(b)
+                bagp = self.deform_points(dpath)
+                self._bag_points_now = bagp
+                n_ax, r_ray = self._bag_axis(b, dpath, bagp)
+                self._bag_normal = np.asarray(n_ax, float)
+                box_inside = inside
+
+                def pocket(X):
+                    X = np.atleast_2d(X)
+                    ok = np.ones(len(X), bool)
+                    for i, x in enumerate(X):
+                        rel = bagp - x
+                        along = rel @ n_ax
+                        lateral = np.linalg.norm(rel - np.outer(along, n_ax), axis=1)
+                        near = along[lateral <= r_ray]
+                        ok[i] = bool((near > 0).any()) and bool((near < 0).any())
+                        if i == 0:
+                            self._pocket_dbg = {"n_film_pos": int((near > 0).sum()), "n_film_neg": int((near < 0).sum()),
+                                                "normal": [round(v, 3) for v in n_ax]}
+                    return ok
+
+                def inside(X, tol=0.0):
+                    return box_inside(X, tol) & pocket(X)
+                self._bag_pocket = pocket
+                how += f"+bag_pocket(film on both sides along its normal, r={r_ray:.4f})"
+            if (args.get("mode") == "full_object" or args.get("geometry") in ("collision_vertices", "vertices")) \
+                    and self.deformable_of(a) is None:
+                # the whole thing inside: the share of its collision points (not its origin)
+                vp = self.points(a, full=True)
+                frac = float(inside(vp).mean())
+                return frac, {"box_lo": [round(v, 4) for v in lo], "box_hi": [round(v, 4) for v in hi], "box": how,
+                              "substrate": "full_object_points", "n_points": len(vp)}
+            d = self.deformable_of(a)
+            det = {"box_lo": [round(v, 4) for v in lo], "box_hi": [round(v, 4) for v in hi], "box": how}
+            if d is not None:
+                pts = self.deform_points(d)
+                if args.get("particle_set") is not None:
+                    # only a named particle set of it (raw_7543ceea's carton flap tips; manifest particle_sets)
+                    pts = pts[self._particle_set(a, args, ("particle_set",))]
+                    det["particle_set"] = args["particle_set"]
+                if getattr(self, "_bag_pocket", None) is not None and "bag_pocket" in how:
+                    # a soft thing in a bag: its points in the bag's box, and its centroid between the films (its
+                    # edges meet the films at the seams)
+                    frac = float(box_inside(pts).mean()) if self._bag_pocket(pts.mean(axis=0))[0] else 0.0
+                else:
+                    # the same 1 mm slack as a rigid origin: PhysX rests cloth/paper a restOffset above a support
+                    # (Video_19ca's sheet 0.5 mm under a region floor set at the tray top)
+                    frac = float(inside(pts, ORIGIN_TOL_M).mean())
+                    det["tolerance_m"] = ORIGIN_TOL_M
+                    if "open_top_window" in how and float(pts[:, 2].min()) > self._open_rim.get(b, np.inf) + ORIGIN_TOL_M:
+                        frac = 0.0  # over the rim window but not resting in it (held above / on something else)
+                        det["unsupported_above_rim"] = True
+                det["substrate"] = "deformable_points"
+                return frac, det
+            if self.is_family(a):
+                lo_ = self.link_origins(a)
+                det["substrate"] = f"link_origins({len(lo_)})"
+                det["tolerance_m"] = ORIGIN_TOL_M
+                return float(inside(lo_, ORIGIN_TOL_M).mean()), det
+            o = self.origin(a)
+            self._pocket_dbg = None
+            if getattr(self, "_bag_pocket", None) is not None and "bag_pocket" in how:
+                # a rigid thing in a bag: its origin in the bag's box, and its CENTRE between the films (an origin on
+                # the base sits on the bottom film: 5c4a's clasps)
+                # its CENTRE: the carrying body's collision box centre (d6784057: a tray whose open lid stands up --
+                # the union AABB's centre sits above the tray, past the film over it)
+                fr = self.body_of(a) or self.prim_of(a)
+                fp, fq = self.pose(fr)
+                _, allp, _ = self._collider_points_local(fr)
+                c_w = qmat(fq) @ ((allp.min(axis=0) + allp.max(axis=0)) / 2) + fp
+                # its collision CENTRE in the film's box (not its origin: d6784057's plastic_box origin sits 9 mm under
+                # its own bottom, outside a film hugging it), between the films
+                frac = float(box_inside(c_w, ORIGIN_TOL_M)[0] and self._bag_pocket(c_w)[0])
+                det["bag_test_point"] = "collision_centre"
+                # and the film must not run THROUGH it (00be8c5b: film on both sides of a case's centre, but passing
+                # through the shut case): no film point inside its colliders or a hollow it encloses (an open tray's
+                # hollow, d6784057, is outside it)
+                n_pen = int(self._film_inside_item(a, self._bag_points_now))
+                det["film_points_inside_item"] = n_pen
+                # and the film must hold it up (film agent's rule, 2026-11-12: 019fdcba's badge went through the film
+                # and lay on the table beside the film's flat edge -- film both sides of its centre within the ray
+                # radius, none under it): some film point inside its shrunk xy footprint at or below its lowest point
+                # -- along the BAG'S NORMAL, its footprint in the film's plane (a bag lying tilted, 5c4a's at ~15 deg:
+                # world z put the film under a clasp's shrunk footprint above its lowest corner)
+                full = self.points(a, full=True)
+                film = self._bag_points_now
+                nrm = self._bag_normal / (np.linalg.norm(self._bag_normal) or 1.0)
+                if nrm[2] < 0:
+                    nrm = -nrm  # "under" is against gravity's side of the film plane
+                e1 = np.cross(nrm, [1.0, 0, 0] if abs(nrm[0]) < 0.9 else [0, 1.0, 0])
+                e1 /= np.linalg.norm(e1)
+                e2 = np.cross(nrm, e1)
+                B = np.stack([e1, e2, nrm], axis=1)  # world -> (u, v, along normal)
+                fl, it = film @ B, full @ B
+                cc = 0.5 * (it.min(axis=0) + it.max(axis=0))
+                half = np.maximum(0.5 * FILM_FOOTPRINT_SHRINK * (it.max(axis=0) - it.min(axis=0)), FILM_FOOTPRINT_MIN_HALF_M)
+                under = fl[(np.abs(fl[:, 0] - cc[0]) <= half[0]) & (np.abs(fl[:, 1] - cc[1]) <= half[1])]
+                bottom = float(it[:, 2].min())
+                lowest = float(under[:, 2].min()) if len(under) else None
+                supported = lowest is not None and lowest <= bottom + FILM_SUPPORT_TOL_M
+                det.update(support_frame="bag_normal", film_points_under=int(len(under)), item_bottom=round(bottom, 5),
+                           film_under_min=round(lowest, 5) if lowest is not None else None, film_supports_item=supported)
+                if not supported:
+                    frac = 0.0
+                if n_pen:
+                    frac = 0.0
+            else:
+                frac = float(inside(o, ORIGIN_TOL_M)[0])
+                if frac and args.get("support") == "floor_or_contents":
+                    # per-check option (eval_2 20747e74, user decision 2026-11-13): also RESTING -- its lowest
+                    # collision point on another collider's top (the container's floor or its contents) under its
+                    # footprint, gap in [-3 mm, support_gap_m]
+                    sup = self._support_under(a, float(args.get("support_gap_m", 0.005)))
+                    det["support"] = sup
+                    if sup.get("body") is None:
+                        frac = 0.0
+                if frac and "open_top_window" in how:
+                    low = float(self.points(a, full=True)[:, 2].min())
+                    if low > self._open_rim.get(b, np.inf) + ORIGIN_TOL_M:
+                        frac = 0.0
+                        det["unsupported_above_rim"] = True
+                det["pocket"] = self._pocket_dbg
+            vp = self.points(a)
+            det.update(substrate="rigid_origin", origin=[round(v, 4) for v in o], tolerance_m=ORIGIN_TOL_M,
+                       vertex_fraction=round(float(inside(vp).mean()), 4))
+            return frac, det
+            if self.is_family(a):
+                lo_ = self.link_origins(a)
+                det["substrate"] = f"link_origins({len(lo_)})"
+                return float(np.all((lo_ >= lo) & (lo_ <= hi), axis=1).mean()), det
+            o = self.origin(a)
+            frac = float(np.all((o >= lo) & (o <= hi)))
+            vp = self.points(a)
+            det.update(substrate="rigid_origin", origin=[round(v, 4) for v in o],
+                       vertex_fraction=round(float(np.all((vp >= lo) & (vp <= hi), axis=1).mean()), 4))
+            return frac, det
+        for alias, name in (("particle_set_a", "a_set"), ("particle_set_b", "b_set")):  # GX011116's spelling
+            if alias in args and name not in args:
+                args = {**{k: v for k, v in args.items() if k != alias}, name: args[alias]}
+        feats = [k for k in ("feature_a", "feature_b", "a_feature", "b_feature", "a_set", "b_set") if k in args]
+        if feats:
+            # named particle sets through the bundle's manifest "particle_sets" {object: {set: [vertex index]}} (fixer's
+            # exporter extension, 2026-11-13); a set the bundle does not carry stays UNMEASURABLE (never an
+            # origin-distance stand-in)
+            if m != "distance":
+                raise Unmeasurable(f"named particle sets ({', '.join(f'{k}={args[k]!r}' for k in feats)}) only for distance")
+            ia = self._particle_set(a, args, ("feature_a", "a_feature", "a_set"))
+            ib = self._particle_set(b, args, ("feature_b", "b_feature", "b_set"))
+            args = {k: v for k, v in args.items() if k not in feats}
+            if ia is not None:
+                args["a_points"] = ia
+            if ib is not None:
+                args["b_points"] = ib
+        if m == "distance" and ("point_a" in args or "point_b" in args):
+            def _set_centroid(obj, key):  # a named particle set given with a landmark on the other side
+                return self.deform_points(self.deformable_of(obj))[args[key]].mean(axis=0)
+            pa = self.landmark(a, args["point_a"]) if "point_a" in args else \
+                (_set_centroid(a, "a_points") if args.get("a_points") else self.origin(a))
+            if "point_b" in args:
+                pb = self.landmark(b, args["point_b"])
+            elif args.get("b_points"):
+                pb = _set_centroid(b, "b_points")  # GX011139: pump barrel landmark to the ball's 1-vertex valve set
+            elif isinstance(b, dict) and "point" in b:
+                pb = self.surface + np.asarray(b["point"], float)
+            else:
+                pb = self.origin(b)
+            return float(np.linalg.norm(pa - pb)), {"mode": "landmarks(body frame)", "pa": [round(x, 5) for x in pa],
+                                                     "pb": [round(x, 5) for x in pb]}
+        if m == "distance":
+            if isinstance(args.get("a_points"), str) or isinstance(args.get("b_points"), str):
+                raise Unmeasurable(f"named point sets ({args.get('a_points')!r} / {args.get('b_points')!r}) are the twin's "
+                                   "own particle grids, not in the exported bundle")
+            if "a_points" in args or "b_points" in args:
+                pa, pb = self.points(a, full=True), self.points(b, full=True)
+                ia, ib = args.get("a_points"), args.get("b_points")
+                ca = pa[ia].mean(axis=0) if ia else pa.mean(axis=0)
+                cb = pb[ib].mean(axis=0) if ib else pb.mean(axis=0)
+                red = args.get("reduction", "centroid_distance")
+                if red not in ("centroid_distance", None):
+                    raise Unmeasurable(f"distance reduction {red!r} not implemented")
+                return float(np.linalg.norm(ca - cb)), {"mode": "point_centroids", "n_a": len(pa), "n_b": len(pb)}
+            if isinstance(b, dict) and "point" in b:
+                v = float(np.linalg.norm(self.origin(a) - (self.surface + np.asarray(b["point"], float))))
+                return v, {"mode": "origin_to_point(work_surface frame)"}
+            if isinstance(b, dict) or (isinstance(b, str) and b in (self.info.get("regions") or {})):
+                # a region (scene.py RegionSpec, or inline ranges): its CENTRE -- frame origin + box centre, the
+                # world-axis box containment uses; detail also gives the distance to the box (0 inside)
+                # RegionSpec's own words: ranges "in the frame of whatever it is attached to" -- for a distance (no RSS
+                # implementation to match) the box is taken in the frame's full pose, rotation included
+                # (calibrated: openaoe 019fda26's sockets on a yawed housing match their plugs only so)
+                reg = b if isinstance(b, dict) else self.info["regions"][b]
+                xy = reg.get("xy_ranges") or reg.get("ranges")
+                z = reg.get("z_range", (0.0, 0.15))
+                frame = reg.get("frame", "")
+                llo = np.array([min(xy[0], xy[2]), min(xy[1], xy[3]), min(z)], float)
+                lhi = np.array([max(xy[0], xy[2]), max(xy[1], xy[3]), max(z)], float)
+                if frame:
+                    fb = self.body_of(frame) or self.prim_of(frame)
+                    fp, fq = self.pose(fb)
+                    fp = self.origin(frame) if self.is_family(frame) else fp
+                else:
+                    fp, fq = self.surface, np.array([0, 0, 0, 1.0])
+                oa = self.origin(a)
+                local = (oa - fp) @ qmat(fq)  # a's origin in the frame
+                cl = (llo + lhi) / 2
+                v = float(np.linalg.norm(local - cl))
+                gap = float(np.linalg.norm(np.maximum(0.0, np.maximum(llo - local, local - lhi))))
+                if isinstance(self._cur_value, (int, float)) and float(self._cur_value) <= SLAB_GAP_MAX_M:
+                    # a contact-scale threshold to a region means "in / at it": the distance to its box, 0 inside
+                    # (c06c7816: mailers <= 1 cm of a 0.4 x 0.4 x 0.25 m output region)
+                    return gap, {"mode": "distance_to_region_box(frame pose)", "frame": frame or "work_surface",
+                                 "centre_distance": round(v, 5)}
+                return v, {"mode": "origin_to_region_centre(frame pose)", "frame": frame or "work_surface",
+                           "distance_to_box": round(gap, 5), "centre": [round(x, 4) for x in fp + qmat(fq) @ cl]}
+            bspec = ((self.info.get("bodies") or {}).get(b) or {}) if isinstance(b, str) else {}
+            bkind = str(bspec.get("kind", ""))
+            # a support slab: an rss.slab (StaticSpec), or a static body declared as a box (half extents) without a
+            # cavity (3f3b9721's marble_table)
+            contact_scale = isinstance(self._cur_value, (int, float)) and float(self._cur_value) <= SLAB_GAP_MAX_M
+            if contact_scale and ("Static" in bkind or (bspec.get("static") and bspec.get("half") and not bspec.get("cavity"))):
+                # b is a support slab (rss.slab / StaticSpec): the gap between a's collision surface and the slab's
+                # box ("closest surface gap ... over the tabletop", 3f3b9721's notes); 0 when resting on it
+                spec = (self.info.get("bodies") or {}).get(b) or {}
+                if spec.get("half") and spec.get("pose"):
+                    c = self.surface + np.asarray(spec["pose"][:3], float)
+                    q = np.asarray(spec["pose"][3:7], float) if len(spec["pose"]) >= 7 else np.array([0, 0, 0, 1.0])
+                    hb = np.asarray(spec["half"], float)
+                    L = (self.points(a, full=True) - c) @ qmat(q)
+                    gap = np.linalg.norm(np.maximum(0.0, np.abs(L) - hb), axis=1)
+                    return float(gap.min()), {"mode": "surface_gap_to_slab(spec box)", "slab_centre": c.round(4).tolist()}
+                lo, hi = self.aabb(b)
+                P = self.points(a, full=True)
+                gap = np.linalg.norm(np.maximum(0.0, np.maximum(lo - P, P - hi)), axis=1)
+                return float(gap.min()), {"mode": "surface_gap_to_slab(aabb)"}
+            oa, ob = self.origin(a), self.origin(b)
+            det0 = {}
+            if args.get("b_offset") is not None:
+                # a point given in b's frame (GX011106: a crate-local slot)
+                fb = self.body_of(b) or self.prim_of(b)
+                ob = ob + qmat(self.pose(fb)[1]) @ np.asarray(args["b_offset"], float)
+                det0["b_point"] = [round(x, 4) for x in ob]
+            if args.get("a_offset") is not None:
+                fa = self.body_of(a) or self.prim_of(a)
+                oa = oa + qmat(self.pose(fa)[1]) @ np.asarray(args["a_offset"], float)
+            axes = args.get("axes")
+            if isinstance(axes, (list, tuple)):
+                axes = "".join(str(c) for c in axes)
+            if isinstance(axes, str) and axes and set(axes) <= set("xyz"):
+                # a planar / per-axis distance (EM1-0699: axes "xy", the lid off the jar sideways)
+                idx = ["xyz".index(c) for c in axes]
+                return float(np.linalg.norm((oa - ob)[idx])), {"mode": f"origin_distance({axes})", **det0}
+            if det0:
+                return float(np.linalg.norm(oa - ob)), {"mode": "origin_distance(offset)", **det0}
+            v = float(np.linalg.norm(oa - ob))
+            det = {"mode": "origin_distance"}
+            try:
+                la, ha = self.aabb(a)
+                lb, hb = self.aabb(b)
+                det["aabb_centre_distance"] = round(float(np.linalg.norm((la + ha) / 2 - (lb + hb) / 2)), 5)
+                pa, pb = self.points(a), self.points(b)
+                det["closest_point_gap"] = round(float(np.sqrt(((pa[:, None, :] - pb[None]) ** 2).sum(-1).min())), 5)
+            except Exception:  # noqa: BLE001
+                pass
+            return v, det
+        if m == "height" and ("point_a" in args or "point_b" in args):
+            pa = self.landmark(a, args["point_a"]) if "point_a" in args else self.origin(a)
+            if b:
+                pb = self.landmark(b, args["point_b"]) if "point_b" in args else self.origin(b)
+            else:
+                pb = np.array(self.surface, float)
+            ax = args.get("axis", "z")
+            axv = np.eye(3)["xyz".index(ax)] if isinstance(ax, str) and ax in ("x", "y", "z") else np.asarray(ax, float)
+            v = float((pa - pb) @ (axv / np.linalg.norm(axv)))
+            if args.get("absolute"):
+                v = abs(v)
+            return v, {"mode": "landmarks(body frame) along axis", "pa": [round(x, 5) for x in pa],
+                       "pb": [round(x, 5) for x in pb], "absolute": bool(args.get("absolute"))}
+        if m == "height" and any(k in args for k in ("feature", "method", "reference")):
+            # never measure something else silently (GX011116's height(feature=sleeve_opening_height) read the origin)
+            raise Unmeasurable(f"height feature/method {args.get('feature') or args.get('method')!r} not implemented "
+                               "(the twin's own geometry, not in the bundle)")
+        if m == "height" and args.get("statistic") is not None:
+            st = args["statistic"]
+            if st != "z_extent":
+                raise Unmeasurable(f"height statistic {st!r} not implemented")
+            # its vertical extent: max z - min z over its points (a deformable's / inflatable's vertices, else its
+            # collision points at its live pose) -- GX011139's inflatable shell, 2026-11-13
+            pts = self.points(a, full=True)
+            return float(pts[:, 2].max() - pts[:, 2].min()), {"mode": "z_extent(max z - min z of its points)",
+                                                               "n_points": int(len(pts))}
+        if m == "height":
+            o = self.origin(a)
+            det = {"origin_z": round(float(o[2]), 5), "work_surface_z": float(self.surface[2])}
+            if b:
+                # above b: an object's ORIGIN (the builders' "signed world z(a) - z(b)" between body origins,
+                # caryx EM1-0586 -- a bottle in a dish's recessed well), a support slab's TOP face ("above the
+                # tabletop", EM1-0721; 6172fe's dustpan on its table)
+                kind = str(((self.info.get("bodies") or {}).get(b) or {}).get("kind", ""))
+                support = "Static" in kind if kind else not self.body_of(b)
+                if not support and self.deformable_of(b) is None:
+                    ref = float(self.origin(b)[2])
+                    det["b_ref"] = "origin"
+                else:
+                    ref = float(self.aabb(b)[1][2])
+                    det["b_ref"] = "top"
+                det["b_ref_z"] = round(ref, 5)
+                return float(o[2]) - ref, det
+            sz = float(self.surface[2])
+            if sz > 0.1 and isinstance(self._cur_value, (int, float)) and float(self._cur_value) >= sz:
+                # a threshold at or above the bench height itself is a WORLD z (63eb4b3d: "world-frame card
+                # centroid z >= 0.81 m, against a bench surface at 0.75 m"); smaller ones are above the bench
+                det["frame"] = "world (threshold >= work-surface z)"
+                return float(o[2]), det
+            det["frame"] = "work_surface"
+            return float(o[2]) - sz, det
+        if m == "fill_fraction":
+            # the share of a's particles (a granular / particle body, or any deformable's points) inside b (a region,
+            # an inline box, or a container) -- containment's point test, 2026-11-13 (GX011574)
+            if self.deformable_of(a) is None:
+                raise Unmeasurable(f"fill_fraction: {a!r} has no particles (not a particle / deformable body)")
+            v, det = self._value("containment", {k: v_ for k, v_ in args.items() if k != "history"})
+            dpath = self.deformable_of(a)
+            det = {**(det or {}), "mode": "particles_inside_b / all particles", "n_particles": int(len(self.deform_points(dpath)))}
+            if dpath in self.granular:
+                det["note"] = "Newton MPM points: PhysX does not step them; their positions are as posed"
+            return v, det
+        if m == "speed":
+            v, why = self._speed(a)
+            return v, ({"note": why} if why else {"mode": f"net_displacement_over_{SPEED_WINDOW_S}s"})
+        if m == "upright":
+            d = self.deformable_of(a)
+            axis_name = args.get("axis") if isinstance(args.get("axis"), str) else None
+            akind = str(((self.info.get("bodies") or {}).get(a) or {}).get("kind", "")) if isinstance(a, str) else ""
+            if d is not None and axis_name is None and args.get("local_axis") is None and "bag" in akind.lower() \
+                    and not (isinstance(b, str) and b) and str(self._units or "").lower() not in ("rad", "deg"):
+                # a bag's "upright" is mouth above its sewn bottom (b0d62's builders: "a rigid-body quaternion is
+                # not meaningful"; 39fc7ea2 / 81aae read a flat pouch as upright by its film normal)
+                axis_name = "sewn_bottom_to_mouth"
+            if axis_name:
+                if d is None or "mouth" not in axis_name:
+                    raise Unmeasurable(f"upright axis {axis_name!r} not defined for {a!r}")
+                # rss.bag's own frame: local +x runs from the sewn (closed) end to the mouth
+                # (robosimstudio_materials/bag.py). The builders' definition: dot(normalize(mouth centroid - sewn
+                # bottom centroid), world up), on the same particles as they move.
+                ref = self.deform_ref.get(d)
+                cur = self.deform_points(d)
+                if ref is None or len(cur) != len(ref):
+                    raise Unmeasurable(f"upright of {a!r}: no start shape to find its sewn end and mouth")
+                q0 = ((self.info.get("bodies") or {}).get(a) or {}).get("quat") or [0, 0, 0, 1]
+                d0 = qmat(q0) @ np.array([1.0, 0.0, 0.0])
+                proj = (ref - ref.mean(axis=0)) @ d0
+                lo_q, hi_q = np.quantile(proj, [0.1, 0.9])
+                bottom, mouth = proj <= lo_q, proj >= hi_q
+                v = cur[mouth].mean(axis=0) - cur[bottom].mean(axis=0)
+                val = float(v[2] / (np.linalg.norm(v) or 1.0))
+                return val, {"mode": "bag sewn_bottom->mouth (10% end bands)", "n_bottom": int(bottom.sum()),
+                             "n_mouth": int(mouth.sum())}
+            if d is not None:
+                ref = self.deform_ref.get(d)
+                if ref is None:
+                    raise Unmeasurable(f"upright of deformable {a!r}: no start shape captured")
+                cur = self.deform_points(d)
+                if len(cur) != len(ref):
+                    raise Unmeasurable(f"upright of deformable {a!r}: point count changed")
+                # best-fit rotation of its points since the start (Kabsch), times its spec's start orientation
+                A, B = ref - ref.mean(axis=0), cur - cur.mean(axis=0)
+                U, _, Vt = np.linalg.svd(A.T @ B)
+                D = np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))])
+                Rfit = Vt.T @ D @ U.T
+                q0 = ((self.info.get("bodies") or {}).get(a) or {}).get("quat") or [0, 0, 0, 1]
+                R = Rfit @ qmat(q0)
+                return float(R[2, 2]), {"mode": "deformable_kabsch_x_spec_quat", "spec_quat": q0,
+                                        "fit_rotation_deg": round(math.degrees(math.acos(max(-1, min(1, (np.trace(Rfit) - 1) / 2)))), 2)}
+            body = self.body_of(a) or self.prim_of(a)
+            R = qmat(self.pose(body)[1])
+            units = str(self._units or "").lower()
+            # a's local axis: args local_axis / axis (a vector), else +z -- in EVERY branch (2026-11-13: with b the
+            # axis was dropped, 019fef18's upright(hard_drive, countertop, axis=[0,0,-1]) measured +z vs +z)
+            # a's local axis: local_axis / axis / axis_a (a vector), else +z; b's local axis: axis_b, else +z
+            # (2026-11-13: GX011103 wrote axis_a / axis_b, which were ignored -- +z vs +z read -1 for flipped pins)
+            unknown = [k for k in args if k.startswith("axis") and k not in ("axis", "axis_a", "axis_b")]
+            if unknown:
+                raise Unmeasurable(f"upright: axis argument(s) {unknown} not understood (axis / local_axis / axis_a / axis_b)")
+            la = np.asarray(args.get("local_axis") or (args.get("axis") if not isinstance(args.get("axis"), str) else None)
+                            or args.get("axis_a") or [0, 0, 1], float)
+            la = la / (np.linalg.norm(la) or 1.0)
+            lb = np.asarray(args.get("axis_b") or [0, 0, 1], float)
+            lb = lb / (np.linalg.norm(lb) or 1.0)
+            if (isinstance(b, str) and b) and units not in ("rad", "deg", "degree", "degrees"):
+                # against b, as a FRACTION: cos between a's local axis and b's local +z (GX011061: "dot product of
+                # box local +z and world +z", b = the floor)
+                Rb = qmat(self.pose(self.body_of(b) or self.prim_of(b))[1])
+                return float((R @ la) @ (Rb @ lb)), {"body": body, "mode": "cos(a local axis, b local axis)",
+                                                    "local_axis": la.tolist(), "b_axis": lb.tolist()}
+            if units in ("rad", "deg", "degree", "degrees"):
+                # an ANGLE between a's local +z and b's local +z (world +z without b), in the check's units
+                ref = qmat(self.pose(self.body_of(b) or self.prim_of(b))[1]) @ lb if isinstance(b, str) and b \
+                    else np.array([0, 0, 1.0])
+                ang = math.acos(float(np.clip((R @ la) @ ref, -1, 1)))
+                if units.startswith("deg"):
+                    ang = math.degrees(ang)
+                return ang, {"body": body, "mode": f"angle_between_local_z({'deg' if units.startswith('deg') else 'rad'})",
+                             "relative_to": b or "world +z"}
+            wa = np.asarray(args.get("world_axis") or [0, 0, 1], float)
+            v = float((R @ la) @ (wa / np.linalg.norm(wa)))
+            if args.get("unsigned"):
+                v = abs(v)
+            return v, {"body": body, "local_axis": la.tolist(), "world_axis": wa.tolist()}
+        if m == "wiped_with":
+            # contact-sweep coverage (Level 2 history; 2026-11-13, eval_2 15510f07): the share of b's TOP surface cells
+            # (cell_m grid over its collision points within top_band_m of its top) that a's contact points -- its
+            # particles (cloth) or collision points within contact_m above that surface -- have touched since the start
+            cell = float(args.get("cell_m", 0.01))
+            band = float(args.get("top_band_m", 0.004))
+            contact = float(args.get("contact_m", 0.004))
+            bp = self.points(b, full=True)
+            top = float(bp[:, 2].max())
+            tp = bp[bp[:, 2] >= top - band]
+            lo_xy = tp[:, :2].min(axis=0)
+            key = f"__wipe__{a}__{b}"
+            if not hasattr(self, "_wipes"):
+                self._wipes = {}
+            st = self._wipes.setdefault(key, {"cells": None, "swept": set()})
+            cells = {tuple(c) for c in np.floor((tp[:, :2] - lo_xy) / cell).astype(int)}
+            st["cells"] = cells if st["cells"] is None else st["cells"] | cells
+            ap = self.deform_points(self.deformable_of(a)) if self.deformable_of(a) is not None else self.points(a, full=True)
+            near = ap[(ap[:, 2] >= top - band) & (ap[:, 2] <= top + contact)]
+            touched = {tuple(c) for c in np.floor((near[:, :2] - lo_xy) / cell).astype(int)} & st["cells"]
+            st["swept"] |= touched
+            cov = len(st["swept"]) / max(1, len(st["cells"]))
+            return float(cov), {"mode": "contact-sweep coverage of b's top surface", "cells": len(st["cells"]),
+                                "swept": len(st["swept"]), "touching_now": len(touched), "cell_m": cell}
+        if m == "joint_cycles":
+            # full cycles of a joint coordinate since the episode start: >= high, down to <= low, back to >= high
+            # (GX011139's pump strokes). Counted at every sample; Level 1 defers it (history count_over_episode)
+            q, det = self.joint_position(a, args.get("joint"))
+            hi_, lo_ = float(args["high"]), float(args["low"])
+            key = f"__cyc__{a}__{args.get('joint')}"
+            if not hasattr(self, "_cycles"):
+                self._cycles = {}
+            st = self._cycles.setdefault(key, {"armed": None, "n": 0, "t": None})
+            if st["t"] != getattr(self, "t", None):
+                st["t"] = getattr(self, "t", None)
+                if q >= hi_:
+                    if st["armed"] == "low":
+                        st["n"] += 1
+                    st["armed"] = "high"
+                elif q <= lo_ and st["armed"] == "high":
+                    st["armed"] = "low"
+            return float(st["n"]), {**(det or {}), "mode": "full cycles high->low->high", "q": q, "phase": st["armed"]}
+        if m == "joint_position":
+            return self.joint_position(a, args.get("joint"))
+        if m == "hands_clear":
+            emb = {self.robot, "robot", "embodiment"}
+            tcps = self.tcps()
+            if not tcps:
+                return float("inf"), {"note": "no arm articulation: no hands"}
+            parts = [a] if a and a not in emb else []
+            if not parts:  # the embodiment itself: every dynamic object
+                parts = [p.rsplit("/", 1)[-1] for p in self.rigid if p.startswith("/root/Objects/") and p.count("/") == 3]
+            best, who = float("inf"), None
+            for name in parts:
+                o = self.origin(name)
+                for arm, tcp in tcps.items():
+                    dd = float(np.linalg.norm(o - tcp))
+                    if dd < best:
+                        best, who = dd, (name, arm)
+            return best, {"nearest": who, "tcp": "finger midpoint (approx.)"}
+        if m == "encircles":
+            return self._encircles(a, b, args)
+        if m == "mechanism_state":
+            return self.mechanism_state(a, args)
+        raise Unmeasurable(f"measure {m!r} not implemented")
+
+
+# ----------------------------------------------------------------------------------------------- holds
+class HoldTracker:
+    """Per check, every sample's (t, result); ``verdict(t_end)`` judges each check over its last hold_s window."""
+
+    def __init__(self, checks):
+        self.checks = checks
+        self.samples: list[list] = [[] for _ in checks]
+
+    def add(self, t, results):
+        for i, r in enumerate(results):
+            self.samples[i].append((t, r))
+
+    def verdict(self, t_end=None, window_from=None):
+        out = []
+        for c, ss in zip(self.checks, self.samples):
+            if not ss:
+                out.append({"check": c, "value": None, "pass": None, "detail": {"unmeasurable": "no samples"}})
+                continue
+            h = float(c.get("hold_s") or 0.0)
+            te = ss[-1][0] if t_end is None else t_end
+            if (c.get("args") or {}).get("temporal") == "ever_for_hold_s" and window_from is None:
+                # latched: true once it has held continuously for hold_s at any time in the run
+                run_start, latched = None, False
+                for t, r in ss:
+                    if r["pass"]:
+                        run_start = t if run_start is None else run_start
+                        if t - run_start >= h - 1e-9:
+                            latched = True
+                    else:
+                        run_start = None
+                last = ss[-1][1]
+                det = {**(last["detail"] or {}), "temporal": "ever_for_hold_s"}
+                if not latched:
+                    # an event that must have happened at some point (EM1-0306's lift): a goal-state run shows only
+                    # the end state, so this is deferred to Level 2, not failed
+                    det["history_deferred"] = sorted(set(det.get("history_deferred", [])) | {"temporal"})
+                out.append({"check": c, "value": last["value"], "pass": True if latched else None,
+                            "n_samples": len(ss), "detail": det})
+                continue
+            if window_from is not None:
+                win = [r for t, r in ss if window_from - 1e-9 <= t <= window_from + h + 1e-9]
+            else:
+                win = [r for t, r in ss if t >= te - h - 1e-9]
+            win = [r for r in win if not (r["value"] is None and "two samples" in json.dumps(r["detail"]))] or win
+            passes = [r["pass"] for r in win]
+            ok = None if any(p is None for p in passes) else all(passes)
+            last = win[-1]
+            vals = [r["value"] for r in win if isinstance(r["value"], (int, float))]
+            rec = {"check": c, "value": last["value"], "pass": ok, "n_samples": len(win), "detail": last["detail"]}
+            if vals:
+                rec["window_min"], rec["window_max"] = round(min(vals), 6), round(max(vals), 6)
+                # report the value the decision rests on -- the window's WORST against the op (2026-11-13: d69e00640
+                # reported its final 1.0 while an earlier sample in the hold window failed); the last sample is kept
+                op = str(c.get("op", ""))
+                if len(vals) == len(win) and op in (">=", ">", "<=", "<"):
+                    rec["final_value"] = last["value"]
+                    rec["value"] = rec["window_min"] if op in (">=", ">") else rec["window_max"]
+                    rec["value_basis"] = "hold-window worst"
+            else:
+                rec["window_values"] = sorted({str(r["value"]) for r in win})
+            if ok is False and "value_basis" not in rec:
+                bad = next((r for r in win if r["pass"] is False), None)
+                if bad is not None and bad is not last:
+                    rec["final_value"] = last["value"]
+                    rec["value"] = bad["value"]
+                    rec["value_basis"] = "first failing sample in the hold window"
+            if ok is None:
+                rec["unmeasurable"] = next((r["detail"].get("unmeasurable") for r in win if r["pass"] is None
+                                            and isinstance(r["detail"], dict) and r["detail"].get("unmeasurable")),
+                                           "a sample could not be judged")
+            out.append(rec)
+        return out

@@ -1,0 +1,99 @@
+--- /home/test/rss/isaac_doab/level2/level2.py	2026-11-15 04:43:38.131238466 +0000
++++ l2/level2.py	2026-11-15 14:08:22.181393795 +0000
+@@ -1176,6 +1176,7 @@
+         """Open to ``width`` (m). wait=seconds to block, or False/0 to return at once (busy for 0.5 s)."""
+         self._closing = None
+         self._held_at = None
++        self._close_tcp = None
+         self._fingers(min(width, G.STROKE) / 2)
+         self._finish_finger_cmd("open", wait)
+ 
+@@ -1189,6 +1190,7 @@
+         if mode is not None:
+             self.grip_mode = mode
+         self._held_at = None
++        self._close_tcp = tuple(self.target_pos)   # where it closed (judge-holding park: set the part back down)
+         self._closing = min(self._finger_half())
+         self._finish_finger_cmd("close", wait)
+ 
+@@ -1750,9 +1752,80 @@
+                         finite = False
+         recs = tracker.verdict() if tracker is not None else []
+         if _park_after:                       # judged while holding: now open and lift clear (no more sampling)
++            # set the held part back down first (2026-11-15): a gripper still closed that only rose since it closed
++            # (pure lift/hold, xy within 2 cm) lowers slowly to its closing height, so opening does not drop the part
++            _lowered = []
++            for gr in grippers:
++                gr.stop()
++                c0 = getattr(gr, "_close_tcp", None)
++                cur = tuple(gr.target_pos)
++                if (c0 is not None and math.dist(c0[:2], cur[:2]) < 0.02
++                        and cur[2] - c0[2] > 0.01):
++                    _lowered.append(gr.idx)
++            def _palm_near_deformable(gr, margin):
++                """(deformable, point index) pairs within margin of the palm box."""
++                out = set()
++                dm = sim_obj.deform_mon
++                if dm is None or not dm.prims:
++                    return out
++                palm = dm._pose(f"{gr.path}/palm")
++                if not palm:
++                    return out
++                for key, pp in dm.prims.items():
++                    pts = dm._world_points(pp)
++                    if pts is not None and len(pts):
++                        m, _ = dm._inside(pts, palm, (0, 0, G.PALM_CENTER_Z), G.PALM_HALF, margin)
++                        out.update((str(key), int(i)) for i in dm.np.nonzero(dm.np.asarray(m))[0])
++                return out
++            # 5 mm steps; a gripper stops early once its palm is within 4 mm of anything (run8 park fix 474c7a5a went
++            # straight to close z + 3 mm and the palm touched the membrane: guard palm_contact t=149.76)
++            _stop = {}
++            _base = {gr.idx: set(gr.palm_contacts(0.004)) for gr in grippers if gr.idx in _lowered}  # e.g. the held part
++            # a held deformable (membrane pinched at its edge) is already at the palm: only points NOT near the palm
++            # at the start of the lowering count (run c0d59ddg: v2 stopped at once, dz .120, then dropped it)
++            _base_d = {gr.idx: _palm_near_deformable(gr, 0.004) for gr in grippers if gr.idx in _lowered}
++            for _k in range(200):
++                act = []
++                for gr in grippers:
++                    if gr.idx not in _lowered or gr.idx in _stop:
++                        continue
++                    cur = tuple(gr.target_pos)
++                    zt = gr._close_tcp[2] + 0.003
++                    if cur[2] - zt < 1e-4:
++                        _stop[gr.idx] = "close_z"
++                        continue
++                    if (set(gr.palm_contacts(0.004)) - _base[gr.idx]) or (_palm_near_deformable(gr, 0.004) - _base_d[gr.idx]):
++                        _stop[gr.idx] = f"palm_clearance dz {cur[2] - gr._close_tcp[2]:.3f}"
++                        continue
++                    gr.move_to((cur[0], cur[1], max(zt, cur[2] - 0.005)), speed=0.03, wait=False)
++                    act.append(gr)
++                if not act:
++                    break
++                world.run_until_done(act, timeout=5)
++            if _lowered:
++                sim_obj.step(round(0.3 / sim_obj.dt))
++            log["park_lowered_stop"] = _stop
++            log["park_lowered"] = _lowered
++            # a gripper holding a deformable against its palm (edge pinch of a membrane) backs the palm away along its
++            # own axis WHILE it opens: the freed edge springs back into a still palm (run ae8e25dg: v3 opened in
++            # place at dz .120, guard palm_contact membrane depth 0.0 at t=149.78, 0.04 s after the open)
++            _retreat = {}
+             for gr in grippers:
+                 gr.stop()
+                 gr.open(wait=False)
++                if _base_d.get(gr.idx):
++                    cur = tuple(gr.target_pos)
++                    ax = G._rot(gr.target_quat, (0.0, 0.0, 1.0))
++                    pc0 = tuple(c + G.PALM_CENTER_Z * a for c, a in zip(cur, ax))
++                    for d in (0.03, 0.02, 0.01):
++                        pc1 = tuple(c + d * a for c, a in zip(pc0, ax))
++                        if world.path_clear(pc0, pc1, half=(0.03, 0.03, 0.03), step=0.005):
++                            gr.move_to(tuple(c + d * a for c, a in zip(cur, ax)), speed=0.25, wait=False)
++                            _retreat[gr.idx] = d
++                            break
++                    else:
++                        _retreat[gr.idx] = 0.0
++            log["park_retreat"] = _retreat
+             sim_obj.step(round(0.4 / sim_obj.dt))
+             for gr in grippers:
+                 cur = gr.target_pos

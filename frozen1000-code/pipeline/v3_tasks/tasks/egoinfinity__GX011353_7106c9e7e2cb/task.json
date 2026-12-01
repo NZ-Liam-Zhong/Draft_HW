@@ -1,0 +1,461 @@
+{
+  "scene_id": "egoinfinity__GX011353_7106c9e7e2cb",
+  "clip_id": "egoinfinity:GX011353_7106c9e7e2cb",
+  "instruction": "Pick up the two target metal shafts from the storage bin and place them resting on the machine tray alongside the existing shafts.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 2.8,
+      "action": "grasp",
+      "description": "Lift the first shaft from the near stock bin and pass it to the right hand."
+    },
+    {
+      "t_start": 2.8,
+      "t_end": 4.8,
+      "action": "grasp",
+      "description": "Lift the second shaft with the left hand while retaining the first."
+    },
+    {
+      "t_start": 4.8,
+      "t_end": 6.8,
+      "action": "carry",
+      "description": "Carry both shafts toward the machine tray."
+    },
+    {
+      "t_start": 6.8,
+      "t_end": 9.0,
+      "action": "place",
+      "description": "Set the shafts beside the existing row and release them."
+    }
+  ],
+  "objects": [
+    {
+      "name": "metal_shaft_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "metal_shaft_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "machine_tray",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "rear_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "blue_yellow_packaging",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "white_rag",
+      "role": "tool",
+      "material": "cloth"
+    },
+    {
+      "name": "floor_cable_0",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "floor_cable_1",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "oil_bottle",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_shaft_00",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_shaft_01",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_shaft_02",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_shaft_03",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_shaft_04",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_shaft_05",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_shaft_07",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_shaft_09",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_shaft_10",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_shaft_00",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_shaft_01",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_shaft_02",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_shaft_03",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_shaft_04",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_shaft_05",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_shaft_06",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_shaft_07",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_shaft_08",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_shaft_09",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "rear_shaft_00",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "rear_shaft_01",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "rear_shaft_02",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "rear_shaft_03",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "tray_shaft_00",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "tray_shaft_01",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "tray_shaft_02",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "tray_shaft_03",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "tray_shaft_04",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "tray_shaft_05",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "tray_shaft_06",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_00",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_01",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_02",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_03",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_04",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_05",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_06",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_07",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_08",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_09",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_stock_10",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_00",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_01",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_02",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_03",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_04",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_05",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_06",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_07",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_08",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_09",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_rear_stock_10",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "Both targets rest as separate free rigid steel shafts in storage_bin.",
+    "Seven existing shafts rest on machine_tray; neither target is on it."
+  ],
+  "final_state": [
+    "Both target shafts rest entirely within the machine tray beside its original shafts.",
+    "Both shafts have been released and remain at rest."
+  ],
+  "success": {
+    "description": "Both targets are fully on the destination tray and remain there at rest for one second.",
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "metal_shaft_1",
+            "metal_shaft_2"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "ranges": [
+                  0.48,
+                  -0.275,
+                  0.96,
+                  0.165
+                ],
+                "z_range": [
+                  0.78,
+                  0.83
+                ]
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ]
+  },
+  "notes": "Corrected brief controls: metal shafts are rigid steel, not soft. Sequential transfer is the robot adaptation. No routine is required. Dimensions are inferred from hands; the two stations are compacted into one robot work area. Goal region uses floor/work-surface coordinates. Speed alone holds at start; each placement check and their conjunction are false. Initial state read on the live page: target 1 at (0.003, 0.093, 0.63393), target 2 at (-0.003, 0.031, 0.63393); both outside destination, speeds under 0.000006 m/s. Peripheral cables and bag are displaced to clear machine fixtures. Swarf is non-colliding fixed visual geometry on the tray, not independently simulated chips. Peripheral workshop details remain unmatched; see FIDELITY.md. No object has been made rigid to replace a soft material.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "metal_shaft_1",
+        "b": {
+          "ranges": [
+            0.48,
+            -0.275,
+            0.96,
+            0.165
+          ],
+          "z_range": [
+            0.78,
+            0.83
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "metal_shaft_2",
+        "b": {
+          "ranges": [
+            0.48,
+            -0.275,
+            0.96,
+            0.165
+          ],
+          "z_range": [
+            0.78,
+            0.83
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

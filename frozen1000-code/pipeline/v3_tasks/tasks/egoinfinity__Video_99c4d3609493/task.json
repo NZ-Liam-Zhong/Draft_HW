@@ -1,0 +1,369 @@
+{
+ "scene_id": "egoinfinity__Video_99c4d3609493",
+ "clip_id": "egoinfinity:Video_99c4d3609493",
+ "instruction": "Disassemble the inverted white stool by unscrewing its four seat screws, removing the spacers and seat, and undoing the center bolt to separate the two leg frames on the desk.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3,
+   "action": "grasp",
+   "description": "Steady the inverted stool and position the screwdriver."
+  },
+  {
+   "t_start": 3,
+   "t_end": 14,
+   "action": "unscrew",
+   "description": "Unscrew the first seat mounting screw."
+  },
+  {
+   "t_start": 14,
+   "t_end": 23,
+   "action": "unscrew",
+   "description": "Remove the second mounting screw and spacer."
+  },
+  {
+   "t_start": 23,
+   "t_end": 32,
+   "action": "unscrew",
+   "description": "Remove the third mounting screw and spacer."
+  },
+  {
+   "t_start": 32,
+   "t_end": 42,
+   "action": "unscrew",
+   "description": "Remove the fourth seat mounting screw and spacer."
+  },
+  {
+   "t_start": 42,
+   "t_end": 52,
+   "action": "separate",
+   "description": "Lift the crossed leg assembly off the seat and place the seat aside."
+  },
+  {
+   "t_start": 52,
+   "t_end": 70,
+   "action": "unbolt",
+   "description": "Hold the leg frames and undo the center fastener with the wrench."
+  },
+  {
+   "t_start": 70,
+   "t_end": 78.03,
+   "action": "separate",
+   "description": "Separate the two U-shaped leg frames and lay the components on the desk."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packing_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "keyboard_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "monitor_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "monitor_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_partition",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "back_wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The inverted stool rests with its seat on the desk.",
+  "Four seat screws and the center bolt are seated on their threads.",
+  "Both rigid U-shaped leg frames are captured by four threaded screws through their mounting holes, with removable white collars under the screw heads.",
+  "Screwdriver and wrench lie beside the stool."
+ ],
+ "final_state": [
+  "Four mounting screws and four spacers are removed.",
+  "The seat is separate from both leg frames.",
+  "The center bolt is loose and the two leg frames lie separately on the desk."
+ ],
+ "success": {
+  "description": "All five threads are loose, all four collars are removed from the seat, and both leg frames are separated from the seat and each other.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_a",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.24,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_b",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.24,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_a",
+     "b": "frame_b"
+    },
+    "op": ">",
+    "value": 0.035,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.721
+     },
+     "statistic": "fraction",
+     "items": [
+      "center_bolt",
+      "frame_a",
+      "frame_b",
+      "keyboard_cable",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screwdriver",
+      "seat",
+      "spacer_1",
+      "spacer_2",
+      "spacer_3",
+      "spacer_4",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.721 m = floor z -0.751 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Five rss.screw mechanisms implement release torque and helical travel. Each frame is retained physically by mounting holes, screw heads and removable white collars, without hidden joins. Each welded U-frame is one rigid body. Eight seat perforations and all mounting openings are real collision holes. Dimensions, masses and torque are inferred. Frame separation is 35 mm because the end frame shows adjacent nested U-frames, not widely spaced frames. Distance checks use body origins. No robot routine is requested. The decorative packing bag is SuperDex cloth and is not operated as a seal. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_1",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.18,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_2",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.18,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_3",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.18,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_4",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.18,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

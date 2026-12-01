@@ -1,0 +1,282 @@
+{
+ "scene_id": "egoinfinity__de811901812446d685fbd988bdc8b2f3",
+ "clip_id": "egoinfinity:de811901812446d685fbd988bdc8b2f3",
+ "instruction": "Insert two brass clips and two ceiling nail brackets one at a time into each prefilled zip-lock bag, seal both bags, and place both sealed bags in the middle storage cubby.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 7,
+   "action": "insert",
+   "description": "Insert two brass clips individually into the first prefilled bag."
+  },
+  {
+   "t_start": 7,
+   "t_end": 17,
+   "action": "insert",
+   "description": "Insert two ceiling nail brackets individually into the first bag."
+  },
+  {
+   "t_start": 17,
+   "t_end": 28,
+   "action": "seal",
+   "description": "Align and press the first zip-lock mouth closed across its width."
+  },
+  {
+   "t_start": 28,
+   "t_end": 42,
+   "action": "insert",
+   "description": "Prepare the second bag and insert two brass clips individually."
+  },
+  {
+   "t_start": 42,
+   "t_end": 57,
+   "action": "insert",
+   "description": "Insert two ceiling nail brackets individually into the second bag."
+  },
+  {
+   "t_start": 57,
+   "t_end": 68,
+   "action": "seal",
+   "description": "Align and press the second zip-lock mouth closed."
+  },
+  {
+   "t_start": 68,
+   "t_end": 78.17,
+   "action": "place",
+   "description": "Carry the sealed bags toward the middle storage cubby."
+  }
+ ],
+ "objects": [
+  {
+   "name": "bag_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "prefill_washer_1_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "prefill_washer_1_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bag_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "prefill_washer_2_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "prefill_washer_2_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "brass_clip_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "brass_clip_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "brass_clip_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "brass_clip_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ceiling_bracket_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ceiling_bracket_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ceiling_bracket_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ceiling_bracket_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cardboard_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "box_divider",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "middle_cubby",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "carton_front_flap",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Both zip-lock seals are open.",
+  "Each bag contains two small washers; the eight target clips and brackets remain in the cardboard box.",
+  "Both small bags rest open and unsealed on the carton front flap, outside the storage cubby."
+ ],
+ "final_state": [
+  "Bag 1 contains brass clips 1 and 2 and ceiling brackets 1 and 2.",
+  "Bag 2 contains brass clips 3 and 4 and ceiling brackets 3 and 4.",
+  "Both bags should be sealed and lie inside cubby_interior; bag_2 sealing is an unsupported goal in this delivered scene."
+ ],
+ "success": {
+  "description": "Both bags retain their prefilled washers and four added hardware parts, have closed zip-lock mechanisms, and remain inside the middle cubby.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "cubby_interior"
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "bag_1",
+      "bag_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "bag_1"
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "brass_clip_1",
+      "brass_clip_2",
+      "ceiling_bracket_1",
+      "ceiling_bracket_2"
+     ]
+    },
+    "op": ">=",
+    "value": 4,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "bag_2"
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "brass_clip_3",
+      "brass_clip_4",
+      "ceiling_bracket_3",
+      "ceiling_bracket_4"
+     ]
+    },
+    "op": ">=",
+    "value": 4,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.725
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.725 m = floor z -0.755 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "KNOWN LIMIT — NOT READY FOR THE FULL TWO-BAG SEALING TASK. The second bag seal was removed per the requested fallback after its rigid washers escaped the closed shell in a 1.5 s diagnostic, even though the seal stayed closed. Bag 2 remains a dynamic bag with its prefilled rigid washers; its sealing goal is unsupported and has no mechanism-state check. seal_1 retained both washer centers with all three points closed. The intended instruction and final state retain the real task, but the available checks cannot certify complete success. Sequential single-object robot adaptation; no routine is supplied. All originally defined success checks were measured false at reset (run/initial_goals.json). The clip ends during placement; the complete two-bag destination follows dataset notes. The initial hand-held bags are supported on the carton flap. Each prefill is approximated by two washers. The remaining seal mechanism is seal_1; closing is a physical node-pair constraint. A controller should first spread each mouth, insert parts, then press the seal across its width. Bag containment must use the deforming shell, not just an AABB; the initial outside tests use disjoint AABBs to establish false. Interchangeable clips/brackets may be permuted or substituted by equivalent stock parts. Numerical contact thickness is larger than actual film thickness. Seal diagnostic state-setting is only a test and is not an implemented task policy. Final validation is recorded in REPORT.md.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [
+  "seal"
+ ],
+ "not_modelled_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seal_1"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "rubric": "v3",
+ "v3_notes": "each bag holds 2 clips + 2 brackets (count 4 per bag).",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

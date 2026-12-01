@@ -1,0 +1,231 @@
+{
+  "scene_id": "caryx__EM1-1358",
+  "clip_id": "caryx:EM1-1358",
+  "instruction": "Use the hand brush to sweep all three crumpled tissue pieces into the dustpan and leave the loaded dustpan on the table.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.2,
+      "action": "pause",
+      "description": "The empty dustpan and three crumpled tissue pieces rest on the marble tabletop."
+    },
+    {
+      "t_start": 1.2,
+      "t_end": 2.1,
+      "action": "grasp",
+      "description": "The left hand grasps the dustpan handle while the right hand brings in the small brush."
+    },
+    {
+      "t_start": 2.1,
+      "t_end": 2.45,
+      "action": "align",
+      "description": "Hold the dustpan lip against the table and lower the brush behind the two nearer tissue pieces."
+    },
+    {
+      "t_start": 2.45,
+      "t_end": 3.15,
+      "action": "push",
+      "description": "Sweep the two nearer tissue pieces over the dustpan lip into the scoop."
+    },
+    {
+      "t_start": 3.15,
+      "t_end": 3.65,
+      "action": "align",
+      "description": "Lift and reposition the brush behind the remaining upper tissue piece and align the pan with it."
+    },
+    {
+      "t_start": 3.65,
+      "t_end": 4.55,
+      "action": "push",
+      "description": "Sweep the remaining tissue piece into the dustpan."
+    },
+    {
+      "t_start": 4.55,
+      "t_end": 4.95,
+      "action": "lift",
+      "description": "Lift the brush away from the loaded pan and withdraw the right hand."
+    },
+    {
+      "t_start": 4.95,
+      "t_end": 5.6,
+      "action": "place",
+      "description": "Leave the loaded dustpan upright on the tabletop and release its handle."
+    }
+  ],
+  "objects": [
+    {
+      "name": "dustpan",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "hand_brush",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "tissue_1",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "tissue_2",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "tissue_3",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "marble_table",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "chair_cable",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "chair_1_seat",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "chair_2_seat",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "sideboard",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The dustpan is empty, open side upward, with its mouth facing the three tissue pieces and its handle pointing toward the operator.",
+    "Three separate crumpled paper tissue pieces lie on the tabletop ahead of the pan.",
+    "The brush is outside the first-frame view, staged at the far end of the table in this reconstruction."
+  ],
+  "final_state": [
+    "All three tissue pieces are inside the dustpan and no tissue remains on the exposed work area.",
+    "The loaded dustpan rests upright on the table with its handle released.",
+    "The brush and the operator's hands have withdrawn from the pan."
+  ],
+  "success": {
+    "description": "Collect at least 90 percent of each tissue's particles inside the dustpan's body-attached interior region and retain them there for one second.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "dustpan_inside"
+            },
+            "op": ">=",
+            "value": 0.8
+          },
+          "prefix": "tissue_"
+        },
+        "op": ">=",
+        "value": 3,
+        "_gv3_smoke_note": "sub-check respelled for the smoke: the rewrite wrote args {'>': '0.8 vertices+centroid'} (refused by the arg guard)",
+        "hold_s": 1.0
+      },
+      {
+        "measure": "on",
+        "args": {
+          "a": "dustpan",
+          "b": "marble_table"
+        },
+        "op": ">=",
+        "value": 0.5,
+        "hold_s": 1.0
+      }
+    ]
+  },
+  "notes": "Times use the encoded 84-frame, 15 fps video (5.6 s); camera.json spans approximately twice that duration (11.17 s), with poses matched by frame index. The scene reconstructs the initial state only and intentionally has no manipulation routine. The brush has a rigid handle/sole and 80 flexible rod-chain nylon tufts; its material field describes its bulk rigid tool body. Tissues use the paper material kind with preset crumpled rest geometry. dustpan_inside is a body-attached rectangular approximation to the open scoop, with local x/y ranges [-0.084,-0.064,0.084,0.064] m and z range [0.001,0.075] m. Rounded rear corners need visual inspection. The containment checks do not independently validate the brush trajectory, hand clearance, or exact final pan pose. The offscreen brush staging and background cable continuation are assumptions. Initial holds_at_start flags are assessed from the initial placement and reference; final live fraction readback was blocked behind a render that exceeded its 600 s timeout.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_1",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_2",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_3",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "interim_core_v2": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_1",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_2",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_3",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0
+}

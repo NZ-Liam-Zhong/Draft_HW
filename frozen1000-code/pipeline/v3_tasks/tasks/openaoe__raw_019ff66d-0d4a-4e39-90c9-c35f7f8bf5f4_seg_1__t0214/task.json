@@ -1,0 +1,327 @@
+{
+ "scene_id": "openaoe__raw_019ff66d-0d4a-4e39-90c9-c35f7f8bf5f4_seg_1__t0214",
+ "clip_id": "openaoe:raw_019ff66d-0d4a-4e39-90c9-c35f7f8bf5f4_seg_1",
+ "instruction": "Store the screwdriver bit and handle in the toolkit, close the case, and fit the grey back cover onto the circuit-board base.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "detach",
+   "description": "Withdraw the precision screwdriver bit from its handle."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 7.0,
+   "action": "stow",
+   "description": "Open the clear toolkit lid and place the driver bit and handle in their storage area."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 12.0,
+   "action": "close",
+   "description": "Close the clear lid and secure the toolkit case."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 14.0,
+   "action": "reach",
+   "description": "Leave the toolkit on the right and reach toward the grey device back cover."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 17.0,
+   "action": "align",
+   "description": "Lift the grey back cover and align its perimeter with the exposed circuit-board base."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 21.0,
+   "action": "place",
+   "description": "Seat and press the back cover onto the base, then rotate the assembled housing on the desk."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 23.0,
+   "action": "grasp",
+   "description": "Pick up a loose screw in preparation for fastening; tightening is outside this segment."
+  }
+ ],
+ "objects": [
+  {
+   "name": "device_base",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "back_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "precision_handle",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_bit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "toolkit",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "handset",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_pack",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_hatch",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "adjacent_worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "laptop_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "handset_cord",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "adapter_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_adapter",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "mousepad",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "office_chair",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "curtain",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "loose_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_5",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The cream device base is on the desk with the green circuit board, display back and speaker exposed upward.",
+  "The separate grey back cover lies above the base with its modelled moulded relief upward; the hollow side is down in this reconstruction.",
+  "The toolkit is at the right with its clear lid closed (lid_hinge = 0 rad); its lid must first be opened to store the tools.",
+  "The precision handle and separate bit rest in line on the desk to the right of the base, outside the toolkit; this replaces the human-held first-frame pose.",
+  "The grey handset, green battery pack and battery hatch lie separately to the left, with five loose screws nearby."
+ ],
+ "final_state": [
+  "The precision handle and bit are inside the toolkit and its clear lid has been closed again.",
+  "The grey back cover is aligned and seated over the circuit-board base, exterior upward; the assembly may have rotated on the desk.",
+  "The handset and battery components remain separate; this segment does not show completed screw tightening."
+ ],
+ "success": {
+  "description": "Both precision-driver parts are stowed, the toolkit is closed after stowing, and the grey rear shell covers the board assembly without a large gap or lateral misalignment.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "precision_handle",
+     "b": "toolkit"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "driver_bit",
+     "b": "toolkit"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "back_cover",
+     "b": "device_base"
+    },
+    "op": "<=",
+    "value": 0.035,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "back_cover_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.718
+     },
+     "statistic": "fraction",
+     "items": [
+      "Prop",
+      "adapter_cable",
+      "body",
+      "body_2",
+      "body_3",
+      "body_4",
+      "body_5",
+      "body_6",
+      "body_7",
+      "body_8",
+      "handset_cord",
+      "loose_screw_1",
+      "loose_screw_2",
+      "loose_screw_3",
+      "loose_screw_4",
+      "loose_screw_5"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.718 m = floor z -0.748 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Containment means the share of the target solid within the named container cavity, not within the plastic walls. Toolkit cavity in case_base coordinates: x [-0.105,0.105], y [-0.058,0.058], z [0.004,0.025] metres. Back-cover cavity in its body coordinates: x [-0.125,0.125], y [-0.107,0.107], z [0,0.022] metres. Require at least 95% volume or equivalently dense solid-point samples inside those bounds. All original geometric checks are false initially. Closure alone is already true at t=0, so it is a sequencing requirement rather than an initially-false terminal check; lid_hinge returns to approximately 0 rad after stowing. The camera file provides intrinsics only, despite the batch description mentioning poses. Metric scale, viewpoint and hidden geometry are inferred. No human body or motion routine is supplied. The driver starts on its support surface instead of in human hands. Phone electronics and retained toolkit bits are compound rigid geometry; detailed wiring, electrical operation and screw threads are not modelled. The last seconds begin picking up a screw, so screw fastening is not a success condition for this clip. See REPORT.md for the material choices, background frame assumptions and final validation readings. Rear-shell face orientation is approximated: the initial cavity is down, whereas the reference may show an inside-up shell before a flip. Fine battery-well geometry and exterior labels are simplified. Initial measurements: all three containment fractions are 0; cover-to-base distance is 0.389314 m. The original geometric check holds_at_start values were verified false, and all object names were verified present. Retrofit: driver_bit_socket must finish separate, toolkit_lid_latch snapped, and back_cover_snap snapped. The delivered bit is already detached; the toolkit latch starts snapped and must be opened for stowing before closing again. Their initially true endpoint checks do not validate that sequence by themselves. See REPORT.md, Retrofit, for mating poses and retention thresholds.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "device_base",
+    "b": "back_cover"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "driver_bit_socket"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "toolkit_lid_latch"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "toolkit",
+    "joint": "lid_hinge"
+   },
+   "op": ">=",
+   "value": -0.17,
+   "note": "case closed (sign assumed)"
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "bit+handle in toolkit, case closed (start-true qualifier of store change), back cover fitted; device_base-in-back_cover containment (inverted) DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

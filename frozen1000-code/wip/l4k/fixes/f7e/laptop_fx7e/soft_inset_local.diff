@@ -1,0 +1,135 @@
+--- soft_inset.base.py	2026-11-14 02:57:46.425672282 -0500
++++ soft_inset.py	2026-11-14 02:58:47.079837970 -0500
+@@ -221,3 +221,132 @@
+             out[a] = min(out[a], d)
+             out[b] = min(out[b], d)
+     return out
++
++
++def _closest_point(p: np.ndarray, a: np.ndarray, b: np.ndarray, c: np.ndarray) -> np.ndarray:
++    """Closest point to p[k] on triangle (a[k], b[k], c[k]) (Ericson 5.1.5; the point _closest_dist measures to)."""
++    ab, ac, ap = b - a, c - a, p - a
++    d1, d2 = (ab * ap).sum(1), (ac * ap).sum(1)
++    bp = p - b
++    d3, d4 = (ab * bp).sum(1), (ac * bp).sum(1)
++    cp = p - c
++    d5, d6 = (ab * cp).sum(1), (ac * cp).sum(1)
++    va, vb, vc = d3 * d6 - d5 * d4, d5 * d2 - d1 * d6, d1 * d4 - d3 * d2
++    out = np.empty_like(p)
++    done = np.zeros(len(p), bool)
++
++    def put(m, q):
++        m = m & ~done
++        out[m] = q[m]
++        done[m] = True
++
++    with np.errstate(divide="ignore", invalid="ignore"):
++        put((d1 <= 0) & (d2 <= 0), a)
++        put((d3 >= 0) & (d4 <= d3), b)
++        v = np.where(np.abs(d1 - d3) > 0, d1 / (d1 - d3), 0.0)
++        put((vc <= 0) & (d1 >= 0) & (d3 <= 0), a + v[:, None] * ab)
++        put((d6 >= 0) & (d5 <= d6), c)
++        w = np.where(np.abs(d2 - d6) > 0, d2 / (d2 - d6), 0.0)
++        put((vb <= 0) & (d2 >= 0) & (d6 <= 0), a + w[:, None] * ac)
++        den = (d4 - d3) + (d5 - d6)
++        w = np.where(np.abs(den) > 0, (d4 - d3) / den, 0.0)
++        put((va <= 0) & ((d4 - d3) >= 0) & ((d5 - d6) >= 0), b + w[:, None] * (c - b))
++        s = va + vb + vc
++        s = np.where(np.abs(s) > 0, s, 1.0)
++        put(np.ones(len(p), bool), a + ab * (vb / s)[:, None] + ac * (vc / s)[:, None])
++    return out
++
++
++def _rotation_to(src: np.ndarray, dst: np.ndarray) -> np.ndarray:
++    """R of the best rigid fit dst ~ R (src - mean) + mean' (Kabsch)."""
++    a, b = src - src.mean(0), dst - dst.mean(0)
++    u, _, vt = np.linalg.svd(b.T @ a)
++    return u @ np.diag([1.0, 1.0, np.sign(np.linalg.det(u @ vt))]) @ vt
++
++
++def inset_local(bodies: dict, clear: float = 4e-4, rests: dict | None = None, passes: int = 4):
++    """Clear overlapping volume bodies by moving only the vertices that sit inside another body (fixer 7e, 2026-11-14).
++
++    ``inset_overlaps`` shrinks a whole body about its centroid by half the deepest overlap plus half the clearance on
++    every side, so a body touching others only where it overlaps also pulls back from every other face. In a stack
++    that opens a gap of up to ~2 x the overlap at each layer, and the stack drops by their sum at the start of the run
++    (898c69ae, 20 packets, overlaps <= 1.8 mm: the top layer fell 9.5 mm in the first 0.25 s in Isaac). Here each
++    vertex of A inside B goes to ``clear`` outside B's surface along the way out (and B's inside A likewise, and any vertex nearer than ``clear``), and the
++    rest shape is displaced by the same amount (rotated into the rest frame), so the body starts unstrained, as with
++    the shrink, with a local dent of at most the overlap where SuperDex rested it inside its neighbour. Gaps elsewhere
++    stay as built. Returns (new points, new rest points, report) like ``inset_overlaps``; a body whose largest move
++    exceeds ``MAX_STRAIN`` of its smallest half-extent is reported in ``too_deep`` and left for the shrink."""
++    names = [n for n, (p, t) in bodies.items() if len(p) >= 4 and len(t) and np.isfinite(p).all()]
++    tets = {n: np.asarray(bodies[n][1]) for n in names}
++    tris = {n: _surface_tris(tets[n]) for n in names}
++    pts = {n: np.asarray(bodies[n][0], np.float64).copy() for n in names}
++    disp = {n: np.zeros_like(pts[n]) for n in names}
++    pairs, deepest, merged = set(), 0.0, []
++    for i, a in enumerate(names):
++        for b in names[i + 1:]:
++            pa, pb = pts[a], pts[b]
++            if (pa.min(0) > pb.max(0) + 1e-6).any() or (pb.min(0) > pa.max(0) + 1e-6).any():
++                continue
++            if _merged(pa, pb, tets[b]) or _merged(pb, pa, tets[a]):
++                merged.append((a, b))
++    skip = {x for ab in merged for x in ab}
++    for _ in range(passes):
++        moved = False
++        for i, a in enumerate(names):
++            for b in names[i + 1:]:
++                if a in skip or b in skip:
++                    continue
++                for x, y in ((a, b), (b, a)):
++                    P, Q = pts[x], pts[y]
++                    lo, hi = Q.min(0) - 2 * clear, Q.max(0) + 2 * clear
++                    near = np.flatnonzero((P >= lo).all(1) & (P <= hi).all(1))
++                    if not len(near):
++                        continue
++                    inside = _inside(P[near], Q, tets[y])
++                    ta, tb, tc = Q[tris[y][:, 0]], Q[tris[y][:, 1]], Q[tris[y][:, 2]]
++                    for v, isin in zip(near, inside):
++                        p = np.repeat(P[v][None], len(ta), axis=0)
++                        cp = _closest_point(p, ta, tb, tc)
++                        d = np.linalg.norm(cp - p, axis=1)
++                        k = int(np.argmin(d))
++                        if not isin and d[k] >= clear - 1e-9:
++                            continue
++                        pairs.add((min(x, y), max(x, y)))
++                        if isin:
++                            deepest = max(deepest, float(d[k]))
++                            way = cp[k] - P[v]  # out of y, through its nearest face
++                        else:
++                            way = P[v] - cp[k]  # already out: further along the same line
++                        n = np.linalg.norm(way)
++                        if n < 1e-12:
++                            way = np.cross(tb[k] - ta[k], tc[k] - ta[k])
++                            n_out = np.linalg.norm(way)
++                            way = way / max(n_out, 1e-12)
++                            n = 0.0
++                        else:
++                            way = way / n
++                        target = cp[k] + way * clear
++                        step = target - P[v]
++                        P[v] = target
++                        disp[x][v] += step
++                        moved = True
++        if not moved:
++            break
++    report = {"mode": "local", "pairs": len(pairs), "max_overlap_m": deepest, "bodies": {}, "moved_vertices": {},
++              "too_deep": [], "merged": merged}
++    new_pts, new_rest = {}, {}
++    for n in names:
++        mv = np.linalg.norm(disp[n], axis=1)
++        if not mv.any():
++            continue
++        if mv.max() > MAX_STRAIN * _half_min(np.asarray(bodies[n][0])):
++            report["too_deep"].append(n)
++            continue
++        new_pts[n] = pts[n]
++        if rests is not None and n in rests:
++            r = np.asarray(rests[n], np.float64)
++            R = _rotation_to(np.asarray(bodies[n][0], np.float64), r)
++            new_rest[n] = r + disp[n] @ R.T
++        report["bodies"][n] = round(float(mv.max()), 7)
++        report["moved_vertices"][n] = int((mv > 0).sum())
++    return new_pts, new_rest, report

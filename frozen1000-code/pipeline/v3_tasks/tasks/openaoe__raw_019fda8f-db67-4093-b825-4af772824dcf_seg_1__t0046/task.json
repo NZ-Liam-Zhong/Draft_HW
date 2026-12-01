@@ -1,0 +1,304 @@
+{
+ "scene_id": "openaoe__raw_019fda8f-db67-4093-b825-4af772824dcf_seg_1__t0046",
+ "clip_id": "openaoe:raw_019fda8f-db67-4093-b825-4af772824dcf_seg_1",
+ "instruction": "Insert white paper tags into clear plastic sleeves, push them fully inside, and set the completed packets on the worktop.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "grasp",
+   "description": "right hand selects a clear sleeve; left hand supports its mouth"
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 10.0,
+   "action": "grasp",
+   "description": "right hand selects a white paper tag from the right stock pile"
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 31.0,
+   "action": "insert",
+   "description": "fold and align the tag, insert it into the sleeve, and push it fully inside"
+  },
+  {
+   "t_start": 31.0,
+   "t_end": 35.0,
+   "action": "place",
+   "description": "set the first completed tag packet on the worktop"
+  },
+  {
+   "t_start": 35.0,
+   "t_end": 43.0,
+   "action": "grasp",
+   "description": "select another clear sleeve and open its mouth with both hands"
+  },
+  {
+   "t_start": 43.0,
+   "t_end": 46.0,
+   "action": "grasp",
+   "description": "right hand selects another white tag"
+  },
+  {
+   "t_start": 46.0,
+   "t_end": 57.0,
+   "action": "insert",
+   "description": "align the second tag and carefully push it into the second sleeve"
+  },
+  {
+   "t_start": 57.0,
+   "t_end": 61.0,
+   "action": "place",
+   "description": "set the second completed packet down"
+  },
+  {
+   "t_start": 61.0,
+   "t_end": 68.0,
+   "action": "grasp",
+   "description": "select a third clear sleeve and support its mouth"
+  },
+  {
+   "t_start": 68.0,
+   "t_end": 70.96,
+   "action": "grasp",
+   "description": "select the third tag and begin aligning it with the sleeve"
+  }
+ ],
+ "objects": [
+  {
+   "name": "sleeve_main",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "tag_main",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "sleeve_spare_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "tag_spare_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "sleeve_spare_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "tag_spare_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "blue_sleeve",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "carrier_bag_upper",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "carrier_bag_lower",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "left_string_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "power_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Clear sleeves lie in the central work area.",
+  "White paper tags are separate from the sleeves, with spare stock on the right.",
+  "Paper stacks and loose strings occupy the left side of the red worktop.",
+  "The initially hand-held tag and sleeve are laid on the worktop in this unattended start scene."
+ ],
+ "final_state": [
+  "tag_main is fully inside sleeve_main.",
+  "tag_spare_1 is fully inside sleeve_spare_1.",
+  "The two completed packets rest on the worktop.",
+  "The third sleeve and tag may remain in progress at the end of the clip."
+ ],
+ "success": {
+  "description": "Both completed packets contain at least 90 percent of their corresponding paper tag for one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "tag_main",
+     "b": "sleeve_main"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "tag_spare_1",
+     "b": "sleeve_spare_1"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "fastener_1",
+      "fastener_10",
+      "fastener_11",
+      "fastener_12",
+      "fastener_13",
+      "fastener_14",
+      "fastener_15",
+      "fastener_16",
+      "fastener_17",
+      "fastener_18",
+      "fastener_19",
+      "fastener_2",
+      "fastener_20",
+      "fastener_21",
+      "fastener_22",
+      "fastener_23",
+      "fastener_24",
+      "fastener_25",
+      "fastener_3",
+      "fastener_4",
+      "fastener_5",
+      "fastener_6",
+      "fastener_7",
+      "fastener_8",
+      "fastener_9",
+      "left_string_1",
+      "left_string_10",
+      "left_string_11",
+      "left_string_12",
+      "left_string_13",
+      "left_string_14",
+      "left_string_15",
+      "left_string_16",
+      "left_string_2",
+      "left_string_3",
+      "left_string_4",
+      "left_string_5",
+      "left_string_6",
+      "left_string_7",
+      "left_string_8",
+      "left_string_9",
+      "power_lead",
+      "right_string_1",
+      "right_string_2",
+      "right_string_3",
+      "right_string_4",
+      "right_string_5"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The 71 s segment shows two completed cycles and the start of a third; phase boundaries are approximate and follow the supplied annotations and anchor stills. The third cycle is not required for success. No sealing operation is visible or scored. Tags are creaseable paper, sleeves are free self-colliding bag membranes, and representative strings are separate flexible rods rather than threaded attachments. The human is omitted and the starter YAM bimanual is retained. Live negative start-state verification found AABB containment fraction 0.0 for both target pairs; both goals hold false at the start. Details are in run/start_measures.json. Evaluate containment relative to the sleeve interior between its layers and sewn edges, not merely transparency or image overlap. AABB containment is useful only as a negative start-state check. Inventory counts and fine wrinkles are approximated; see REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "sleeve_main",
+    "b": "red_worktop"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "on",
+   "args": {
+    "a": "sleeve_spare_1",
+    "b": "red_worktop"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "count_interim_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_main",
+    "b": "sleeve_main"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_spare_1",
+    "b": "sleeve_spare_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": " | MISSING: count; on",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

@@ -1,0 +1,39 @@
+--- a/isaac_doab/doab_eval.py	2026-11-12 14:04:18.715165656 -0500
++++ b/isaac_doab/doab_eval.py	2026-11-12 14:13:05.826046758 -0500
+@@ -100,6 +100,9 @@
+ 
+ POS_TOL_M = 5e-3
+ THIN_M = 0.03  # a container thinner than this is a floor/tray: its footprint + RSS's 0.15 m region window
++FILM_SUPPORT_TOL_M = 1e-3  # an item resting on film sits restOffset (0.4-0.5 mm) above it; through it, every film point is above it
++FILM_FOOTPRINT_SHRINK = 0.8  # the film points counted as "under" the item: its xy footprint shrunk to this share
++FILM_FOOTPRINT_MIN_HALF_M = 0.015  # ...but at least this half-width: sim meshes have ~1-2 cm edges (a charm, a band)
+ ROT_TOL_RAD = math.radians(5.0)
+ MAX_POINTS = 400
+ EXPORT_DIR_CANDIDATES = [os.path.expanduser("~/rss/rss_real2sim_pipeline/rss_isaac_export"),
+@@ -1044,6 +1047,26 @@
+             vp = self.points(a)
+             det.update(substrate="rigid_origin", origin=[round(v, 4) for v in o],
+                        vertex_fraction=round(float(inside(vp).mean()), 4))
++            if frac > 0 and isinstance(b, str) and self.deformable_of(b) is not None:
++                # In a bag / sleeve / on film: the AABB of the film's points also holds an item that went THROUGH
++                # the film and lies on the table under it (2026-11-12, ~/rss/filmtest/patch_eval: cb12 wallets,
++                # 26d5 ring box, d678/fcf71 boxes passed this check at the table). Also require film under the item:
++                # some of the bag's points inside the item's (shrunk) xy footprint at or below its lowest point.
++                film = self.deform_points(self.deformable_of(b))
++                full = self.points(a, full=True)
++                c = 0.5 * (full.min(axis=0) + full.max(axis=0))
++                half = np.maximum(0.5 * FILM_FOOTPRINT_SHRINK * (full.max(axis=0) - full.min(axis=0)),
++                                  FILM_FOOTPRINT_MIN_HALF_M)
++                under = film[(np.abs(film[:, 0] - c[0]) <= half[0]) & (np.abs(film[:, 1] - c[1]) <= half[1])]
++                bottom = float(full[:, 2].min())
++                lowest = float(under[:, 2].min()) if len(under) else None
++                supported = lowest is not None and lowest <= bottom + FILM_SUPPORT_TOL_M
++                det.update(film_points_under=int(len(under)), item_bottom=round(bottom, 5),
++                           film_under_min=round(lowest, 5) if lowest is not None else None,
++                           film_under_max=round(float(under[:, 2].max()), 5) if len(under) else None,
++                           film_supports_item=bool(supported))
++                if not supported:
++                    frac = 0.0  # no film under it (beside the bag) or all of it above it (under the bag's film)
+             return frac, det
+             if self.is_family(a):
+                 lo_ = self.link_origins(a)

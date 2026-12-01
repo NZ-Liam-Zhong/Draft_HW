@@ -1,0 +1,229 @@
+{
+ "scene_id": "egoinfinity__Video_671ef2195d99",
+ "clip_id": "egoinfinity:Video_671ef2195d99",
+ "instruction": "Load blank paper into the printer cassette, extend the output tray, place the original document in the top feeder, and start a black-and-white copy.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 9.8,
+   "action": "prepare",
+   "description": "Sort the loose sheets and pick up blank paper."
+  },
+  {
+   "t_start": 9.8,
+   "t_end": 17.0,
+   "action": "load",
+   "description": "Pull out the lower cassette, place blank paper between the guides, and slide the cassette home."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 25.0,
+   "action": "extend",
+   "description": "Adjust the front output tray and pull out its paper support."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 36.5,
+   "action": "configure",
+   "description": "Select copying on the printer control panel."
+  },
+  {
+   "t_start": 36.5,
+   "t_end": 45.0,
+   "action": "load",
+   "description": "Pick up the printed original and align it in the automatic document feeder."
+  },
+  {
+   "t_start": 45.0,
+   "t_end": 52.3,
+   "action": "start",
+   "description": "Press the black-copy control; the clip ends while copying is underway."
+  }
+ ],
+ "objects": [
+  {
+   "name": "blank_paper",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "source_document",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "yellow_notepad",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "paper_cassette",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "output_tray",
+   "role": "support",
+   "material": "jointed"
+  },
+  {
+   "name": "ink_cover",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "scanner_lid",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "feeder_bed",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "start_black",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Blank paper and original document lie on the table to the printer's right.",
+  "The paper cassette is closed; the output support has not been extended.",
+  "The original is not in the feeder and the copy-start event is off."
+ ],
+ "final_state": [
+  "Blank paper lies inside the closed lower cassette.",
+  "The output paper support is extended.",
+  "The original lies in the upper document feeder and a black-copy start press has registered."
+ ],
+ "success": {
+  "description": "Paper is loaded, the output tray is extended, and the original is in the feeder after a black-copy start press.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "source_document",
+     "b": "feeder_bed"
+    },
+    "op": "<",
+    "value": 0.07,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "output_tray",
+     "joint": "motion"
+    },
+    "op": "<",
+    "value": -0.08,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "blank_paper",
+     "b": {
+      "ranges": [
+       -0.119,
+       -0.158,
+       0.119,
+       0.13
+      ],
+      "z_range": [
+       0.795,
+       0.83
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Assembly",
+      "Assembly_2",
+      "Assembly_3",
+      "Assembly_4",
+      "power",
+      "start_black",
+      "start_color"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The supplied clip ends during copying; the dataset notes describe later events absent from this segment. No robot routine, roller transport, ink transfer, or output-page generation is simulated. Success measures loading and the black-copy start event. The black-copy button is a real spring-return cap with a latching evaluation event. The original and blank sheets are separated for stability; the notepad and cup were shifted accordingly. Source printing is visually omitted. All five checks were measured false at reset: containment 0.0, original height 0.750500 m, original/feeder distance 0.439734 m, output slide 0.0 m, start state off. Containment is the fraction of sheet nodes within the stated region; height is mean node height, and distance uses the sheet centroid and feeder-bed center. joint_position uses the named motion joint. Coordinates are metres in the void cell work-surface/world frame. End-state success has not been demonstrated. See REPORT.md and run/rest_probe.json for stability evidence and mechanism limits. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "source_document"
+   },
+   "op": ">",
+   "value": 1.06,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "start_black_button",
+    "sequence": [
+     "copying"
+    ],
+    "min_presses": 1
+   },
+   "op": "==",
+   "value": "copying",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

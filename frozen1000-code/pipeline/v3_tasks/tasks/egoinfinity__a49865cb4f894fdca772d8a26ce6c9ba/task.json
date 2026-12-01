@@ -1,0 +1,186 @@
+{
+ "scene_id": "egoinfinity__a49865cb4f894fdca772d8a26ce6c9ba",
+ "clip_id": "egoinfinity:a49865cb4f894fdca772d8a26ce6c9ba",
+ "instruction": "Sweep the crumpled tissue into the dustpan using the hand broom, then set the broom back on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "approach",
+   "description": "Tools and tissue rest on the table; the hands approach."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 4.8,
+   "action": "grasp",
+   "description": "Left hand steadies the dustpan and right hand grasps the broom."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 7.8,
+   "action": "sweep",
+   "description": "The broom pushes the loosely crumpled tissue across the grey lip into the pan."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 10.2,
+   "action": "sweep",
+   "description": "Short finishing strokes collect the remaining tissue flap into the pan."
+  },
+  {
+   "t_start": 10.2,
+   "t_end": 14.23,
+   "action": "place",
+   "description": "The broom is returned to the tabletop and both hands release the tools."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tissue_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "dustpan_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "broom_1",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "table_1",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "One loose, irregularly crumpled tissue lies outside the empty dustpan.",
+  "The dustpan and broom rest freely on the black marble table."
+ ],
+ "final_state": [
+  "The tissue is inside the dustpan.",
+  "Both tools rest on the table and the robot has released the broom."
+ ],
+ "success": {
+  "description": "The tissue is collected inside the pan while the pan and released broom rest on the tabletop.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "tissue_1",
+     "b": "dustpan_inside"
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "broom_1",
+      "dustpan_1"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Fresh initial scene only, with no robot routine. The corrected material brief explicitly requires broom_1_bristles to remain rigid: integral visible rigid filaments and a compound bristle-envelope collider belong to broom_1. Tissue is unpinned deformable paper, never rigid. Dustpan remains dynamic. Containment must use its open tray interior, excluding the handle. Supporting rest checks hold initially; the required containment goal is initially false. Sizes and material properties are inferred, not measured physical ground truth. First independent Isaac check and live rest check PASS; final live checks PASS with 0.43 mm maximum drift; final Isaac result is recorded in REPORT.md. Fidelity remains incomplete in the tissue flaps, pan handle/rim and background framing; see FIDELITY.md. Height is world z because the scene uses the void cell. dustpan_inside is an explicit region riding the dynamic pan.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan_1"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "broom_1"
+   },
+   "op": ">=",
+   "value": 0.745,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan_1"
+   },
+   "op": ">=",
+   "value": 0.745,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "broom_1"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "settle_rule_folded": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "broom_1",
+    "b": "yam_bimanual"
+   }
+  },
+  {
+   "measure": "speed",
+   "args": {
+    "a": "broom_1"
+   }
+  },
+  {
+   "measure": "speed",
+   "args": {
+    "a": "dustpan_1"
+   }
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "Broom back on table (named). Tool-on-table end state is a named clause (v3 b) so kept CORE though it holds at start (qualifier).",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

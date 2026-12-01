@@ -1,0 +1,40 @@
+--- clamp/usd_export.py.orig	2026-11-13 22:15:17.297879118 -0500
++++ spring/usd_export.py	2026-11-13 21:22:10.628506976 -0500
+@@ -742,6 +742,11 @@
+         for jj in range(n_j):
+             kids.setdefault(int(jp[jj]), []).append(int(jc[jj]))
+         mimic = self._np("joint_mimic_joint")
++        _mj = getattr(self.model, "mujoco", None)
++        passive_k = getattr(_mj, "dof_passive_stiffness", None) if _mj is not None else None
++        passive_ref = getattr(_mj, "dof_springref", None) if _mj is not None else None
++        passive_k = passive_k.numpy() if passive_k is not None else None
++        passive_ref = passive_ref.numpy() if passive_ref is not None else None
+         for j in range(n_j):
+             if not self._in_world(jworld, j):
+                 continue
+@@ -764,11 +769,23 @@
+                 passive = float(damping[d0]) if d0 < len(damping) else 0.0
+                 if passive > 0:
+                     self.counts["joint_passive_damping"] += 1
++                ke_j = float(ke[d0])
++                target_j = self._start_target(jq[q0], jtarget[q0] if q0 < len(jtarget) else jq[q0], name)
++                # Passive spring (MuJoCo dof stiffness about springref: a twin's momentary button membrane, a Robotiq
++                # follower's return spring) is a spring drive in PhysX. It was dropped, so a momentary button sagged
++                # to "pressed" under gravity (GX011187). With a PD drive on the same dof the two springs are one:
++                # ke (q - t) + k (q - r) = (ke + k) (q - (ke t + k r) / (ke + k)), exact.
++                k_sp = float(passive_k[d0]) if passive_k is not None and d0 < len(passive_k) else 0.0
++                if k_sp > 0.0 and math.isfinite(k_sp):
++                    ref = float(passive_ref[d0]) if passive_ref is not None and d0 < len(passive_ref) else 0.0
++                    target_j = (ke_j * float(target_j) + k_sp * ref) / (ke_j + k_sp)
++                    ke_j += k_sp
++                    self.counts["joint_passive_stiffness"] += 1
+                 path = self._joint(kind, ctx, axis=axis[d0], dof=dict(
+-                    lower=lower[d0], upper=upper[d0], ke=ke[d0], kd=float(kd[d0]) + passive, effort=effort[d0],
++                    lower=lower[d0], upper=upper[d0], ke=ke_j, kd=float(kd[d0]) + passive, effort=effort[d0],
+                     vel=vlim[d0], armature=armature[d0],
+                     friction=self._friction_coefficient(float(friction[d0]), child, xc[j], kids, name), q=jq[q0],
+-                    target=self._start_target(jq[q0], jtarget[q0] if q0 < len(jtarget) else jq[q0], name)))
++                    target=target_j))
+                 if mimic is not None and int(mimic[j]) >= 0:
+                     self.unsupported["mimic_joint (driven independently, same target)"] += 1
+                 self.joint_paths[name] = path

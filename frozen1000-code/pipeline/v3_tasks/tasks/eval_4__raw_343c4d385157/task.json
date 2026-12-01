@@ -1,0 +1,99 @@
+{
+  "task": "Pick three black mechanical parts from the cardboard box and arrange them upright in the yellow compartment bin.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/scene_0/asset_part_1/base_link",
+            "/World/scene_0/asset_part_2/base_link",
+            "/World/scene_0/asset_part_3/base_link"
+          ],
+          "check": {
+            "args": {
+              "b": {
+                "frame": "/World/scene_0/asset_yellow_bin_1/base_link",
+                "xy_ranges": [
+                  -0.0144,
+                  -0.0344,
+                  0.0144,
+                  0.0344
+                ],
+                "z_range": [
+                  -0.032,
+                  0.028
+                ],
+                "note": "fix4a-r4: one region for all 3 parts (the 3 per-part boxes were the same compartment-3 origin box, union kept: +-0.0144/+-0.0344); z top raised from +0.008 to +0.028 (world 0.4095 -> 0.4295) = the origin of the 3rd flat disc in a 3-disc stack: cavity floor 0.3645 + 2.5 x 0.020 m disc thickness (doab_info subject_origin_above_base 0.010) = 0.4145, + 15 mm tolerance (hull floor acts ~4 mm high, observed stacked origins 0.3785/0.3985, 3rd ~0.4185-0.4205). Still 13 mm under the rim 0.4425."
+              }
+            },
+            "measure": "containment",
+            "op": ">=",
+            "value": 1.0
+          }
+        },
+        "op": ">=",
+        "value": 3,
+        "tier": "CORE"
+      },
+      {
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/scene_0/asset_part_1/base_link",
+            "/World/scene_0/asset_part_2/base_link",
+            "/World/scene_0/asset_part_3/base_link"
+          ],
+          "check": {
+            "measure": "upright",
+            "args": {},
+            "op": ">=",
+            "value": 0.906
+          }
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "/World/scene_0/asset_part_3/base_link",
+        "b": "/World/scene_0/asset_part_2/base_link"
+      },
+      "op": "<=",
+      "value": 0.0849,
+      "units": "m",
+      "hold_s": 1.0,
+      "predicate": "NextTo",
+      "pred_args": [
+        "part_3",
+        "part_2"
+      ],
+      "source": "native goal next_to (voter-only before): origin distance <= half extents 0.0349 + 0.0349 + 0.015 m gap"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "3 parts counted in bin, 3 upright; next-to distance DETAIL (video).",
+  "instruction": "Pick three black mechanical parts from the cardboard box and arrange them upright in the yellow compartment bin.",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "from interim template (target /World/scene_0/asset_yellow_bin_1)"
+  ],
+  "fix4": [
+    "fix4a-r4 (2026-11-29): containment region = one compartment-3 origin box with z top +0.028 (3-disc stack height + 15 mm) so three discs lying flat ('upright' = lying flat, unchanged) can stack; was 3 identical boxes with z top +0.008 (3rd stacked origin 0.4205 > 0.4095)"
+  ]
+}

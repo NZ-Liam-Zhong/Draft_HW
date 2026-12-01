@@ -1,0 +1,262 @@
+{
+ "scene_id": "openaoe__raw_019fd53b-beff-4ee2-9df7-140a01e61587_seg_5__t0043",
+ "clip_id": "openaoe:raw_019fd53b-beff-4ee2-9df7-140a01e61587_seg_5",
+ "instruction": "Release the folding device's right circular component, pry open the exposed hinge with the yellow tool, and clean the hinge with a cotton swab.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.4,
+   "action": "detach",
+   "description": "Support the large circular body with the left hand and pull the right circular component away from its hinge connection."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 9.0,
+   "action": "reorient",
+   "description": "Turn the device over to expose the ribbed central bar, internal wires, and hinge area."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 25.5,
+   "action": "pry",
+   "description": "Hold the device steady and work the narrow tip of the yellow tool around the hinge and plastic housing."
+  },
+  {
+   "t_start": 25.5,
+   "t_end": 27.0,
+   "action": "place",
+   "description": "Set the yellow prying tool beside the two yellow screwdrivers and pick up the loose cotton swab."
+  },
+  {
+   "t_start": 27.0,
+   "t_end": 33.0,
+   "action": "clean",
+   "description": "Rub the cotton tip along the exposed hinge while supporting the folding device."
+  }
+ ],
+ "objects": [
+  {
+   "name": "main_device",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "right_component",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cover_strip",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "prying_tool",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver_upper",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver_lower",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_swab",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cleaning_wipe",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "screw_bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swab_bundle",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "swab_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "wipes_packet",
+   "role": "container",
+   "material": "soft"
+  },
+  {
+   "name": "wipes_wrapper",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "packet_lid",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "internal_wire_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "internal_wire_2",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "internal_wire_3",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "tablecloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "work_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The large circular body lies with its screw recesses and red-bordered inventory sticker facing upward.",
+  "The central folding bar extends to the right; its inner channel faces downward.",
+  "The right circular component is seated flat on the cloth and joined to main_device by right_component_snap at their delivered relative pose.",
+  "The already removed cover strip rests above the device with its reinforcing ribs facing upward.",
+  "The yellow prying tool rests in front of the device, two screwdrivers lie to the right, and a loose cotton swab lies near them.",
+  "Four small screws are in the green bowl; packed swabs and the soft wipes filling rest on the table, with their empty wrappers laid separately behind them and the flip cap seated beside the packet for stability."
+ ],
+ "final_state": [
+  "The right component is released and the central hinge and housing have been accessed with the prying tool.",
+  "The prying tool has been set beside the screwdrivers.",
+  "The loose cotton swab is at the exposed hinge after rubbing its surfaces.",
+  "The removed cover strip and screw bowl remain on the workbench."
+ ],
+ "success": {
+  "description": "The right component snap has been released, the hinge has been opened and swabbed, and the yellow prying tool has been parked beside the screwdrivers.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "right_component_snap"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.717
+     },
+     "statistic": "fraction",
+     "items": [
+      "cover_strip",
+      "internal_wire_1",
+      "internal_wire_2",
+      "internal_wire_3",
+      "loose_swab",
+      "main_device_articulation",
+      "packet_lid_articulation",
+      "prying_tool",
+      "right_component",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screw_bowl",
+      "screwdriver_lower",
+      "screwdriver_upper",
+      "swab_bundle"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.717 m = floor z -0.747 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The first-frame camera uses the supplied intrinsics; camera pose and scale are estimated because camera.json explicitly contains no poses. The annotation calls the yellow implement a utility knife, while its visible narrow tip and window resemble a probe/test screwdriver; prying_tool follows the visible geometry. There is no robot routine. Unsupported hand-held pieces are seated on the table for stability. Retrofit adds right_component_snap (rss.snap, break_force=30.0 N, break_torque=15.0 N m) holding right_component and main_device at the delivered start pose until detached; actual dirt removal still requires semantic/contact evaluation beyond these spatial and mechanism checks. The hinge_cleaning_area region follows main_device, and swab_cleaning_tip follows the cotton end of loose_swab. Both initial spatial predicates were measured false with ./ctl eval on generation 7: tool-to-driver center distance 0.246907 m, cotton-tip-to-hinge-region center distance 0.098879 m. The final separated packaging and fully supported cloth repair built in 95.2 s and is finite. REPORT.md records the actual final gate and comparison. Final generation-7 gate: builds, finite, camera, object presence, 0.00 mm penetration and finite_after pass; rest fails because swab_bundle moves 9.81 mm in 100 steps (required <=2 mm). All other free entities move <=1.54 mm. This is unresolved, not an accepted stable gate.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "prying_tool",
+    "b": "screwdriver_lower"
+   },
+   "op": "<=",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "swab_cleaning_tip",
+    "b": "hinge_cleaning_area"
+   },
+   "op": "<=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "clean (swab)"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "right component released; pry tool/swab contact PROCESS",
+ "v3_attention": "NEEDS_NAME: hinge joint",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

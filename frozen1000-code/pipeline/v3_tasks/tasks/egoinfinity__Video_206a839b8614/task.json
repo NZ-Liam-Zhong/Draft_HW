@@ -1,0 +1,338 @@
+{
+ "scene_id": "egoinfinity__Video_206a839b8614",
+ "clip_id": "egoinfinity:Video_206a839b8614",
+ "instruction": "Turn the printer on and then off, load the paper into tray 1, and replace the black toner cartridge before closing the tray and front cover.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 6.0,
+   "action": "approach",
+   "description": "Approach the copier and its control panel."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 13.0,
+   "action": "press",
+   "description": "Press the power/sleep key; the display wakes."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 23.0,
+   "action": "press",
+   "description": "Press the same key again; the display goes dark."
+  },
+  {
+   "t_start": 23.0,
+   "t_end": 31.0,
+   "action": "open",
+   "description": "Pull out the upper paper drawer, tray 1."
+  },
+  {
+   "t_start": 31.0,
+   "t_end": 43.0,
+   "action": "load",
+   "description": "Take a small paper stack from the adjacent counter and place it within the tray guides."
+  },
+  {
+   "t_start": 43.0,
+   "t_end": 49.0,
+   "action": "close",
+   "description": "Push tray 1 fully closed."
+  },
+  {
+   "t_start": 49.0,
+   "t_end": 64.0,
+   "action": "open",
+   "description": "Release the front fascia and hinge it down to expose four toner bottles."
+  },
+  {
+   "t_start": 64.0,
+   "t_end": 73.0,
+   "action": "remove",
+   "description": "Pull the leftmost, black toner bottle out of its bay and set it aside."
+  },
+  {
+   "t_start": 73.0,
+   "t_end": 82.0,
+   "action": "replace",
+   "description": "Take the replacement black toner bottle from the counter and push it into the empty black bay."
+  },
+  {
+   "t_start": 82.0,
+   "t_end": 86.0,
+   "action": "close",
+   "description": "Swing the front cover up and latch it shut."
+  },
+  {
+   "t_start": 86.0,
+   "t_end": 88.8,
+   "action": "depart",
+   "description": "Turn away from the serviced printer."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "paper_tray",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "front_cover",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "old_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loading_paper",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "existing_tray_paper",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "counter_document",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "supply_counter",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_yellow_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_cyan_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_carton_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_carton_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_carton_2",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Printer power/sleep state is off, with zero presses and no on/off history.",
+  "Tray 1 and the front cover are closed.",
+  "Old black toner is snapped into the leftmost bay.",
+  "Replacement black toner and loading paper rest on the adjacent counter.",
+  "A sheet representing the existing supply is already in tray 1."
+ ],
+ "final_state": [
+  "Printer has changed off to on and then back to off during the episode.",
+  "Loading paper is contained in tray 1, and the drawer is closed.",
+  "Old black toner is separate from the printer.",
+  "Replacement black toner is snapped into the black bay.",
+  "The front cover has been opened and re-latched."
+ ],
+ "success": {
+  "description": "Require the recorded on-to-off power cycle, newly loaded paper in the closed tray, removal of the original black cartridge, installation of the replacement, and re-latching of the cover.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "loading_paper",
+     "b": {
+      "ranges": [
+       -0.153,
+       -0.25,
+       0.153,
+       0.25
+      ],
+      "z_range": [
+       0.573,
+       0.626
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.027
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "Asset_2",
+      "bottle",
+      "bottle_2",
+      "power_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.027 m = floor z -0.003 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "History is essential: sequence and visited_range are temporal requirements, not ordinary instantaneous state tests. Read sim.mechanisms[name].events (and printer_power.presses>=2) in order, allowing repeated samples. Never count initial off or initially closed as task success. A downstream evaluator must implement these history qualifiers; instantaneous mechanism_state alone cannot distinguish an untouched printer from a completed on/off cycle. Closed-tray containment uses work-surface/world coordinates (void cell). The exact sheet count is unseen; one deformable PAPER sheet represents the newly loaded stack, a second represents existing paper. No robot routine is provided. Button off/on represents sleep/wake as observed; mains electronics, printing and the display image are not simulated. Dimensions are inferred using A4 paper as scale. The supplied task_checks.py implements the temporal sequence and visited_range semantics; observe(sim) reads the RSS state and evaluate_history(samples) checks history and final dwell. Paper contacts use VBD particle contacts (10.5 mm grid), not full-surface SDF contacts.",
+ "level2_checks_fixer2": [
+  {
+   "predicate": "tray_opened_then_closed",
+   "clause": "Loading paper is contained in tray 1, and the drawer is closed.",
+   "checks": [
+    {
+     "measure": "joint_position",
+     "args": {
+      "a": "paper_tray",
+      "joint": "slide",
+      "visited_range": [
+       -0.43,
+       -0.25
+      ]
+     },
+     "op": ">=",
+     "value": -0.008,
+     "units": "m",
+     "hold_s": 1.0,
+     "holds_at_start": false
+    }
+   ],
+   "note": "joint_position.visited_range [-0.43,-0.25] is a history over the run (Release K refuses it at L1; ADVICE LEVEL 2); certified at Level 2, never dropped or weakened; fixer6b 2026-11-14"
+  }
+ ],
+ "native_coverage_fixer2": {
+  "Loading paper is contained in tray 1, and the drawer is closed.": "Level 2: level2_checks_fixer2[tray_opened_then_closed]"
+ },
+ "detail_checks": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "paper_tray",
+    "joint": "slide"
+   },
+   "op": ">=",
+   "value": -0.008,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "l1_static_fixer6b": "drawer closed at the end (q >= -0.008) stays at L1; visited_range (the drawer was opened over the run: history) moved unchanged to level2_checks_fixer2[tray_opened_then_closed]; holds_at_start true: the drawer starts closed (q 0.0 at start)"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_power",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "cover_latch",
+    "sequence": [
+     "snapped",
+     "separate",
+     "snapped"
+    ]
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "cover_latch"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

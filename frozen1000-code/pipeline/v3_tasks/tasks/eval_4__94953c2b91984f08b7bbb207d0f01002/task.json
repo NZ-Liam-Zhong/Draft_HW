@@ -1,0 +1,47 @@
+{
+ "scene_id": "eval_4__94953c2b91984f08b7bbb207d0f01002",
+ "instruction": "Pick up the black action camera from the table and place it onto the white plate.",
+ "source": "task_definition.json (native package; no measure checks stored)",
+ "success": {
+  "description": "Pick up the black action camera from the table and place it onto the white plate.",
+  "checks": [
+   {
+    "measure": "on",
+    "args": {
+     "a": "action_camera_1",
+     "b": "plate_1"
+    },
+    "op": ">=",
+    "value": 0.5
+   }
+  ]
+ },
+ "detail_checks": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "plate_1",
+    "b": "table_1"
+   },
+   "op": ">=",
+   "value": 0.5
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "action_camera_1"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "note": "released/clear: generic settle rule"
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "native predicates rewritten; measure names from released vocabulary; NEEDS_MEASURE:on = support/footprint overlap",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

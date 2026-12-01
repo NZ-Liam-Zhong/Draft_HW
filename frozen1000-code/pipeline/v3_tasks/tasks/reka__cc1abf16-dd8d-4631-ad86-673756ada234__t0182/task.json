@@ -1,0 +1,284 @@
+{
+  "scene_id": "reka__cc1abf16-dd8d-4631-ad86-673756ada234__t0182",
+  "clip_id": "reka:cc1abf16-dd8d-4631-ad86-673756ada234",
+  "instruction": "Assemble two black plastic bases with an insert from each tray using the manual press, check the snapped edges, and place both assemblies on the conveyor belt.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 3.0,
+      "action": "place",
+      "description": "Take a lower insert from the left tray and seat it on the protected press die."
+    },
+    {
+      "t_start": 3.0,
+      "t_end": 6.0,
+      "action": "align",
+      "description": "Hold the first black plastic base over the lower insert and align the mating edges."
+    },
+    {
+      "t_start": 6.0,
+      "t_end": 10.0,
+      "action": "insert",
+      "description": "Take an upper insert from the right tray and align it on the base."
+    },
+    {
+      "t_start": 10.0,
+      "t_end": 13.0,
+      "action": "press",
+      "description": "Pull the manual press handle down to seat the two inserts in the base."
+    },
+    {
+      "t_start": 13.0,
+      "t_end": 20.0,
+      "action": "inspect",
+      "description": "Remove the first assembly and squeeze and check its perimeter with both hands."
+    },
+    {
+      "t_start": 20.0,
+      "t_end": 25.0,
+      "action": "place",
+      "description": "Set the first assembly on the conveyor and obtain a second base."
+    },
+    {
+      "t_start": 25.0,
+      "t_end": 26.0,
+      "action": "place",
+      "description": "Take a second lower insert from the left tray and place it on the die."
+    },
+    {
+      "t_start": 26.0,
+      "t_end": 27.0,
+      "action": "align",
+      "description": "Align the second base over the lower insert."
+    },
+    {
+      "t_start": 27.0,
+      "t_end": 30.0,
+      "action": "insert",
+      "description": "Take another upper insert from the right tray and position it on the second base."
+    },
+    {
+      "t_start": 30.0,
+      "t_end": 33.0,
+      "action": "press",
+      "description": "Pull the manual press handle down to seat the second assembly."
+    },
+    {
+      "t_start": 33.0,
+      "t_end": 39.0,
+      "action": "inspect",
+      "description": "Remove the second assembly and manually check and snap its edges."
+    },
+    {
+      "t_start": 39.0,
+      "t_end": 41.0,
+      "action": "place",
+      "description": "Place the second completed assembly onto the conveyor belt."
+    }
+  ],
+  "objects": [
+    {
+      "name": "base_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "base_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "left_insert_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "left_insert_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "right_insert_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "right_insert_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "left_tray",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "right_tray",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_crate_left",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_crate_right",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "manual_press",
+      "role": "tool",
+      "material": "jointed"
+    },
+    {
+      "name": "left_liner",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "right_liner",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "die_cloth",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "workbench",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "conveyor_belt",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The left and right trays contain separate black spoon-shaped moulded inserts on white fabric liners.",
+    "base_1 rests on the workbench immediately in front of the press; in the clip it is already held in the right hand.",
+    "base_2 rests beside the press, separate from both pairs of inserts.",
+    "The press handle and ram are raised, and the protected die is clear.",
+    "previous_assembly_1 and previous_assembly_2 are unrelated work already on the stationary conveyor."
+  ],
+  "final_state": [
+    "left_insert_1 and right_insert_1 are seated against opposite sides of base_1.",
+    "left_insert_2 and right_insert_2 are seated against opposite sides of base_2.",
+    "Both newly assembled units rest separately on the conveyor belt, clear of the press."
+  ],
+  "success": {
+    "description": "Both bases have their paired inserts aligned and remain together on the conveyor for one second.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "items": [
+            "left_insert_1",
+            "right_insert_1"
+          ],
+          "check": {
+            "measure": "distance",
+            "args": {
+              "b": "base_1"
+            },
+            "op": "<=",
+            "value": 0.012
+          }
+        },
+        "op": ">=",
+        "value": 2,
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "count",
+        "args": {
+          "items": [
+            "left_insert_2",
+            "right_insert_2"
+          ],
+          "check": {
+            "measure": "distance",
+            "args": {
+              "b": "base_2"
+            },
+            "op": "<=",
+            "value": 0.012
+          }
+        },
+        "op": ">=",
+        "value": 2,
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "count",
+        "args": {
+          "items": [
+            "base_1",
+            "base_2"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "conveyor_belt"
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ]
+  },
+  "notes": "Coordinates are world coordinates, equal to the void cell work-surface frame; the bench is at z=0.75 m. Checks use body reference origins, which are authored consistently across mating parts. Assign the first two inserts from each tray to the two cycles; spare parts are distractors. The four mechanism_state checks require the paired inserts to be snapped to their bases. The 12 mm mating-part distance tests and conveyor height/proximity tests remain geometric checks; visual edge inspection still requires temporal evaluation. The snap mechanisms model retention and reattachment, while the rigid plastic geometry does not model elastic latch compliance. The press has passive limited handle and ram joints; an assumed internal passive cam supports the raised ram through contact and a handle contact dog can rotate it clear. The exact rack-and-pinion transmission and pressing force relationship are not calibrated. Press actuation and manual inspection require temporal evaluation beyond the final-state checks. No routine or task execution is supplied. The black component dimensions were scaled to 0.68 of the first draft after measuring their tabletop silhouettes against the tray; the resulting inserts are about 122 mm long.",
+  "detail_checks": [
+    {
+      "measure": "count",
+      "args": {
+        "items": [
+          "base_1_lower_snap",
+          "base_1_upper_snap"
+        ],
+        "check": {
+          "measure": "mechanism_state",
+          "args": {},
+          "op": "==",
+          "value": "snapped"
+        }
+      },
+      "op": ">=",
+      "value": 2
+    },
+    {
+      "measure": "count",
+      "args": {
+        "items": [
+          "base_2_lower_snap",
+          "base_2_upper_snap"
+        ],
+        "check": {
+          "measure": "mechanism_state",
+          "args": {},
+          "op": "==",
+          "value": "snapped"
+        }
+      },
+      "op": ">=",
+      "value": 2
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "each base gets 2 inserts (snapped); both assemblies on conveyor (counted)",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

@@ -1,0 +1,315 @@
+{
+ "scene_id": "egoinfinity__9b0e9e45016c4820a312c21cd75c7577",
+ "clip_id": "egoinfinity:9b0e9e45016c4820a312c21cd75c7577",
+ "instruction": "Wake the printer and return it to sleep using its control key, load the white paper into the top drawer, replace the leftmost black toner cartridge with the spare from the side cabinet, place the old cartridge on the cabinet, and close the drawer and front cover.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3,
+   "action": "press",
+   "description": "Press the control key to wake the printer."
+  },
+  {
+   "t_start": 3,
+   "t_end": 25,
+   "action": "wait",
+   "description": "Wait while the display wakes and inspect the controls."
+  },
+  {
+   "t_start": 25,
+   "t_end": 34,
+   "action": "press",
+   "description": "Press the sleep key and wait for the display to go dark."
+  },
+  {
+   "t_start": 34,
+   "t_end": 43,
+   "action": "grasp",
+   "description": "Pick up white paper from the side cabinet; tapping alignment is omitted in the benchmark."
+  },
+  {
+   "t_start": 43,
+   "t_end": 47,
+   "action": "open",
+   "description": "Pull out the top paper drawer."
+  },
+  {
+   "t_start": 47,
+   "t_end": 54,
+   "action": "insert",
+   "description": "Lower the paper stack into the top drawer."
+  },
+  {
+   "t_start": 54,
+   "t_end": 58,
+   "action": "close",
+   "description": "Push the paper drawer closed."
+  },
+  {
+   "t_start": 58,
+   "t_end": 69,
+   "action": "open",
+   "description": "Reopen the top drawer slightly and release the front toner cover; the spare toner remains on the side cabinet."
+  },
+  {
+   "t_start": 69,
+   "t_end": 75,
+   "action": "open",
+   "description": "Pull down the front toner cover."
+  },
+  {
+   "t_start": 75,
+   "t_end": 84,
+   "action": "remove",
+   "description": "Withdraw the leftmost black toner cartridge and place it on the side cabinet."
+  },
+  {
+   "t_start": 84,
+   "t_end": 90,
+   "action": "insert",
+   "description": "Pick up the replacement cartridge and start inserting it into the leftmost slot; full seating and closure are the dataset target beyond the cut."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "black_toner_old",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_toner_replacement",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "side_cabinet",
+   "role": "support",
+   "material": "jointed"
+  },
+  {
+   "name": "paper_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_existing",
+   "role": "support",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "Printer asleep; physical sleep key released.",
+  "All paper drawers and the toner cover closed.",
+  "Old black toner seated in the leftmost bay; replacement separate on the side cabinet.",
+  "Three deformable paper sheets represent the stack on the cabinet.",
+  "A small remainder of paper is already in the top tray, represented by paper_existing."
+ ],
+ "final_state": [
+  "Printer returned to sleep after waking.",
+  "All three paper sheets inside the closed top drawer.",
+  "Replacement black toner snapped into the leftmost bay; old toner separate and resting on the cabinet.",
+  "Front toner cover closed."
+ ],
+ "success": {
+  "description": "All checks must hold together. Sleep and closed covers alone cannot pass: replacement seating, old-cartridge removal and paper containment are false initially. A wake-then-sleep transition is additionally required as described in notes.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "black_toner_old",
+     "b": "cabinet_drop_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "loaded_paper_region"
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "paper_1",
+      "paper_2",
+      "paper_3"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/cartridge_2",
+     "b": "/root/Robots/Asset/chassis",
+     "b_offset": [
+      -0.219,
+      0.19,
+      0.842
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of replacement_toner_seat: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "cartridge",
+      "cartridge_2",
+      "sleep_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip starts asleep, so the sleep predicate truthfully holds at start; the complete goal does not. To enforce the temporal wake/sleep requirement, require printer_sleep.presses >= 2 and events containing sleep->awake then awake->sleep since reset; these are native mechanism readbacks, beyond the supplied final-state-only check vocabulary. Three rss.paper sheets represent the full stack. Last frame shows insertion in progress; full seating and cover closure follow the dataset notes. Dimensions, joint travel and forces are inferred. No robot routine is included. Native sleep/wake actuation has been force-tested. See run/device_probe.json and run/task_initial_checks.json. The wake/sleep history requirement is necessary because the initial printer state is already sleep; no benchmark success may be inferred from sleep alone. The physical blue key models both wake and sleep; the clip first touches the left Home key. Drawer and cover final constraints also hold initially and are only conjunctive safeguards. Final live rest/penetration/finite gate passes (1.18 mm maximum drift, 0.00 mm penetration). Each physical unit, joint and mechanism named in this task is declared in scene.py or the printer USD it creates. See REPORT.md for material and geometry assumptions. Cover opening and stable re-latching were verified with applied torque; rot_tol is 0.002 rad to prevent premature snap-back impulses. Final export check is queued; earlier Isaac versions passed.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "front_cover_latch"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_sleep",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "front_cover_hinge"
+   },
+   "op": "<=",
+   "value": 0.035,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "paper_drawer_4"
+   },
+   "op": ">=",
+   "value": -0.015,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/cartridge_2",
+    "b": "/root/Robots/Asset/chassis"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of replacement_toner_seat (z axes aligned)"
+  }
+ ],
+ "settle_rule_folded": [],
+ "not_modelled": [
+  "power_state"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "Drawer + front cover joints closed are geometric CORE; latch state DETAIL (dup).",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

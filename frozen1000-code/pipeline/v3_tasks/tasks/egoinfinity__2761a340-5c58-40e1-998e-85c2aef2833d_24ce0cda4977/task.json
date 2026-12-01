@@ -1,0 +1,1525 @@
+{
+ "scene_id": "egoinfinity__2761a340-5c58-40e1-998e-85c2aef2833d_24ce0cda4977",
+ "clip_id": "egoinfinity:2761a340-5c58-40e1-998e-85c2aef2833d_24ce0cda4977",
+ "instruction": "Pick a metal bracket from the right source bin, seat it in the press die, activate both palm controls, and transfer the bracket into the left destination bin.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.1,
+   "action": "grasp",
+   "description": "Right hand picks a fresh channel bracket from the source pile while the previous press cycle ends."
+  },
+  {
+   "t_start": 1.1,
+   "t_end": 2.2,
+   "action": "transfer",
+   "description": "Left hand removes the previous bracket from the die and deposits it in the left bin."
+  },
+  {
+   "t_start": 2.2,
+   "t_end": 2.9,
+   "action": "place",
+   "description": "Right hand inserts the next bracket into the central die channel."
+  },
+  {
+   "t_start": 2.9,
+   "t_end": 4.96,
+   "action": "press",
+   "description": "Hands return to the separated controls; the press cycles while the operator prepares the next part."
+  }
+ ],
+ "objects": [
+  {
+   "name": "metal_bracket_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_source_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "left_destination_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "press_machine",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "press_ram",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "press_die",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "control_console",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_palm_cap",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "right_palm_cap",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "emergency_stop_cap",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "left_bin_liner",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "right_bin_liner",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "left_bracket_000",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_001",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_002",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_003",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_004",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_005",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_006",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_007",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_008",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_009",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_010",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_011",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_012",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_013",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_014",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_015",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_016",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_017",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_018",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_019",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_020",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_021",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_022",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_023",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_024",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_025",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_026",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_027",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_028",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_029",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_030",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_031",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_032",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_033",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_034",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_035",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_036",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_037",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_038",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_039",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_040",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_041",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_042",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_043",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_044",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_045",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_046",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_047",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_048",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_049",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_050",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_051",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_052",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_053",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_054",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_055",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_056",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_057",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_058",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_059",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_060",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_061",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_062",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_063",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_064",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_065",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_066",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_067",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_068",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_069",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_070",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_071",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_072",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_073",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_074",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_075",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_076",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_077",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_078",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_079",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_080",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_081",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_082",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_083",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_084",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_085",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_086",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_087",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_088",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_089",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_090",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_091",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_092",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_093",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_094",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_095",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_096",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_097",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_098",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_099",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_100",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_101",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_102",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_103",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_104",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_105",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_106",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_107",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_108",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_109",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_110",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_111",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_112",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_113",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_114",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_115",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_116",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_117",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_118",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_119",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_120",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_121",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_122",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_123",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_124",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_125",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_126",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bracket_127",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_000",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_001",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_002",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_003",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_004",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_005",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_006",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_007",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_008",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_009",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_010",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_011",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_012",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_013",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_014",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_015",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_016",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_017",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_018",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_019",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_020",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_021",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_022",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_023",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_024",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_025",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_026",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_027",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_028",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_029",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_030",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_031",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_032",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_033",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_034",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_035",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_036",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_037",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_038",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_039",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_040",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_041",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_042",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_043",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_044",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_045",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_046",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_047",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_048",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_049",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_050",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_051",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_052",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_053",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_054",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_055",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_056",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_057",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_058",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_059",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_060",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_061",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_062",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_063",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_064",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_065",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_066",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_067",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_068",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_069",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_070",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_071",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_072",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_073",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_074",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_075",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_076",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_077",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_078",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_079",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_080",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_081",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_082",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_083",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_084",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_085",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_086",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_087",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_088",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_089",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_090",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_091",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_092",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_093",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_094",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_095",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_096",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_097",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_098",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_099",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_100",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_101",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_102",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_103",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_104",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_105",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_106",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_107",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_108",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_109",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_110",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_111",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_112",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_113",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_114",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_115",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_116",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_117",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_118",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_119",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_120",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_121",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_122",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_123",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_124",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_125",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bracket_126",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "die_bracket_previous",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_wire_basket",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_basket_liner",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "aux_start_cap",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "aux_stop_cap",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "The target bracket is free in the right source bin.",
+  "Both bins already contain many brackets.",
+  "The press ram starts raised; a previous-cycle bracket rests in the central die.",
+  "The palm controls are released, their histories unused, and the emergency stop is off."
+ ],
+ "final_state": [
+  "The target bracket lies in the left destination bin.",
+  "Both palm controls have been used during the cycle."
+ ],
+ "success": {
+  "description": "A fresh right-bin bracket has visited the die, both controls have been activated, and the processed bracket is deposited in the left bin.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "metal_bracket_1",
+     "b": {
+      "ranges": [
+       -0.725,
+       -0.37,
+       -0.405,
+       0.01
+      ],
+      "z_range": [
+       0.55,
+       0.75
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The 5 s excerpt straddles repeated cycles: it does not track one uniquely identified bracket from source to destination. The evaluation asks for one complete cycle. Brackets and press are rigid, correcting the obsolete soft-object annotation. Plastic deformation is not simulated. The ram has a physical guided slide; automatic two-hand interlock actuation is not yet linked. Final-state checks establish transfer and control usage, not die visitation or simultaneous pressing; these need trajectory evaluation. No robot routine is included, as requested. Dimensions and pile counts are estimates from the reference.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "left_press_history",
+    "sequence": [
+     "used"
+    ],
+    "min_presses": 1
+   },
+   "op": "==",
+   "value": "used",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "right_press_history",
+    "sequence": [
+     "used"
+    ],
+    "min_presses": 1
+   },
+   "op": "==",
+   "value": "used",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "left_palm_button",
+    "sequence": [
+     "pressed",
+     "released"
+    ],
+    "min_presses": 1
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "right_palm_button",
+    "sequence": [
+     "pressed",
+     "released"
+    ],
+    "min_presses": 1
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": false
+  },
+  {
+   "measure": "NEEDS_MEASURE:visited_die",
+   "args": {
+    "a": "metal_bracket_*",
+    "region": "press_die"
+   },
+   "op": "==",
+   "value": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

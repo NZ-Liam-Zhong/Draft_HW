@@ -1,0 +1,321 @@
+{
+ "scene_id": "openaoe__raw_019fdf1a-7631-4a12-8a86-2d08eb5f760b_seg_2",
+ "clip_id": "openaoe:raw_019fdf1a-7631-4a12-8a86-2d08eb5f760b_seg_2",
+ "instruction": "Remove the optical drive's internal retaining screws with the precision screwdriver and place them on the counter to the left of the drive.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 16.0,
+   "action": "unscrew",
+   "description": "The left hand stabilizes the open drive while the right hand repeatedly turns the precision screwdriver at the first internal screw."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 21.0,
+   "action": "reposition",
+   "description": "The right hand lowers and changes its grip on the screwdriver while the left hand holds the chassis and internal bracket."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 35.0,
+   "action": "grasp",
+   "description": "The hands work close to the first screw seat, finishing loosening and pinching at the loosened fastener; extraction is partly occluded."
+  },
+  {
+   "t_start": 35.0,
+   "t_end": 38.0,
+   "action": "align",
+   "description": "The right hand lifts and realigns the screwdriver with another internal retaining screw."
+  },
+  {
+   "t_start": 38.0,
+   "t_end": 54.0,
+   "action": "unscrew",
+   "description": "The right hand repeatedly turns the screwdriver while the left hand keeps the drive and bracket steady."
+  },
+  {
+   "t_start": 54.0,
+   "t_end": 59.93,
+   "action": "grasp",
+   "description": "The right hand withdraws the screwdriver and the hands pinch at the loosened fastener; the intended placement and final screw positions are occluded."
+  }
+ ],
+ "objects": [
+  {
+   "name": "optical_drive",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "retaining_bracket",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bracket_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bracket_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "precision_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_driver_bit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "detached_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "disc_tray",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "repair_counter",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_organizer",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_backsplash",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_switch_left",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "wall_switch_right",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "wall_chart",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "flex_cable_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "flex_cable_2",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "flex_cable_3",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "flex_cable_4",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "flex_cable_5",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "flex_cable_6",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "flex_cable_7",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "ribbon_support",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The optical drive is open, exposing its circuit boards, pickup mechanism and retaining bracket.",
+  "Two represented retaining screws are seated in the bracket clearance holes.",
+  "The detached steel cover lies behind and to the right, and the black disc tray lies to the left.",
+  "A previously removed screw and interchangeable bit already lie left of the drive.",
+  "The free screwdriver rests on the counter at the right because the human hand is omitted."
+ ],
+ "final_state": [
+  "Both represented retaining screws are outside the optical drive and lie in removed_screws_area on the counter to its left.",
+  "The retaining bracket remains inside the drive but its screws have been removed, so it can be lifted out.",
+  "The drive stays open and the previously detached cover and tray remain beside it."
+ ],
+ "success": {
+  "description": "Both target screws have been removed from the drive and released onto the clear counter area to its left; bracket removal is not required.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "bracket_screw_1",
+      "bracket_screw_2"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "removed_screws_area"
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Switch",
+      "Switch_2",
+      "bracket_screw_1",
+      "bracket_screw_2",
+      "detached_cover",
+      "disc_tray",
+      "flex_cable_1",
+      "flex_cable_2",
+      "flex_cable_3",
+      "flex_cable_4",
+      "flex_cable_5",
+      "flex_cable_6",
+      "flex_cable_7",
+      "loose_driver_bit",
+      "loose_screw",
+      "optical_drive",
+      "precision_screwdriver",
+      "retaining_bracket",
+      "ribbon_support"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only reconstruction; no task execution or final simulated state is supplied. Two target screws represent the two visible screwdriver-working cycles; the exact count, extraction instants and final placement are hidden by the hands. The left-counter placement region is an evaluation assumption consistent with the already-loose screw, not a measured final destination. removed_screws_area is a named RegionSpec in scene.py, in the work-surface frame: x [-0.075,0.065], y [0.090,0.190], z [0.008,0.020] metres. Start predicates were measured with ctl eval and are false; each target starts about 0.03920 m from optical_drive. Screws and bracket are independent rigid bodies in clearance seats, with visual thread rings and cross marks but no helical engagement, slot torque, breakaway resistance or release logic. Thus success measures extraction and placement only and cannot certify unscrewing or screwdriver use. The screwdriver starts lying down instead of being supported by an absent human hand. No body pose writes, attachments or scripted task motions are used. The internal flat ribbon is approximated by seven free parallel material rod strands resting on an internal bed; electrical end connections and laminated ribbon mechanics are omitted. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bracket_screw_1_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bracket_screw_2_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "count_interim_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "bracket_screw_1",
+    "b": "optical_drive"
+   },
+   "op": ">",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "bracket_screw_1",
+    "b": "removed_screws_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "bracket_screw_2",
+    "b": "optical_drive"
+   },
+   "op": ">",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "bracket_screw_2",
+    "b": "removed_screws_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": " | MISSING: count in region",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

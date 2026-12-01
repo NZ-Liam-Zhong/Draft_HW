@@ -1,0 +1,331 @@
+{
+ "scene_id": "egoinfinity__08dbb2f20681410fbbb36beb44f3ab73",
+ "clip_id": "egoinfinity:08dbb2f20681410fbbb36beb44f3ab73",
+ "instruction": "Use the mug to scoop rice from the pot, pour the rice into the frying pan, and place the mug back onto the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "approach",
+   "description": "the right hand reaches toward the mug standing between the frying pan and the rice pot"
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 6.0,
+   "action": "grasp",
+   "description": "the hand grasps the mug round its body and lifts it toward the pot"
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 11.5,
+   "action": "scoop",
+   "description": "the mug is tipped rim-first into the rice in the pot, scoops a portion and comes out upright"
+  },
+  {
+   "t_start": 11.5,
+   "t_end": 16.5,
+   "action": "pour",
+   "description": "the full mug is carried over the frying pan and tilted; the rice pours into the pan"
+  },
+  {
+   "t_start": 16.5,
+   "t_end": 21.0,
+   "action": "place",
+   "description": "the empty mug is set upright on the table at its spot beside the pot and released"
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 23.1,
+   "action": "retreat",
+   "description": "the hand withdraws; the rice rests in the pan"
+  }
+ ],
+ "objects": [
+  {
+   "name": "rice",
+   "role": "manipulated",
+   "material": "granular"
+  },
+  {
+   "name": "mug",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "pot",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "frying_pan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "area_rug",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sofa",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "room_walls",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "striped_box",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "rice (30,924 MPM grains, brown rice) fills the top of the pot, ~1.5 cm under its rim",
+  "frying_pan is empty, its wooden handle toward the person",
+  "mug stands empty and upright on the table between the pan's handle and the pot"
+ ],
+ "final_state": [
+  "a scooped portion of rice rests inside frying_pan",
+  "mug stands empty and upright on the table at its spot",
+  "pot and frying_pan stand upright on the table; no significant rice outside the containers"
+ ],
+ "success": {
+  "description": "At least 8% of the rice grains lie inside the frying pan; the mug is back on the table at its spot, upright, still and empty; pot and pan upright on the table; at most 3% of the grains spilled to table level or the floor.",
+  "checks": [
+   {
+    "measure": "fill_fraction",
+    "args": {
+     "a": "rice",
+     "b": {
+      "ranges": [
+       0.063,
+       0.143,
+       0.303,
+       0.383
+      ],
+      "z_range": [
+       0.004,
+       0.06
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.08,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "note": "a scooped portion rests in the frying pan: >= 8% of the 30,924 grains (~2,500 grains, ~70 ml). One mug scoop from the modelled ~2 cm rice layer brings ~10-25%; 8% is clearly more than stray grains (the fail condition) and less than one shallow scoop. 0 at the start. Box = the pan's inside (rim r 0.125 m) from just over its floor to 1 cm over its rim; the pot's rice (z >= 0.07) is above it"
+   },
+   {
+    "measure": "fill_fraction",
+    "args": {
+     "a": "rice",
+     "b": {
+      "ranges": [
+       0.215,
+       0.025,
+       0.3,
+       0.12
+      ],
+      "z_range": [
+       0.0,
+       0.12
+      ]
+     }
+    },
+    "op": "<=",
+    "value": 0.01,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "note": "the mug, back at its spot, is empty: <= 1% of grains in the mug's spot on the table; box = the mug cavity at its spot (inner r 34 mm), stopping 5 mm short of the pot rice"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "mug",
+     "b": "table"
+    },
+    "op": "<=",
+    "value": 0.004,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "note": "mug base on the table top (not on the pan floor at 6 mm or the pot's rice)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "frying_pan",
+      "glass_0",
+      "glass_1",
+      "glass_2",
+      "pot",
+      "striped_box"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Rice is a Newton implicit-MPM granular heap (rss.heap material rice, 30,924 particles at 3 mm spacing, settled as a ~2 cm layer on the pot's 70 mm thick modelled base: the GPU grain budget; particles are round, not elongated). Mug, pot and frying pan are free rigid hollow bodies (convex wall wedges + floor disc) named in the heap's containers. Regions are axis-aligned boxes in the work-surface frame (table top z=0, x along the table's near edge). The pan region is a 24 cm square box over the pan's 25 cm inner circle. Fail conditions map to: no/negligible rice in pan -> check 1; spill -> check 11; mug not upright/back on table or left in pot/pan -> checks 3-6; pot/pan/mug knocked off or tipped -> upright/height checks. glass_0..2 and striped_box are free background props at the table's far end (untouched in the clip).",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "mug",
+    "b": {
+     "ranges": [
+      0.1784,
+      -0.009,
+      0.3384,
+      0.151
+     ],
+     "z_range": [
+      -0.005,
+      0.12
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "note": "mug back on the table where the clip puts it (its start spot, +-8 cm): not left in the pot or the pan"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "mug"
+   },
+   "op": ">=",
+   "value": 0.97,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "pot"
+   },
+   "op": ">=",
+   "value": 0.97,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "pot",
+    "b": "table"
+   },
+   "op": "<=",
+   "value": 0.004,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "note": "pot still on the table; box = the mug cavity at its spot (inner r 34 mm), stopping 5 mm short of the pot rice"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "frying_pan"
+   },
+   "op": ">=",
+   "value": 0.97,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "frying_pan",
+    "b": "table"
+   },
+   "op": "<=",
+   "value": 0.004,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "note": "pan still on the table; box = the mug cavity at its spot (inner r 34 mm), stopping 5 mm short of the pot rice"
+  },
+  {
+   "measure": "fill_fraction",
+   "args": {
+    "a": "rice",
+    "b": {
+     "ranges": [
+      -3.0,
+      -3.0,
+      3.0,
+      3.0
+     ],
+     "z_range": [
+      -1.0,
+      0.0045
+     ]
+    }
+   },
+   "op": "<=",
+   "value": 0.03,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "note": "no significant spillage: <= 3% of the grains lie at table-top level or below (on the table outside the containers, or on the floor). Grains inside the pan rest at z >= 6 mm (its floor), in the pot at >= 70 mm, in the mug >= 10 mm"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

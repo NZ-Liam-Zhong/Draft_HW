@@ -1,0 +1,222 @@
+{
+ "scene_id": "egoinfinity__3060c8e8b7e44dc6b67e2492b7174e2f",
+ "clip_id": "egoinfinity:3060c8e8b7e44dc6b67e2492b7174e2f",
+ "instruction": "Place the preassembled pink phone case on the right stack, snap the first clear inner shell into its pink outer shell and stack it there, then snap the second clear inner shell into its pink outer shell.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 5.5,
+   "action": "stack",
+   "description": "Place the already assembled pink case on the right stack."
+  },
+  {
+   "t_start": 5.5,
+   "t_end": 10.5,
+   "action": "align",
+   "description": "Take the first pink outer shell and align the clear inner tray."
+  },
+  {
+   "t_start": 10.5,
+   "t_end": 22.8,
+   "action": "assemble",
+   "description": "Press the clear tray into the pink shell and squeeze around the rim."
+  },
+  {
+   "t_start": 22.8,
+   "t_end": 25,
+   "action": "stack",
+   "description": "Place the first newly assembled case on the right stack."
+  },
+  {
+   "t_start": 25,
+   "t_end": 35.5,
+   "action": "prepare",
+   "description": "Select the second pink shell; pauses and pile tidying are omitted."
+  },
+  {
+   "t_start": 35.5,
+   "t_end": 42,
+   "action": "align",
+   "description": "Position the second clear inner tray in the second pink shell."
+  },
+  {
+   "t_start": 42,
+   "t_end": 51.73,
+   "action": "assemble",
+   "description": "Press around the second case until the inner and outer shells fit together."
+  }
+ ],
+ "objects": [
+  {
+   "name": "preassembled_case",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_shell_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_shell_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_shell_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_shell_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_stack_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "preassembled_case lies in the central work area, away from pink_stack_top",
+  "case_snap_1 and case_snap_2 are separate; both clear trays are loose",
+  "The right pink stock stack is already present"
+ ],
+ "final_state": [
+  "preassembled_case and the first newly assembled case are on the right pink stack",
+  "case_snap_1 and case_snap_2 are snapped",
+  "The second newly assembled case may remain in the work area; no final stacking is required"
+ ],
+ "success": {
+  "description": "Both newly assembled pairs stay snapped, and the preassembled case and first new assembly are placed on the existing right stack.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "case_snap_1"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "case_snap_2"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "preassembled_case",
+     "b": "pink_stack_top"
+    },
+    "op": "<=",
+    "value": 0.045,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "pink_shell_1",
+     "b": "pink_stack_top"
+    },
+    "op": "<=",
+    "value": 0.045,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "black_stock_0_0",
+      "black_stock_0_1",
+      "black_stock_0_2",
+      "black_stock_0_3",
+      "black_stock_0_4",
+      "black_stock_1_0",
+      "black_stock_1_1",
+      "black_stock_1_2",
+      "black_stock_1_3",
+      "black_stock_1_4",
+      "black_stock_2_0",
+      "black_stock_2_1",
+      "black_stock_2_2",
+      "black_stock_2_3",
+      "black_stock_2_4",
+      "black_stock_3_0",
+      "black_stock_3_1",
+      "black_stock_3_2",
+      "black_stock_3_3",
+      "black_stock_3_4",
+      "charger_cable_0",
+      "charger_cable_1",
+      "clear_shell_1",
+      "clear_shell_2",
+      "clear_stock_0",
+      "clear_stock_1",
+      "clear_stock_2",
+      "pink_shell_1",
+      "pink_shell_2",
+      "pink_stack_top",
+      "pink_stock_0_0",
+      "pink_stock_0_1",
+      "pink_stock_0_2",
+      "pink_stock_1_0",
+      "pink_stock_1_1",
+      "pink_stock_1_2",
+      "pink_stock_1_3",
+      "preassembled_case",
+      "purple_stock_0_0",
+      "purple_stock_0_1",
+      "purple_stock_0_2",
+      "purple_stock_0_3",
+      "purple_stock_1_0",
+      "purple_stock_1_1",
+      "purple_stock_1_2",
+      "purple_stock_1_3"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine. Both snap-state success checks were measured false after reset using ctl eval. Initial distances to pink_stack_top: preassembled_case 0.17745 m; pink_shell_1 0.36205 m (approximate; to be updated). Stock cases that remain assembled throughout are single free rigid bodies. The 20 N break force and 82 x 168 mm size are assumptions. Stack placement uses a 45 mm centre-distance proxy; this does not verify layer order.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

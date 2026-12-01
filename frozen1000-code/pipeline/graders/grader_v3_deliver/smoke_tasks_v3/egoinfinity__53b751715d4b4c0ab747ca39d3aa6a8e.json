@@ -1,0 +1,399 @@
+{
+  "scene_id": "egoinfinity__53b751715d4b4c0ab747ca39d3aa6a8e",
+  "clip_id": "egoinfinity:53b751715d4b4c0ab747ca39d3aa6a8e",
+  "instruction": "Place six pink packaged wallets and then three yellow packaged wallets from their respective bulk bags into the green basket, one at a time.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 3.0,
+      "action": "inspect",
+      "description": "Read the first order line and open the pink stock bag."
+    },
+    {
+      "t_start": 3.0,
+      "t_end": 35.0,
+      "action": "pick_and_place",
+      "description": "Transfer six pink packaged wallets one by one to the basket."
+    },
+    {
+      "t_start": 35.0,
+      "t_end": 51.0,
+      "action": "mark_order",
+      "description": "Check the first line using the marker and read the second line."
+    },
+    {
+      "t_start": 51.0,
+      "t_end": 83.77,
+      "action": "pick_and_place",
+      "description": "Select three yellow packaged wallets and transfer them in sequence; the clip cuts off during the final handling."
+    }
+  ],
+  "objects": [
+    {
+      "name": "pink_01",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pink_02",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pink_03",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pink_04",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pink_05",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pink_06",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "yellow_01",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "yellow_02",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "yellow_03",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pink_stock_bag",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "yellow_stock_bag",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "green_basket",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "order_list",
+      "role": "tool",
+      "material": "paper"
+    },
+    {
+      "name": "marker",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "packing_table",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The green basket is empty.",
+    "Six target pink wallets stand among additional stock in pink_stock_bag.",
+    "Three target yellow wallets stand among additional stock in yellow_stock_bag.",
+    "The order sheet and capped marker rest in the foreground."
+  ],
+  "final_state": [
+    "All six target pink wallets and all three target yellow wallets are inside green_basket.",
+    "The first two order lines are fulfilled."
+  ],
+  "success": {
+    "description": "All nine selected wallets are inside the green basket for one second.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "green_basket"
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "prefix": "pink_",
+          "exclude": [
+            "pink_stock_bag"
+          ],
+          "n_items": 18
+        },
+        "op": ">=",
+        "value": 6,
+        "hold_s": 1.0,
+        "_gv3_smoke_note": "group = all 18 interchangeable wallets of that colour (prefix minus the stock bag); sub-check 0.95 as released"
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "green_basket"
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "prefix": "yellow_",
+          "exclude": [
+            "yellow_stock_bag"
+          ],
+          "n_items": 18
+        },
+        "op": ">=",
+        "value": 3,
+        "hold_s": 1.0,
+        "_gv3_smoke_note": "group = all 18 interchangeable wallets of that colour (prefix minus the stock bag); sub-check 0.95 as released"
+      }
+    ]
+  },
+  "notes": "Initial scene only; no robot routine. Composite deformable packaged-wallet bodies approximate folded leather and their unopened wrappers. Bulk bags are open polyethylene shells. Marking the order is described but ink deposition is not simulated or scored. Sequential ordering is described in the instruction; final containment checks do not prove order. The dataset specifies nine transfers; the visible clip cuts off during final handling. Dimensions are estimated from the hand and marker.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_01",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_02",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_03",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_04",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_05",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_06",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "yellow_01",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "yellow_02",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "yellow_03",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "NEEDS_MEASURE:one_at_a_time",
+      "args": {},
+      "op": "==",
+      "value": true
+    }
+  ],
+  "interim_core_v2": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_01",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_02",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_03",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_04",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_05",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_06",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "yellow_01",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "yellow_02",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "yellow_03",
+        "b": "green_basket"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0
+}

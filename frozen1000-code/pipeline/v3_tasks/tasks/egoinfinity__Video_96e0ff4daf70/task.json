@@ -1,0 +1,352 @@
+{
+ "scene_id": "egoinfinity__Video_96e0ff4daf70",
+ "clip_id": "egoinfinity:Video_96e0ff4daf70",
+ "instruction": "Wake the printer and return it to sleep, load the paper bundle into the upper paper drawer, and replace the black toner cartridge, closing the drawer and front cover.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 8,
+   "action": "press",
+   "description": "Press the sleep key to wake the printer."
+  },
+  {
+   "t_start": 8,
+   "t_end": 29,
+   "action": "inspect",
+   "description": "Wait for the display and inspect the controls."
+  },
+  {
+   "t_start": 29,
+   "t_end": 38,
+   "action": "press",
+   "description": "Press the sleep key again to return to sleep."
+  },
+  {
+   "t_start": 38,
+   "t_end": 46,
+   "action": "open",
+   "description": "Pull open the upper paper drawer."
+  },
+  {
+   "t_start": 46,
+   "t_end": 61,
+   "action": "load",
+   "description": "Lift the paper bundle from the side cabinet and lay it in the drawer."
+  },
+  {
+   "t_start": 61,
+   "t_end": 71,
+   "action": "close",
+   "description": "Adjust the paper and close the drawer."
+  },
+  {
+   "t_start": 71,
+   "t_end": 78,
+   "action": "open",
+   "description": "Open the front toner cover and pull out the old black cartridge."
+  },
+  {
+   "t_start": 78,
+   "t_end": 83,
+   "action": "exchange",
+   "description": "Set the old cartridge on the side surface and grasp the replacement."
+  },
+  {
+   "t_start": 83,
+   "t_end": 87,
+   "action": "insert",
+   "description": "Slide the replacement black toner into its bay."
+  },
+  {
+   "t_start": 87,
+   "t_end": 89.53,
+   "action": "close",
+   "description": "Close the front cover."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "sleep_control",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "old_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "old_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "replacement_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "toner_bay",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "side_worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_0",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_2",
+   "role": "manipulated",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "Printer is asleep with a dark display; no wake/sleep events have occurred.",
+  "Paper drawer and toner cover are closed.",
+  "Old black toner is snapped into its bay; replacement toner lies separately on the side worktop.",
+  "Three representative paper layers lie on the side cabinet."
+ ],
+ "final_state": [
+  "A physical key press woke the printer, then a second press returned it to sleep.",
+  "Paper is inside the closed upper paper drawer.",
+  "Replacement toner is snapped in the bay; old toner is separate on the side worktop.",
+  "Front toner cover is closed."
+ ],
+ "success": {
+  "description": "All final-state checks pass (the sleep_control latch check includes its press history: awake then asleep). The initial sleeping predicate alone is never success.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.16,
+         -0.24,
+         0.16,
+         0.24
+        ],
+        "z_range": [
+         0.475,
+         0.56
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "paper_0",
+      "paper_1",
+      "paper_2"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "cartridge",
+      "cartridge_2",
+      "sleep_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The sleep_control latch check carries its history (sequence awake, asleep; min_presses 2). Sleep and closure are explicitly marked true at start; replacement seating, old-cartridge removal, paper containment and the complete task are false at start. Containment region coordinates are in the void cell/world frame; joint_position uses the named printer joint. Three deformable paper sheets approximate the full bundle. No robot routine is included. Dimensions, force thresholds and initial_sleep interpretation are estimated from the clip. Display is visually dark and does not render UI transitions.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_0",
+    "b": {
+     "ranges": [
+      -0.16,
+      -0.24,
+      0.16,
+      0.24
+     ],
+     "z_range": [
+      0.475,
+      0.56
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_1",
+    "b": {
+     "ranges": [
+      -0.16,
+      -0.24,
+      0.16,
+      0.24
+     ],
+     "z_range": [
+      0.475,
+      0.56
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_2",
+    "b": {
+     "ranges": [
+      -0.16,
+      -0.24,
+      0.16,
+      0.24
+     ],
+     "z_range": [
+      0.475,
+      0.56
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "sleep_control",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "paper_slide"
+   },
+   "op": ">=",
+   "value": -0.01,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": true
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "cover_hinge"
+   },
+   "op": "<=",
+   "value": 0.06,
+   "units": "rad",
+   "hold_s": 1,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

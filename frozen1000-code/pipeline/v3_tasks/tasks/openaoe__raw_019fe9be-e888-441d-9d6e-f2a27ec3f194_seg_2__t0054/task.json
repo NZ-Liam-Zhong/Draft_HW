@@ -1,0 +1,279 @@
+{
+ "scene_id": "openaoe__raw_019fe9be-e888-441d-9d6e-f2a27ec3f194_seg_2__t0054",
+ "clip_id": "openaoe:raw_019fe9be-e888-441d-9d6e-f2a27ec3f194_seg_2",
+ "instruction": "Adjust the left Shift key with the silver pry tool, then repeatedly press and release Shift, Ctrl, Windows, and Alt to verify that the keys return freely.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 13.0,
+   "action": "adjust",
+   "description": "Support the keyboard and pry beside the left Shift key with the silver tool."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 20.0,
+   "action": "inspect",
+   "description": "Lift and tilt the keyboard while testing the Shift mechanism."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 28.0,
+   "action": "press",
+   "description": "Repeatedly test the left modifier keys and let them spring back."
+  }
+ ],
+ "objects": [
+  {
+   "name": "keyboard",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shift_key",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shift_stem",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "ctrl_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "win_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "alt_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "silver_pry_tool",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "round_keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Keyboard lies on the worktop with most letter keycaps absent.",
+  "Shift cap is snapped to its sprung stem; left modifier keys are released."
+ ],
+ "final_state": [
+  "Shift cap remains seated.",
+  "Each left modifier has been pressed and released repeatedly."
+ ],
+ "success": {
+  "description": "All four modifier keys complete at least two press-release cycles and return to rest, with Shift cap retained.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "shift_cap_fit"
+    },
+    "op": "==",
+    "value": "snapped",
+    "holds_at_start": true
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "alt_key",
+      "black_cable_edge_body_0",
+      "black_cable_edge_body_1",
+      "black_cable_edge_body_10",
+      "black_cable_edge_body_11",
+      "black_cable_edge_body_12",
+      "black_cable_edge_body_13",
+      "black_cable_edge_body_14",
+      "black_cable_edge_body_15",
+      "black_cable_edge_body_16",
+      "black_cable_edge_body_17",
+      "black_cable_edge_body_18",
+      "black_cable_edge_body_19",
+      "black_cable_edge_body_2",
+      "black_cable_edge_body_20",
+      "black_cable_edge_body_21",
+      "black_cable_edge_body_22",
+      "black_cable_edge_body_23",
+      "black_cable_edge_body_3",
+      "black_cable_edge_body_4",
+      "black_cable_edge_body_5",
+      "black_cable_edge_body_6",
+      "black_cable_edge_body_7",
+      "black_cable_edge_body_8",
+      "black_cable_edge_body_9",
+      "ctrl_key",
+      "keyboard",
+      "loose_key_0",
+      "loose_key_1",
+      "loose_key_2",
+      "loose_key_3",
+      "loose_key_4",
+      "loose_key_5",
+      "loose_key_6",
+      "loose_key_7",
+      "loose_key_8",
+      "loose_key_9",
+      "screw_0",
+      "screw_1",
+      "screw_10",
+      "screw_11",
+      "screw_12",
+      "screw_13",
+      "screw_14",
+      "screw_15",
+      "screw_16",
+      "screw_17",
+      "screw_18",
+      "screw_19",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screw_5",
+      "screw_6",
+      "screw_7",
+      "screw_8",
+      "screw_9",
+      "shift_key",
+      "shift_stem",
+      "silver_pry_tool",
+      "stabilizer_wire",
+      "win_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine. Tool begins supported on the table because the human hand is omitted. Pry contact itself is not measured; press histories reject the untouched start state. Windows is visibly tested although the dataset notes list only Shift/Ctrl/Alt. Geometry and validation are being refined.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "shift_press",
+    "sequence": [
+     "pressed",
+     "released"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "ctrl_press",
+    "sequence": [
+     "pressed",
+     "released"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "win_press",
+    "sequence": [
+     "pressed",
+     "released"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "alt_press",
+    "sequence": [
+     "pressed",
+     "released"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": false
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "distance",
+   "args": {
+    "a": "/root/Objects/shift_key",
+    "b": "/root/Objects/shift_stem",
+    "b_offset": [
+     0.0,
+     0.0,
+     0.006
+    ]
+   },
+   "op": "<=",
+   "value": 0.005,
+   "note": "mated pose of shift_cap_fit: part origin at the mate point (rel_pose from manifest mechanism)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/shift_key",
+    "b": "/root/Objects/shift_stem"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of shift_cap_fit (z axes aligned)"
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "no_discriminating_core": true,
+ "no_discriminating_core_note": "every CORE check passes at the start (round-trip, round-trip-by-touch, goal==start, or already-satisfied state); not tightenable by meaning without inventing a different outcome; kept unchanged (FIX2 precedent)"
+}

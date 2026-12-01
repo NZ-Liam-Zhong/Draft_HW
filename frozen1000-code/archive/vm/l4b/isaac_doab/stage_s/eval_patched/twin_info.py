@@ -1,0 +1,188 @@
+"""Dump a twin's task-relevant names from its scene.py (run with RoboSimStudio's venv python).
+
+    <rss venv python> twin_info.py <twin_dir> <out.json> [<isaac bundle dir>]
+
+With the bundle: ``pose_map`` {scene name: [exported prim paths]} -- the scene is BUILT (as the exporter does,
+run_scene_file + its 100-step settle) and each named thing's bodies are matched to the manifest's
+body_poses_xyz_xyzw by start position (nearest within 2 mm; else within 10 mm when unambiguous, flagged);
+``pose_map_issues`` lists names that match nothing or ambiguously.
+
+Writes {"cell", "surface_frame", "regions": {name: {frame, xy_ranges, z_range}},
+"bodies": {name: {cavity, static, kind}}, "robot", "mechanisms": {name: type}}.
+Only reads scene.py's `scene` object; nothing is built or simulated.
+"""
+from __future__ import annotations
+
+import json
+import os
+import runpy
+import sys
+from pathlib import Path
+
+
+VERSION = 3
+MATCH_TOL_M = 2e-3
+LOOSE_TOL_M = 1e-2
+
+
+def pose_map(info, scene, twin, bundle):
+    import numpy as np
+
+    manifest = json.loads((bundle / "manifest.json").read_text())
+    poses = manifest.get("body_poses_xyz_xyzw") or {}
+    keys = list(poses)
+    P = np.array([poses[k][:3] for k in keys], float)
+    sys.path.insert(0, str(Path.home() / "rss" / "robosimstudio"))
+    from robosimstudio_real2sim_agent.scenefile import run_scene_file
+
+    (twin / "run").mkdir(exist_ok=True)
+    loaded = run_scene_file(twin / "scene.py")
+    sim = loaded.sim
+
+    def body_q():
+        try:
+            return np.asarray(sim.pipeline.state_0.body_q.numpy(), float)
+        except Exception:  # noqa: BLE001
+            q = getattr(sim, "_body_q", None)
+            return np.asarray(q() if callable(q) else q, float)
+
+    built = body_q()
+    settled = None
+    try:
+        sim.run(100).sync()
+        settled = body_q()
+    except Exception as exc:  # noqa: BLE001
+        info["pose_map_settle_error"] = f"{type(exc).__name__}: {exc}"
+    out, issues = {}, {}
+    for name in sim.names():
+        try:
+            bodies = [int(b) for b in sim[name].bodies]
+        except Exception:  # noqa: BLE001
+            continue
+        if not bodies:
+            continue
+        paths, notes = [], []
+        for b in bodies:
+            best = None
+            for q in [x for x in (settled, built) if x is not None]:
+                if b >= len(q) or not np.all(np.isfinite(q[b][:3])):
+                    continue
+                d = np.linalg.norm(P - q[b][:3], axis=1)
+                order = np.argsort(d)
+                cand = (float(d[order[0]]), float(d[order[1]]) if len(order) > 1 else float("inf"), keys[order[0]])
+                if best is None or cand[0] < best[0]:
+                    best = cand
+            if best is None:
+                notes.append(f"body {b}: no finite pose")
+                continue
+            d0, d1, key = best
+            if d0 <= MATCH_TOL_M and d1 > MATCH_TOL_M:
+                paths.append(key)
+            elif d0 <= MATCH_TOL_M:
+                paths.append(key)
+                notes.append(f"body {b}: ambiguous ({key} at {d0 * 1e3:.2f} mm, next at {d1 * 1e3:.2f} mm)")
+            elif d0 <= LOOSE_TOL_M and d1 > 3 * d0:
+                paths.append(key)
+                notes.append(f"body {b}: loose match {key} at {d0 * 1e3:.1f} mm")
+            else:
+                notes.append(f"body {b}: nothing within {MATCH_TOL_M * 1e3:.0f} mm (nearest {key} at {d0 * 1e3:.1f} mm)")
+        if paths:
+            out[name] = list(dict.fromkeys(paths))
+        if notes:
+            issues[name] = notes
+    info["pose_map"], info["pose_map_issues"] = out, issues
+
+
+def main() -> int:
+    alarm = int(os.environ.get("DOAB_TWIN_INFO_ALARM_S", "0") or 0)
+    if alarm > 0:
+        import signal
+
+        signal.signal(signal.SIGALRM, signal.SIG_DFL)  # default action: the process ends, even inside a C call
+        signal.alarm(alarm)
+    twin, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+    sys.path.insert(0, str(twin))
+    os.chdir(twin)
+    g = runpy.run_path(str(twin / "scene.py"), run_name="twin_scene")
+    import robosimstudio as rss
+
+    scene = g.get("scene")
+    if not isinstance(scene, rss.Scene):
+        scene = next(v for v in g.values() if isinstance(v, rss.Scene))
+    info = {"cell": scene.cell, "regions": {}, "bodies": {}, "mechanisms": {}, "robot": None}
+    try:
+        from robosimstudio.scene.frames import surface_frame
+        from robosimstudio.scene.registry import get_cell
+
+        info["surface_frame"] = [float(v) for v in surface_frame(get_cell(scene.cell) if scene.cell else None)]
+    except Exception as exc:  # noqa: BLE001
+        info["surface_frame_error"] = f"{type(exc).__name__}: {exc}"
+    for r in scene.regions:
+        info["regions"][r.name] = {"frame": r.frame, "xy_ranges": [float(v) for v in r.xy_ranges],
+                                   "z_range": [float(v) for v in r.z_range]}
+    for s in scene._specs:
+        name = getattr(s, "name", None)
+        if not name:
+            continue
+        cav = getattr(s, "cavity", None)
+        info["bodies"][name] = {"cavity": [float(v) for v in cav] if cav else None,
+                                "static": bool(getattr(s, "static", False)), "kind": type(s).__name__}
+        qv = getattr(s, "quat", None)
+        try:
+            if qv is not None and len(qv) == 4:
+                info["bodies"][name]["quat"] = [float(x) for x in qv]
+        except Exception:  # noqa: BLE001
+            pass
+        for attr in ("pose", "at", "xform"):
+            v = getattr(s, attr, None)
+            try:
+                if v is not None and len(v) >= 3:
+                    info["bodies"][name]["pose"] = [float(x) for x in list(v)[:7]]
+                    break
+            except Exception:  # noqa: BLE001
+                pass
+    # Aliases: a body from a .usd/.usda asset is exported under the asset's own rigid-body prim name (e.g.
+    # old_black_toner -> cartridge), de-duplicated in spec order (cartridge, cartridge_2, ...) like the exporter.
+    info["aliases"], seen = {}, {}
+    try:
+        from pxr import Usd, UsdPhysics
+
+        for s in scene._specs:
+            asset = getattr(s, "asset", None)
+            path = getattr(asset, "path", asset) if asset is not None else None
+            if not path or not str(path).endswith((".usd", ".usda", ".usdc")):
+                continue
+            st = Usd.Stage.Open(str(path))
+            names = [p.GetName() for p in st.Traverse() if p.HasAPI(UsdPhysics.RigidBodyAPI)]
+            if not names:
+                continue
+            names_out = []
+            for n in names:
+                k = seen.get(n, 0) + 1
+                seen[n] = k
+                names_out.append(n if k == 1 else f"{n}_{k}")
+            info["aliases"][s.name] = names_out
+    except Exception as exc:  # noqa: BLE001
+        info["aliases_error"] = f"{type(exc).__name__}: {exc}"
+    for m in scene.mechanisms:
+        info["mechanisms"][m.name] = getattr(m, "type", type(m).__name__)
+    if scene._robot is not None:
+        info["robot"] = scene._robot.label
+    if len(sys.argv) > 3:
+        try:
+            pose_map(info, scene, twin, Path(sys.argv[3]).resolve())
+        except Exception as exc:  # noqa: BLE001
+            import traceback
+
+            info["pose_map_error"] = f"{type(exc).__name__}: {exc}: {traceback.format_exc()[-800:]}"
+    import hashlib
+
+    info["version"] = VERSION
+    info["scene_py_sha1"] = hashlib.sha1((twin / "scene.py").read_bytes()).hexdigest()
+    out.write_text(json.dumps(info, indent=1))
+    print(json.dumps({k: (len(v) if isinstance(v, dict) else v) for k, v in info.items()}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

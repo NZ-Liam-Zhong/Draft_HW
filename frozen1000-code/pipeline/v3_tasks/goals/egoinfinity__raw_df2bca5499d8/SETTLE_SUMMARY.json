@@ -1,0 +1,137 @@
+{
+ "sid": "egoinfinity__raw_df2bca5499d8",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/egoinfinity__raw_df2bca5499d8",
+ "task_md5": "8af58f93c8ee5ddf88a3aec696f36b36",
+ "n_scored": 5,
+ "kind": "to_gcp",
+ "usda": "01298caa670dbff9ed38dc70234617d2",
+ "verified": true,
+ "cand_md5": "bd7dc253a9efbe6ba6d9566421a4064d",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "task_clip_0",
+   0.02249,
+   178.711
+  ],
+  [
+   "task_clip_3",
+   0.01117,
+   78.325
+  ],
+  [
+   "task_clip_1",
+   0.00939,
+   77.493
+  ],
+  [
+   "task_clip_2",
+   0.00935,
+   59.07
+  ]
+ ],
+ "l1_rc": 0,
+ "l1_pass": false,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "containment",
+   "args": {
+    "a": "active_card",
+    "b": "completed_bin"
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 0.8,
+   "value": 1.0,
+   "margin": 0.2,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "containment",
+   "args": {
+    "a": "blank_card_09",
+    "b": "clip_bin"
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 0.8,
+   "value": 1.0,
+   "margin": 0.2,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "distance",
+   "args": {
+    "a": "task_clip_0",
+    "b": "active_card"
+   },
+   "tier": null,
+   "op": "<=",
+   "threshold": 0.055,
+   "value": 0.020448,
+   "margin": 0.03455,
+   "pass": true
+  },
+  {
+   "i": 3,
+   "measure": "count",
+   "args": {
+    "items": [
+     "task_clip_1",
+     "task_clip_2",
+     "task_clip_3"
+    ],
+    "check": {
+     "measure": "distance",
+     "args": {
+      "b": "blank_card_09"
+     },
+     "op": "<=",
+     "value": 0.05
+    }
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 3,
+   "value": 3.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 4,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": 0.03
+    },
+    "statistic": "fraction",
+    "match": "*"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

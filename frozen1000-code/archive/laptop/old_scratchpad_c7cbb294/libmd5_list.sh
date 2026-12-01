@@ -1,0 +1,1 @@
+cd ~/rss; { md5sum rss_real2sim_pipeline/rss_isaac_export/usd_export.py robosimstudio/robosimstudio/domains/rigid/entity.py robosimstudio/robosimstudio/domains/articulated/entity.py robosimstudio/robosimstudio/robots/entity.py isaac_doab/doab_eval.py isaac_doab/level1.py; find robosimstudio/robosimstudio_materials -name '*.py' -exec md5sum {} + ; } | sort -k2

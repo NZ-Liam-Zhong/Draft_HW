@@ -1,0 +1,556 @@
+{
+  "scene_id": "egoinfinity__Video_b0dc57a64c35",
+  "clip_id": "egoinfinity:Video_b0dc57a64c35",
+  "instruction": "Wake the printer and return it to sleep, load the A4 paper into tray 1, replace the black toner cartridge, and close the tray and service cover.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 3.6,
+      "action": "approach",
+      "description": "Bring both hands to the control panel."
+    },
+    {
+      "t_start": 3.6,
+      "t_end": 18,
+      "action": "press",
+      "description": "Press the energy saver key and wait for the display to wake."
+    },
+    {
+      "t_start": 18,
+      "t_end": 29,
+      "action": "press",
+      "description": "Press the energy saver key again to return the printer to sleep."
+    },
+    {
+      "t_start": 29,
+      "t_end": 36,
+      "action": "open",
+      "description": "Pull the first paper cassette out by its front handle."
+    },
+    {
+      "t_start": 36,
+      "t_end": 43.2,
+      "action": "grasp",
+      "description": "Pick up the A4 paper stack from the right cabinet and square the sheets."
+    },
+    {
+      "t_start": 43.2,
+      "t_end": 48,
+      "action": "place",
+      "description": "Lay the paper in tray 1 and align it with the guides."
+    },
+    {
+      "t_start": 48,
+      "t_end": 54,
+      "action": "close",
+      "description": "Push the loaded cassette fully into the printer."
+    },
+    {
+      "t_start": 54,
+      "t_end": 64.8,
+      "action": "open",
+      "description": "Pull the front toner service cover down."
+    },
+    {
+      "t_start": 64.8,
+      "t_end": 70,
+      "action": "remove",
+      "description": "Pull the old black toner bottle out of the leftmost bay and set it on the cabinet."
+    },
+    {
+      "t_start": 70,
+      "t_end": 79.2,
+      "action": "insert",
+      "description": "Pick up the replacement black bottle and push it into the leftmost bay."
+    },
+    {
+      "t_start": 79.2,
+      "t_end": 83.5,
+      "action": "close",
+      "description": "Close the front toner service cover."
+    },
+    {
+      "t_start": 83.5,
+      "t_end": 86.57,
+      "action": "withdraw",
+      "description": "Withdraw both hands and turn toward the room."
+    }
+  ],
+  "objects": [
+    {
+      "name": "printer",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "sleep_key_cap",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "old_black_toner",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "replacement_black_toner",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "cabinet_top",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "loading_paper_00",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_01",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_02",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_03",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_04",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_05",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_06",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_07",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_08",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_09",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_10",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "loading_paper_11",
+      "role": "manipulated",
+      "material": "paper"
+    }
+  ],
+  "initial_state": [
+    "Printer asleep with no recorded key presses.",
+    "All four cassettes and the front cover closed.",
+    "Old black toner seated; replacement toner loose on the right cabinet.",
+    "Twelve separate A4 loading sheets on the right cabinet."
+  ],
+  "final_state": [
+    "Printer has been awake and returned to sleep.",
+    "A4 sheets contained in tray 1 and cassette closed.",
+    "Old black toner removed, replacement snapped into the leftmost toner bay.",
+    "Service cover closed and hands withdrawn."
+  ],
+  "success": {
+    "description": "Complete an observed awake-to-asleep cycle, transfer all loading sheets to tray 1, and exchange the black toner cartridge.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "old_toner_seat"
+        },
+        "op": "==",
+        "value": "separate",
+        "holds_at_start": false
+      },
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "replacement_toner_seat"
+        },
+        "op": "==",
+        "value": "snapped",
+        "holds_at_start": false
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "ranges": [
+                  -0.25,
+                  -0.28,
+                  0.1,
+                  0.27
+                ],
+                "z_range": [
+                  0.52,
+                  0.61
+                ]
+              }
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "loading_paper_00",
+            "loading_paper_01",
+            "loading_paper_02",
+            "loading_paper_03",
+            "loading_paper_04",
+            "loading_paper_05",
+            "loading_paper_06",
+            "loading_paper_07",
+            "loading_paper_08",
+            "loading_paper_09",
+            "loading_paper_10",
+            "loading_paper_11"
+          ]
+        },
+        "op": ">=",
+        "value": 11,
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "No robot routine or take was requested. All progress checks were measured false initially: printer_power history reads pending, old_toner_seat is snapped, replacement_toner_seat is separate, and each loading sheet has zero containment in tray 1. Final closure and hands-clear are described in final_state; their static values alone would pass initially, so they are not standalone progress checks. Four cassette slides, a toner-cover hinge and a panel-tilt hinge are passive. Native button/latch and two 30 N toner snaps provide task mechanisms. Dimensions and paper counts are inferred. Twelve real paper sheets use 1.1 mm contact spacing. The spare toner was moved 96 mm right to rest beside the notices. MuJoCo native CPU integrates rigid parts and attached rods; VBD paper uses one-way vertex contact with slide feedback. Paper weight does not load rigid bodies, and reliable paper grasping was not tested. cord_rest.py authors curved rod rest frames before simulation; there is no runtime pose scripting. One untouched background kitchen towel was omitted after repeated rest failures under the batch background-clutter exception. See REPORT.md and FIDELITY.md for remaining visual differences. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_00",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_01",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_02",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_03",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_04",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_05",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_06",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_07",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_08",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_09",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_10",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "loading_paper_11",
+        "b": {
+          "ranges": [
+            -0.25,
+            -0.28,
+            0.1,
+            0.27
+          ],
+          "z_range": [
+            0.52,
+            0.61
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "printer_power",
+        "sequence": [
+          "awake",
+          "asleep"
+        ],
+        "min_presses": 2
+      },
+      "op": "==",
+      "value": "asleep",
+      "holds_at_start": false
+    }
+  ],
+  "not_modelled": [
+    "power_state"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

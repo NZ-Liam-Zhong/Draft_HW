@@ -1,0 +1,311 @@
+{
+  "scene_id": "egoinfinity__Video_02f8502001d5",
+  "clip_id": "egoinfinity:Video_02f8502001d5",
+  "instruction": "Cycle the printer power, load the loose paper into the paper cassette, and replace the installed black toner cartridge with the spare cartridge.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 6.0,
+      "action": "approach",
+      "description": "Approach the copier and its control console."
+    },
+    {
+      "t_start": 6.0,
+      "t_end": 9.0,
+      "action": "press",
+      "description": "Operate the power control to turn the printer on."
+    },
+    {
+      "t_start": 9.0,
+      "t_end": 15.0,
+      "action": "wait",
+      "description": "Wait for the illuminated display to finish starting."
+    },
+    {
+      "t_start": 15.0,
+      "t_end": 23.0,
+      "action": "press",
+      "description": "Operate the console power controls and turn the display off again."
+    },
+    {
+      "t_start": 23.0,
+      "t_end": 27.0,
+      "action": "grasp",
+      "description": "Take a bundle of loose paper from the supply cart."
+    },
+    {
+      "t_start": 27.0,
+      "t_end": 31.0,
+      "action": "open",
+      "description": "Pull out the upper paper cassette by its front handle."
+    },
+    {
+      "t_start": 31.0,
+      "t_end": 36.0,
+      "action": "place",
+      "description": "Lay the paper flat inside the cassette and align it between the green guides."
+    },
+    {
+      "t_start": 36.0,
+      "t_end": 40.0,
+      "action": "close",
+      "description": "Push the loaded cassette fully back into the printer."
+    },
+    {
+      "t_start": 40.0,
+      "t_end": 44.0,
+      "action": "open",
+      "description": "Fold the printer's front toner access door down."
+    },
+    {
+      "t_start": 44.0,
+      "t_end": 50.0,
+      "action": "grasp",
+      "description": "Grasp and release the black cartridge at the leftmost toner port."
+    },
+    {
+      "t_start": 50.0,
+      "t_end": 55.0,
+      "action": "remove",
+      "description": "Withdraw the old black cartridge and carry it toward the supply cart."
+    },
+    {
+      "t_start": 55.0,
+      "t_end": 58.0,
+      "action": "grasp",
+      "description": "Take the replacement black cartridge and orient its neck toward the printer."
+    },
+    {
+      "t_start": 58.0,
+      "t_end": 67.0,
+      "action": "insert",
+      "description": "Guide the replacement cartridge into the leftmost black toner bay."
+    },
+    {
+      "t_start": 67.0,
+      "t_end": 71.0,
+      "action": "seat",
+      "description": "Push and turn the black cartridge's front cap to seat it."
+    },
+    {
+      "t_start": 71.0,
+      "t_end": 74.0,
+      "action": "close",
+      "description": "Lift the toner door shut."
+    },
+    {
+      "t_start": 74.0,
+      "t_end": 76.23,
+      "action": "withdraw",
+      "description": "Move both hands away from the printer."
+    }
+  ],
+  "objects": [
+    {
+      "name": "power_switch",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "control_panel",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "load_paper",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "reserve_paper",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "paper_tray",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "lower_cassette_0",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "lower_cassette_1",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "old_black_toner",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "new_black_toner",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "toner_door",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "toner_support_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "scanner_lid",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "printer_left_side",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "printer_right_side",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "printer_rear",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "supply_cart_top",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_load_support",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_reserve_support",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "spare_supply_toner_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "spare_supply_toner_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "cabinet_door",
+      "role": "fixture",
+      "material": "jointed"
+    }
+  ],
+  "initial_state": [
+    "The printer's display is dark and the power control is at its assumed off-side stop.",
+    "All three paper cassettes and the toner access door are closed.",
+    "The old black cartridge occupies the leftmost toner bay.",
+    "The replacement black cartridge lies across the clear front edge of the supply cart.",
+    "The loading paper and reserve paper rest on separate stacks of toner cartons.",
+    "Two additional unused toner supplies lie lengthwise beside the window."
+  ],
+  "final_state": [
+    "The printer has been turned on and then off again.",
+    "The loading paper lies flat in the upper paper cassette, which is closed.",
+    "The replacement black cartridge is seated in the leftmost toner bay.",
+    "The old black cartridge is outside the printer and set aside; its precise final resting pose is not visible.",
+    "The toner access door is closed and the hands are clear."
+  ],
+  "success": {
+    "description": "Load the paper cassette and exchange the black cartridges, after performing the power cycle, then close the cassette and toner door.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "new_black_toner_snap"
+        },
+        "op": "==",
+        "value": "snapped",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "load_paper",
+          "b": "paper_load_region"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "The scene is the initial state only; the batch explicitly omits a robot routine. Initial checks were measured through ctl eval after reset: paper containment 0.0, replacement-to-support distance 1.043002 m, old-to-support distance 0.052202 m, so all three checks are false. Distance means Euclidean distance between body origins and the support's fixed xform origin; the seated cartridge's expected distance is about 0.052 m. Paper containment means the fraction of load_paper particles in paper_load_region, whose closed-cassette world bounds are x/y [-0.23,0.23] and z [0.441,0.520] m. Each paper bundle is one unpinned rss.paper membrane with effective 20-sheet mass and 4 mm contact thickness. The electronic power button is represented by a small passive rocker at the console; electrical state and display logic are not simulated. A temporal evaluator must additionally require an on/off control sequence, paper_tray.slide returning to 0 m, toner_door.open returning to 0 rad, and hands clear. Those final closure states already hold initially and are therefore deliberately not presented as initially false state checks. The exact used-cartridge disposal pose and the distinction between the two black cartridges during the brief exchange are partly occluded; cartridge identity follows the dataset's replacement annotation. Package wrappers, toner flow and the cartridge's internal locking mechanism are not simulated. Times are approximate visual phase boundaries.",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "new_black_toner",
+        "b": "toner_support_0"
+      },
+      "op": "<=",
+      "value": 0.07,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "old_black_toner",
+        "b": "toner_support_0"
+      },
+      "op": ">=",
+      "value": 0.3,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "old_black_toner_snap"
+      },
+      "op": "==",
+      "value": "separate",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "printer_power",
+        "sequence": [
+          "awake",
+          "asleep"
+        ],
+        "min_presses": 2
+      },
+      "op": "==",
+      "value": "asleep",
+      "holds_at_start": false
+    }
+  ],
+  "not_modelled": [
+    "power_state"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

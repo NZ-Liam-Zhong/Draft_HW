@@ -1,0 +1,159 @@
+{
+ "scene_id": "caryx__EM1-0586",
+ "clip_id": "caryx:EM1-0586",
+ "instruction": "Pick up the green bottle from the table and set it upright on the white square dish.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.2,
+   "action": "initial_state",
+   "description": "The green bottle stands on the table beside the empty white square dish."
+  },
+  {
+   "t_start": 2.2,
+   "t_end": 3.0,
+   "action": "approach",
+   "description": "The right hand approaches the bottle from the left side of the image."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 3.9,
+   "action": "grasp",
+   "description": "The thumb presses the front upper body while the fingers close around the opposite side."
+  },
+  {
+   "t_start": 3.9,
+   "t_end": 4.8,
+   "action": "lift",
+   "description": "The right hand lifts the upright bottle clear of the table."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 6.1,
+   "action": "transfer",
+   "description": "The hand carries the bottle rightward over the dish."
+  },
+  {
+   "t_start": 6.1,
+   "t_end": 7.2,
+   "action": "align",
+   "description": "The hand aligns the upright bottle over the dish well and lowers it."
+  },
+  {
+   "t_start": 7.2,
+   "t_end": 8.2,
+   "action": "place",
+   "description": "The bottle base settles onto the interior of the white dish while the hand still supports it."
+  },
+  {
+   "t_start": 8.2,
+   "t_end": 9.7,
+   "action": "release",
+   "description": "The fingers open and the right hand withdraws from the bottle."
+  },
+  {
+   "t_start": 9.7,
+   "t_end": 13.39,
+   "action": "settle",
+   "description": "The released bottle remains standing upright on the dish."
+  }
+ ],
+ "objects": [
+  {
+   "name": "green_bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_dish",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "tabletop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "green_bottle is upright on tabletop, to the left and slightly forward of white_dish",
+  "white_dish is empty and stationary on tabletop",
+  "the bottle cap is closed"
+ ],
+ "final_state": [
+  "green_bottle stands upright in the well of white_dish, slightly toward its front",
+  "the hand has released green_bottle and withdrawn",
+  "the initial bottle location on tabletop is empty"
+ ],
+ "success": {
+  "description": "The bottle rests upright on the interior of the white dish, remains still, and is released by the gripper for at least one second.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "green_bottle",
+     "b": "white_dish"
+    },
+    "op": "<=",
+    "value": 0.09,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "green_bottle"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Use RSS body-frame origins, not centers of mass: the green_bottle origin is the center of its bottom face; the white_dish origin is its authored bottom reference. Distance is the 3D Euclidean distance between these origins. Height is signed world z(a)-z(b). The dish well floor is 0.006 m above its origin. Measured initial distance is 0.194576051 m and height difference is 0.000300050 m; both listed transition checks are false initially. The final reference image implies approximately 0.058 m distance and 0.006 m height difference under the assumed scale. The 0.09 m radius includes the forward-of-center placement shown in the clip. These two transition checks do not alone prove contact, upright orientation, low speed, or release: the evaluator must also assess the success description (suggested guards: bottle axis within 10 degrees of vertical, speed below 0.02 m/s, and fingers clear). Those guards already hold at the start and are omitted from the false-at-start transition checks. Phase boundaries are visual estimates within about 0.2 s. The closed cap is integral to the rigid bottle; cap opening is outside this task. The scene is the first state only; no robot routine or simulated end state was produced under the batch instructions. Absolute scale, mass, friction, hidden label surfaces, and dish underside are approximations documented in REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "green_bottle",
+    "b": "white_dish"
+   },
+   "op": ">=",
+   "value": 0.004,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "green_bottle"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

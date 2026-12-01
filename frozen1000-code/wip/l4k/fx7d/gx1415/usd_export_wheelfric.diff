@@ -1,0 +1,152 @@
+--- /home/test/rss/rss_real2sim_pipeline/rss_isaac_export/usd_export.py	2026-11-14 18:55:42.150363893 +0000
++++ rss_isaac_export/usd_export.py	2026-11-14 19:28:44.696024507 +0000
+@@ -404,39 +404,89 @@
+                 self.notes.append(note)
+         return state
+ 
+-    def _friction_coefficient(self, frictionloss: float, child: int, xc, kids: dict, name: str) -> float:
+-        """MuJoCo's joint friction loss (a torque, N m, or a force, N) as PhysX's unitless ``jointFriction``.
+-
+-        PhysX caps the resisting effort at ``coefficient * (|F| + |T|)``, F and T the load the joint carries. At rest
+-        that load is the weight of everything beyond the joint, ``m g``, and its moment about the joint,
+-        ``m g d`` (d: anchor to the subtree's centre of mass), so the coefficient that resists the same effort as
+-        RoboSimStudio is ``frictionloss / (m g (1 + d))``. Exporting the torque as the coefficient (as before) made a
+-        lightly-loaded joint nearly frictionless: a bottle cap held open by 0.003 N m swung 3 cm in Isaac.
++    def _friction_effort(self, frictionloss: float, j: int, child: int, xc, axis, kids: dict, jp, jc, name: str) -> float:
++        """MuJoCo's joint friction loss (a Coulomb torque, N m, or force, N) as PhysX's joint friction effort
++        (``PhysxJointAxisAPI:<axis>:static/dynamicFrictionEffort``, Isaac 6.2), the same quantity in the same units.
++
++        Before, it went out as the unitless ``jointFriction`` coefficient, frictionloss / (m g (1 + d)) with m the
++        joint's subtree mass at rest. That guess is wrong whenever the joint carries a load other than its own subtree:
++        a caster wheel carries its share of the frame, so its friction came out of a wrong load. The effort needs no load.
++
++        A free-spinning wheel (a revolute about the axis of a cylinder collider on a leaf body) also gets the twin's tyre
++        rolling resistance, ``mu_rolling`` (m) times the wheel's load, as friction effort. PhysX shapes have no rolling
++        friction. The load is the weight of the wheel's whole articulation tree shared equally over its wheels.
+         """
+-        if frictionloss <= 0:
+-            return 0.0
+-        mass, com = self._np("body_mass"), self._np("body_com")
+-        if mass is None or com is None:
+-            return frictionloss
+-        sub, stack = [], [child]
++        if frictionloss < 0 or not math.isfinite(frictionloss):
++            frictionloss = 0.0
++        roll, load_kg, mu_r = 0.0, None, None
++        wheel = self._wheel_shape(j, child, xc, axis, kids)
++        if wheel is not None:
++            mur = self._np_cached("shape_material_mu_rolling")
++            mu_r = float(mur[wheel]) if mur is not None and wheel < len(mur) else 0.0
++            if mu_r > 0 and math.isfinite(mu_r):
++                tree, n_wheels = self._wheel_tree(child, jp, jc, kids)
++                mass = self._np("body_mass")
++                if mass is not None and n_wheels:
++                    load_kg = float(sum(float(mass[b]) for b in tree)) / n_wheels
++                    roll = mu_r * load_kg * 9.81
++        eff = frictionloss + roll
++        if eff > 0:
++            self.counts["joint_friction_effort"] += 1
++            if roll > 0:
++                self.counts["wheel_rolling_resistance"] += 1
++            rec = {"frictionloss": frictionloss, "effort": round(eff, 7)}
++            if wheel is not None:
++                rec.update({"wheel_mu_rolling_m": mu_r, "wheel_load_kg": None if load_kg is None else round(load_kg, 5),
++                            "rolling_effort": round(roll, 7)})
++            self.__dict__.setdefault("joint_friction_efforts", {})[name] = rec
++        return eff
++
++    def _wheel_shape(self, j: int, child: int, xc, axis, kids: dict):
++        """The cylinder collider that makes ``child`` a wheel of joint ``j`` (a leaf body, a cylinder coaxial with the
++        joint axis), or None."""
++        if kids.get(child) or self.shape_body is None or self.shape_type is None:
++            return None
++        a = np.asarray(axis, float)
++        if not np.isfinite(a).all() or np.linalg.norm(a) < 1e-9:
++            return None
++        a = _quat_rotate(np.asarray(xc[3:7], float), a / np.linalg.norm(a))  # joint axis in the child body frame
++        anchor = np.asarray(xc[:3], float)
++        for s in np.nonzero(np.asarray(self.shape_body) == child)[0]:
++            s = int(s)
++            if int(self.shape_type[s]) != _GEO["CYLINDER"] or not (int(self.shape_flags[s]) & _COLLIDE):
++                continue
++            xf = np.asarray(self.shape_xf[s], float)
++            z = _quat_rotate(xf[3:7], np.array([0.0, 0.0, 1.0]))
++            r = float(self.shape_scale[s][0])
++            off = xf[:3] - anchor
++            if abs(abs(float(np.dot(z, a))) - 1.0) < 1e-3 and np.linalg.norm(off - np.dot(off, a) * a) < 0.05 * r:
++                return s
++        return None
++
++    def _wheel_tree(self, child: int, jp, jc, kids: dict):
++        """Bodies of the articulation tree holding ``child`` (up to its free/world root) and how many wheels it has."""
++        cache = self.__dict__.setdefault("_wheel_tree_cache", {})
++        parent_of = {int(c): int(p) for p, c in zip(jp, jc)}
++        root = child
++        while parent_of.get(root, -1) >= 0:
++            root = parent_of[root]
++        if root in cache:
++            return cache[root]
++        tree, stack = [], [root]
+         while stack:
+             b = stack.pop()
+-            if b in sub or b < 0:
++            if b in tree or b < 0:
+                 continue
+-            sub.append(b)
++            tree.append(b)
+             stack.extend(kids.get(b, []))
+-        m = float(sum(float(mass[b]) for b in sub))
+-        if m <= 0:
+-            return frictionloss
+-        world = [np.asarray(self.body_q[b][:3], float) + _quat_rotate(self.body_q[b][3:7], com[b]) for b in sub]
+-        c = sum(float(mass[b]) * w for b, w in zip(sub, world)) / m
+-        anchor = np.asarray(self.body_q[child][:3], float) + _quat_rotate(self.body_q[child][3:7], np.asarray(xc[:3], float))
+-        d = float(np.linalg.norm(c - anchor))
+-        coeff = frictionloss / (m * 9.81 * (1.0 + d))
+-        self.counts["joint_friction_converted"] += 1
+-        self.__dict__.setdefault("joint_friction_coefficients", {})[name] = {
+-            "frictionloss": frictionloss, "load_mass_kg": round(m, 5), "com_arm_m": round(d, 4), "coefficient": round(coeff, 5)}
+-        return coeff
++        jt, xcs, ax, qd = self._np("joint_type"), self._np("joint_X_c"), self._np("joint_axis"), self._np("joint_qd_start")
++        n = 0
++        for jj in range(len(jc)):
++            if int(jc[jj]) in tree and int(jt[jj]) == _JOINT["REVOLUTE"]:
++                if self._wheel_shape(jj, int(jc[jj]), xcs[jj], ax[int(qd[jj])], kids) is not None:
++                    n += 1
++        cache[root] = (tree, n)
++        return cache[root]
+ 
+     def _start_target(self, q: float, target: float, name: str) -> float:
+         """The stage is the scene at rest where it was exported: each drive holds its joint where it is. A gripper
+@@ -790,7 +840,7 @@
+                 path = self._joint(kind, ctx, axis=axis[d0], dof=dict(
+                     lower=lower[d0], upper=upper[d0], ke=ke_j, kd=float(kd[d0]) + passive, effort=effort[d0],
+                     vel=vlim[d0], armature=armature[d0],
+-                    friction=self._friction_coefficient(float(friction[d0]), child, xc[j], kids, name), q=jq[q0],
++                    friction=self._friction_effort(float(friction[d0]), j, child, xc[j], axis[d0], kids, jp, jc, name), q=jq[q0],
+                     target=target_j))
+                 if mimic is not None and int(mimic[j]) >= 0:
+                     self.unsupported["mimic_joint (driven independently, same target)"] += 1
+@@ -1986,7 +2036,12 @@
+         prim.CreateAttribute(f"state:{token}:physics:velocity", Sdf.ValueTypeNames.Float).Set(0.0)
+         prim.AddAppliedSchema("PhysxJointAPI")
+         prim.CreateAttribute("physxJoint:armature", Sdf.ValueTypeNames.Float).Set(float(dof["armature"]))
+-        prim.CreateAttribute("physxJoint:jointFriction", Sdf.ValueTypeNames.Float).Set(float(dof["friction"]))
++        if float(dof["friction"]) > 0:
++            # The twin's Coulomb friction (N m or N) as PhysX friction effort; no unitless jointFriction guess.
++            prim.AddAppliedSchema(f"PhysxJointAxisAPI:{token}")
++            for kk in ("static", "dynamic"):
++                prim.CreateAttribute(f"physxJointAxis:{token}:{kk}FrictionEffort", Sdf.ValueTypeNames.Float).Set(
++                    float(dof["friction"]))
+         if _finite_limit(float(dof["vel"])) and float(dof["vel"]) > 0:
+             prim.CreateAttribute("physxJoint:maxJointVelocity", Sdf.ValueTypeNames.Float).Set(float(to_usd(float(dof["vel"]))))
+         return path
+@@ -3699,7 +3754,7 @@
+             "rope_bodies": sorted(getattr(self, "rope_bodies", set())),
+             "rods": getattr(self, "rods", {}),
+             "joint_targets": getattr(self, "joint_targets", {}),
+-            "joint_friction_coefficients": getattr(self, "joint_friction_coefficients", {}),
++            "joint_friction_efforts": getattr(self, "joint_friction_efforts", {}),
+             # bodies RoboSimStudio's settle threw out of the scene (exported as built), with how far: a twin defect
+             "escaped_bodies": {self.body_path.get(i, str(i)): m for i, m in getattr(self, "escaped", {}).items()},
+             "soft_overlap_inset": getattr(self, "soft_overlap_inset", {}),

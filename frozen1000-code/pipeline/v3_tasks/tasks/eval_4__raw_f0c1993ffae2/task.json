@@ -1,0 +1,417 @@
+{
+ "scene_id": "egoinfinity__raw_f0c1993ffae2",
+ "clip_id": "egoinfinity:raw_f0c1993ffae2",
+ "instruction": "Assemble six pairs of white plastic tag pins and caps from the pile on the table and place the assembled tags into the lower-left cardboard box.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.75,
+   "action": "assemble",
+   "description": "pick tag_pin_1 and tag_cap_1 from the central pile, push the pin's nail into the cap's bore until it snaps (tag_snap_1)"
+  },
+  {
+   "t_start": 5.75,
+   "t_end": 6.5,
+   "action": "place",
+   "description": "carry the assembled first tag to collection_box (lower-left) and release it inside"
+  },
+  {
+   "t_start": 6.75,
+   "t_end": 10.5,
+   "action": "assemble",
+   "description": "pick tag_pin_2 and tag_cap_2 from the central pile, push the pin's nail into the cap's bore until it snaps (tag_snap_2)"
+  },
+  {
+   "t_start": 10.5,
+   "t_end": 11.25,
+   "action": "place",
+   "description": "carry the assembled second tag to collection_box (lower-left) and release it inside"
+  },
+  {
+   "t_start": 11.5,
+   "t_end": 16.0,
+   "action": "assemble",
+   "description": "pick tag_pin_3 and tag_cap_3 from the central pile, push the pin's nail into the cap's bore until it snaps (tag_snap_3)"
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 16.75,
+   "action": "place",
+   "description": "carry the assembled third tag to collection_box (lower-left) and release it inside"
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 20.75,
+   "action": "assemble",
+   "description": "pick tag_pin_4 and tag_cap_4 from the central pile, push the pin's nail into the cap's bore until it snaps (tag_snap_4)"
+  },
+  {
+   "t_start": 20.75,
+   "t_end": 21.5,
+   "action": "place",
+   "description": "carry the assembled fourth tag to collection_box (lower-left) and release it inside"
+  },
+  {
+   "t_start": 21.5,
+   "t_end": 25.0,
+   "action": "assemble",
+   "description": "pick tag_pin_5 and tag_cap_5 from the central pile, push the pin's nail into the cap's bore until it snaps (tag_snap_5)"
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 25.75,
+   "action": "place",
+   "description": "carry the assembled fifth tag to collection_box (lower-left) and release it inside"
+  },
+  {
+   "t_start": 26.0,
+   "t_end": 32.0,
+   "action": "assemble",
+   "description": "pick tag_pin_6 and tag_cap_6 from the central pile, push the pin's nail into the cap's bore until it snaps (tag_snap_6)"
+  },
+  {
+   "t_start": 32.0,
+   "t_end": 32.75,
+   "action": "place",
+   "description": "carry the assembled sixth tag to collection_box (lower-left) and release it inside"
+  }
+ ],
+ "objects": [
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "collection_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_pin_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_cap_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_pin_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_cap_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_pin_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_cap_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_pin_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_cap_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_pin_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_cap_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_pin_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_cap_6",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "six tag pins (small disc head, nail up) and six tag caps (40 mm disc with a central bore) lie apart in the central pile on the red worktable, among loose spare pins and caps",
+  "all six snaps tag_snap_1..6 are separate",
+  "collection_box (lower-left open white cardboard box) is already full of assembled tags"
+ ],
+ "final_state": [
+  "each tag_pin_k is snapped into tag_cap_k (tag_snap_k == snapped)",
+  "all six assembled tags (pins and caps) lie inside collection_box, on top of the tags already there"
+ ],
+ "success": {
+  "description": "all six pin/cap pairs are snapped together and every pin and cap is inside the collection box",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     },
+     "items": [
+      "tag_snap_1",
+      "tag_snap_2",
+      "tag_snap_3",
+      "tag_snap_4",
+      "tag_snap_5",
+      "tag_snap_6"
+     ]
+    },
+    "op": ">=",
+    "value": 6
+   },
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/tag_pin_1",
+     "b": "/root/Objects/tag_cap_1",
+     "b_offset": [
+      0.0,
+      0.0,
+      -0.0072
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of tag_snap_1: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/tag_pin_2",
+     "b": "/root/Objects/tag_cap_2",
+     "b_offset": [
+      0.0,
+      0.0,
+      -0.0072
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of tag_snap_2: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/tag_pin_3",
+     "b": "/root/Objects/tag_cap_3",
+     "b_offset": [
+      0.0,
+      0.0,
+      -0.0072
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of tag_snap_3: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/tag_pin_4",
+     "b": "/root/Objects/tag_cap_4",
+     "b_offset": [
+      0.0,
+      0.0,
+      -0.0072
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of tag_snap_4: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/tag_pin_5",
+     "b": "/root/Objects/tag_cap_5",
+     "b_offset": [
+      0.0,
+      0.0,
+      -0.0072
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of tag_snap_5: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/tag_pin_6",
+     "b": "/root/Objects/tag_cap_6",
+     "b_offset": [
+      0.0,
+      0.0,
+      -0.0072
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of tag_snap_6: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "collection_box"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "tag_pin_1",
+      "tag_pin_2",
+      "tag_pin_3",
+      "tag_pin_4",
+      "tag_pin_5",
+      "tag_pin_6",
+      "tag_cap_1",
+      "tag_cap_2",
+      "tag_cap_3",
+      "tag_cap_4",
+      "tag_cap_5",
+      "tag_cap_6"
+     ]
+    },
+    "op": ">=",
+    "value": 12
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "tag_snap_k is rss.snap(a=tag_cap_k, b=tag_pin_k, break_force=6 N, state='separate', mated=pin 7.2 mm under the cap centre, nail up the 2.5 mm bore). containment b=collection_box is the open box's interior; a region collection_box_inside (box frame, x/y +-0.146/0.166, z 0.004-0.12) is also defined. The box's existing contents are a fixed bed of tags (static fill) with free tags on top; the six tags land on that. Spare pins/caps in the pile are free rigid bodies not named in the task.",
+ "detail_checks": [
+  {
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/tag_pin_1",
+    "b": "/root/Objects/tag_cap_1"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of tag_snap_1 (z axes aligned)"
+  },
+  {
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/tag_pin_2",
+    "b": "/root/Objects/tag_cap_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of tag_snap_2 (z axes aligned)"
+  },
+  {
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/tag_pin_3",
+    "b": "/root/Objects/tag_cap_3"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of tag_snap_3 (z axes aligned)"
+  },
+  {
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/tag_pin_4",
+    "b": "/root/Objects/tag_cap_4"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of tag_snap_4 (z axes aligned)"
+  },
+  {
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/tag_pin_5",
+    "b": "/root/Objects/tag_cap_5"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of tag_snap_5 (z axes aligned)"
+  },
+  {
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/tag_pin_6",
+    "b": "/root/Objects/tag_cap_6"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of tag_snap_6 (z axes aligned)"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "6 assembled tags (pin+cap) counted in lower-left box; snap state needs mated-pose geometry (NEEDS_MEASURE:mated_pose)",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

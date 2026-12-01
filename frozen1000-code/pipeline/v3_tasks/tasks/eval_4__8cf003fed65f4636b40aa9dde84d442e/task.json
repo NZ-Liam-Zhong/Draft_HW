@@ -1,0 +1,56 @@
+{
+ "scene_id": "eval_4__8cf003fed65f4636b40aa9dde84d442e",
+ "instruction": "Pick up the green gum bottle from the table and place it upright onto the white plate.",
+ "source": "task_definition.json (native package; no measure checks stored)",
+ "success": {
+  "description": "Pick up the green gum bottle from the table and place it upright onto the white plate.",
+  "checks": [
+   {
+    "measure": "on",
+    "args": {
+     "a": "gum_bottle",
+     "b": "white_plate"
+    },
+    "op": ">=",
+    "value": 0.5
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "gum_bottle"
+    },
+    "op": ">=",
+    "value": 0.906,
+    "note": "tilt <= 25 deg (cos 25)"
+   }
+  ]
+ },
+ "detail_checks": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "white_plate",
+    "b": "glass_table"
+   },
+   "op": ">=",
+   "value": 0.5
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "gum_bottle"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "note": "released/clear: generic settle rule"
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "native predicates rewritten; measure names from released vocabulary; NEEDS_MEASURE:on = support/footprint overlap",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,268 @@
+{
+  "scene_id": "caryx__EM1-1310",
+  "clip_id": "caryx:EM1-1310",
+  "instruction": "Use the broom to sweep the three crumpled tissues from the striped mat into the blue dustpan.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 0.73,
+      "action": "prepare",
+      "description": "Three target tissues rest on the striped mat in front of the empty dustpan."
+    },
+    {
+      "t_start": 0.73,
+      "t_end": 1.13,
+      "action": "grasp",
+      "description": "The support hand grasps the blue dustpan handle."
+    },
+    {
+      "t_start": 1.13,
+      "t_end": 1.6,
+      "action": "align",
+      "description": "The support hand lifts and repositions the dustpan slightly, aiming its mouth toward the tissues."
+    },
+    {
+      "t_start": 1.6,
+      "t_end": 2.3,
+      "action": "align",
+      "description": "The other hand brings the orange broom head onto the mat behind the tissues."
+    },
+    {
+      "t_start": 2.3,
+      "t_end": 3.2,
+      "action": "push",
+      "description": "The broom pushes the main tissue cluster up the dustpan lip while the support hand steadies the pan."
+    },
+    {
+      "t_start": 3.2,
+      "t_end": 3.65,
+      "action": "withdraw",
+      "description": "The broom backs away from the loaded pan."
+    },
+    {
+      "t_start": 3.65,
+      "t_end": 4.25,
+      "action": "push",
+      "description": "A short second sweep gathers the remaining tissue edge into the dustpan."
+    },
+    {
+      "t_start": 4.25,
+      "t_end": 5.33,
+      "action": "release",
+      "description": "The broom withdraws and the support hand releases the dustpan, leaving the target tissues collected and the mat clear."
+    }
+  ],
+  "objects": [
+    {
+      "name": "tissue_1",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "tissue_2",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "tissue_3",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "dustpan",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "broom_handle",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "broom_bristles",
+      "role": "tool",
+      "material": "jointed"
+    },
+    {
+      "name": "striped_mat",
+      "role": "support",
+      "material": "cloth"
+    },
+    {
+      "name": "dark_runner",
+      "role": "support",
+      "material": "cloth"
+    },
+    {
+      "name": "floor_tissue_1",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "floor_tissue_2",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "mat_backing",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "runner_backing",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "wood_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "robot_mount",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "rear_cabinet",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "cabinet_toe",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "cabinet_side_trim",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "foreground_cabinet",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "foreground_rim",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "tissue_1, tissue_2 and tissue_3 are separate free crumpled paper membranes on striped_mat, in front of the dustpan mouth.",
+    "dustpan rests on striped_mat and contains none of the three target tissues.",
+    "broom_handle and broom_bristles form a free broom lying outside the lower edge of the initial phone view.",
+    "floor_tissue_1 and floor_tissue_2 lie on wood_floor outside the mat and are background distractors.",
+    "yam_bimanual is parked beside the work area with its fingers clear of the tools."
+  ],
+  "final_state": [
+    "tissue_1, tissue_2 and tissue_3 are retained inside the dustpan tray.",
+    "striped_mat is clear of the three target tissues.",
+    "dustpan rests on the mat after its handle is released and the broom has withdrawn.",
+    "The two floor tissues are outside the task targets."
+  ],
+  "success": {
+    "description": "Collect all three target tissues in the dustpan and clear them from the striped mat; retain them for at least one second.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "dustpan_interior"
+            },
+            "op": ">=",
+            "value": 0.8
+          },
+          "prefix": "tissue_"
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ]
+  },
+  "notes": "Phase timestamps use the encoded MP4 clock: 80 frames at 15 fps, 5.33 s. The camera metadata spans 10.60 s; multiply video times by about two for that capture clock. Containment is the fraction of each paper membrane's particles inside the named RegionSpec dustpan_interior, evaluated in the moving dustpan body frame: xy [-0.088,-0.079,0.088,0.077] m and z [0.002,0.085] m. The 5% allowance covers small tissue edges overhanging the lip. Do not use the bounding box of the entire dustpan, which includes its long handle. All three initial containment fractions were measured as zero through ctl eval. Only tissue_1, tissue_2 and tissue_3 are targets; the two floor tissues are distractors revealed by the later camera view. The visible ending leaves the pan resting on the mat, so lifting the loaded pan is not a success requirement. The GENERIC proxy arrangement has not validated tool pickup across the MuJoCo arm and VBD prop solvers. This batch supplies the starting scene and task specification, with no robot routine or demonstrated successful sweep. Material constants, hidden depths and metric scale are assumptions detailed in REPORT.md.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_1",
+        "b": "dustpan_interior"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_2",
+        "b": "dustpan_interior"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_3",
+        "b": "dustpan_interior"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "interim_core_v2": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_1",
+        "b": "dustpan_interior"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_2",
+        "b": "dustpan_interior"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tissue_3",
+        "b": "dustpan_interior"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

@@ -1,0 +1,301 @@
+{
+  "task": "Pick four batches of three red molded parts from the right-hand source box, inspect them in hand, place all 12 parts into the open cardboard box in front of the wearer, and adjust the destination box on the concrete floor.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0000/authored/base_link",
+            "/World/asset_0001/authored/base_link",
+            "/World/asset_0002/authored/base_link",
+            "/World/asset_0003/authored/base_link",
+            "/World/asset_0004/authored/base_link",
+            "/World/asset_0005/authored/base_link",
+            "/World/asset_0006/authored/base_link",
+            "/World/asset_0007/authored/base_link",
+            "/World/asset_0008/authored/base_link",
+            "/World/asset_0009/authored/base_link",
+            "/World/asset_0010/authored/base_link",
+            "/World/asset_0011/authored/base_link"
+          ],
+          "check": {
+            "args": {
+              "b": [
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.1333,
+                    -0.1853,
+                    0.1333,
+                    0.1853
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0769
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.1368,
+                    -0.1888,
+                    0.1368,
+                    0.1888
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0767
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.129,
+                    -0.181,
+                    0.129,
+                    0.181
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0779
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.12,
+                    -0.172,
+                    0.12,
+                    0.172
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0819
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.13,
+                    -0.182,
+                    0.13,
+                    0.182
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0776
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.1173,
+                    -0.1693,
+                    0.1173,
+                    0.1693
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0836
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.1369,
+                    -0.1889,
+                    0.1369,
+                    0.1889
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0767
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.1217,
+                    -0.1737,
+                    0.1217,
+                    0.1737
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0808
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.1323,
+                    -0.1843,
+                    0.1323,
+                    0.1843
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0771
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.1181,
+                    -0.1701,
+                    0.1181,
+                    0.1701
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0831
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.131,
+                    -0.183,
+                    0.131,
+                    0.183
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0773
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0012/authored/base_link",
+                  "xy_ranges": [
+                    -0.1229,
+                    -0.1749,
+                    0.1229,
+                    0.1749
+                  ],
+                  "z_range": [
+                    -0.1284,
+                    -0.0801
+                  ]
+                }
+              ]
+            },
+            "measure": "containment",
+            "op": ">=",
+            "value": 1.0
+          }
+        },
+        "op": ">=",
+        "value": 12
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "/World/asset_0012/authored/base_link",
+          "b": {
+            "frame": "/World/asset_0025/authored/base_link",
+            "xy_ranges": [
+              -4.3036,
+              -4.3036,
+              4.3036,
+              4.3036
+            ],
+            "z_range": [
+              0.13,
+              0.2446
+            ],
+            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+          }
+        },
+        "op": ">=",
+        "value": 1.0,
+        "hold_s": 1.0,
+        "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+        "predicate": "OnTop",
+        "pred_args": [
+          "destination_box",
+          "floor"
+        ]
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "parse_corrections_fixer2": {
+    "level2_clauses": [
+      {
+        "text": "red_part_batch_1 inspected_in_hand source_box_right.",
+        "reason": "inspected_in_hand is a history clause (the part was held and inspected before release); coordinator decision: Level 2 history check, not a final-state geometry check"
+      },
+      {
+        "text": "red_part_batch_2 inspected_in_hand source_box_right.",
+        "reason": "inspected_in_hand is a history clause (the part was held and inspected before release); coordinator decision: Level 2 history check, not a final-state geometry check"
+      },
+      {
+        "text": "red_part_batch_3 inspected_in_hand source_box_right.",
+        "reason": "inspected_in_hand is a history clause (the part was held and inspected before release); coordinator decision: Level 2 history check, not a final-state geometry check"
+      },
+      {
+        "text": "red_part_batch_4 inspected_in_hand source_box_right.",
+        "reason": "inspected_in_hand is a history clause (the part was held and inspected before release); coordinator decision: Level 2 history check, not a final-state geometry check"
+      }
+    ]
+  },
+  "native_coverage_fixer2": {
+    "Inside(red_part_batch_1_001,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_1_002,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_1_003,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_2_001,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_2_002,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_2_003,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_3_001,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_3_002,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_3_003,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_4_001,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_4_002,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "Inside(red_part_batch_4_003,destination_box)": "1 check(s): containment(hold 1.0s)",
+    "OnTop(destination_box,floor)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "clause: red_part_batch_1 inspected_in_hand source_box_right.": "Level 2 clause (fixer2f parse correction): inspected_in_hand is a history clause (the part was held and inspected before release); coordinator decision: Level 2 history check, not a final-state geometry check",
+    "clause: red_part_batch_1 inside destination_box.": "restates native predicates; checked by containment(hold 1.0s)(destination_box,floor); containment(hold 1.0s)(red_part_batch_1_001,destination_box); containment(hold 1.0s)(red_part_batch_1_002,destination_box); containment(hold 1.0s)(red_part_batch_1_003,destination_box); containment(hold 1.0s)(red_part_batch_2_001,destination_box); containment(hold 1.0s)(red_part_batch_2_002,destination_box); containment(hold 1.0s)(red_part_batch_2_003,destination_box); containment(hold 1.0s)(red_part_batch_3_001,destination_box); containment(hold 1.0s)(red_part_batch_3_002,destination_box); containment(hold 1.0s)(red_part_batch_3_003,destination_box); containment(hold 1.0s)(red_part_batch_4_001,destination_box); containment(hold 1.0s)(red_part_batch_4_002,destination_box); containment(hold 1.0s)(red_part_batch_4_003,destination_box); height(hold 1.0s)(destination_box,floor)",
+    "clause: red_part_batch_2 inspected_in_hand source_box_right.": "Level 2 clause (fixer2f parse correction): inspected_in_hand is a history clause (the part was held and inspected before release); coordinator decision: Level 2 history check, not a final-state geometry check",
+    "clause: red_part_batch_2 inside destination_box.": "restates native predicates; checked by containment(hold 1.0s)(destination_box,floor); containment(hold 1.0s)(red_part_batch_1_001,destination_box); containment(hold 1.0s)(red_part_batch_1_002,destination_box); containment(hold 1.0s)(red_part_batch_1_003,destination_box); containment(hold 1.0s)(red_part_batch_2_001,destination_box); containment(hold 1.0s)(red_part_batch_2_002,destination_box); containment(hold 1.0s)(red_part_batch_2_003,destination_box); containment(hold 1.0s)(red_part_batch_3_001,destination_box); containment(hold 1.0s)(red_part_batch_3_002,destination_box); containment(hold 1.0s)(red_part_batch_3_003,destination_box); containment(hold 1.0s)(red_part_batch_4_001,destination_box); containment(hold 1.0s)(red_part_batch_4_002,destination_box); containment(hold 1.0s)(red_part_batch_4_003,destination_box); height(hold 1.0s)(destination_box,floor)",
+    "clause: red_part_batch_3 inspected_in_hand source_box_right.": "Level 2 clause (fixer2f parse correction): inspected_in_hand is a history clause (the part was held and inspected before release); coordinator decision: Level 2 history check, not a final-state geometry check",
+    "clause: red_part_batch_3 inside destination_box.": "restates native predicates; checked by containment(hold 1.0s)(destination_box,floor); containment(hold 1.0s)(red_part_batch_1_001,destination_box); containment(hold 1.0s)(red_part_batch_1_002,destination_box); containment(hold 1.0s)(red_part_batch_1_003,destination_box); containment(hold 1.0s)(red_part_batch_2_001,destination_box); containment(hold 1.0s)(red_part_batch_2_002,destination_box); containment(hold 1.0s)(red_part_batch_2_003,destination_box); containment(hold 1.0s)(red_part_batch_3_001,destination_box); containment(hold 1.0s)(red_part_batch_3_002,destination_box); containment(hold 1.0s)(red_part_batch_3_003,destination_box); containment(hold 1.0s)(red_part_batch_4_001,destination_box); containment(hold 1.0s)(red_part_batch_4_002,destination_box); containment(hold 1.0s)(red_part_batch_4_003,destination_box); height(hold 1.0s)(destination_box,floor)",
+    "clause: red_part_batch_4 inspected_in_hand source_box_right.": "Level 2 clause (fixer2f parse correction): inspected_in_hand is a history clause (the part was held and inspected before release); coordinator decision: Level 2 history check, not a final-state geometry check",
+    "clause: red_part_batch_4 inside destination_box.": "restates native predicates; checked by containment(hold 1.0s)(destination_box,floor); containment(hold 1.0s)(red_part_batch_1_001,destination_box); containment(hold 1.0s)(red_part_batch_1_002,destination_box); containment(hold 1.0s)(red_part_batch_1_003,destination_box); containment(hold 1.0s)(red_part_batch_2_001,destination_box); containment(hold 1.0s)(red_part_batch_2_002,destination_box); containment(hold 1.0s)(red_part_batch_2_003,destination_box); containment(hold 1.0s)(red_part_batch_3_001,destination_box); containment(hold 1.0s)(red_part_batch_3_002,destination_box); containment(hold 1.0s)(red_part_batch_3_003,destination_box); containment(hold 1.0s)(red_part_batch_4_001,destination_box); containment(hold 1.0s)(red_part_batch_4_002,destination_box); containment(hold 1.0s)(red_part_batch_4_003,destination_box); height(hold 1.0s)(destination_box,floor)",
+    "clause: destination_box on_top floor.": "restates native predicates; checked by containment(hold 1.0s)(destination_box,floor); containment(hold 1.0s)(red_part_batch_1_001,destination_box); containment(hold 1.0s)(red_part_batch_1_002,destination_box); containment(hold 1.0s)(red_part_batch_1_003,destination_box); containment(hold 1.0s)(red_part_batch_2_001,destination_box); containment(hold 1.0s)(red_part_batch_2_002,destination_box); containment(hold 1.0s)(red_part_batch_2_003,destination_box); containment(hold 1.0s)(red_part_batch_3_001,destination_box); containment(hold 1.0s)(red_part_batch_3_002,destination_box); containment(hold 1.0s)(red_part_batch_3_003,destination_box); containment(hold 1.0s)(red_part_batch_4_001,destination_box); containment(hold 1.0s)(red_part_batch_4_002,destination_box); containment(hold 1.0s)(red_part_batch_4_003,destination_box); height(hold 1.0s)(destination_box,floor)"
+  },
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0012/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.13,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "destination_box",
+        "floor"
+      ]
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "12 parts counted into destination box; box on concrete floor region kept as the named \"adjust box on floor\" outcome; in-hand inspection PROCESS (no check)",
+  "v3_attention": "\"adjust the destination box\" is vague; box-on-floor region used",
+  "instruction": "Pick four batches of three red molded parts from the right-hand source box, inspect them in hand, place all 12 parts into the open cardboard box in front of the wearer, and adjust the destination box on the concrete floor.",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "from interim template (target box /World/asset_0012)"
+  ]
+}

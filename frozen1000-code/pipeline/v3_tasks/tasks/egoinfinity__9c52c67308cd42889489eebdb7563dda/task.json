@@ -1,0 +1,340 @@
+{
+ "scene_id": "egoinfinity__9c52c67308cd42889489eebdb7563dda",
+ "clip_id": "egoinfinity:9c52c67308cd42889489eebdb7563dda",
+ "instruction": "Sweep the crumpled tissue from the countertop into the dustpan using the hand broom, then place the hand broom back on the countertop.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.2,
+   "action": "observe",
+   "description": "The crumpled tissue lies on the countertop between the hand broom (behind) and the empty dustpan (front right, lip facing the tissue)."
+  },
+  {
+   "t_start": 2.2,
+   "t_end": 5.0,
+   "action": "grasp",
+   "description": "Right hand steadies the dustpan by its handle on the countertop; left hand grasps the hand broom by its handle."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 10.8,
+   "action": "sweep",
+   "description": "Left hand sweeps the crumpled tissue across the countertop and over the grey lip into the dustpan with the bristles, several strokes."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 13.6,
+   "action": "place",
+   "description": "Left hand lays the hand broom back on the countertop left of the dustpan."
+  },
+  {
+   "t_start": 13.6,
+   "t_end": 15.4,
+   "action": "release",
+   "description": "Both hands withdraw; the dustpan with the tissue and the broom rest on the countertop."
+  }
+ ],
+ "objects": [
+  {
+   "name": "crumpled_tissue",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "hand_broom",
+   "role": "tool",
+   "material": "rigid",
+   "note": "rigid head and handle; the bristles are 15 soft rss.rod tufts hand_broom_bristles_00..14 attached at their roots"
+  },
+  {
+   "name": "hand_broom_bristles_00",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_01",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_02",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_03",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_04",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_05",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_06",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_07",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_08",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_09",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_10",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_11",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_12",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_13",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "hand_broom_bristles_14",
+   "role": "tool",
+   "material": "rope",
+   "note": "hand_broom_flexible_bristles: soft bristle tuft"
+  },
+  {
+   "name": "dustpan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "countertop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "sink_basin",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "crumpled_tissue on the countertop, outside the dustpan",
+  "dustpan empty, resting on the countertop, lip facing the tissue",
+  "hand_broom lying on the countertop behind the tissue, bristles to the right"
+ ],
+ "final_state": [
+  "crumpled_tissue inside the dustpan",
+  "dustpan resting stably on the countertop",
+  "hand_broom resting on the countertop, released by the robot"
+ ],
+ "success": {
+  "description": "The crumpled tissue rests inside the dustpan; the dustpan rests flat and still on the countertop; the hand broom rests flat and still on the countertop and both are clear of the robot's hands; all held for 1.5 s.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "crumpled_tissue",
+     "b": "dustpan_interior"
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.5,
+    "holds_at_start": false,
+    "note": "crumpled_tissue rests inside dustpan: share of the tissue's nodes inside the dustpan's interior region"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "failure": [
+  "crumpled_tissue remains on the countertop outside the dustpan or falls off the countertop",
+  "crumpled_tissue is placed into the dustpan by grasping it directly rather than sweeping it with the hand broom",
+  "hand_broom or dustpan falls off the countertop or remains held by the robot at the end of the rollout"
+ ],
+ "notes": "The tissue is a soft rss.paper crumpled shell; its position is its node centroid and containment counts its nodes inside dustpan_interior (a region in the dustpan's frame over the pan floor up to 7 cm). Height checks against countertop read relative to the counter top (z=0.90 m); the sink bottom is 0.18 m lower. The broom's bristles are 15 soft rss.rod tufts (hand_broom_flexible_bristles) attached at their roots to the rigid head hand_broom. 'Grasped directly instead of swept' cannot be measured from the final state: the evaluator should fail a rollout whose gripper ever latched crumpled_tissue (grasp log); hands_clear on the tissue covers the end state. Robot routine not provided (scene-only batch).",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "crumpled_tissue",
+    "b": "countertop"
+   },
+   "op": ">=",
+   "value": -0.02,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "tissue not fallen off the counter or into the sink"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan",
+    "b": "countertop"
+   },
+   "op": "<=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan",
+    "b": "countertop"
+   },
+   "op": ">=",
+   "value": -0.01,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "dustpan"
+   },
+   "op": "<=",
+   "value": 0.35,
+   "units": "rad",
+   "hold_s": 1.5,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "hand_broom",
+    "b": "countertop"
+   },
+   "op": ">=",
+   "value": -0.01,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "hand_broom"
+   },
+   "op": "<=",
+   "value": 0.35,
+   "units": "rad",
+   "hold_s": 1.5,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "hand_broom",
+    "b": "countertop"
+   },
+   "op": "<=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true
+  }
+ ],
+ "settle_rule_folded": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "yam_bimanual",
+    "b": "dustpan"
+   }
+  },
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "yam_bimanual",
+    "b": "hand_broom"
+   }
+  },
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "yam_bimanual",
+    "b": "crumpled_tissue"
+   }
+  },
+  {
+   "measure": "speed",
+   "args": {
+    "a": "dustpan"
+   }
+  },
+  {
+   "measure": "speed",
+   "args": {
+    "a": "hand_broom"
+   }
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "Broom back on countertop (named). Tool-on-table end state is a named clause (v3 b) so kept CORE though it holds at start (qualifier).",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

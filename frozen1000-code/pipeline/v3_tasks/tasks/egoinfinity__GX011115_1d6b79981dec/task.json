@@ -1,0 +1,266 @@
+{
+  "scene_id": "egoinfinity__GX011115_1d6b79981dec",
+  "clip_id": "egoinfinity:GX011115_1d6b79981dec",
+  "instruction": "Fold the first flat cardboard blank into a box, stack it on the floor pile, then take the next blank from the supply carton and fold its bottom flaps.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 1.5,
+      "action": "approach",
+      "description": "Reach for the first flat blank on the concrete floor."
+    },
+    {
+      "t_start": 1.5,
+      "t_end": 4,
+      "action": "grasp",
+      "description": "Lift the blank with both hands and open the collapsed carton."
+    },
+    {
+      "t_start": 4,
+      "t_end": 8,
+      "action": "fold",
+      "description": "Bend the small bottom side flaps inward."
+    },
+    {
+      "t_start": 8,
+      "t_end": 17,
+      "action": "fold",
+      "description": "Fold the broad bottom flap and tuck the corner tabs."
+    },
+    {
+      "t_start": 17,
+      "t_end": 23.8,
+      "action": "place",
+      "description": "Square the first box and stack it on the folded boxes at the left."
+    },
+    {
+      "t_start": 23.8,
+      "t_end": 26.5,
+      "action": "grasp",
+      "description": "Take a second flat blank from the supply carton at the right."
+    },
+    {
+      "t_start": 26.5,
+      "t_end": 31,
+      "action": "open",
+      "description": "Spread the second collapsed carton into a rectangular shape."
+    },
+    {
+      "t_start": 31,
+      "t_end": 40,
+      "action": "fold",
+      "description": "Fold the second box bottom side flaps and broad flap."
+    },
+    {
+      "t_start": 40,
+      "t_end": 45.76,
+      "action": "tuck",
+      "description": "Tuck and press the second box bottom tabs while holding the formed box."
+    }
+  ],
+  "objects": [
+    {
+      "name": "box_blank_1",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "box_blank_2",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "folded_box_stack",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "supply_blank_bundle",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "supply_carton_base",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "concrete_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "green_storage_sack",
+      "role": "fixture",
+      "material": "bag"
+    }
+  ],
+  "initial_state": [
+    "The first blank lies flat on the floor ahead of the robot.",
+    "The second blank lies flat on the supply stock in the carton at the right.",
+    "Both blanks have nine passive fold joints initially at zero radians.",
+    "A small pile of already formed cartons is at the left."
+  ],
+  "final_state": [
+    "The first blank has upright walls and rests on the left carton pile.",
+    "The second blank has been removed from the supply carton and its walls and bottom flaps are folded."
+  ],
+  "success": {
+    "description": "Both blanks are formed, the first is stacked at the left, and the second is removed from the supply stock.",
+    "checks": [
+      {
+        "measure": "distance",
+        "args": {
+          "a": "box_blank_1",
+          "b": "folded_box_stack"
+        },
+        "op": "<=",
+        "value": 0.08,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "box_blank_2",
+          "b": "supply_blank_bundle"
+        },
+        "op": ">=",
+        "value": 0.25,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Scored corrugated cardboard is approximated by rigid panels with limited passive revolute creases, rather than distributed paper deformation. The real preglued sleeve is simplified to a foldable open-top net; tab interlocking and the glued sleeve seam are not modelled. Joint coordinates are relative to the collapsed pose: formed walls have right_side_panel about +pi/2 and left_side_panel, back_panel, front_panel about -pi/2. args.joint selects the named joint of args.a. Heights are in the void cell floor frame and distances use the root-body centres. The second box is not stacked by the end of this clip. No robot routine or demonstrated success trajectory is included.",
+  "detail_checks": [
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_blank_1",
+        "joint": "right_side_panel"
+      },
+      "op": ">=",
+      "value": 1.2,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_blank_1",
+        "joint": "left_side_panel"
+      },
+      "op": "<=",
+      "value": -1.2,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_blank_1",
+        "joint": "back_panel"
+      },
+      "op": "<=",
+      "value": -1.2,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_blank_1",
+        "joint": "front_panel"
+      },
+      "op": "<=",
+      "value": -1.2,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_blank_2",
+        "joint": "right_side_panel"
+      },
+      "op": ">=",
+      "value": 1.2,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_blank_2",
+        "joint": "left_side_panel"
+      },
+      "op": "<=",
+      "value": -1.2,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_blank_2",
+        "joint": "back_panel"
+      },
+      "op": "<=",
+      "value": -1.2,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_blank_2",
+        "joint": "front_panel"
+      },
+      "op": "<=",
+      "value": -1.2,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "box_blank_1"
+      },
+      "op": ">=",
+      "value": 0.052,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "cardboard_fold",
+    "bottom_flap_fold"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

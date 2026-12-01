@@ -1,0 +1,935 @@
+"""isaac_pack.py -- a1 packed-bag goal, draped in Isaac itself (fixer 1c, 2026-11-13; plan approved by the coordinator).
+
+    <isaac python> isaac_pack.py --bundle B --twin T --goal G --out OUT --doab ~/rss/isaac_doab [--cfg C] [--drape-s 1.5]
+                                 [--no-l1] [--gpu N]
+
+On the film-pipeline export (flat rest bend), for every bag that a task check uses as a container (containment(item, bag)):
+  1. the goal G is applied with level1.apply_goal (unchanged): bag posed rigidly, items at their goal poses;
+  2. the bag is laid FLAT: its own rest shape (omniphysics:restShapePoints) moved rigidly onto its goal placement, the
+     bottom layer kept where the posed bag's bottom layer lies;
+  3. each item is put ON the bottom film (its lowest collision point film restOffset + 0.5 mm above the bottom layer,
+     along the bag normal) and HELD (kinematic; an articulation: its root fixed to the world);
+  4. the top layer starts as a TENT: over each item's footprint (grown by the clearance) at the item's top +
+     clearance, sloping down to the bag's seams, clearance = film contactOffset + 1 mm (>= restOffset + 1 mm);
+     rest shape untouched (no stretch is baked into the rest; the tent is only where the film STARTS);
+  5. PhysX drapes it for --drape-s (nothing else changed: same stage, same materials, gravity);
+  6. GATE (the evaluator's own code, doab_eval.Scene): no film point of ANY bag inside ANY item, and each
+     containment(item, bag) check reading film on both sides (its own pocket test) -- only then the goal is saved:
+     G + item poses + deformable_points (draped film, world) -> OUT/goal.json;
+  7. Level 1 runs in the SAME Isaac session: level1.run(..., app=app), unchanged, on OUT/goal.json -> OUT/level1/.
+--cfg (optional json): {"poses": {item: [x,y,z,(qx,qy,qz,qw)]}} per-scene item layout overrides (written into the goal
+before step 1; recorded in OUT/pack_result.json), "bags": [names] to restrict, "clear_m", "gap_m".
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--bundle", required=True)
+ap.add_argument("--twin", required=True)
+ap.add_argument("--goal")
+ap.add_argument("--start", action="store_true")  # fixer1f: START mode (extra_items only, no goal)
+ap.add_argument("--start-hold-s", type=float, default=1.0)
+ap.add_argument("--start-hold-max-s", type=float, default=4.0)
+ap.add_argument("--out", required=True)
+ap.add_argument("--doab", required=True)
+ap.add_argument("--cfg")
+ap.add_argument("--drape-s", type=float, default=1.5)
+ap.add_argument("--no-l1", action="store_true")
+ap.add_argument("--l1-even-if-gate-fails", action="store_true")
+ap.add_argument("--gpu", type=int, default=None)
+a = ap.parse_args()
+if a.start:
+    a.no_l1 = True
+elif not a.goal:
+    ap.error("--goal is required (or --start)")
+sys.path.insert(0, str(Path(a.doab).resolve()))
+T0 = time.time()
+TENT_MARGIN = 0.0005  # the tent is built 0.5 mm past the required clearance (its slopes cut corners)
+import level1 as L1  # noqa: E402
+
+app = L1.start_app(a.gpu)
+T_APP = time.time() - T0
+
+import numpy as np  # noqa: E402
+from omni.physx import get_physx_interface, get_physx_simulation_interface  # noqa: E402
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdUtils  # noqa: E402
+
+import doab_eval as de  # noqa: E402
+
+bundle, twin, out = Path(a.bundle).resolve(), Path(a.twin).resolve(), Path(a.out).resolve()
+out.mkdir(parents=True, exist_ok=True)
+cfg = json.loads(Path(a.cfg).read_text()) if a.cfg else {}
+if cfg.get("drape_s"):
+    a.drape_s = float(cfg["drape_s"])  # per scene: a longer drape (the film still settling at release)
+res: dict = {"bundle": str(bundle), "twin": str(twin), "goal_in": (str(Path(a.goal).resolve()) if a.goal and not a.start else None), "mode": "start" if a.start else "goal", "cfg": cfg,
+             "drape_s": a.drape_s, "t_app_start_s": round(T_APP, 1)}
+
+
+def dump():
+    (out / "pack_result.json").write_text(json.dumps(res, indent=2, default=str))
+
+
+def tri_edges(fvi, fvc):
+    E, k = set(), 0
+    for c in fvc:
+        f = fvi[k:k + c]
+        for i in range(c):
+            e = (int(f[i]), int(f[(i + 1) % c]))
+            E.add((min(e), max(e)))
+        k += c
+    return np.array(sorted(E))
+
+
+try:
+    manifest = json.loads((bundle / "manifest.json").read_text())
+    task = json.loads((twin / "task.json").read_text())
+    checks = (task.get("success") or {}).get("checks") or []
+    info = de.load_twin_info(twin, bundle=bundle)  # cached in the twin: level1.run below reuses it
+    goal0 = json.loads(Path(a.goal).read_text()) if not a.start else {"poses": {}}
+    _goal_dp = goal0.pop("deformable_points", None) or {}  # fixer1k: kept; a bag the goal places by its points is packed THERE
+    for k, v in (cfg.get("poses") or {}).items():
+        goal0.setdefault("poses", {})[k] = v
+    stage = L1.open_stage(bundle / manifest["stage"], False)
+    pre = de.Scene(bundle, twin, stage, twin_info=info, physx=None, manifest=manifest)
+
+    # bags (deformable containers in containment checks) and their items
+    bag_items: dict[str, list] = {}
+    bag_checks = []
+    def _is_deform(name):  # fixer1f: a containment b that is a region / rigid container is not a bag (was a crash)
+        try:
+            return pre.deformable_of(name) is not None
+        except de.Unmeasurable:
+            return False
+
+    for c in ([] if a.start else checks):
+        ar = c.get("args") or {}
+        if c.get("measure") == "containment" and isinstance(ar.get("b"), str) and _is_deform(ar["b"]) \
+                and not ar.get("region"):
+            if cfg.get("bags") and ar["b"] not in cfg["bags"]:
+                continue
+            bag_items.setdefault(ar["b"], []).append(ar["a"])
+            bag_checks.append(c)
+    # fixer1d: cfg extra_items {bag: [names]} = other contents of the bag (in it at start and in the goal, no check of
+    # their own); laid out and held with the task items so targets never land inside them (in-bag layout tweak, recorded)
+    for _b, _ex in (cfg.get("extra_items") or {}).items():
+        if _b in bag_items:
+            bag_items[_b] += [x for x in _ex if x not in bag_items[_b]]
+        elif a.start:
+            # START mode: the bag's own contents at the start; gated with the task's own containment threshold for it
+            _ref = next((c for c in checks if c.get("measure") == "containment" and (c.get("args") or {}).get("b") == _b),
+                        {"op": ">=", "value": 0.9})
+            bag_items[_b] = list(_ex)
+            bag_checks += [{"measure": "containment", "args": {"a": x, "b": _b}, "op": _ref.get("op", ">="),
+                            "value": _ref.get("value", 0.9), "_start_pack": True} for x in _ex]
+    # fixer1l: nested bags (a bag that is an item of another bag) are packed first, so the outer bag packs the inner
+    # bag's TENT (and carries its contents), not the inner bag's start points
+    _order, _seen = [], set()
+
+    def _visit(b_, stack=()):
+        if b_ in _seen:
+            return
+        if b_ in stack:
+            raise RuntimeError(f"bag nesting cycle at {b_}")
+        for it_ in bag_items[b_]:
+            if it_ in bag_items and it_ != b_:
+                _visit(it_, stack + (b_,))
+        _seen.add(b_)
+        _order.append(b_)
+    for b_ in list(bag_items):
+        _visit(b_)
+    bag_items = {b_: bag_items[b_] for b_ in _order}
+    res["bags"] = bag_items
+    if not bag_items:
+        raise RuntimeError("no containment(item, bag) check")
+
+    _pre_pose = {b_: pre.usd_pose(b_) for b_ in pre.rigid}  # fixer1k: start poses, for the articulated-link fix below
+    gl = L1.apply_goal(stage, manifest, goal0, pre)
+    res["goal_applied_pre"] = {k: gl.get(k) for k in ("poses", "errors") if gl.get(k)}
+
+    def item_bodies(name):
+        """Every rigid body of a thing (apply_goal's grouping) and the frame body its goal pose refers to."""
+        prim0 = pre.prim_of(name)
+        subtree = sorted(b for b in pre.rigid if b.startswith(prim0 + "/")) if prim0 not in pre.rigid else []
+        if pre.is_family(name) or len(subtree) > 1:
+            parts = pre.parts_of(name)
+            if len(parts) == 1 and parts[0] not in pre.rigid and len(pre._links(parts[0])) > 1:
+                links = pre._links(parts[0])
+            elif pre.is_family(name):
+                links = [pre._body_of_path(p) or p for p in parts]
+            else:
+                links = [pre.body_of(name)] + [b for b in subtree if b != pre.body_of(name)]
+            return links, links[0]
+        b = pre.body_of(name) or prim0
+        r = art_root(b)
+        if r is not None:  # an articulated item (d678's latched box): every link of its articulation
+            return [b] + sorted(x for x in pre.rigid if x.startswith(r + "/") and x != b), b
+        return [b], b
+
+    def item_points(name):
+        if name in new_points:  # fixer1l: a nested bag already packed: its tent and its contents (was: its start points)
+            return np.concatenate([new_points[name]] + [item_points(x) for x in bag_items.get(name, []) if x != name])
+        bodies, _ = item_bodies(name)
+        out_ = [pre.points(name, full=True)]
+        for b in bodies[1:]:
+            if b not in pre.parts_of(name):
+                fr, allp, _s = pre._collider_points_local(b)
+                p, q = pre.usd_pose(fr)
+                out_.append(allp @ de.qmat(q).T + p)
+        return np.concatenate(out_)
+
+    def move_item(name, dw, R=None, about=None):
+        """fixer1l: move a thing rigidly (R about `about`, then + dw). A nested bag already packed moves as its tent points
+        with all its contents; its prim transform is never touched (the tent is written in world coordinates)."""
+        from scipy.spatial.transform import Rotation as _Rot
+        if name in new_points:
+            P_ = new_points[name]
+            if R is not None:
+                P_ = about + (P_ - about) @ R.T
+            new_points[name] = P_ + dw
+            for x in bag_items.get(name, []):
+                if x != name:
+                    move_item(x, dw, R, about)
+            return
+        for b in item_bodies(name)[0]:
+            p, q = pre.usd_pose(b)
+            if R is not None:
+                p, q = about + R @ (p - about), (_Rot.from_matrix(R) * _Rot.from_quat(q)).as_quat()
+            L1.set_world_pose(stage, b, p + dw, q)
+
+    def art_root(path):
+        p = stage.GetPrimAtPath(path)
+        while p and str(p.GetPath()) != "/":
+            if p.HasAPI(UsdPhysics.ArticulationRootAPI):
+                return str(p.GetPath())
+            p = p.GetParent()
+        return None
+
+    # fixer1k: an articulated item whose goal pose names one link (2dc16d71 case_1 -> .../Asset/Base): apply_goal moves
+    # that link only; PhysX carries the other links with it (reduced coordinates), but in USD they stay at their START
+    # poses, and the packer reads item geometry from USD. Move every link apply_goal left at its start rigidly with the
+    # frame link's goal delta (same rule as apply_goal's multi-body branch), before any item geometry is read.
+    res["articulated_links_moved"] = {}
+    for it in sorted({i for v in bag_items.values() for i in v} | set((goal0.get("poses") or {}))):
+        if it not in (goal0.get("poses") or {}) or _is_deform(it):
+            continue
+        try:
+            bodies_, frame_ = item_bodies(it)
+        except de.Unmeasurable:
+            continue
+        if len(bodies_) < 2 or art_root(frame_) is None or frame_ not in _pre_pose:
+            continue
+        delta_ = de.pose_mul(pre.usd_pose(frame_), de.pose_inv(*_pre_pose[frame_]))
+        moved_ = []
+        for b_ in bodies_:
+            if b_ == frame_ or b_ not in _pre_pose:
+                continue
+            cp_, cq_ = pre.usd_pose(b_)
+            if np.allclose(cp_, _pre_pose[b_][0], atol=1e-6) and abs(abs(float(cq_ @ _pre_pose[b_][1])) - 1.0) < 1e-7:
+                pp_, qq_ = de.pose_mul(delta_, _pre_pose[b_])
+                L1.set_world_pose(stage, b_, pp_, qq_)
+                moved_.append(b_)
+        if moved_:
+            res["articulated_links_moved"][it] = moved_
+    _wind_links = {}
+    for wb, wc in (cfg.get("wind") or {}).items():
+        from scipy.spatial.transform import Rotation as _Rw
+        links_, _fr = item_bodies(wb)
+        Pq = [pre.usd_pose(b_) for b_ in links_]; Pc = np.array([x[0] for x in Pq]); N_ = len(links_)
+        if N_ < 8:
+            raise RuntimeError(f"wind {wb}: {N_} links, not a band")
+        d_ = float(np.mean(np.linalg.norm(np.roll(Pc, -1, 0) - Pc, axis=1)))  # closed loop: centre spacing
+        # each link's rod axis and outward direction in its own frame (from the start ring)
+        cc = Pc.mean(0); loc_t, loc_o = [], []
+        for i_ in range(N_):
+            t_ = Pc[(i_ + 1) % N_] - Pc[i_ - 1]; t_ /= np.linalg.norm(t_)
+            o_ = Pc[i_] - cc; o_ -= t_ * (o_ @ t_); o_ /= np.linalg.norm(o_)
+            Ri = de.qmat(Pq[i_][1]); loc_t.append(Ri.T @ t_); loc_o.append(Ri.T @ o_)
+        lt, lo = np.mean(loc_t, 0), np.mean(loc_o, 0); lt /= np.linalg.norm(lt); lo -= lt * (lo @ lt); lo /= np.linalg.norm(lo)
+        # the card frame: PCA of its goal-pose points; bbox centre
+        Cp = pre.points(wc["around"], full=True); m_ = Cp.mean(0); _, _, Vt_ = np.linalg.svd(Cp - m_)
+        ey, ex, ez = Vt_[0], Vt_[1], Vt_[2]  # length, width, normal
+        lc = (Cp - m_) @ np.stack([ex, ey, ez], 1); o_c = m_ + ((lc.max(0) + lc.min(0)) / 2) @ np.stack([ex, ey, ez])
+        o_c = o_c + float(wc.get("waist_offset_m", 0.0)) * ey
+        hw, ys, dl = float(wc.get("waist_half_width_m", .012)), float(wc.get("strand_half_gap_m", .0034)), float(wc.get("uturn_gap_m", .011))
+        def path(r, n=4000):
+            # stadium in (x, z) round the waist, arc length from the top-centre, going +x; strands A (y=+ys) / B (y=-ys)
+            P_ = 4 * hw + 2 * math.pi * r
+            def st(sv):
+                sv = sv % P_
+                if sv < hw: return np.array([sv, r])
+                sv -= hw
+                if sv < math.pi * r: a_ = sv / r; return np.array([hw + r * math.sin(a_), r * math.cos(a_)])
+                sv -= math.pi * r
+                if sv < 2 * hw: return np.array([hw - sv, -r])
+                sv -= 2 * hw
+                if sv < math.pi * r: a_ = sv / r; return np.array([-hw - r * math.sin(a_), -r * math.cos(a_)])
+                sv -= math.pi * r; return np.array([-hw + sv, r])
+            L_s = P_ - dl; pts = []
+            for sv in np.linspace(dl / 2, dl / 2 + L_s, n):  # A: +x from x=+dl/2 round to x=-dl/2 (arriving +x)
+                xz = st(sv); pts.append([xz[0], ys, xz[1]])
+            for a_ in np.linspace(math.pi / 2, -math.pi / 2, n // 20)[1:-1]:  # U-turn at x=-dl/2 bulging +x
+                pts.append([-dl / 2 + ys * math.cos(a_) * 0 + ys * math.cos(a_), ys * math.sin(a_), r])
+            for sv in np.linspace(dl / 2 + L_s, dl / 2, n):  # B: back the other way
+                xz = st(sv); pts.append([xz[0], -ys, xz[1]])
+            for a_ in np.linspace(-math.pi / 2, math.pi / 2, n // 20)[1:-1]:  # U-turn at x=+dl/2 bulging -x
+                pts.append([dl / 2 - ys * math.cos(a_), ys * math.sin(a_), r])
+            return np.array(pts)
+        def chords(r):
+            Q = path(r); k_ = 0; out_ = [Q[0]]
+            for _ in range(N_ - 1):
+                j_ = k_ + 1
+                while j_ < len(Q) and np.linalg.norm(Q[j_] - out_[-1]) < d_: j_ += 1
+                if j_ >= len(Q): return None, np.array(out_)
+                out_.append(Q[j_]); k_ = j_
+            return float(np.linalg.norm(out_[-1] - out_[0])), np.array(out_)
+        lo_r, hi_r = 0.0031, 0.03
+        for _ in range(40):
+            mr = (lo_r + hi_r) / 2; cl, _q = chords(mr)
+            if cl is None or cl < d_: lo_r = mr  # path too short for the band (ran out / gap under one spacing): grow
+            else: hi_r = mr
+        cl, Ql = chords(mr)
+        if cl is None or abs(cl - d_) > 0.15 * d_:
+            raise RuntimeError(f"wind {wb}: no closing radius (r {mr:.4f}, last chord {cl}, spacing {d_:.4f})")
+        rmin = 0.0028 + 0.0003
+        Bw = np.stack([ex, ey, ez], 1)
+        Wc = o_c + Ql @ Bw.T
+        poses_ = {}
+        for i_, b_ in enumerate(links_):
+            t_ = Wc[(i_ + 1) % N_] - Wc[i_ - 1]; t_ /= np.linalg.norm(t_)
+            q_ = Ql[i_]; ow = np.array([q_[0], 0.0, q_[2]]); ow = Bw @ ow
+            ow -= t_ * (ow @ t_); ow = ow / max(np.linalg.norm(ow), 1e-9)
+            # R maps (lt, lo, lt x lo) -> (t, ow, t x ow)
+            A_ = np.stack([lt, lo, np.cross(lt, lo)], 1); B_ = np.stack([t_, ow, np.cross(t_, ow)], 1)
+            R_ = B_ @ A_.T; qx = _Rw.from_matrix(R_).as_quat()
+            L1.set_world_pose(stage, b_, Wc[i_], qx); poses_[b_] = (Wc[i_], qx)
+        _wind_links[wb] = links_
+        res.setdefault("wind", {})[wb] = {"around": wc["around"], "links": N_, "centre_spacing_m": round(d_, 5), "stadium_r_m": round(mr, 5),
+            "closing_chord_m": round(cl, 5), "cord_to_card_gap_m": round(mr - rmin, 5), "waist_half_width_m": hw,
+            "strand_half_gap_m": ys, "uturn_gap_m": dl, "max_chord_err_m": round(float(np.max(np.abs(np.linalg.norm(np.roll(Wc, -1, 0) - Wc, axis=1) - d_))), 6)}
+        if mr - rmin < 0:
+            raise RuntimeError(f"wind {wb}: stadium radius {mr:.4f} puts the cord into the card")
+        dump()
+    pre._local_pts = {}  # no collider points cached from the start poses
+    film_off, top_idx, seam_gap = {}, {}, {}
+    _riders_all = set()  # fixer1n: carried items that are not bag items (their goal poses are written below)
+    new_points, layers_info, item_shift, bag_frame = {}, {}, {}, {}
+    all_items = sorted({i for v in bag_items.values() for i in v})
+    for bag, items in bag_items.items():
+        dp = pre.deformable_of(bag)
+        prim = stage.GetPrimAtPath(dp)
+        co = float(prim.GetAttribute("physxCollision:contactOffset").Get() or 0.002)
+        ro = float(prim.GetAttribute("physxCollision:restOffset").Get() or 0.0005)
+        clear = float(cfg.get("clear_m", max(co, ro) + 0.001))
+        gap = float(cfg.get("gap_m", 0.0005))
+        film_off[bag] = (co, ro, clear)
+        P = pre.deform_points(dp)  # posed (rigid) start shape, world
+        if bag in _goal_dp and not a.start:
+            # fixer1k: the goal places this bag by its points (2dc16d71's zip bags), not by a pose: fit the flat rest onto
+            # the GOAL shape (was: the start shape, so the items went to their goal poses and the bag stayed at its start)
+            _sp = _goal_dp[bag]
+            if _sp.get("frame", "world") != "world":
+                raise RuntimeError(f"{bag}: goal deformable_points frame {_sp.get('frame')!r} not supported by the packer")
+            _G = np.asarray(_sp["points"], float) if "points" in _sp else np.load(str(Path(a.goal).resolve().parent / _sp["file"])).astype(float)
+            _G = _G.reshape(-1, 3)
+            if len(_G) != len(P):
+                raise RuntimeError(f"{bag}: goal deformable_points {len(_G)} != {len(P)} points")
+            P = _G
+            res.setdefault("bag_target", {})[bag] = "goal deformable_points"
+        rest = prim.GetAttribute("omniphysics:restShapePoints").Get()
+        if rest is None or len(rest) != len(P):
+            raise RuntimeError(f"{bag}: no rest shape matching its points")
+        m = de.gf_to_np(UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0))
+        Rw = np.asarray(rest, float) @ m[:3, :3].T + m[:3, 3]
+        # rigid fit rest -> posed start (the start may sag; the rest is the flat bag)
+        A, B = Rw - Rw.mean(0), P - P.mean(0)
+        U, _, Vt = np.linalg.svd(A.T @ B)
+        D = np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))])
+        Rot = Vt.T @ D @ U.T
+        F = (Rw - Rw.mean(0)) @ Rot.T + P.mean(0)
+        if a.start:
+            F = Rw.copy()  # START mode: the flat rest shape where the prim places it (no fit to the export's crumpled start)
+        c0 = F.mean(0)
+        w_, v_ = np.linalg.eigh((F - c0).T @ (F - c0))
+        n = v_[:, 0] * (1 if v_[2, 0] >= 0 else -1)
+        e1 = v_[:, 2]
+        if cfg.get("robust_normal"):
+            for _ in range(4):
+                h_ = (F - c0) @ n
+                keep = np.abs(h_) <= 3.0 * float(np.median(np.abs(h_))) + 1e-4
+                c0 = F[keep].mean(0)
+                w_, v_ = np.linalg.eigh((F[keep] - c0).T @ (F[keep] - c0))
+                n = v_[:, 0] * (1 if v_[2, 0] >= 0 else -1)
+                e1 = v_[:, 2]
+            res.setdefault("robust_normal", {})[bag] = {"kept": int(keep.sum()), "of": len(F), "normal": np.round(n, 4).tolist()}
+        _st = cfg.get("standing")
+        standing = bool(_st is True or (isinstance(_st, list) and bag in _st))
+        if standing:
+            # fixer1n: standing-pouch drape mode (approved as packer tooling 2026-11-13): the bag normal is horizontal
+            # (the goal stands the pouch up); u runs up the pouch (bottom seam -> mouth), the items are held upright
+            # (their goal orientation), and gravity runs along the pouch, so the item block sits low, by the bottom seam
+            zw = np.array([0.0, 0.0, 1.0])
+            e1 = zw - (zw @ n) * n
+            if np.linalg.norm(e1) < 0.5:
+                raise RuntimeError(f"{bag}: standing mode but the bag normal {np.round(n, 3)} is not horizontal")
+            e1 = e1 / np.linalg.norm(e1)
+        e2 = np.cross(n, e1)
+        if standing:
+            res.setdefault("standing", {})[bag] = {"normal": np.round(n, 4).tolist(), "u_up": np.round(e1, 4).tolist()}
+        elif n[2] < (0.05 if cfg.get("allow_tilt") else 0.5):
+            raise RuntimeError(f"{bag}: bag normal {np.round(n, 3)} is not up (a standing bag needs its own drape setup)")
+        Bm = np.stack([e1, e2, n], 1)
+        bag_frame[bag] = (c0, Bm)
+        Fl = (F - c0) @ Bm
+        h = Fl[:, 2]
+        eps = 0.3 * float(np.median(np.abs(h)))
+        top, bot = np.where(h > eps)[0], np.where(h < -eps)[0]
+        # bottom layer where the posed bag's bottom layer is (along n)
+        dz = float(np.median((P[bot] - F[bot]) @ n)) if not a.start else 0.0
+        F = F + dz * n
+        Fl[:, 2] += dz
+        h0 = float(np.median(Fl[bot, 2]))
+        ulo, uhi = np.percentile(Fl[bot, 0], [1, 99])
+        vlo, vhi = np.percentile(Fl[bot, 1], [1, 99])
+        layers_info[bag] = {"n_points": len(P), "top": len(top), "bottom": len(bot), "seam_or_other": len(P) - len(top) - len(bot),
+                            "eps_m": round(eps, 5), "normal": np.round(n, 4).tolist(), "interior_uv": [round(ulo, 4), round(uhi, 4), round(vlo, 4), round(vhi, 4)],
+                            "contact_offset": co, "rest_offset": ro, "clear_m": clear, "rest_to_start_dz_m": round(dz, 5)}
+        # items onto the bottom film, held
+        plateaus, placed = [], []
+        Xs = {it: (item_points(it) - c0) @ Bm for it in items}
+        # fixer1n: cfg carried {item: carrier}: an item inside another item of this bag (8c34603b's ring in its closed case)
+        # moves rigidly with its carrier and is never stacked or laid out on its own (was: stacked on top of the case lid)
+        carried = {k: v for k, v in (cfg.get("carried") or {}).items() if v in items}
+        riders = lambda it: [k for k, v in carried.items() if v == it]
+        for rk in carried:  # a rider that is not itself an item of this bag (bec580c8's ring in its case): carried, never stacked
+            if rk not in Xs:
+                Xs[rk] = (item_points(rk) - c0) @ Bm
+                _riders_all.add(rk)
+        grid = (cfg.get("grid") or {}).get(bag)
+        if grid:
+            # per-scene layout (the task's items, in this bag): a cols x rows grid centred in the bag, each item keeping
+            # its orientation; recorded in pack_result.json
+            order = sorted(i for i in items if i not in carried)
+            if grid.get("align", True):
+                # each item turned about the bag normal so its footprint's long side runs along u (its pose in the bag
+                # is not part of the task)
+                for it in order:
+                    X2 = Xs[it][:, :2] - Xs[it][:, :2].mean(0)
+                    ww, vv = np.linalg.eigh(X2.T @ X2)
+                    ang = -math.atan2(vv[1, 1], vv[0, 1])
+                    cs, sn = math.cos(ang), math.sin(ang)
+                    Rl = np.array([[cs, -sn, 0], [sn, cs, 0], [0, 0, 1.0]])
+                    Rw_ = Bm @ Rl @ Bm.T
+                    cw0 = c0 + Bm @ Xs[it].mean(0)
+                    move_item(it, np.zeros(3), Rw_, cw0)
+                    for rk in riders(it):
+                        move_item(rk, np.zeros(3), Rw_, cw0)
+                        Xs[rk] = ((Xs[rk] - Xs[it].mean(0)) @ Rl.T) + Xs[it].mean(0)
+                    Xs[it] = ((Xs[it] - Xs[it].mean(0)) @ Rl.T) + Xs[it].mean(0)
+            cols, rows, gg = int(grid["cols"]), int(grid["rows"]), float(grid.get("gap_m", 0.003))
+            ext = {it: (np.ptp(Xs[it][:, 0]), np.ptp(Xs[it][:, 1])) for it in order}
+            cw, rh = max(e[0] for e in ext.values()), max(e[1] for e in ext.values())
+            W_, H_ = cols * cw + (cols - 1) * gg, rows * rh + (rows - 1) * gg
+            uc, vc = (ulo + uhi) / 2 + float(grid.get("du", 0)), (vlo + vhi) / 2 + float(grid.get("dv", 0))
+            per, nl = cols * rows, int(grid.get("layers", 1))  # fixer1d: k >= cols*rows goes to the next layer (stacked below)
+            if len(order) > per * nl:
+                raise RuntimeError(f"{bag}: {len(order)} items do not fit grid {cols}x{rows}x{nl}")
+            for k, it in enumerate(order):
+                ci, ri = (k % per) % cols, (k % per) // cols
+                tu = uc - W_ / 2 + cw / 2 + ci * (cw + gg)
+                tv = vc - H_ / 2 + rh / 2 + ri * (rh + gg)
+                cu = (Xs[it][:, 0].min() + Xs[it][:, 0].max()) / 2
+                cv = (Xs[it][:, 1].min() + Xs[it][:, 1].max()) / 2
+                dw = (tu - cu) * e1 + (tv - cv) * e2
+                move_item(it, dw)
+                Xs[it] = Xs[it] + np.array([tu - cu, tv - cv, 0.0])
+                for rk in riders(it):
+                    move_item(rk, dw)
+                    Xs[rk] = Xs[rk] + np.array([tu - cu, tv - cv, 0.0])
+            res.setdefault("layout", {})[bag] = {"grid": grid, "cell_m": [round(cw, 4), round(rh, 4)], "block_m": [round(W_, 4), round(H_, 4)]}
+        # stacked in their goal order along the normal: each rests on the film or on the items already under it
+        for it in sorted((i for i in items if i not in carried), key=lambda k: float(Xs[k][:, 2].min())):
+            Xl = Xs[it]
+            if riders(it):  # fixer1t: a carrier's footprint / height include its riders (019fdbd0's tie wound round the tag
+                # pokes past the tag's faces; was: the tent and the stacking saw the bare tag, the tie went through the film)
+                Xl = np.concatenate([Xl] + [Xs[r] for r in riders(it)])
+            pad = film_off[it][1] if it in new_points else 0.0  # fixer1l: a nested bag's film surface is its rest offset out
+            if it not in new_points and _is_deform(it):
+                # fixer1n: a deformable item that is not a bag (019ff5e2's adhesive label): its surface is its rest offset out
+                pad = float(stage.GetPrimAtPath(pre.deformable_of(it)).GetAttribute("physxCollision:restOffset").Get() or 0.0005)
+            fp = [Xl[:, 0].min() - pad, Xl[:, 0].max() + pad, Xl[:, 1].min() - pad, Xl[:, 1].max() + pad]
+            inside = fp[0] > ulo and fp[1] < uhi and fp[2] > vlo and fp[3] < vhi
+            d = (h0 + ro + gap) - (float(Xl[:, 2].min()) - pad)
+            on = None
+            for jt, jfp, jtop in placed:
+                sel = (Xl[:, 0] >= jfp[0]) & (Xl[:, 0] <= jfp[1]) & (Xl[:, 1] >= jfp[2]) & (Xl[:, 1] <= jfp[3])
+                if sel.any():
+                    dj = (jtop + gap) - (float(Xl[sel, 2].min()) - pad)
+                    if dj > d:
+                        d, on = dj, jt
+            bodies, frame = item_bodies(it)
+            move_item(it, d * n)
+            for rk in riders(it):
+                move_item(rk, d * n)
+                Xs[rk] = Xs[rk] + np.array([0.0, 0.0, d])
+                item_shift[rk] = {"bag": bag, "carried_by": it, "shift_along_normal_m": round(d, 5)}
+            if it not in new_points:
+                fp_, fq_ = pre.usd_pose(frame)
+                goal0.setdefault("poses", {})[it] = [*map(float, fp_), *map(float, fq_)]
+            top_h = float(Xl[:, 2].max()) + pad + d
+            placed.append((it, fp, top_h))
+            plateaus.append((fp, top_h + clear + TENT_MARGIN))
+            item_shift[it] = {"bag": bag, "shift_along_normal_m": round(d, 5), "rests_on": on or "bottom film",
+                              "footprint_uv": [round(float(x), 4) for x in fp],
+                              "inside_bag_interior": bool(inside), "height_m": round(float(np.ptp(Xl[:, 2])), 4), "bodies": len(bodies)}
+        top_idx[bag] = top
+        # the tent, keeping the film's lengths: the seams start at the items' mid-height (the bottom film's wings rise
+        # to them, the top film falls to them) and the wings draw in so each slope is as long as the flat wing was
+        cm = clear + TENT_MARGIN
+        fu0 = min(fp[0] for fp, _ in plateaus) - cm; fu1 = max(fp[1] for fp, _ in plateaus) + cm
+        fv0 = min(fp[2] for fp, _ in plateaus) - cm; fv1 = max(fp[3] for fp, _ in plateaus) + cm
+        Htop = max(H for _, H in plateaus)
+        hh = (Htop - h0) / 2.0
+        hs = h0 + hh
+        wings = {"u0": fu0 - ulo, "u1": uhi - fu1, "v0": fv0 - vlo, "v1": vhi - fv1}
+        if standing:
+            _w0 = hh / 0.97 + float(cfg.get("standing_wing_margin_m", 0.003))
+            du_ = (ulo + _w0) - fu0
+            if du_ < 0 or wings["u0"] <= hh / 0.97:  # down toward the bottom seam (or up off it), never past the mouth wing
+                du_ = min(du_, (uhi - fu1) - _w0) if du_ > 0 else max(du_, -(fu0 - ulo))
+                for it in list(items) + [r for r in _riders_all if r not in items and carried.get(r) in items]:
+                    move_item(it, du_ * e1)
+                fu0, fu1 = fu0 + du_, fu1 + du_
+                plateaus = [([fp[0] + du_, fp[1] + du_, fp[2], fp[3]], H) for fp, H in plateaus]
+                for it in items:
+                    if "footprint_uv" in item_shift.get(it, {}):
+                        item_shift[it]["footprint_uv"][0] = round(item_shift[it]["footprint_uv"][0] + du_, 4)
+                        item_shift[it]["footprint_uv"][1] = round(item_shift[it]["footprint_uv"][1] + du_, 4)
+                res.setdefault("layout", {}).setdefault(bag, {})["standing_block_shift_up_m"] = round(du_, 4)
+            wings = {"u0": fu0 - ulo, "u1": uhi - fu1, "v0": fv0 - vlo, "v1": vhi - fv1}
+        if min(wings.values()) <= hh / 0.97:
+            # the items' block sits against a seam (d678's box at the mouth): centre it in the bag along that axis
+            # (the same items in the same bag; recorded as a layout tweak)
+            du_ = ((ulo + uhi) - (fu0 + fu1)) / 2 if min(wings["u0"], wings["u1"]) <= hh / 0.97 else 0.0
+            dv_ = ((vlo + vhi) - (fv0 + fv1)) / 2 if min(wings["v0"], wings["v1"]) <= hh / 0.97 else 0.0
+            dw = du_ * e1 + dv_ * e2
+            for it in list(items) + [r for r in _riders_all if r not in items and carried.get(r) in items]:
+                move_item(it, dw)
+                if it not in new_points:
+                    _, frame = item_bodies(it)
+                    fp_, fq_ = pre.usd_pose(frame)
+                    goal0["poses"][it] = [*map(float, fp_), *map(float, fq_)]
+            fu0, fu1, fv0, fv1 = fu0 + du_, fu1 + du_, fv0 + dv_, fv1 + dv_
+            plateaus = [([fp[0] + du_, fp[1] + du_, fp[2] + dv_, fp[3] + dv_], H) for fp, H in plateaus]
+            res.setdefault("layout", {}).setdefault(bag, {})["centred_in_bag_m"] = [round(du_, 4), round(dv_, 4)]
+            wings = {"u0": fu0 - ulo, "u1": uhi - fu1, "v0": fv0 - vlo, "v1": vhi - fv1}
+        mode = "keep_length" if min(wings.values()) > hh / 0.97 else "lifted"
+        layers_info[bag]["tent_mode"] = mode
+        if mode == "lifted":
+            # the items fill the bag (85eb's card in its sleeve): no room for wings; the top film is lifted over the
+            # items with the seams where they are (it stretches; the drape relaxes it)
+            Fn = F.copy()
+            u, v = Fl[top, 0], Fl[top, 1]
+            Tn = Fl[top, 2].copy()
+            for fp, H in plateaus:
+                lo_u, hi_u, lo_v, hi_v = fp[0] - cm, fp[1] + cm, fp[2] - cm, fp[3] + cm
+                du = np.where(u < lo_u, (u - ulo) / max(lo_u - ulo, 1e-6), np.where(u > hi_u, (uhi - u) / max(uhi - hi_u, 1e-6), 1.0))
+                dv = np.where(v < lo_v, (v - vlo) / max(lo_v - vlo, 1e-6), np.where(v > hi_v, (vhi - v) / max(vhi - hi_v, 1e-6), 1.0))
+                w = np.clip(np.minimum(du, dv), 0.0, 1.0)
+                Tn = np.maximum(Tn, h0 + (H - h0) * w)
+            Fn[top] = F[top] + (Tn - Fl[top, 2])[:, None] * n[None]
+            new_points[bag] = Fn
+            seam_gap[bag] = float(min(fu0 + cm - ulo, uhi - fu1 + cm, fv0 + cm - vlo, vhi - fv1 + cm))
+            layers_info[bag].update(tent_plateau_uv=[round(x, 4) for x in (fu0, fu1, fv0, fv1)], tent_height_m=round(Htop - h0, 4),
+                                    items_to_seam_min_m=round(seam_gap[bag], 4))
+        if mode == "lifted":
+            pass
+        elif min(wings.values()) <= hh / 0.97:
+            raise RuntimeError(f"{bag}: wing {min(wings.values())*1000:.1f} mm too short for a {2*hh*1000:.1f} mm tent "
+                               f"(items' block {fu1-fu0:.3f} x {fv1-fv0:.3f} m in a {uhi-ulo:.3f} x {vhi-vlo:.3f} m bag): needs a layout")
+        if mode == "keep_length":
+            cw_ = {k: math.sqrt(1.0 - (hh / w) ** 2) for k, w in wings.items()}
+
+            def axis(x, a0, a1, lo, hi, c0_, c1_):
+                t = np.zeros_like(x)
+                xn = x.copy()
+                m0, m1 = x < a0, x > a1
+                t[m0] = (a0 - x[m0]) / (a0 - lo)
+                t[m1] = (x[m1] - a1) / (hi - a1)
+                s0 = np.minimum(a0 - x[m0], a0 - lo)
+                s1 = np.minimum(x[m1] - a1, hi - a1)
+                xn[m0] = a0 - s0 * c0_ - np.maximum(a0 - x[m0] - (a0 - lo), 0)
+                xn[m1] = a1 + s1 * c1_ + np.maximum(x[m1] - a1 - (hi - a1), 0)
+                return xn, t
+
+            un, tu_ = axis(Fl[:, 0], fu0, fu1, ulo, uhi, cw_["u0"], cw_["u1"])
+            vn, tv_ = axis(Fl[:, 1], fv0, fv1, vlo, vhi, cw_["v0"], cw_["v1"])
+            traw = np.maximum(tu_, tv_)
+            t = np.clip(traw, 0.0, 1.0)
+            hmid = (float(np.median(Fl[top, 2])) + h0) / 2
+            hn = hs + (Fl[:, 2] - hmid)  # seams / lips / anything past the wings: their rest offsets, at seam height
+                # inside the bag every vertex is top or bottom film (by side of the mid-plane); seams / lips lie past the wings
+            it_ = Fl[:, 2] > hmid
+            ib_ = ~it_
+            inner = traw < 1.0
+            hn[it_ & inner] = Htop - hh * t[it_ & inner]
+            hn[ib_ & inner] = h0 + hh * t[ib_ & inner]
+            Fn = c0 + np.stack([un, vn, hn], 1) @ Bm.T
+            new_points[bag] = Fn
+            layers_info[bag].update(tent_plateau_uv=[round(x, 4) for x in (fu0, fu1, fv0, fv1)], tent_height_m=round(Htop - h0, 4),
+                                    seam_height_m=round(hh, 4), wing_m={k: round(w, 4) for k, w in wings.items()},
+                                    wing_draw_in={k: round(c, 3) for k, c in cw_.items()})
+        # strain of the start shape against the rest (edge length ratio)
+        mesh = UsdGeom.Mesh(prim)
+        E = tri_edges(np.asarray(mesh.GetFaceVertexIndicesAttr().Get()), np.asarray(mesh.GetFaceVertexCountsAttr().Get()))
+        lr0 = np.linalg.norm(Rw[E[:, 0]] - Rw[E[:, 1]], axis=1)
+        ln0 = np.linalg.norm(Fn[E[:, 0]] - Fn[E[:, 1]], axis=1)
+        layers_info[bag]["tent_edge_stretch_max_unrelaxed"] = round(float((ln0 / np.maximum(lr0, 1e-9)).max()), 3)
+        # relax the tent toward the film's rest lengths (edge projections; the bottom film under the items fixed, every
+        # point kept out of the items' clearance block): the film starts unstretched, so the drape does not yank
+        Xr = (Fn - c0) @ Bm
+        fu0_, fu1_, fv0_, fv1_ = (layers_info[bag].get("tent_plateau_uv") or [0, 0, 0, 0])
+        Htop_ = h0 + float(layers_info[bag].get("tent_height_m") or 0.0)
+        side = Xr[:, 2] > (h0 + Htop_) / 2  # above the items' mid-height: top film
+        blk = (Xr[:, 0] > fu0_) & (Xr[:, 0] < fu1_) & (Xr[:, 1] > fv0_) & (Xr[:, 1] < fv1_)
+        fixed = blk & ~side
+        X0 = Xr.copy()
+        for _ in range(int(cfg.get("relax_iters", 400))):
+            dvec = Xr[E[:, 1]] - Xr[E[:, 0]]
+            ln_ = np.linalg.norm(dvec, axis=1) + 1e-12
+            corr = (0.5 * (ln_ - lr0) / ln_)[:, None] * dvec
+            acc = np.zeros_like(Xr); cnt = np.zeros(len(Xr))
+            np.add.at(acc, E[:, 0], corr); np.add.at(acc, E[:, 1], -corr)
+            np.add.at(cnt, E[:, 0], 1); np.add.at(cnt, E[:, 1], 1)
+            Xr = Xr + 0.8 * acc / np.maximum(cnt, 1)[:, None]
+            Xr[fixed] = X0[fixed]
+            inb = (Xr[:, 0] > fu0_) & (Xr[:, 0] < fu1_) & (Xr[:, 1] > fv0_) & (Xr[:, 1] < fv1_)
+            up = inb & side & (Xr[:, 2] < Htop_)
+            Xr[up, 2] = Htop_
+            dn = inb & ~side & (Xr[:, 2] > h0)
+            Xr[dn, 2] = h0
+        Fn = c0 + Xr @ Bm.T
+        new_points[bag] = Fn
+        lr = np.linalg.norm(Rw[E[:, 0]] - Rw[E[:, 1]], axis=1)
+        ln = np.linalg.norm(Fn[E[:, 0]] - Fn[E[:, 1]], axis=1)
+        layers_info[bag]["tent_edge_stretch_max"] = round(float((ln / np.maximum(lr, 1e-9)).max()), 3)
+        layers_info[bag]["tent_edge_stretch_p95"] = round(float(np.percentile(ln / np.maximum(lr, 1e-9), 95)), 3)
+    for it in sorted(_riders_all - set(all_items)):  # fixer1n: carried non-bag items ride with their carrier
+        _, frame = item_bodies(it)
+        fp_, fq_ = pre.usd_pose(frame)
+        goal0.setdefault("poses", {})[it] = [*map(float, fp_), *map(float, fq_)]
+    for it in all_items:  # fixer1l: final poses (a nested bag's contents move with it when the outer bag packs it)
+        if it not in new_points:
+            _, frame = item_bodies(it)
+            fp_, fq_ = pre.usd_pose(frame)
+            goal0.setdefault("poses", {})[it] = [*map(float, fp_), *map(float, fq_)]
+    res["layers"], res["items"] = layers_info, item_shift
+    # start clearance of the tent: film points (and edge midpoints) vs every item's colliders
+    for bag, Fn in new_points.items():
+        co, ro, clear = film_off[bag]
+        prim = stage.GetPrimAtPath(pre.deformable_of(bag))
+        mesh = UsdGeom.Mesh(prim)
+        E = tri_edges(np.asarray(mesh.GetFaceVertexIndicesAttr().Get()), np.asarray(mesh.GetFaceVertexCountsAttr().Get()))
+        tset = np.zeros(len(Fn), bool)
+        tset[top_idx[bag]] = True
+        Et = E[tset[E[:, 0]] & tset[E[:, 1]]]
+        for label, S in (("top", np.concatenate([Fn[tset], 0.5 * (Fn[Et[:, 0]] + Fn[Et[:, 1]])])),
+                         ("all", np.concatenate([Fn, 0.5 * (Fn[E[:, 0]] + Fn[E[:, 1]])]))):
+            worst, who = np.inf, None
+            for it in all_items:
+                if it == bag:  # fixer1k: a nested bag is an item of its outer bag, never of itself (was a self-item: its own film read inside its own box)
+                    continue
+                if it in new_points:
+                    # fixer1l: a nested bag: the box of its TENT in this bag's frame, out by its rest offset (was: _collider_obbs
+                    # from the USD points, i.e. its start shape)
+                    c0_, Bm_ = bag_frame[bag]
+                    Ti = (new_points[it] - c0_) @ Bm_
+                    obbs_ = [(Ti.min(0) - film_off[it][1], Ti.max(0) + film_off[it][1], c0_, None)]
+                elif _is_deform(it):
+                    # fixer1n: a deformable non-bag item: the box of its points in this bag's frame, out by its rest offset
+                    c0_, Bm_ = bag_frame[bag]
+                    Ti = (pre.points(it, full=True) - c0_) @ Bm_
+                    _ro = float(stage.GetPrimAtPath(pre.deformable_of(it)).GetAttribute("physxCollision:restOffset").Get() or 0.0005)
+                    obbs_ = [(Ti.min(0) - _ro, Ti.max(0) + _ro, c0_, None)]
+                else:
+                    obbs_ = pre._collider_obbs(it)
+                for lo, hi, p, q in obbs_:
+                    Lc = (S - p) @ (bag_frame[bag][1] if (it in new_points or _is_deform(it)) else de.qmat(q))
+                    dout = np.maximum(np.maximum(lo - Lc, Lc - hi), 0.0)
+                    outside = np.linalg.norm(dout, axis=1)
+                    inside_depth = np.minimum(Lc - lo, hi - Lc).min(axis=1)
+                    sd = np.where(outside > 0, outside, -np.maximum(inside_depth, 0.0))
+                    if float(sd.min()) < worst:
+                        worst, who = float(sd.min()), it
+            res["layers"][bag][f"start_min_{label}_film_item_distance_m"] = [round(worst, 5), who]
+        need = max(co, ro) + 0.001
+        tmin = res["layers"][bag]["start_min_top_film_item_distance_m"][0]
+        res["layers"][bag]["tent_clear_ok"] = bool(tmin >= need - 1e-5)
+        if not res["layers"][bag]["tent_clear_ok"] and bag in seam_gap and seam_gap[bag] < need:
+            # an item closer to a seam than the clearance: the film at the seam cannot start that far from it
+            res["layers"][bag]["tent_clear_note"] = (f"items {seam_gap[bag]*1000:.1f} mm from a seam (< {need*1000:.1f} mm): "
+                                                     f"start clearance {tmin*1000:.2f} mm there; post-drape gate decides")
+        elif not res["layers"][bag]["tent_clear_ok"]:
+            raise RuntimeError(f"{bag}: tent only {tmin*1000:.2f} mm clear of the items (need {need*1000:.2f})")
+    # write the tents (level1's own writer; it also carries the seal strips with the lips)
+    shp = {"deformable_points": {b: {"points": P_.tolist(), "frame": "world"} for b, P_ in new_points.items()}}
+    lg: dict = {}
+    L1.apply_deformable_points(stage, shp, pre, lg)
+    if lg.get("errors"):
+        raise RuntimeError(f"tent write: {lg['errors']}")
+    # hold the items
+    held = []
+    for it in all_items:
+        if it in new_points:  # fixer1l: a nested bag is draped with the rest, not held (it has no rigid body)
+            continue
+        if _is_deform(it):  # fixer1n: a deformable item (a label) has no rigid body: draped with the film, never made kinematic
+            res.setdefault("not_held_deformable", []).append(it)
+            continue
+        bodies, _ = item_bodies(it)
+        roots = {art_root(b) for b in bodies} - {None}
+        for b in bodies:
+            if art_root(b) is None:
+                UsdPhysics.RigidBodyAPI(stage.GetPrimAtPath(b)).CreateKinematicEnabledAttr(True)
+                held.append(b)
+        for link in [b for b in bodies if art_root(b) is not None]:
+            # every link of an articulated item world-fixed (its lid too: a latch must not be yanked open by the drape)
+            rootlink = link
+            p, q = pre.usd_pose(rootlink)
+            j = UsdPhysics.FixedJoint.Define(stage, Sdf.Path(f"/root/_a1hold_{len(held)}"))
+            j.CreateBody1Rel().SetTargets([Sdf.Path(rootlink)])
+            j.CreateLocalPos0Attr(Gf.Vec3f(*map(float, p)))
+            j.CreateLocalRot0Attr(Gf.Quatf(float(q[3]), float(q[0]), float(q[1]), float(q[2])))
+            j.CreateLocalPos1Attr(Gf.Vec3f(0, 0, 0))
+            j.CreateLocalRot1Attr(Gf.Quatf(1, 0, 0, 0))
+            held.append(f"{rootlink} (articulation link, world-fixed)")
+    res["held"] = held
+    dump()
+
+    # drape
+    physx, sim = get_physx_interface(), get_physx_simulation_interface()
+    cache = UsdUtils.StageCache.Get()
+    sid = cache.GetId(stage)
+    stage_id = (sid if sid.IsValid() else cache.Insert(stage)).ToLongInt()
+    t_d0 = time.time()
+    sim.attach_stage(stage_id)
+    live = de.Scene(bundle, twin, stage, twin_info=info, physx=physx, manifest=manifest)
+    live.deform_ref = pre.deform_ref
+    if a.start:  # the film normal from the tent start (it becomes the bundle's start), not the crumpled export start
+        live.deform_ref = {**pre.deform_ref, **{pre.deformable_of(b): np.asarray(P_, float) for b, P_ in new_points.items()}}
+    for name, state in ((gl.get("device_states") or {}).items()):
+        live.set_device_state(name, state)
+    hz = float(manifest.get("physics_hz") or 120)
+    dt, t = 1.0 / hz, 0.0
+    n_steps = int(math.ceil(a.drape_s * hz))
+    dps = {b: live.deformable_of(b) for b in bag_items}
+    prev = {b: live.deform_points(p) for b, p in dps.items()}
+    trace, t_prev = [], 0.0
+    for i in range(1, n_steps + 1):
+        sim.simulate(dt, t)
+        sim.fetch_results()
+        t += dt
+        live.on_step(t)
+        if i % max(1, int(round(0.25 * hz))) == 0 or i == n_steps:
+            cur = {b: live.deform_points(p) for b, p in dps.items()}
+            el = max(t - t_prev, 1e-6)
+            trace.append({"t": round(t, 3), **{b: {"p95_speed_mps": round(float(np.percentile(np.linalg.norm(cur[b] - prev[b], axis=1), 95)) / el, 4),
+                                                   "finite": bool(np.isfinite(cur[b]).all())} for b in dps}})
+            prev, t_prev = cur, t
+    res["drape_trace"] = trace
+    res["drape_wall_s"] = round(time.time() - t_d0, 1)
+    W = {b: live.deform_points(p) for b, p in dps.items()}
+    if cfg.get("fold_after_pack"):
+        from scipy.spatial import cKDTree as _KD
+        folded = {}
+        for fb, fc in cfg["fold_after_pack"].items():
+            S = np.asarray(pre.deform_ref[dps[fb]], float); Wb = np.asarray(W[fb], float).copy()
+            c_ = S.mean(0); _, _, Vt = np.linalg.svd(S - c_); nrm = Vt[2]
+            tip = np.asarray(fc["tip_points"], int); vdir = S[tip[-1]] - S[tip[0]]; vdir -= nrm * (vdir @ nrm); vdir /= np.linalg.norm(vdir)
+            udir = np.cross(nrm, vdir)
+            if (S[tip].mean(0) - c_) @ udir < 0: udir = -udir   # u runs from the bag body toward the flap tip
+            U, V, Hh = (S - c_) @ udir, (S - c_) @ vdir, (S - c_) @ nrm
+            # layers: split the rest points by their offset from the mid-plane; the lip layer holds the tip row
+            hm = float(np.median(Hh)); lay = Hh > hm
+            if np.ptp(Hh) < 1e-4:
+                raise RuntimeError(f"fold {fb}: rest layers are coplanar, cannot split them")
+            lipL = bool(np.median(lay[tip])); oth = np.where(lay != lipL)[0]; lipv = np.where(lay == lipL)[0]
+            um = float(U[oth].max()); flap = lipv[U[lipv] > um + 1e-3]
+            if not len(flap) or not set(tip.tolist()) <= set(flap.tolist()):
+                raise RuntimeError(f"fold {fb}: flap vertices not found past the mouth (u_mouth {um:.4f})")
+            kd = _KD(np.c_[U[oth], V[oth]])
+            ocen = Wb[oth].mean(0); lcen = Wb[lipv[U[lipv] <= um + 1e-3]].mean(0)
+            off = float(fc.get("offset_m", 0.009))
+            for k in flap:
+                d = U[k] - um
+                dd, ii = kd.query([um - d, V[k]], k=4); w_ = 1.0 / np.maximum(dd, 1e-4); w_ /= w_.sum()
+                q = (Wb[oth[ii]] * w_[:, None]).sum(0)
+                # outward normal of the other layer at q: local plane fit, pointing away from the lip layer
+                _, nb = kd.query([um - d, V[k]], k=8); Qn = Wb[oth[nb]] - Wb[oth[nb]].mean(0)
+                n_ = np.linalg.svd(Qn)[2][2]
+                if n_ @ (ocen - lcen) < 0: n_ = -n_
+                Wb[k] = q + off * n_
+            folded[fb] = Wb
+            res.setdefault("fold_after_pack", {})[fb] = {"flap_vertices": int(len(flap)), "u_mouth_m": round(um, 4),
+                "flap_len_m": round(float(U[flap].max() - um), 4), "offset_m": off}
+        sim.detach_stage()
+        lgf: dict = {}
+        L1.apply_deformable_points(stage, {"deformable_points": {b: {"points": Wb.tolist(), "frame": "world"} for b, Wb in folded.items()}}, pre, lgf)
+        if lgf.get("errors"):
+            raise RuntimeError(f"fold write: {lgf['errors']}")
+        sim.attach_stage(stage_id)
+        live = de.Scene(bundle, twin, stage, twin_info=info, physx=physx, manifest=manifest)
+        live.deform_ref = pre.deform_ref
+        for name, state in ((gl.get("device_states") or {}).items()):
+            live.set_device_state(name, state)
+        fs = max(float(fc.get("settle_s", 1.5)) for fc in cfg["fold_after_pack"].values())
+        t = 0.0
+        for i in range(int(math.ceil(fs * hz))):
+            sim.simulate(dt, t); sim.fetch_results(); t += dt; live.on_step(t)
+        W = {b: live.deform_points(p) for b, p in dps.items()}
+        for fb, fc in cfg["fold_after_pack"].items():
+            tp = np.asarray(fc["tip_points"], int); res["fold_after_pack"][fb]["tip_drop_after_settle_m"] = round(float(
+                np.linalg.norm(W[fb][tp].mean(0) - folded[fb][tp].mean(0))), 4)
+            if fc.get("target_points"):
+                res["fold_after_pack"][fb]["tip_target_centroid_m"] = round(float(np.linalg.norm(
+                    W[fb][tp].mean(0) - W[fb][np.asarray(fc["target_points"], int)].mean(0))), 4)
+        dump()
+    # gate: the evaluator's own measures
+    pen = {}
+    for b, Wb in W.items():
+        for it in all_items:
+            if it == b:  # fixer1k: a nested bag is not an item of itself
+                continue
+            k = int(live._film_inside_item(it, Wb))
+            if k:
+                pen[f"{it}|{b}"] = k
+    live._bag_points_now = None
+    meas = live.measure_all(bag_checks)
+    gate_checks = []
+    for c, r in zip(bag_checks, meas):
+        val = r.get("value") if isinstance(r, dict) else r
+        det = (r.get("detail") if isinstance(r, dict) else None) or {}
+        ok = val is not None and de.compare(val, c.get("op"), c.get("value"))
+        gate_checks.append({"a": c["args"]["a"], "b": c["args"]["b"], "value": val, "pass": bool(ok),
+                            "film_points_inside_item": det.get("film_points_inside_item"),
+                            "film_supports_item": det.get("film_supports_item"), "pocket": det.get("pocket")})
+    finite = all(np.isfinite(Wb).all() for Wb in W.values())
+    gate = finite and not pen and all(g["pass"] for g in gate_checks)
+    res["gate"] = {"pass": gate, "finite": finite, "film_points_inside_items": pen, "checks": gate_checks}
+    if a.start and gate:
+        # START mode: the draped film written as the start, the items released (dynamic), held at rest under gravity
+        sim.detach_stage()
+        lg2: dict = {}
+        L1.apply_deformable_points(stage, {"deformable_points": {b: {"points": Wb.tolist(), "frame": "world"} for b, Wb in W.items()}}, pre, lg2)
+        if lg2.get("errors"):
+            raise RuntimeError(f"start film write: {lg2['errors']}")
+        for hb in held:
+            if "(articulation" in hb:
+                raise RuntimeError("START mode: articulated items are not supported")
+            UsdPhysics.RigidBodyAPI(stage.GetPrimAtPath(hb)).CreateKinematicEnabledAttr(False)
+        sim.attach_stage(stage_id)
+        live = de.Scene(bundle, twin, stage, twin_info=info, physx=physx, manifest=manifest)
+        live.deform_ref = {**pre.deform_ref, **{dps[b]: np.asarray(Wb, float) for b, Wb in W.items()}}
+        for name, state in ((gl.get("device_states") or {}).items()):
+            live.set_device_state(name, state)
+        rig = sorted(pre.rigid)
+        P0 = {r: live.pose(r) for r in rig}
+        ibod = sorted({b for it in all_items if it not in new_points for b in item_bodies(it)[0]})
+        prevI = {r: P0[r][0] for r in ibod}
+        prev = {b: live.deform_points(p) for b, p in dps.items()}
+        t_h, chunk, htrace = 0.0, max(1, int(round(0.25 * hz))), []
+        while True:
+            for _ in range(chunk):
+                sim.simulate(dt, t)
+                sim.fetch_results()
+                t += dt
+                t_h += dt
+                live.on_step(t)
+            el = chunk * dt
+            curI = {r: live.pose(r)[0] for r in ibod}
+            cur = {b: live.deform_points(p) for b, p in dps.items()}
+            vi = max(float(np.linalg.norm(curI[r] - prevI[r])) for r in ibod) / el
+            vf = max(float(np.percentile(np.linalg.norm(cur[b] - prev[b], axis=1), 95)) for b in dps) / el
+            htrace.append({"t": round(t_h, 3), "item_max_speed_mps": round(vi, 4), "film_p95_speed_mps": round(vf, 4)})
+            prevI, prev = curI, cur
+            settled = vi < 0.005 and vf < 0.005
+            if (t_h >= a.start_hold_s - 1e-9 and settled) or t_h >= a.start_hold_max_s - 1e-9:
+                break
+        W = {b: live.deform_points(p) for b, p in dps.items()}
+        P1 = {r: live.pose(r) for r in rig}
+        pen2 = {f"{it}|{b}": int(live._film_inside_item(it, Wb)) for b, Wb in W.items() for it in all_items}
+        pen2 = {k: v for k, v in pen2.items() if v}
+        live._bag_points_now = None
+        meas2 = live.measure_all(bag_checks)
+        hold_checks = []
+        for c, r in zip(bag_checks, meas2):
+            val = r.get("value") if isinstance(r, dict) else r
+            hold_checks.append({"a": c["args"]["a"], "b": c["args"]["b"], "value": val,
+                                "pass": bool(val is not None and de.compare(val, c.get("op"), c.get("value")))})
+        fin2 = all(np.isfinite(Wb).all() for Wb in W.values())
+        drift = {r: float(np.linalg.norm(P1[r][0] - P0[r][0])) for r in ibod}
+        gate = bool(fin2 and not pen2 and all(g["pass"] for g in hold_checks) and settled)
+        wxyz = lambda q: [float(q[3]), float(q[0]), float(q[1]), float(q[2])]
+        sp = {"frame": "world", "quat_order": "wxyz", "bodies": {}, "other_moved_bodies": {},
+              "source": "isaac_pack_new.py --start (fixer1f, 2026-11-13): extra_items packed into the bag at its start "
+                        "placement, film draped round them (held), then released and held at rest in Isaac"}
+        for it in all_items:
+            bods, frame = item_bodies(it)
+            sp["bodies"][it] = {"path": frame, "pos": [float(x) for x in P1[frame][0]], "quat": wxyz(P1[frame][1])}
+            for b in bods[1:]:
+                sp["bodies"][f"{it}:{b}"] = {"path": b, "pos": [float(x) for x in P1[b][0]], "quat": wxyz(P1[b][1])}
+        for r in rig:
+            if r not in ibod:
+                d_ = float(np.linalg.norm(P1[r][0] - P0[r][0]))
+                if d_ > 0.001:
+                    sp["other_moved_bodies"][r] = {"pos": [float(x) for x in P1[r][0]], "quat": wxyz(P1[r][1]), "drift_during_hold_m": round(d_, 5)}
+        res["start_hold"] = {"pass": gate, "settled": settled, "hold_s": round(t_h, 3), "trace": htrace, "finite": fin2,
+                             "film_points_inside_items": pen2, "checks": hold_checks,
+                             "item_settle_drift_max_m": round(max(drift.values()), 5),
+                             "item_settle_drift_m": {k: round(v, 5) for k, v in drift.items()},
+                             "other_moved_bodies_gt_1mm": len(sp["other_moved_bodies"])}
+        (out / ("start_poses.json" if gate else "start_poses_GATE_FAILED.json")).write_text(json.dumps(sp, indent=1))
+    _wind_final = {b_: pre.usd_pose(b_) for wl in _wind_links.values() for b_ in wl}
+    sim.detach_stage()
+    cache.Erase(stage)
+    del live, pre, stage
+    # the goal: G + item poses + draped film
+    g_out = dict(goal0)
+    if _wind_final:  # fixer1q wind: each segment's final pose after the item's own goal pose (apply_goal applies them in order)
+        g_out["poses"] = {k: v for k, v in g_out["poses"].items() if k not in _wind_final}
+        for b_, (pp_, qq_) in _wind_final.items():
+            g_out["poses"][b_] = [*map(float, pp_), *map(float, qq_)]
+    g_out["deformable_points"] = {}
+    for b, Wb in W.items():
+        fn = f"{b}_points.npy"
+        np.save(out / fn, Wb.astype(np.float64))
+        g_out["deformable_points"][b] = {"file": fn, "frame": "world", "n": int(len(Wb)),
+                                         "source": f"isaac_pack.py (fixer 1c, 2026-11-13): items held on the bottom film, top film "
+                                                   f"tented {film_off[b][2]*1000:.1f} mm clear and draped {a.drape_s} s in Isaac; rest shape flat"}
+    g_out["_isaac_pack"] = {"gate": gate, "items": item_shift, "cfg_poses": cfg.get("poses") or {}}
+    (out / ("goal.json" if gate else "goal_GATE_FAILED.json")).write_text(json.dumps(g_out, indent=1))
+    res["t_pack_s"] = round(time.time() - T0, 1)
+    dump()
+    if not a.no_l1 and (gate or a.l1_even_if_gate_fails):
+        g_out["_dir"] = str(out)
+        t_l = time.time()
+        r = L1.run(bundle=bundle, twin=twin, out=out / "level1", seconds=2.0, goal=g_out, render=False, sample_dt=0.05,
+                   gpu=a.gpu, mode="level1", app=app)
+        res["level1"] = {"pass": r.get("pass"), "checks_pass": r.get("checks_pass"), "stable": r.get("stable"),
+                         "deformable_goal_ok": r.get("deformable_goal_ok"), "error": r.get("error"),
+                         "failing": [(c["check"].get("measure"), c["check"].get("args"), c.get("value"))
+                                     for c in r.get("checks", []) if not c.get("pass")],
+                         "wall_s": round(time.time() - t_l, 1)}
+except Exception as exc:  # noqa: BLE001
+    import traceback
+    res["error"] = f"{type(exc).__name__}: {exc}"
+    res["traceback"] = traceback.format_exc()[-3000:]
+res["t_total_s"] = round(time.time() - T0, 1)
+dump()
+print("ISAAC_PACK " + json.dumps({k: res.get(k) for k in ("error", "t_total_s")} | {"gate": (res.get("gate") or {}).get("pass"),
+      "level1": res.get("level1")}, default=str), flush=True)
+app.close()

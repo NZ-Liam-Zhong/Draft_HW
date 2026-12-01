@@ -1,0 +1,79 @@
+{
+ "scene_id": "eval_1__09b9eb3424e9498bba5d30a2be2f90e2",
+ "instruction": "Pick up the green plastic bottle from the table and place it upright inside the white square bowl.",
+ "success": {
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "green_bottle",
+     "b": "white_bowl"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "hold_s": 1.0,
+    "predicate": "Inside",
+    "pred_args": [
+     "green_bottle",
+     "white_bowl"
+    ],
+    "tier": "CORE"
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "green_bottle"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "predicate": "Upright",
+    "pred_args": [
+     "green_bottle"
+    ],
+    "tier": "CORE"
+   }
+  ]
+ },
+ "source": "task_definition.json predicates",
+ "detail_checks": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "white_bowl",
+    "b": "table"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "note": "native OnTop predicate: supported, >=50% footprint",
+   "hold_s": 1.0,
+   "predicate": "OnTop",
+   "pred_args": [
+    "white_bowl",
+    "table"
+   ],
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "white_bowl"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "predicate": "Upright",
+   "pred_args": [
+    "white_bowl"
+   ],
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

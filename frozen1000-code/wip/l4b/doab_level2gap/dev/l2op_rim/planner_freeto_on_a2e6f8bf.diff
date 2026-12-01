@@ -1,0 +1,40 @@
+696,697c696,700
+<     turn, open, descend to the pre-grasp and move straight in to (tp, tq)."""
+<     cur = gr.target_pos
+---
+>     turn, open, descend to the pre-grasp and move straight in to (tp, tq). -> True, or False (gripper not moved)
+>     when no checked height clears. 2026-11-14 l2op: the old fallback (cur + 0.25 m, unchecked) drove the palm 2 cm
+>     through the scene robot arm (0def6b g5 support_ring, left_arm link_3/5); every leg (rise, cross, turn, descend)
+>     is now swept, first with the planner margin, then with exact boxes (no inflation)."""
+>     cur, q0 = gr.target_pos, gr.target_quat
+700,707c703,715
+<     Hs = [max(cur[2], hover[2]) + d for d in (0.0, 0.05, 0.12, 0.25)]
+<     H = Hs[-1]
+<     for h in Hs:
+<         if all(not hits_gripper(x, gr.target_quat, STROKE, ign) for x in
+<                _interp((cur[0], cur[1], h), (hover[0], hover[1], h), 0.03)) and \
+<                 all(not hits_gripper(x, tq, w_open, ign) for x in _interp((hover[0], hover[1], h), hover, 0.03)):
+<             H = h
+<             break
+---
+>     Hs = [max(cur[2], hover[2]) + d for d in (0.0, 0.05, 0.12, 0.25, 0.40, 0.55)]
+> 
+>     def legs_clear(h, infl):
+>         free = lambda xs, q, w: all(not hits_gripper(x, q, w, ign, infl) for x in xs)
+>         return (free(_interp(cur, (cur[0], cur[1], h), 0.03)[1:], q0, gr.width())   # start pose may touch what it left
+>                 and free(_interp((cur[0], cur[1], h), (hover[0], hover[1], h), 0.03), q0, STROKE)
+>                 and all(free([(hover[0], hover[1], h)], _slerp(q0, tq, u / 6), STROKE) for u in range(7))
+>                 and free(_interp((hover[0], hover[1], h), hover, 0.03), tq, w_open))
+>     H = next((h for infl in (None, 0.0) for h in Hs if legs_clear(h, infl)), None)
+>     if H is None:
+>         log(f"planner: free_gripper_to: no clear height for gripper {getattr(gr, 'idx', '?')} from "
+>             f"{[round(v, 3) for v in cur]} to {[round(v, 3) for v in hover]} (tried {[round(h, 3) for h in Hs]})")
+>         return False
+714a723
+>     return True
+1125,1126c1134,1135
+<         for gr, c in zip(gs, chosen):
+<             free_gripper_to(gr, c["tcp"], c["q"], c["w_open"], ign, c["approach"])
+---
+>         if not all([free_gripper_to(gr, c["tcp"], c["q"], c["w_open"], ign, c["approach"]) for gr, c in zip(gs, chosen)]):
+>             continue   # candidate(s) already in `tried`: the next attempt picks another grasp

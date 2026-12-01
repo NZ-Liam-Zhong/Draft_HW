@@ -1,0 +1,449 @@
+--- a/rss_real2sim_pipeline/rss_isaac_export/usd_export.py
++++ b/rss_real2sim_pipeline/rss_isaac_export/usd_export.py
+@@ -276,6 +276,7 @@
+         self.body_path: dict[int, str] = {}
+         self.joint_paths: dict[str, str] = {}
+         self.joint_index_path: dict[int, tuple[str, str]] = {}  # newton joint -> (prim path, Revolute|Prismatic)
++        self.shape_paths: dict[int, str] = {}  # newton shape -> its prim (a latch's screen is found by it)
+         self._phys_mats: dict[tuple, Any] = {}
+         handles = getattr(getattr(sim, "scene", None), "handles", None)
+         self.finishes = dict(getattr(handles, "finishes", None) or {})
+@@ -473,6 +474,7 @@
+         self._deformables()
+         self._filter_interpenetrating_rods()
+         self._held_mechanisms()
++        self._latches()
+         self._articulation_break_limits()
+         self._gpu_capacities()
+         self._cameras()
+@@ -555,7 +557,9 @@
+ 
+         # A button's or a switch's joint (rss.button, rss.switch) is the mechanism's: exported by _device as a
+         # maximal-coordinate joint with its drive, its part a plain rigid body (not a one-joint articulation).
+-        self.device_joints = {int(m.joint) for m in self._mechanism_items() if getattr(m, "joint", -1) >= 0}
++        # A latch (rss.latch) only reads a joint: the joint it reads stays the asset's (or the button's).
++        self.device_joints = {int(m.joint) for m in self._mechanism_items()
++                              if getattr(m, "joint", -1) >= 0 and getattr(m.spec, "type", "") != "latch"}
+         # Group bodies into articulations. A lone FREE-jointed body is just a rigid body.
+         art_joints: dict[int, list[int]] = {}
+         for j in range(n_j):
+@@ -888,6 +892,8 @@
+             self.mechanism_scopes[spec.name] = scope
+             if getattr(spec, "type", "") in ("seal", "stick") or getattr(m, "soft_side", ""):
+                 continue  # they hold a deformable: exported once the deformables are (_held_mechanisms)
++            if getattr(spec, "type", "") == "latch":
++                continue  # it reads a key and colours a screen: exported once the shapes are (_latches)
+             a, b = int(m.body_a), int(m.body_b)
+             rigid = {x: (x >= 0 and x in self.body_path and x not in self.static_bodies) for x in (a, b)}
+             if getattr(spec, "type", "") == "screw":
+@@ -1212,6 +1218,96 @@
+         self.counts["mechanism_joints"] += 1
+         self.counts["mechanism_buttons" if button else "mechanism_switches"] += 1
+ 
++    # .................................................. latches
++    def _latches(self) -> None:
++        """A latch (rss-mechanism/1 ``type: latch``): its state, its key and its screen's looks, for a controller.
++
++        Nothing physical is added: the key is the stage's own joint (the asset's, exported as one, or a button's
++        ``/root/Mechanisms/<button>/joint``). ``/root/Mechanisms/<name>`` carries the descriptor (customData
++        ``rss:mechanism``) and the state a controller keeps -- ``rss:latch:state`` (the initial state), ``rss:latch:
++        presses`` (0) -- and, per state, the material and ``displayColor`` each screen prim shows in it
++        (``params.isaac.looks``): a state with a colour gets a constant-colour material of the screen's finish
++        (no texture: a dark screen), one shown as built the screen's own material and colour. The screen prims are
++        bound to the initial state's look. ``params.isaac.source`` gives the key's joint, its kind and ``press`` /
++        ``release`` in USD units (degrees for a hinge); the bundle's ``rss_latch_runtime.py`` steps it in Isaac.
++        """
++        from pxr import Gf, Sdf, UsdShade
++
++        from robosimstudio.core.render.finish import finish_for
++
++        items = [m for m in self._mechanism_items() if getattr(m.spec, "type", "") == "latch"]
++        if not items:
++            return
++        for m in items:
++            spec = m.spec
++            scope = self.mechanism_scopes[spec.name]
++            a, b = int(m.body_a), int(m.body_b)
++            bodies = tuple(self.body_path.get(x, ROOT) if x >= 0 else ROOT for x in (a, b))
++            source: dict[str, Any] = {"kind": spec.source_kind}
++            joints: dict[str, list[str]] = {}
++            if spec.source_kind == "joint":
++                path, kind = self.joint_index_path.get(int(m.joint), (None, None))
++                if path is None:
++                    self.unsupported[f"latch {spec.name!r}: its key's joint {spec.source!r} is not in the stage"] += 1
++                    continue
++                to_usd = math.degrees if kind == "Revolute" else float
++                source.update(joint=path, joint_kind=kind, units="deg" if kind == "Revolute" else "m",
++                              press=to_usd(float(spec.press)), release=to_usd(float(spec.release)))
++                joints["source"] = [path]
++            elif spec.source_kind == "button":
++                source.update(button=spec.source, joint=f"{self.mechanism_scopes.get(spec.source, '')}/joint",
++                              joint_kind="Prismatic", units="m")
++            sets = [{"button": k, "to_state": s, "joint": f"{self.mechanism_scopes.get(k, '')}/joint"}
++                    for k, s in spec.sets]
++            screen = [int(s) for s in (m.screen_shapes if m.screen_shapes is not None else ())]
++            prims = [self.shape_paths[s] for s in screen if s in self.shape_paths]
++            if len(prims) != len(screen):
++                self.unsupported[f"latch {spec.name!r}: {len(screen) - len(prims)} screen shape(s) not in the stage"] += 1
++            looks: dict[str, dict[str, Any]] = {}
++            base = m.base_colors if m.base_colors is not None else np.zeros((len(screen), 3))
++            for state, colour in spec.looks or ():
++                per: dict[str, Any] = {}
++                for i, s in enumerate(screen):
++                    if s not in self.shape_paths:
++                        continue
++                    prim = self.stage.GetPrimAtPath(self.shape_paths[s])
++                    shown = tuple(float(v) for v in (base[i] if colour is None else colour))
++                    finish = self.finishes.get(s) or finish_for(shown)
++                    if colour is None:
++                        own = UsdShade.MaterialBindingAPI(prim).GetDirectBinding().GetMaterialPath()
++                        material = str(own) if own else str(self.library.material(finish).GetPath())
++                    else:
++                        flat = dataclasses.replace(finish, texture="", roughness_texture="")
++                        material = str(self.library.material(flat, shown).GetPath())
++                    per[self.shape_paths[s]] = {"material": material, "display_color": list(shown)}
++                looks[state] = per
++            initial = looks.get(spec.initial_state, {})
++            for prim_path, look in initial.items():
++                prim = self.stage.GetPrimAtPath(prim_path)
++                UsdShade.MaterialBindingAPI.Apply(prim)
++                UsdShade.MaterialBindingAPI(prim).Bind(UsdShade.Material(self.stage.GetPrimAtPath(look["material"])))
++                attr = prim.GetAttribute("primvars:displayColor")
++                if attr:
++                    attr.Set([Gf.Vec3f(*look["display_color"])])
++            sp = self.stage.GetPrimAtPath(scope)
++            sp.CreateAttribute("rss:latch:state", Sdf.ValueTypeNames.String).Set(str(spec.initial_state))
++            sp.CreateAttribute("rss:latch:presses", Sdf.ValueTypeNames.Int).Set(0)
++            isaac = {"source": source, "sets": sets, "screen_prims": prims, "looks": looks,
++                     "state_attr": f"{scope}.rss:latch:state", "presses_attr": f"{scope}.rss:latch:presses",
++                     "runtime": "rss_latch_runtime.py"}
++            descriptor = spec.descriptor(bodies=bodies, joints=joints, extra_params={"isaac": isaac})
++            self.__dict__.setdefault("mechanism_states_at_export", {})[spec.name] = m.state
++            if m.state != spec.initial_state:
++                self.notes.append(f"latch {spec.name!r} was {m.state!r} at export; the stage starts it "
++                                  f"{spec.initial_state!r} (its screen in that look)")
++            sp.SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++            self.mechanism_descriptors.append(descriptor)
++            self.counts["mechanisms"] += 1
++            self.counts["mechanism_latches"] += 1
++        runtime = Path(__file__).resolve().parent / "latch_runtime.py"
++        if runtime.is_file():
++            (self.out / "rss_latch_runtime.py").write_text(runtime.read_text())
++
+     # .................................................. seals and sticks
+     SEAL_STRIP_MASS = 0.002
+     """A seal's strip in the stage [kg]: a zip track's few grams."""
+@@ -1744,6 +1840,7 @@
+         else:
+             parent, dynamic = f"{ROOT}/Static", False
+         path = self.names(parent, label, f"shape_{s}")
++        self.shape_paths[s] = path
+         xf = np.asarray(self.shape_xf[s], float)
+         sc = np.asarray(self.shape_scale[s], float)
+         finish = self.finishes.get(s)
+--- a/rss_real2sim_pipeline/rss_isaac_export/isaac_check.py
++++ b/rss_real2sim_pipeline/rss_isaac_export/isaac_check.py
+@@ -89,6 +89,8 @@
+             if not att or not on or bool(on.Get()) != want_on:
+                 r["errors"].append(f"{soft['attachment']}: attachment enabled {r['soft_attachment_enabled']}, "
+                                    f"want {want_on}")
++        if d.get("type") == "latch":
++            r["latch"] = latch_static_check(stage, d, r["errors"])
+         lighter = min(masses) if masses else None
+         force = (d.get("break") or {}).get("force")
+         if d.get("type") == "stick":
+@@ -108,6 +110,45 @@
+     return out
+ 
+ 
++def latch_static_check(stage, d: dict, errors: list) -> dict:
++    """An rss.latch (no joint, no break of its own): the key it reads and its screen's looks are in the stage.
++
++    Its key joint is a physics joint, every screen prim and every look's material exists, the scope carries the
++    initial state (``rss:latch:state``), and each screen prim is bound to the initial state's material.
++    """
++    from pxr import UsdPhysics, UsdShade
++
++    isaac = (d.get("params") or {}).get("isaac") or {}
++    src = isaac.get("source") or {}
++    keys = ([src.get("joint")] if src.get("joint") else []) + [s.get("joint") for s in isaac.get("sets", [])]
++    out = {"keys": keys, "screen_prims": isaac.get("screen_prims", []), "looks": sorted(isaac.get("looks", {}))}
++    for j in keys:
++        prim = stage.GetPrimAtPath(j) if j else None
++        if not prim or not prim.IsA(UsdPhysics.Joint):
++            errors.append(f"latch key {j!r}: not a physics joint in the stage")
++    for p in out["screen_prims"]:
++        if not stage.GetPrimAtPath(p):
++            errors.append(f"latch screen {p!r}: not in the stage")
++    for state, per in (isaac.get("looks") or {}).items():
++        for p, look in per.items():
++            if not stage.GetPrimAtPath(look.get("material", "")):
++                errors.append(f"latch look {state!r} of {p!r}: material {look.get('material')!r} not in the stage")
++    attr = stage.GetPrimAtPath((isaac.get("state_attr") or "").split(".")[0] or "/")
++    state = attr.GetAttribute("rss:latch:state").Get() if attr else None
++    out["state_t0"] = state
++    if state != d.get("initial_state"):
++        errors.append(f"latch state at t=0 is {state!r}, want {d.get('initial_state')!r}")
++    bound_ok = True
++    for p, look in ((isaac.get("looks") or {}).get(d.get("initial_state")) or {}).items():
++        prim = stage.GetPrimAtPath(p)
++        got = UsdShade.MaterialBindingAPI(prim).GetDirectBinding().GetMaterialPath() if prim else None
++        if str(got) != look.get("material"):
++            bound_ok = False
++            errors.append(f"latch screen {p!r} is bound to {got}, want the initial look {look.get('material')!r}")
++    out["initial_look_bound"] = bound_ok
++    return out
++
++
+ def _conj(q):
+     return [-q[0], -q[1], -q[2], q[3]]
+ 
+--- /dev/null
++++ b/rss_real2sim_pipeline/rss_isaac_export/latch_runtime.py
+@@ -0,0 +1,246 @@
++"""rss-mechanism/1 latch runtime: a device's electronic state (asleep / awake) stepped in Isaac Sim.
++
++Copied into an export bundle as ``rss_latch_runtime.py`` when its scene has an ``rss.latch``. It needs ``pxr`` and
++a way to read a rigid body's world pose; nothing else. Per control step, call ``LatchController.step(pose_of, t)``:
++it reads each latch's key -- the stage's own joint, its coordinate from the two bodies' poses and the joint's frames
++(degrees for a hinge, metres for a slide) -- counts a press when the key passes ``press`` (and has come back past
++``release`` since the last one), steps the state, and writes it: ``rss:latch:state`` / ``rss:latch:presses`` on the
++latch's scope, and each screen prim's material binding and ``primvars:displayColor`` for that state.
++
++    from rss_latch_runtime import LatchController, physx_pose_of
++    latches = LatchController(stage)
++    pose_of = physx_pose_of(stage)          # omni.physx's rigid-body poses, the USD xform for a static prim
++    for step in range(n):
++        sim.simulate(dt, t); sim.fetch_results(); t += dt
++        latches.step(pose_of, t)
++    latches.state("printer_power"), latches.reading("printer_power", sequence=["awake", "asleep"], min_presses=2)
++
++A ``mechanism_state`` check reads ``state``; with ``args.sequence`` / ``args.min_presses`` it reads ``reading``
++(``"pending"`` until those states were entered in order and that many presses happened since the start), as
++RoboSimStudio's ``Mechanism.reading`` does.
++"""
++
++from __future__ import annotations
++
++import json
++import math
++
++__version__ = "1.0.0"
++
++
++def _qmul(a, b):
++    ax, ay, az, aw = a
++    bx, by, bz, bw = b
++    return [aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
++            aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz]
++
++
++def _conj(q):
++    return [-q[0], -q[1], -q[2], q[3]]
++
++
++def _rot(q, v):
++    return _qmul(_qmul(q, [v[0], v[1], v[2], 0.0]), _conj(q))[:3]
++
++
++def _compose(a, b):
++    (pa, qa), (pb, qb) = a, b
++    r = _rot(qa, pb)
++    return [pa[i] + r[i] for i in range(3)], _qmul(qa, qb)
++
++
++def _inverse(a):
++    p, q = a
++    qi = _conj(q)
++    r = _rot(qi, p)
++    return [-r[0], -r[1], -r[2]], qi
++
++
++def usd_pose_of(stage):
++    """A prim's world pose ``(xyz, xyzw)`` from the stage's xforms (static prims, or a stage not simulated)."""
++    from pxr import UsdGeom
++
++    def pose(path):
++        prim = stage.GetPrimAtPath(path) if path else None
++        if not prim:
++            return [0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]
++        m = UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0)
++        t, q = m.ExtractTranslation(), m.ExtractRotationQuat()
++        return [float(v) for v in t], [*map(float, q.GetImaginary()), float(q.GetReal())]
++
++    return pose
++
++
++def physx_pose_of(stage):
++    """omni.physx's pose of a simulated rigid body (or articulation link), the USD xform for anything else."""
++    from omni.physx import get_physx_interface
++
++    physx, fallback = get_physx_interface(), usd_pose_of(stage)
++
++    def pose(path):
++        got = physx.get_rigidbody_transformation(path) if path else None
++        if got and got.get("ret_val"):
++            return [float(v) for v in got["position"]], [float(v) for v in got["rotation"]]
++        return fallback(path)
++
++    return pose
++
++
++class _Key:
++    """One joint read as a key: pressed past ``press`` (signed), let go back past ``release``."""
++
++    def __init__(self, stage, joint_path, press, release):
++        from pxr import UsdPhysics
++
++        prim = stage.GetPrimAtPath(joint_path)
++        if not prim or not prim.IsA(UsdPhysics.Joint):
++            raise ValueError(f"latch key {joint_path!r} is not a physics joint in the stage")
++        j = UsdPhysics.Joint(prim)
++        b0, b1 = j.GetBody0Rel().GetTargets(), j.GetBody1Rel().GetTargets()
++        self.body0 = str(b0[0]) if b0 else ""
++        self.body1 = str(b1[0]) if b1 else ""
++
++        def frame(pos, rot):
++            p, r = pos.Get(), rot.Get()
++            p = [float(v) for v in p] if p is not None else [0.0, 0.0, 0.0]
++            r = [*map(float, r.GetImaginary()), float(r.GetReal())] if r is not None else [0.0, 0.0, 0.0, 1.0]
++            return p, r
++
++        self.f0 = frame(j.GetLocalPos0Attr(), j.GetLocalRot0Attr())
++        self.f1 = frame(j.GetLocalPos1Attr(), j.GetLocalRot1Attr())
++        self.revolute = prim.IsA(UsdPhysics.RevoluteJoint)
++        axis = (UsdPhysics.RevoluteJoint(prim).GetAxisAttr() if self.revolute
++                else UsdPhysics.PrismaticJoint(prim).GetAxisAttr()).Get() or "X"
++        self.axis = "XYZ".index(str(axis))
++        self.press, self.release = float(press), float(release)
++        self.down = False
++        self.q = 0.0
++
++    def coordinate(self, pose_of):
++        """The joint's coordinate: frame 1 in frame 0, along (a slide, m) or about (a hinge, deg) its axis."""
++        w0 = _compose(pose_of(self.body0), self.f0)
++        w1 = _compose(pose_of(self.body1), self.f1)
++        p, q = _compose(_inverse(w0), w1)
++        if not self.revolute:
++            return p[self.axis]
++        return math.degrees(2.0 * math.atan2(q[self.axis], q[3]))
++
++    def pressed(self, pose_of) -> bool:
++        """Whether this step is a new press."""
++        self.q = q = self.coordinate(pose_of)
++        sign = 1.0 if self.press > 0 else -1.0
++        if self.down:
++            if sign * q <= sign * self.release:
++                self.down = False
++            return False
++        if sign * q >= sign * self.press:
++            self.down = True
++            return True
++        return False
++
++
++def _descriptor(stage, scope):
++    prim = stage.GetPrimAtPath(scope)
++    raw = prim.GetCustomDataByKey("rss:mechanism") if prim else None
++    return json.loads(raw) if raw else None
++
++
++def _button_key(stage, name, joint):
++    d = _descriptor(stage, f"/root/Mechanisms/{name}") or {}
++    p = d.get("params") or {}
++    return _Key(stage, joint, float(p.get("trigger_m", 0.0)), float(p.get("release_m", 0.0)))
++
++
++class Latch:
++    def __init__(self, stage, descriptor: dict, scope: str):
++        self.stage, self.d, self.scope = stage, descriptor, scope
++        self.name = descriptor["name"]
++        self.states = list(descriptor["states"])
++        trig = descriptor.get("triggers", {}).get("toggle")
++        self.cycle = list(trig["cycle"]) if trig else self.states
++        isaac = descriptor["params"]["isaac"]
++        self.looks = isaac["looks"]
++        src = isaac.get("source") or {}
++        self.toggle = None
++        if src.get("kind") == "joint":
++            self.toggle = _Key(stage, src["joint"], src["press"], src["release"])
++        elif src.get("kind") == "button":
++            self.toggle = _button_key(stage, src["button"], src["joint"])
++        self.sets = [(_button_key(stage, s["button"], s["joint"]), s["to_state"]) for s in isaac.get("sets", [])]
++        self.reset()
++
++    def reset(self):
++        self.state = self.d["initial_state"]
++        self.presses = 0
++        self.events: list[tuple[float, str, str]] = []
++        for k in [self.toggle, *[k for k, _ in self.sets]]:
++            if k is not None:
++                k.down = False
++        self.write()
++
++    def step(self, pose_of, t: float) -> bool:
++        state, n = self.state, 0
++        if self.toggle is not None and self.toggle.pressed(pose_of):
++            state = self.cycle[(self.cycle.index(state) + 1) % len(self.cycle)]
++            n += 1
++        for key, to in self.sets:
++            if key.pressed(pose_of):
++                state, n = to, n + 1
++        if not n:
++            return False
++        self.presses += n
++        if state != self.state:
++            self.events.append((round(float(t), 6), self.state, state))
++            self.state = state
++        self.write()
++        return True
++
++    def write(self):
++        from pxr import Gf, UsdShade
++
++        sp = self.stage.GetPrimAtPath(self.scope)
++        sp.GetAttribute("rss:latch:state").Set(self.state)
++        sp.GetAttribute("rss:latch:presses").Set(int(self.presses))
++        for path, look in (self.looks.get(self.state) or {}).items():
++            prim = self.stage.GetPrimAtPath(path)
++            if not prim:
++                continue
++            mat = UsdShade.Material(self.stage.GetPrimAtPath(look["material"]))
++            UsdShade.MaterialBindingAPI.Apply(prim).Bind(mat)
++            attr = prim.GetAttribute("primvars:displayColor")
++            if attr:
++                attr.Set([Gf.Vec3f(*look["display_color"])])
++
++    def reading(self, sequence=(), min_presses=0, history=(), **_):
++        cursor, wanted = 0, list(sequence or history or ())
++        for _, _, to in self.events:
++            if cursor < len(wanted) and to == wanted[cursor]:
++                cursor += 1
++        if cursor < len(wanted) or self.presses < int(min_presses or 0):
++            return "pending"
++        return self.state
++
++
++class LatchController:
++    """Every rss.latch of a stage (``/root/Mechanisms/*`` whose descriptor is ``type: latch``)."""
++
++    def __init__(self, stage):
++        self.items: dict[str, Latch] = {}
++        mech = stage.GetPrimAtPath("/root/Mechanisms")
++        for child in (mech.GetChildren() if mech else []):
++            d = _descriptor(stage, str(child.GetPath()))
++            if d and d.get("type") == "latch":
++                self.items[d["name"]] = Latch(stage, d, str(child.GetPath()))
++
++    def step(self, pose_of, t: float) -> list[str]:
++        return [name for name, l in self.items.items() if l.step(pose_of, t)]
++
++    def reset(self):
++        for l in self.items.values():
++            l.reset()
++
++    def state(self, name):
++        return self.items[name].state
++
++    def reading(self, name, **args):
++        return self.items[name].reading(**args)

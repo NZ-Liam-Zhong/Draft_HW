@@ -1,0 +1,389 @@
+{
+ "scene_id": "egoinfinity__c63c04a749af482d8e52f10d3dbb67bc",
+ "clip_id": "egoinfinity:c63c04a749af482d8e52f10d3dbb67bc",
+ "instruction": "Snap the three remaining vertical dividers, labeled front panel, and back panel onto the blue file organizer base and leave the assembled organizer upright on the desk.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 9,
+   "action": "press",
+   "description": "Stabilize the base and press the first remaining divider into its slots."
+  },
+  {
+   "t_start": 9,
+   "t_end": 20,
+   "action": "insert",
+   "description": "Lift the next divider from the left and align its bottom tabs."
+  },
+  {
+   "t_start": 20,
+   "t_end": 38,
+   "action": "press",
+   "description": "Press sequentially along the divider base to seat the tabs."
+  },
+  {
+   "t_start": 38,
+   "t_end": 54,
+   "action": "insert",
+   "description": "Lift and fit the last left outer divider."
+  },
+  {
+   "t_start": 54,
+   "t_end": 58,
+   "action": "reposition",
+   "description": "Straighten the assembly and reach for the labeled front panel."
+  },
+  {
+   "t_start": 58,
+   "t_end": 62.53,
+   "action": "align",
+   "description": "Hold the labeled front panel against the organizer; the supplied clip ends during alignment."
+  }
+ ],
+ "objects": [
+  {
+   "name": "organizer_base",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "front_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "back_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "completed_organizer",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The movable slotted base includes the two previously installed right-hand partitions.",
+  "The first remaining divider rests upright in a molded base guide 5 mm from its snap target; the other two lie flat over the loose rails at left.",
+  "The labeled front panel and perforated back panel are separate; all five task snaps begin separate.",
+  "An already assembled second organizer stands to the right."
+ ],
+ "final_state": [
+  "All five snap mechanisms are snapped.",
+  "The organizer rests upright on the desk."
+ ],
+ "success": {
+  "description": "All three divider joints and both rail joints are snapped and the organizer is upright and at rest on the desk.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     },
+     "items": [
+      "snap_divider_1",
+      "snap_divider_2",
+      "snap_divider_3"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "snap_front_panel"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "snap_back_panel"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/back_panel",
+     "b": "/root/Objects/organizer_base",
+     "b_offset": [
+      0.0,
+      0.141,
+      -0.0015
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of snap_back_panel: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/divider_1",
+     "b": "/root/Objects/organizer_base",
+     "b_offset": [
+      0.0,
+      0.0,
+      0.0045
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of snap_divider_1: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/divider_2",
+     "b": "/root/Objects/organizer_base",
+     "b_offset": [
+      -0.085,
+      0.0,
+      0.0045
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of snap_divider_2: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/divider_3",
+     "b": "/root/Objects/organizer_base",
+     "b_offset": [
+      -0.17,
+      0.0,
+      0.0045
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of snap_divider_3: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/front_panel",
+     "b": "/root/Objects/organizer_base",
+     "b_offset": [
+      0.0,
+      -0.141,
+      -0.0015
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of snap_front_panel: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "back_panel",
+      "divider_1",
+      "divider_2",
+      "divider_3",
+      "front_panel",
+      "organizer_base",
+      "phone"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The notes describe a longer full-assembly task, but the supplied 62.53 s clip ends during front-panel alignment. Back-panel fitting and final placement are inferred from the notes and the completed organizer at right. Five separate snaps with explicit base-relative mated transforms model locking, unlike the withdrawn prior twin. No routine or scripted object motion is supplied. Decorative labels stay part of their rigid panel. Dimensions and forces are estimates. Void cell: work coordinates equal world coordinates; desk surface z=0.750 m. All five attachment checks were measured false initially and true after diagnostic placement at the mates followed by physics; this is not a robot rollout. The first divider guide is enlarged to replace human stabilization. Fine perforations remain visually open but are bridged by collision proxies; compartments and the L-shaped openings remain open. Final visual audit uses comparison round 12. Local penetration, rest and finite_after checks pass; lint has no findings. Independent Isaac validation is unavailable because the supplied launcher does not exist.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "organizer_base"
+   },
+   "op": "<=",
+   "value": 0.77,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "organizer_base"
+   },
+   "op": ">=",
+   "value": 0.749,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/back_panel",
+    "b": "/root/Objects/organizer_base"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of snap_back_panel (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/divider_1",
+    "b": "/root/Objects/organizer_base"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of snap_divider_1 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/divider_2",
+    "b": "/root/Objects/organizer_base"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of snap_divider_2 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/divider_3",
+    "b": "/root/Objects/organizer_base"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of snap_divider_3 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/front_panel",
+    "b": "/root/Objects/organizer_base"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of snap_front_panel (z axes aligned)"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "organizer_base"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [
+  {
+   "measure": "speed",
+   "args": {
+    "a": "organizer_base"
+   }
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

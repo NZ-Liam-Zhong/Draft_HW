@@ -1,0 +1,330 @@
+{
+ "scene_id": "openaoe__raw_019fe630-6b8f-4f50-85ba-1cefebc29c6e_seg_6",
+ "clip_id": "openaoe:raw_019fe630-6b8f-4f50-85ba-1cefebc29c6e_seg_6",
+ "instruction": "Remove the foam liners from the clear phone cases, align and press the white frames into the shells, stack the completed cases on the left, and move the stack toward the bench edge.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.5,
+   "action": "press",
+   "description": "Both hands press the already aligned white frame into the clear case along the rim."
+  },
+  {
+   "t_start": 4.5,
+   "t_end": 7.5,
+   "action": "inspect",
+   "description": "Rotate the case and inspect the long edges and corners."
+  },
+  {
+   "t_start": 7.5,
+   "t_end": 8.5,
+   "action": "stack",
+   "description": "Place the finished case on the left-hand stack."
+  },
+  {
+   "t_start": 8.5,
+   "t_end": 10.0,
+   "action": "grasp",
+   "description": "Pick up another clear case containing a white foam liner from the right supply."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 12.0,
+   "action": "remove_liner",
+   "description": "Lift the foam liner out and put it on the back foam pile."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 14.0,
+   "action": "align",
+   "description": "Select a white frame and align its camera opening with the clear shell."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 20.5,
+   "action": "press",
+   "description": "Support the shell with one hand and press the frame perimeter and camera opening with the other."
+  },
+  {
+   "t_start": 20.5,
+   "t_end": 23.5,
+   "action": "inspect_and_stack",
+   "description": "Inspect the assembly and add it to the left stack."
+  },
+  {
+   "t_start": 23.5,
+   "t_end": 27.0,
+   "action": "grasp_and_remove_liner",
+   "description": "Pick up another lined shell and remove its foam."
+  },
+  {
+   "t_start": 27.0,
+   "t_end": 36.5,
+   "action": "align_and_press",
+   "description": "Align the next white frame and progressively press its edges into the shell."
+  },
+  {
+   "t_start": 36.5,
+   "t_end": 40.5,
+   "action": "peel_and_inspect",
+   "description": "Lift or release a thin edge near the camera opening and inspect the part."
+  },
+  {
+   "t_start": 40.5,
+   "t_end": 43.5,
+   "action": "stack",
+   "description": "Put the completed part with the left stack and select the next frame."
+  },
+  {
+   "t_start": 43.5,
+   "t_end": 55.5,
+   "action": "assemble",
+   "description": "Repeat liner removal, frame alignment and perimeter pressing for another case."
+  },
+  {
+   "t_start": 55.5,
+   "t_end": 60.5,
+   "action": "push",
+   "description": "Square a tall stack on the right and move it toward the bench edge."
+  },
+  {
+   "t_start": 60.5,
+   "t_end": 76.0,
+   "action": "assemble",
+   "description": "Pick another shell, remove its liner, align a white frame and press the edges."
+  },
+  {
+   "t_start": 76.0,
+   "t_end": 88.5,
+   "action": "assemble",
+   "description": "Repeat the assembly sequence, pressing around the corners and camera opening."
+  },
+  {
+   "t_start": 88.5,
+   "t_end": 99.5,
+   "action": "press_and_stack",
+   "description": "Finish pressing, inspect the case and add it to the assembled stack."
+  },
+  {
+   "t_start": 99.5,
+   "t_end": 106.0,
+   "action": "grasp_and_align",
+   "description": "Select the next lined shell and white frame, remove the liner and align the pieces."
+  },
+  {
+   "t_start": 106.0,
+   "t_end": 117.7,
+   "action": "press",
+   "description": "Press around the final visible case; the clip cuts while this assembly is still being worked."
+  }
+ ],
+ "objects": [
+  {
+   "name": "active_shell",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_frame",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ready_shell",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ready_foam",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "loose_frame_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_frame_3_06",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shell_3_06",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "foam_pile_0_1",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "right_shell_0_00",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "orange_packing_sheet",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "printed_sack",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "packing_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "work_mat",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cup",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cup_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cup_tab",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "measuring_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stool_seat",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "The active white frame is already aligned in its clear shell at the front work area.",
+  "The ready shell contains its removable foam liner, and loose white frames lie on the orange packing sheet.",
+  "Four columns of assembled cases stand on the left; lined input shells stand in two right-side stacks.",
+  "A pile of removed foam liners is at the back of the workbench."
+ ],
+ "final_state": [
+  "The representative ready shell has its foam liner removed and a white frame seated inside.",
+  "The removed representative liner is in the back foam pile.",
+  "The representative assembled case has been added to the left stack, and more assemblies have been completed.",
+  "A stack has been squared and shifted near the bench edge; the last visible case is still being pressed at the cut."
+ ],
+ "success": {
+  "description": "For one representative full cycle, put the removed foam in the back pile, seat the white frame in the clear shell, and place that assembly at the left stack.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "ready_foam",
+     "b": "foam_pile_0_1"
+    },
+    "op": "<=",
+    "value": 0.14,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "loose_frame_00",
+     "b": "ready_shell"
+    },
+    "op": "<=",
+    "value": 0.012,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     },
+     "items": [
+      "active_case_snap",
+      "ready_case_snap"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "ready_shell",
+     "b": "left_frame_3_06"
+    },
+    "op": "<=",
+    "value": 0.06,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.712
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.712 m = floor z -0.742 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip starts mid-assembly and repeats the cycle. The scored ready_shell/ready_foam/loose_frame_00 unit represents the complete cycle observed around 9–23 s; exact identities across later repeated units are occluded. Use particle centroids for soft foam and body origins for rigid parts in distance checks. Initial measured distances in metres: {\"loose_frame_00|ready_shell\": 0.2810860263414291, \"ready_foam|foam_pile_0_1\": 0.56046067221044, \"ready_shell|left_frame_3_06\": 0.3485911895038542}. The distance goals are geometric proxies; they do not verify rotation, an audible snap, elastic latch retention, film peeling, the bulk stack shift, or all repeated units. Semi-rigid shells/frames are rigid approximations, liners are FEM foam initialized from physically settled rest meshes with previous elastic strain discarded, packing cloth is fixed FEM, and soft-to-rigid reaction feedback is disabled. Counts, physical dimensions and materials are inferred. Phase boundaries are approximate, and the identity of the stack moved around 58–60 s is uncertain. The human is replaced by a retained YAM robot; no task motion is scripted or demonstrated in this delivery.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

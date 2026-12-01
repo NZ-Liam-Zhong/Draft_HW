@@ -1,0 +1,177 @@
+{
+ "scene_id": "caryx__EM1-0730",
+ "clip_id": "caryx:EM1-0730",
+ "instruction": "Steady the glass jar, lift and align the wooden lid over its mouth, press the lid into place, and leave the closed jar upright on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "reach",
+   "description": "Both hands approach the separate jar and lid."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 2.6,
+   "action": "grasp",
+   "description": "The left hand steadies the jar at its handle and upper body while the right hand grasps the lid edge."
+  },
+  {
+   "t_start": 2.6,
+   "t_end": 3.4,
+   "action": "lift",
+   "description": "The right hand lifts the lid clear of the table while the jar remains supported."
+  },
+  {
+   "t_start": 3.4,
+   "t_end": 4.2,
+   "action": "align",
+   "description": "The right hand brings the lid over the jar mouth with its underside plug facing the opening."
+  },
+  {
+   "t_start": 4.2,
+   "t_end": 7.2,
+   "action": "press",
+   "description": "The hands adjust alignment and press the lid onto the mouth until its flange is seated."
+  },
+  {
+   "t_start": 7.2,
+   "t_end": 7.8,
+   "action": "release",
+   "description": "The operator releases the closed jar on the table and withdraws both hands."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 8.85,
+   "action": "settle",
+   "description": "The closed jar stands upright on the table without hand support."
+  }
+ ],
+ "objects": [
+  {
+   "name": "glass_jar",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "wooden_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_key",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "key_blade",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "glass_jar is empty, upright, open, and resting on table.",
+  "wooden_lid lies flat on table, separate from and in front-left of glass_jar; their body origins are 0.12627 m apart.",
+  "blue_key and key_blade lie unhandled near the table end."
+ ],
+ "final_state": [
+  "wooden_lid is aligned with glass_jar; its underside plug is inside the mouth and its flange rests on the rim.",
+  "The closed glass_jar remains upright and stable on table.",
+  "Both hands have withdrawn, and the keys remain untouched."
+ ],
+ "success": {
+  "description": "The lid covers the jar mouth squarely and stays seated for one second, with the jar upright on the table and the hands withdrawn.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lid_press_fit"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "wooden_lid",
+     "b": "lid_seat"
+    },
+    "op": ">=",
+    "value": 0.98,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "glass_jar",
+      "wooden_lid"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only reconstruction; no task execution or take was requested. The removable lid and hollow jar are separate free rigid bodies, with the removable press fit modeled by lid_press_fit, an rss.snap starting separate, with a 12 N break force and mated lid pose (0, 0, 0.107, 0, 0, 0, 1) in the jar body frame. Absolute scale assumes an 84 mm lid because the short-baseline camera-pose triangulations did not give a stable metric depth. lid_seat is a nonphysical RegionSpec carried by glass_jar: local x/y bounds [-0.044, 0.044] m and local z bounds [0.104, 0.126] m. For containment, transform the lid visual-mesh vertices into the jar frame and count the fraction inside that box. Distance uses the imported body origins; both origins are at their respective bottom surfaces. Measured start values are containment 0.0 and distance 0.126272 m. The geometric seated target has containment 1.0 and origin distance 0.107 m; this target was calculated without moving either live object. Upright table support and hands clear are additional final-state requirements; they already hold in the built start and are therefore not false-to-true checks. The person's body is omitted, and the required yam_bimanual robot is parked on its own support.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "wooden_lid",
+    "b": "glass_jar"
+   },
+   "op": "<=",
+   "value": 0.112,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "glass_jar"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_MEASURE:steady_jar",
+   "args": {
+    "a": "glass_jar"
+   },
+   "op": "==",
+   "value": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

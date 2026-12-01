@@ -1,0 +1,38 @@
+{
+ "poses": {
+  "instruction_card": [
+   0.275,
+   0.0375,
+   0.0057,
+   0,
+   0,
+   0,
+   1
+  ],
+  "resistance_band_1": [
+   0.0027,
+   0.0187,
+   0.0026,
+   0,
+   0,
+   0,
+   1
+  ]
+ },
+ "joints": {},
+ "mechanisms": {
+  "zip_bag_seal": "closed"
+ },
+ "deformable_points": {
+  "zip_bag": {
+   "file": "zip_goal_points.npy",
+   "frame": "world",
+   "source": "genzip.py: start points shifted (+0.005,+0.2187), +dz to floor z=0.7555; top layer +18 mm, smoothstep 10 mm side / 12 mm sewn ramps, 15 mm flat lip + 25 mm ramp at mouth; both layers shortened by the bulge arc length (mouth anchored)"
+  },
+  "bubble_mailer": {
+   "file": "mailer_goal_points.npy",
+   "frame": "world",
+   "source": "gen.py: start points; bottom z=0.751, top layer +34 mm (base +2.5 mm), 50 mm smoothstep ramps, top layer arc-length preserved"
+  }
+ }
+}

@@ -1,0 +1,190 @@
+{
+ "scene_id": "caryx__EM1-1451",
+ "clip_id": "caryx:EM1-1451",
+ "instruction": "Sweep the crumpled paper towel into the dustpan with the hand brush, then set the brush down beside the pan.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.1,
+   "action": "observe",
+   "description": "The empty dustpan, crumpled paper towel, and brush rest on the kitchen counter."
+  },
+  {
+   "t_start": 2.1,
+   "t_end": 3.6,
+   "action": "grasp",
+   "description": "The left hand holds the dustpan handle while the right hand grasps the brush handle."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 4.35,
+   "action": "position",
+   "description": "The right hand raises and turns the brush so its bristles meet the paper towel behind the dustpan lip."
+  },
+  {
+   "t_start": 4.35,
+   "t_end": 5.35,
+   "action": "sweep",
+   "description": "The brush pushes the paper towel across the gray lip and into the pan while the left hand steadies it."
+  },
+  {
+   "t_start": 5.35,
+   "t_end": 7.4,
+   "action": "sweep",
+   "description": "Short additional pushes tuck the remaining paper fully inside the pan."
+  },
+  {
+   "t_start": 7.4,
+   "t_end": 9.65,
+   "action": "place",
+   "description": "The right hand lowers the brush onto the counter to the right of the loaded dustpan."
+  },
+  {
+   "t_start": 9.65,
+   "t_end": 11.271,
+   "action": "release",
+   "description": "Both hands release the tools and withdraw, leaving the paper in the pan and the brush beside it."
+  }
+ ],
+ "objects": [
+  {
+   "name": "paper_towel",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "dustpan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "brush",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "countertop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "dishcloth",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "sink",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cooktop",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "dish_soap",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_cleaner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "steel_canister",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "backsplash",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The dustpan is empty and rests on the countertop, with its handle extending to the left.",
+  "One crumpled white paper towel rests outside the dustpan, just beyond its open gray lip.",
+  "The brush rests on the countertop to the right of the paper, with its handle pointing toward the viewer.",
+  "The sink, cooktop, striped dishcloth, and detergent bottles remain undisturbed."
+ ],
+ "final_state": [
+  "The paper towel is fully inside the dustpan and the previously occupied counter patch is clear.",
+  "The dustpan rests upright on the countertop.",
+  "The brush rests on the countertop to the right of the dustpan.",
+  "Both hands have released the tools and withdrawn."
+ ],
+ "success": {
+  "description": "Collect the paper towel inside the dustpan, clear its original counter patch, and leave the brush resting beside the loaded pan.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paper_towel",
+     "b": "dustpan"
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "brush",
+     "b": "dustpan"
+    },
+    "op": "<=",
+    "value": 0.2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.87
+     },
+     "statistic": "fraction",
+     "items": [
+      "brush",
+      "dustpan"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.87 m = floor z -0.9 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The visible debris is one crumpled paper towel, not a powder heap. It uses an unpinned precreased PaperSpec membrane; the brush is one rigid body with rigid fibers and coarse contact proxies. For containment, count paper particles inside the dustpan-local floor polygon in assets/pan_geometry.json after applying assets/metric_scale.json scale, and between 0.002 and 0.10 m above its body origin. Distance uses the paper particle centroid and dustpan body origin. task_metrics.py implements these read-only measurements. Brush placement and hand release need visual or policy-stage assessment: the brush is already resting beside the work area at the start, so a rest predicate would not distinguish completion. No robot routine or end-state take is included in this scene-only batch. Final initial-state measurement: containment 0.0; paper-centroid distance to dustpan origin 0.1166385104 m. Both holds_at_start values were verified false in the final loaded scene.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "paper_towel",
+    "b": "dustpan"
+   },
+   "op": "<=",
+   "value": 0.07,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

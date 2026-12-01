@@ -1,0 +1,269 @@
+{
+ "scene_id": "openaoe__raw_019fe5ee-1d67-4042-b261-b7e95e602fbf_seg_1__t0000",
+ "clip_id": "openaoe:raw_019fe5ee-1d67-4042-b261-b7e95e602fbf_seg_1",
+ "instruction": "Gather the loose black screws, tighten one into the enclosure's short side with the driver bit, and align a second screw for fastening.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "gather",
+   "description": "The left hand gathers the small black screws on the white repair table."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 7.0,
+   "action": "grasp",
+   "description": "The left hand picks one screw and brings it to the driver bit held by the right hand."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 11.0,
+   "action": "align",
+   "description": "Both hands rotate the enclosure about a quarter turn and align the first screw with a hole in the near short side."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 39.0,
+   "action": "fasten",
+   "description": "The left hand braces the enclosure while the right hand repeatedly turns the driver bit to fasten the first screw."
+  },
+  {
+   "t_start": 39.0,
+   "t_end": 44.0,
+   "action": "gather",
+   "description": "The driver withdraws and the left hand gathers and picks another loose screw."
+  },
+  {
+   "t_start": 44.0,
+   "t_end": 48.0,
+   "action": "align_and_fasten",
+   "description": "Both hands place the second screw on the driver tip and bring it to the other short-side hole to begin fastening."
+  }
+ ],
+ "objects": [
+  {
+   "name": "enclosure",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver_bit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_bit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_rear",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wrist_strap",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "grey_cable_loop",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "grey_cable_rear",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stool",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_pedestal",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The closed black enclosure lies flat with its long axis approximately horizontal in the first camera view.",
+  "Six nominal black screws lie loose on the table to the left of the enclosure; the two side fastening sites are empty.",
+  "The driver bit rests on the enclosure cover, replacing the reference hand-held starting pose because the person is omitted.",
+  "The phones, keyboard, wrist strap, grey cables and spare red-and-black tool surround the repair area."
+ ],
+ "final_state": [
+  "The enclosure remains top-up and has been rotated roughly 90 degrees to present its short side.",
+  "One screw is seated at the first short-side fastening site.",
+  "A second screw is aligned at the other short-side site and fastening has begun; completion of this second screw is outside the observed clip.",
+  "The remaining four screws are gathered nearby on the table."
+ ],
+ "success": {
+  "description": "Seat the first screw in the enclosure-relative side-seat region and bring a second screw into the other hole's approach region.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "screw_1_fasten"
+    },
+    "op": "==",
+    "value": "seated"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "screw_1",
+     "b": "first_screw_seat"
+    },
+    "op": ">=",
+    "value": 0.5,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.718
+     },
+     "statistic": "fraction",
+     "items": [
+      "enclosure",
+      "grey_cable_loop_edge_body_0",
+      "grey_cable_loop_edge_body_1",
+      "grey_cable_loop_edge_body_10",
+      "grey_cable_loop_edge_body_11",
+      "grey_cable_loop_edge_body_12",
+      "grey_cable_loop_edge_body_13",
+      "grey_cable_loop_edge_body_14",
+      "grey_cable_loop_edge_body_15",
+      "grey_cable_loop_edge_body_16",
+      "grey_cable_loop_edge_body_17",
+      "grey_cable_loop_edge_body_18",
+      "grey_cable_loop_edge_body_19",
+      "grey_cable_loop_edge_body_2",
+      "grey_cable_loop_edge_body_20",
+      "grey_cable_loop_edge_body_21",
+      "grey_cable_loop_edge_body_22",
+      "grey_cable_loop_edge_body_23",
+      "grey_cable_loop_edge_body_24",
+      "grey_cable_loop_edge_body_25",
+      "grey_cable_loop_edge_body_26",
+      "grey_cable_loop_edge_body_27",
+      "grey_cable_loop_edge_body_28",
+      "grey_cable_loop_edge_body_29",
+      "grey_cable_loop_edge_body_3",
+      "grey_cable_loop_edge_body_30",
+      "grey_cable_loop_edge_body_4",
+      "grey_cable_loop_edge_body_5",
+      "grey_cable_loop_edge_body_6",
+      "grey_cable_loop_edge_body_7",
+      "grey_cable_loop_edge_body_8",
+      "grey_cable_loop_edge_body_9",
+      "grey_cable_rear_edge_body_0",
+      "grey_cable_rear_edge_body_1",
+      "grey_cable_rear_edge_body_2",
+      "grey_cable_rear_edge_body_3",
+      "grey_cable_rear_edge_body_4",
+      "grey_cable_rear_edge_body_5",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screw_5",
+      "screw_6",
+      "screwdriver_bit"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.718 m = floor z -0.748 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is a scene-only reconstruction; no robot routine or recorded take is supplied. The clip annotations are interpreted as tightening, although rotation direction and final torque are visually uncertain. The enclosure and six screws are free rigid bodies. Screw head/shank contacts use small box proxies; the visible annular ridges are not helical threads. The side bores are real 3.4 mm square clearance openings. The containment checks score screw placement, not thread engagement, driver torque or fastening strength. Both regions move with enclosure. first_screw_seat uses enclosure-local xy ranges [-0.226,0.071,-0.212,0.079] and z [0,0.008] m; second_screw_approach uses xy [-0.265,-0.084,-0.212,-0.066] and z [-0.006,0.014] m. At the built start, measured containment is 0 for both screws; see run/initial_measurements.json. Screw identities are arbitrary among visually identical fasteners: an evaluator should permit a consistent permutation of screw labels. The six-screw count includes initially occluded screws and is assumed. Yaw and driver rotation are descriptive targets outside the two placement checks. Absolute scale is anchored to an assumed 440 mm enclosure width; camera.json supplies intrinsics only, with no per-frame poses.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "screw_2",
+    "b": "second_screw_approach"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "units": "fraction",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_2_fasten"
+   },
+   "op": "==",
+   "value": "threaded"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

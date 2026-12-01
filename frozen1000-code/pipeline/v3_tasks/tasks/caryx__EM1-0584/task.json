@@ -1,0 +1,145 @@
+{
+ "scene_id": "caryx__EM1-0584",
+ "clip_id": "caryx:EM1-0584",
+ "instruction": "Lift the green bubble-solution bottle with the left gripper and place it inside the white square bowl.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "wait",
+   "description": "The closed bottle stands on the glass table to the left of the empty bowl."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 5.7,
+   "action": "reach",
+   "description": "The left hand approaches the bottle; the right hand remains unused."
+  },
+  {
+   "t_start": 5.7,
+   "t_end": 7.2,
+   "action": "grasp",
+   "description": "The left hand wraps around the bottle body below the cap."
+  },
+  {
+   "t_start": 7.2,
+   "t_end": 8.0,
+   "action": "lift",
+   "description": "The left hand lifts the upright bottle clear of the tabletop."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 10.2,
+   "action": "transport",
+   "description": "The bottle moves rightward over the bowl while remaining approximately upright."
+  },
+  {
+   "t_start": 10.2,
+   "t_end": 12.3,
+   "action": "place",
+   "description": "The left hand lowers the bottle until its base rests on the inside of the bowl."
+  },
+  {
+   "t_start": 12.3,
+   "t_end": 13.6,
+   "action": "release",
+   "description": "The fingers loosen and release the bottle in the bowl."
+  },
+  {
+   "t_start": 13.6,
+   "t_end": 15.77,
+   "action": "withdraw",
+   "description": "The left hand withdraws, leaving the capped bottle upright in the bowl."
+  }
+ ],
+ "objects": [
+  {
+   "name": "bubble_bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The closed bubble_bottle stands upright on glass_table, left and forward of white_bowl.",
+  "The white_bowl is empty and rests on glass_table.",
+  "No hand touches either object."
+ ],
+ "final_state": [
+  "The capped bubble_bottle rests upright inside white_bowl near its centre.",
+  "The white_bowl remains on glass_table.",
+  "The left hand has released the bottle and withdrawn; the right hand was unused."
+ ],
+ "success": {
+  "description": "The bottle's base is seated near the centre of the bowl and remains there for at least one second after release.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "bubble_bottle",
+     "b": "white_bowl"
+    },
+    "op": "<=",
+    "value": 0.065,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "bubble_bottle",
+      "white_bowl"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The scene is the first frame and intentionally has no robot routine. Both bottle and bowl are free rigid bodies. The distance is between their body-frame origins, which are at the bottle base centre and bowl underside centre, not between mesh centroids. The bowl interior floor is 6 mm above its underside, so the expected final origin distance is about 6 mm. Initial origin distance measured with ./ctl eval on the delivered scene is 0.259812 m, so holds_at_start is false. The 40 mm tolerance selects the central flat basin and is false at the start. This scalar test is a placement proxy; orientation and hand release are described by the final state and are not separately scored. Phase boundaries are visual estimates within about 0.3 s. The sealed bottle is modelled as one rigid body, including its cap and contents; no liquid is exposed or poured. Absolute scale is inferred from an assumed 120 mm bottle height, with the supplied phone intrinsics and initial camera orientation used for the geometric fit.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "bubble_bottle",
+    "b": "white_bowl"
+   },
+   "op": "<=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

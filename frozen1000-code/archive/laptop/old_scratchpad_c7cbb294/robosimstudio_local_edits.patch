@@ -1,0 +1,276 @@
+diff --git a/examples/live/REFERENCE.md b/examples/live/REFERENCE.md
+index 5e673b4..01f3c0b 100644
+--- a/examples/live/REFERENCE.md
++++ b/examples/live/REFERENCE.md
+@@ -128,6 +128,9 @@ scene.add(rss.robot("yam_bimanual"))  # a scene needs something that moves befor
+ | Command | Does |
+ | --- | --- |
+ | `new NAME [--ref FILE ...] [--dir D]` | Make a twin's folder, `twins/NAME/` beside the run directory (or `D`): a starter `scene.py`, the files copied into `ref/`, `REPORT.md` with its four headings, and the folder's own `ctl`. Needs no page. Refused from a twin's own folder, and for a `D` inside another scene's own code (where that page would take the twin for its helpers). |
++| `feedback list [--after ID]`, `feedback send TEXT`, `feedback reply ID {working,done,blocked} TEXT` | Read directions from the viewer, submit one through the same channel, or post the agent's progress. Events append to `run/feedback.jsonl` and survive page restarts. |
++| `feedback watch [--remote HOST --remote-twin DIR] [--once] [--timeout S] [--agent-command CMD]` | Process queued refinements with an editing agent, sequentially. Current renders, exact clause coverage and a fresh passing scene check are required for `done`. Agent artifacts and worker state stay in this twin's `run/`. |
++| `feedback claim ID` | Atomically mark one queued direction working; refuses while another direction is working. Used by the worker. |
+ | `up [--port N] [--scene F] [--share]` | Start a server on the file (default: the `scene.py` beside the run directory), wait for the page, and print its URL (the next free port if N is busy). With a page already up, names it; refuses if that page is on another scene file or lacks a requested `--share`. |
+ | `status [--wait [--wait-limit S]]` | What is loaded, the names in it and where they are, the last error, the page's address, how the last routine ended (`last_script`), and `speed`: simulated seconds per wall second. While the page is building or rendering it answers at once with `busy` and for how long; during a routine's step, within 5 s. `--wait` returns once the page is not building or rendering and every save is built (a routine may still be playing: `play --wait` waits on one), giving up after `--wait-limit` seconds (3600). |
+ | `reload` | Rebuild now. Saving the file does this too. |
+diff --git a/robosimstudio/sim/draw.py b/robosimstudio/sim/draw.py
+index 759eaed..cefaa2c 100644
+--- a/robosimstudio/sim/draw.py
++++ b/robosimstudio/sim/draw.py
+@@ -22,7 +22,7 @@ from typing import Any
+ 
+ __all__ = ["PAGE_TITLE", "Viewer", "draw", "title_page", "view", "viewer"]
+ 
+-PAGE_TITLE = "RoboSimStudio"
++PAGE_TITLE = "RunTime Sim Studio"
+ """What the browser tab says, on every page this package serves."""
+ 
+ 
+diff --git a/robosimstudio_real2sim_agent/ctl.py b/robosimstudio_real2sim_agent/ctl.py
+index cc7f263..1858e9c 100644
+--- a/robosimstudio_real2sim_agent/ctl.py
++++ b/robosimstudio_real2sim_agent/ctl.py
+@@ -395,6 +395,31 @@ def build_parser() -> argparse.ArgumentParser:
+     show.add_argument("path", nargs="?", default="", help="a PNG or JPEG; a label replaces the picture that had it")
+     show.add_argument("--label", default="", help="the caption (default: the file's name)")
+     show.add_argument("--clear", action="store_true", help="take every picture off the page instead")
++    feedback = sub.add_parser("feedback", parents=[common], help="read and answer directions sent from the live page")
++    feedback_sub = feedback.add_subparsers(dest="op", required=True)
++    fb_list = feedback_sub.add_parser("list", parents=[common], help="list directions after an ID")
++    fb_list.add_argument("--after", type=int, default=0)
++    fb_send = feedback_sub.add_parser(
++        "send", parents=[common], help="send a direction through the same queue as the page"
++    )
++    fb_send.add_argument("text")
++    fb_reply = feedback_sub.add_parser("reply", parents=[common], help="post agent progress or resolution to the page")
++    fb_reply.add_argument("id", type=int)
++    fb_reply.add_argument("state", choices=("working", "done", "blocked"))
++    fb_reply.add_argument("response")
++    fb_claim = feedback_sub.add_parser("claim", parents=[common], help="claim one queued direction for editing")
++    fb_claim.add_argument("id", type=int)
++    fb_watch = feedback_sub.add_parser("watch", parents=[common], help="run the refinement agent on queued directions")
++    fb_watch.add_argument("--remote", default="", help="SSH host when the viewer runs elsewhere")
++    fb_watch.add_argument("--remote-twin", default="", help="absolute twin directory on that host")
++    fb_watch.add_argument("--interval", type=float, default=5.0)
++    fb_watch.add_argument("--timeout", type=float, default=1800.0, help="maximum seconds per editing job")
++    fb_watch.add_argument("--once", action="store_true", help="process at most one direction and exit")
++    fb_watch.add_argument(
++        "--agent-command",
++        default="codex exec --sandbox workspace-write --json",
++        help="agent executable and arguments; Codex output-schema and stdin flags are added",
++    )
+     sub.add_parser("quit", parents=[common], help="stop the server")
+     return parser
+ 
+@@ -462,6 +487,16 @@ def build_request(args: argparse.Namespace, parser: argparse.ArgumentParser) ->
+         )
+     elif args.cmd == "log":
+         req["last"] = args.last
++    elif args.cmd == "feedback":
++        req["op"] = args.op
++        if args.op == "list":
++            req["after"] = args.after
++        elif args.op == "send":
++            req["text"] = args.text
++        elif args.op == "claim":
++            req["id"] = args.id
++        else:
++            req.update(id=args.id, state=args.state, response=args.response)
+     elif args.cmd == "play":
+         req.update(name=args.name, record=args.record, every=args.every, camera=args.camera)
+     elif args.cmd == "show":
+@@ -955,6 +990,10 @@ def main(argv=None) -> int:
+     parser = build_parser()
+     args = parser.parse_args(argv)
+     sock = socket_path(args.run_dir, args.sock)
++    if args.cmd == "feedback" and args.op == "watch":
++        from .refinement_worker import watch
++
++        return watch(args)
+     if args.cmd == "new":
+         return cmd_new(args)
+     if args.cmd == "up":
+diff --git a/robosimstudio_real2sim_agent/page.py b/robosimstudio_real2sim_agent/page.py
+index f4b925f..f24b967 100644
+--- a/robosimstudio_real2sim_agent/page.py
++++ b/robosimstudio_real2sim_agent/page.py
+@@ -4,10 +4,9 @@
+ The folder is built *first*, because viser sorts the sidebar by creation
+ order and the page is rebuilt from scratch on every ``adopt`` (teardown resets
+ the GUI) -- so it is rebuilt here, on every ``build_gui``, and the server
+-rewrites its readouts straight after. Markdown rather than text boxes: a text
+-box is one narrow line and truncates, and these are the two readouts the page
+-is for -- what is loaded and when, and the traceback when a rebuild did not
+-land. Whether a rebuild lands running or paused is the server's ``hold``; the
++rewrites its readouts straight after. Readouts use Markdown; the one-line text
++field receives a human direction, which the agent sees through ``ctl feedback``.
++The draft and the direction history survive scene rebuilds. Whether a rebuild lands running or paused is the server's ``hold``; the
+ Pause checkbox on the page is the human's override either way, and the
+ studio's own ``set_paused`` keeps the two truthful. While a routine that steps
+ the scene itself plays, the page's own stepping is held regardless
+@@ -19,6 +18,7 @@ the one :meth:`LiveSession.reset_now`.
+ 
+ from __future__ import annotations
+ 
++from html import escape
+ from typing import TYPE_CHECKING, Any
+ 
+ from robosimstudio_studio.session import StudioConfig, StudioSession
+@@ -73,6 +73,12 @@ class LiveSession(StudioSession):
+                 "sim": gui.add_markdown(""),
+                 "error": gui.add_markdown(""),
+             }
++            direction = gui.add_text("Tell the agent what to change", initial_value=self.host.feedback_draft)
++            direction.on_update(lambda _event: setattr(self.host, "feedback_draft", str(direction.value)))
++            self.host_widgets["direction"] = direction
++            send = gui.add_button("Send direction")
++            send.on_click(self._send_direction)
++            self.host_widgets["feedback"] = gui.add_markdown("")
+             self._build_buttons()
+             if self.host.ref_image is not None:
+                 self.host_widgets["ref"] = gui.add_image(self.host.ref_image, label=self.host.ref_label)
+@@ -81,6 +87,26 @@ class LiveSession(StudioSession):
+         super().build_gui()
+         self.host.refresh_live(force=True)
+ 
++    def _send_direction(self, _event: Any) -> None:
++        field = self.host_widgets["direction"]
++        value = str(field.value).strip()
++        if value:
++            self.host.clicks.put(("feedback", value))
++            field.value = ""
++            self.host.feedback_draft = ""
++
++    def feedback_text(self) -> str:
++        """The last directions remain visible through a rebuild of the page."""
++        items = self.host.feedback.list()[-5:]
++        if not items:
++            return "**Directions** · none yet"
++        lines = ["**Directions**"]
++        for item in reversed(items):
++            lines.append(f"#{item['id']} · {escape(item['state'])}: {escape(item['text'])}")
++            if item["response"]:
++                lines.append(f"↳ {escape(item['response'])}")
++        return "  \n".join(lines)
++
+     def _build_buttons(self) -> None:
+         """One button per routine the scene file binds, and Reset beside them; the main thread acts on a click."""
+         gui = self.server.gui
+diff --git a/robosimstudio_real2sim_agent/server.py b/robosimstudio_real2sim_agent/server.py
+index 42265dc..3d5ab75 100644
+--- a/robosimstudio_real2sim_agent/server.py
++++ b/robosimstudio_real2sim_agent/server.py
+@@ -90,6 +90,7 @@ from robosimstudio.core.bus import BusClosed, BusTimeout, SimBus
+ from robosimstudio_studio.session import StudioConfig
+ 
+ from . import checks, frames, stills
++from .feedback import FeedbackLog
+ from .page import LiveSession
+ from .scenefile import (
+     Loaded,
+@@ -165,6 +166,8 @@ class LiveServer:
+         self.sock_path = Path(sock_path).absolute()
+         self.run_dir = Path(run_dir).resolve()
+         self.run_dir.mkdir(parents=True, exist_ok=True)
++        self.feedback = FeedbackLog(self.run_dir)
++        self.feedback_draft = ""
+         self.config = config
+         self.watch_enabled = watch
+         self.url = f"http://localhost:{config.port}"
+@@ -516,6 +519,11 @@ class LiveServer:
+                 if not reply.get("ok"):
+                     self.last_error = str(reply.get("error", ""))
+                     self.refresh_live(force=True)
++            elif what == "feedback":
++                reply = self.dispatch({"cmd": "feedback", "op": "send", "text": name, "source": "viewer"})
++                if not reply.get("ok"):
++                    self.last_error = str(reply.get("error", ""))
++                    self.refresh_live(force=True)
+ 
+     def routines(self) -> dict[str, Any]:
+         """The routines the scene file offers, by the name their button carries: ``routine`` (one) and
+@@ -886,6 +894,7 @@ class LiveServer:
+                 "scene": f"**{self.path.name}** · {things} · built in {self.load_seconds:.1f} s, {age:.0f} s ago",
+                 "sim": f"step {self.sim.step_count} · t = {self.sim.time:.2f} s · {state}",
+                 "error": f"**last error** (`ctl status` has all of it)\n```\n{tail}\n```" if self.last_error else "",
++                "feedback": self.session.feedback_text(),
+             }
+             for key, value in text.items():
+                 if force or self._shown.get(key) != value:
+@@ -1061,6 +1070,7 @@ class LiveServer:
+         """
+         ended, recorder, take = self.ended.copy(), self.recorder, self.last_take
+         busy, since, routine = self.busy_state
++        feedback = getattr(self, "feedback", None)
+         return {
+             "ok": True,
+             "busy": busy,
+@@ -1085,6 +1095,8 @@ class LiveServer:
+             "last_take": take.get("take", ""),
+             "takes_written": list(self.takes_written),
+             "last_error": self.last_error,
++            "feedback_queued": sum(item["state"] == "queued" for item in feedback.items.values()) if feedback else 0,
++            "scene_id": self.scene_id,
+         }
+ 
+     def light_status(self, stamps: Any = MISSING_STAMPS) -> dict:
+@@ -1161,6 +1173,36 @@ class LiveServer:
+         return reply
+ 
+     # ------------------------------------------------------------ commands
++    def cmd_feedback(
++        self,
++        op: str = "list",
++        text: str = "",
++        source: str = "cli",
++        after: int = 0,
++        id: int = 0,
++        state: str = "",
++        response: str = "",
++    ) -> dict:
++        """Receive a viewer direction and let the agent acknowledge its progress."""
++        try:
++            if op == "claim":
++                item = self.feedback.claim(int(id))
++                self.refresh_live(force=True)
++                return {"ok": True, "item": item}
++            if op == "send":
++                item = self.feedback.submit(text, source=source, scene_id=self.scene_id)
++                self.refresh_live(force=True)
++                return {"ok": True, "item": item, "path": str(self.feedback.path)}
++            if op == "reply":
++                item = self.feedback.update(int(id), state, response)
++                self.refresh_live(force=True)
++                return {"ok": True, "item": item, "path": str(self.feedback.path)}
++            if op == "list":
++                return {"ok": True, "items": self.feedback.list(int(after)), "path": str(self.feedback.path)}
++            return {"ok": False, "error": f"unknown feedback operation {op!r}"}
++        except ValueError as exc:
++            return {"ok": False, "error": str(exc)}
++
+     def cmd_status(self) -> dict:
+         if self.serving == "nothing":
+             return self.light_status()  # no scene to read: what failed is in last_error, and `serving` says so
+diff --git a/tests/test_page_title.py b/tests/test_page_title.py
+index 26f48db..63c08a9 100644
+--- a/tests/test_page_title.py
++++ b/tests/test_page_title.py
+@@ -1,5 +1,5 @@
+ # SPDX-License-Identifier: Apache-2.0
+-"""Every page this package serves names its browser tab RoboSimStudio, not Viser."""
++"""Every page this package serves uses the RunTime Sim Studio browser title."""
+ 
+ import unittest
+ from types import SimpleNamespace
+@@ -16,10 +16,10 @@ class TestTheTabIsNamed(unittest.TestCase):
+         queued = []
+         server = SimpleNamespace(_websock_server=SimpleNamespace(queue_message=queued.append))
+         title_page(server)
+-        self.assertEqual(PAGE_TITLE, "RoboSimStudio")
++        self.assertEqual(PAGE_TITLE, "RunTime Sim Studio")
+         (message,) = queued
+         self.assertIsInstance(message, _messages.RunJavascriptMessage)
+-        self.assertEqual(message.source, 'document.title = "RoboSimStudio";')
++        self.assertEqual(message.source, 'document.title = "RunTime Sim Studio";')
+ 
+ 
+ if __name__ == "__main__":

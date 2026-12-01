@@ -1,0 +1,420 @@
+{
+ "scene_id": "reka__76c672b0-412d-4b36-ab5e-28b985c542ea__t0370",
+ "clip_id": "reka:76c672b0-412d-4b36-ab5e-28b985c542ea",
+ "instruction": "Test the three red speakers by pressing their top controls and inspecting both front LED rings, set the first on the rear conveyor shelf and the next two on the left of the workbench, then apply a white label to the black speaker.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.5,
+   "action": "grasp",
+   "description": "Support the first red speaker with the left hand and bring the right hand to its top panel."
+  },
+  {
+   "t_start": 0.5,
+   "t_end": 2.8,
+   "action": "press",
+   "description": "Press the first speaker's top control buttons while supporting the shell."
+  },
+  {
+   "t_start": 2.8,
+   "t_end": 3.8,
+   "action": "inspect",
+   "description": "Turn the first speaker so both illuminated front driver rings can be inspected."
+  },
+  {
+   "t_start": 3.8,
+   "t_end": 8.0,
+   "action": "place",
+   "description": "Finish testing the first speaker and stand it on the rear conveyor shelf."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 9.0,
+   "action": "grasp",
+   "description": "Pick up the second red speaker from the workbench group."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 12.0,
+   "action": "press",
+   "description": "Press the second speaker's top controls."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 13.5,
+   "action": "inspect",
+   "description": "Turn the second speaker to inspect its two illuminated front rings."
+  },
+  {
+   "t_start": 13.5,
+   "t_end": 16.0,
+   "action": "place",
+   "description": "Stand the tested second speaker at the left of the workbench."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 17.0,
+   "action": "grasp",
+   "description": "Pick up the third red speaker."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 19.8,
+   "action": "press",
+   "description": "Press the third speaker's top controls while supporting it with the other hand."
+  },
+  {
+   "t_start": 19.8,
+   "t_end": 20.8,
+   "action": "inspect",
+   "description": "Inspect the third speaker's illuminated front rings."
+  },
+  {
+   "t_start": 20.8,
+   "t_end": 22.7,
+   "action": "place",
+   "description": "Set the tested third speaker beside the other tested units on the left."
+  },
+  {
+   "t_start": 22.7,
+   "t_end": 26.7,
+   "action": "peel",
+   "description": "Lift the label roll and separate a small white adhesive label."
+  },
+  {
+   "t_start": 26.7,
+   "t_end": 30.0,
+   "action": "label",
+   "description": "Hold the black speaker, apply the white label to its top panel, and smooth it with the right fingers."
+  }
+ ],
+ "objects": [
+  {
+   "name": "speaker_1",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "speaker_2",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "speaker_3",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "speaker_4",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "speaker_rear",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "speaker_right",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "speaker_left_edge",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "speaker_far_right",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "speaker_black",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "speaker_horizontal",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "control_panel_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "control_panel_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "control_panel_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "control_panel_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "label_roll",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "usb_plug",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "usb_module",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "test_probe",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "usb_cable",
+   "role": "tool",
+   "material": "cable"
+  },
+  {
+   "name": "loose_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_backing",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "audio_tester",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "control_panel_carrier",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The red and black speakers stand upright in the workbench group; one red speaker lies horizontally at the rear.",
+  "speaker_1 is seated on the workbench at the position inferred from the first held unit, because the human hands are omitted and the initial scene must remain at rest.",
+  "speaker_1, speaker_2 and speaker_3 are outside their tested destinations.",
+  "The five top buttons on each upright speaker are raised; their sliders have passive friction and no motors.",
+  "The USB lead, label roll, loose label, backing paper, probe, USB parts and four spare control membranes rest on the worktop.",
+  "The front LED rings are unlit; the electronic tester stands to the right."
+ ],
+ "final_state": [
+  "speaker_1 stands on the rear conveyor shelf.",
+  "speaker_2 and speaker_3 stand upright in tested_left_region, separated from one another.",
+  "The three red speakers have each had their top controls pressed and their two illuminated front rings inspected.",
+  "The black speaker is held above the bench with a small white label smoothed onto its top panel."
+ ],
+ "success": {
+  "description": "The three red speakers have been function tested and placed at their tested destinations, and the black unit is held and labeled. Automatic checks cover placement, the pressed central top sliders and label adhesion; LED inspection and electrical function still require visual evaluation.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "speaker_1",
+     "b": "upper_shelf"
+    },
+    "op": "<=",
+    "value": 0.23,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tested_left_region"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "speaker_2",
+      "speaker_3"
+     ]
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "loose_label",
+     "b": "speaker_black"
+    },
+    "op": "<=",
+    "value": 0.08,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "note": "label placed on the black speaker's top panel (placement only; adhesion/stick not modelled). Label starts ~0.8 m away at (.045,-.45), speaker at (-.17,.335)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Root",
+      "Root_2",
+      "Root_3",
+      "Root_4",
+      "Root_5",
+      "Root_6",
+      "Root_7",
+      "Root_8",
+      "Root_9",
+      "control_panel_1",
+      "control_panel_2",
+      "control_panel_3",
+      "control_panel_4",
+      "roll",
+      "speaker_horizontal",
+      "test_probe",
+      "usb_cable_edge_body_0",
+      "usb_cable_edge_body_1",
+      "usb_cable_edge_body_10",
+      "usb_cable_edge_body_11",
+      "usb_cable_edge_body_12",
+      "usb_cable_edge_body_13",
+      "usb_cable_edge_body_14",
+      "usb_cable_edge_body_15",
+      "usb_cable_edge_body_16",
+      "usb_cable_edge_body_17",
+      "usb_cable_edge_body_18",
+      "usb_cable_edge_body_19",
+      "usb_cable_edge_body_2",
+      "usb_cable_edge_body_20",
+      "usb_cable_edge_body_21",
+      "usb_cable_edge_body_22",
+      "usb_cable_edge_body_23",
+      "usb_cable_edge_body_3",
+      "usb_cable_edge_body_4",
+      "usb_cable_edge_body_5",
+      "usb_cable_edge_body_6",
+      "usb_cable_edge_body_7",
+      "usb_cable_edge_body_8",
+      "usb_cable_edge_body_9",
+      "usb_module",
+      "usb_plug"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The batch requires an initial scene only: no routine or take is supplied. Phase times are approximate visual anchors in this 30 s excerpt; the dataset notes stop early and call the active set four red speakers, whereas the late frames show labeling a dark/black unit. Speaker identities are inferred through hand occlusion. All coordinates use the void cell floor frame in metres; the worktop is at z=0.75. The desk is rotated 0.68 rad about z. tested_left_region is an axis-aligned region in the void cell world/work-surface frame, inside the left part of the rotated worktop. The distance check uses the upper_shelf support centre and a root-pose distance; containment should include the rigid shell and cap. The height check reads the free root of speaker_black, not its top. LED illumination and electrical response are not simulated. Passive top sliders have friction and limits but no return spring. Do not interpret the geometric checks as proof of electrical function. The mechanism_state check reports physical label bonding, not visual placement quality. Initial holds_at_start flags are verified in run/initial_measurements.json. Retrofit: joint_position reads each speaker entity joint press_2 (central top key), with q <= -0.00042 m representing 60% of its 0.7 mm downward stroke. These unchanged friction-held sliders have no return spring; this checks their depressed end position, not an electrical event. loose_label now retains its original LABEL mechanical material and color as an rss.sheet on SuperDex; black_speaker_label starts peeled with restick=True and checks stuck. The original unmodified scene was rechecked: the central sliders start at -0.00001 m but reach approximately -0.000704 m after 100 idle steps. Thus the joint-position checks become true at rest without a human/robot press; they are endpoint checks only and cannot establish test history. This inherited limitation is not repaired because the targeted pass forbids changing an already articulated control. Only the central key is checked, as a representative control visible under the operating finger; exact electrical function and every individual key sequence remain unverified.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "speaker_black"
+   },
+   "op": ">=",
+   "value": 0.82,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "speaker_1",
+    "joint": "press_2"
+   },
+   "op": "<=",
+   "value": -0.00042,
+   "units": "m",
+   "hold_s": 0.1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "speaker_2",
+    "joint": "press_2"
+   },
+   "op": "<=",
+   "value": -0.00042,
+   "units": "m",
+   "hold_s": 0.1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "speaker_3",
+    "joint": "press_2"
+   },
+   "op": "<=",
+   "value": -0.00042,
+   "units": "m",
+   "hold_s": 0.1,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "label adhesion",
+  "LED inspection"
+ ],
+ "not_modelled_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "black_speaker_label"
+   },
+   "op": "==",
+   "value": "stuck",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "rubric": "v3",
+ "v3_notes": "first speaker on rear shelf, next two counted in left region, label placed on black speaker; presses PROCESS; speaker_black height DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

@@ -1,0 +1,271 @@
+{
+ "scene_id": "egoinfinity__GX011127_cac55dfd2113",
+ "clip_id": "egoinfinity:GX011127_cac55dfd2113",
+ "instruction": "Remove the pink resistance band from the display hook, stretch and relax it three times, then hang it back on the hook.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.8,
+   "action": "grasp",
+   "description": "Grasp the upper molded handle of the pink band with the right hand."
+  },
+  {
+   "t_start": 0.8,
+   "t_end": 1.6,
+   "action": "remove",
+   "description": "Lift the upper handle clear of the upturned display hook and pull the band forward."
+  },
+  {
+   "t_start": 1.6,
+   "t_end": 3.3,
+   "action": "grasp",
+   "description": "Grasp the lower handle with the left hand and turn the band horizontally."
+  },
+  {
+   "t_start": 3.3,
+   "t_end": 4.4,
+   "action": "stretch",
+   "description": "Separate the hands to stretch the elastic strip for the first time."
+  },
+  {
+   "t_start": 4.4,
+   "t_end": 5.4,
+   "action": "relax",
+   "description": "Bring the handles closer and allow the strip to shorten."
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 6.7,
+   "action": "stretch",
+   "description": "Pull the handles apart for the second stretch."
+  },
+  {
+   "t_start": 6.7,
+   "t_end": 8.3,
+   "action": "relax",
+   "description": "Let the band recover and adjust the grip."
+  },
+  {
+   "t_start": 8.3,
+   "t_end": 10.8,
+   "action": "stretch",
+   "description": "Regrip and stretch the band a third time, diagonally across the body."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 12.0,
+   "action": "relax",
+   "description": "Allow the band to shorten and raise the right-hand handle toward the display."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 14.4,
+   "action": "hang",
+   "description": "Place the upper handle over the original display hook and release the lower handle."
+  },
+  {
+   "t_start": 14.4,
+   "t_end": 15.4,
+   "action": "release",
+   "description": "Withdraw both hands while the pink band remains hanging."
+  }
+ ],
+ "objects": [
+  {
+   "name": "pink_resistance_band",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "display_hook",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "hook_tip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "display_backboard",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "lavender_resistance_band",
+   "role": "tool",
+   "material": "soft"
+  },
+  {
+   "name": "blue_resistance_band",
+   "role": "tool",
+   "material": "soft"
+  },
+  {
+   "name": "blue_resistance_cord",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "purple_spring_exerciser",
+   "role": "tool",
+   "material": "soft"
+  },
+  {
+   "name": "bottom_display_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_pedestal",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The unanchored pink resistance band hangs by its upper handle on display_hook, behind hook_tip.",
+  "The pink band's handle-centroid separation in the source mesh is 0.49449 m; it is not stretched to the 0.82 m task threshold.",
+  "The lavender and blue bands hang behind the pink band; the blue cord and purple spring exerciser occupy adjacent hooks.",
+  "No removal event or completed stretch-and-relax cycle has occurred."
+ ],
+ "final_state": [
+  "The pink band has been removed from the hook and stretched and relaxed three separate times.",
+  "The upper handle is back on the original display hook, the strip hangs down, and both hands have withdrawn.",
+  "The surrounding display stock remains on its fixtures."
+ ],
+ "success": {
+  "description": "Observe removal, three distinct stretch-and-relax cycles, and a subsequent stable return to the original hook; the initial hanging state alone must never count as success.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "blue_resistance_cord"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip returns to its initial arrangement, so success REQUIRES trajectory history. The temporal arguments above are an evaluator contract, not built-in RSS measures: accumulate a removal event, then three threshold crossings each followed by recovery below 0.62 m, then evaluate rehanging and release. Before that history exists the final check is ineligible/false even though raw hanging distance already holds initially (source upper-handle centroid to finite hook axis: 0.03232 m). A snapshot-only evaluator must reject this task as unsupported rather than report success at reset. Sets upper_handle and lower_handle are defined on the pink soft body in scene.py. Thresholds and scale are assumptions. The corrected pink asset is a free 2914-node, 8049-tetrahedron elastic solid, not a rigid proxy. A separate linear FEM diagnostic found 0.08298 m extension under 10 N, but live nonlinear elasticity, rest, contact and Isaac export could not be verified: the first mesh caused a native SuperDex assertion and terminated the page, and restarting was prohibited. The corrected mesh passed independent topology and float32 orientation checks. The purple spring exerciser is approximated as a smooth soft solid. No robot routine is provided.",
+ "level2_checks_tri3": [
+  {
+   "predicate": "success.checks[0]",
+   "clause": "Observe removal, three distinct stretch-and-relax cycles, and a subsequent stable return to the original hook; the initial hanging state alone must never count as success.",
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "pink_resistance_band",
+     "b": "display_hook",
+     "a_set": "upper_handle",
+     "a_reduction": "centroid",
+     "b_feature": "finite_shaft_axis",
+     "temporal_reduction": "maximum_before_return"
+    },
+    "op": ">",
+    "value": 0.18,
+    "units": "m",
+    "hold_s": 0.1,
+    "holds_at_start": false
+   },
+   "note": "moved UNCHANGED from Level 1 success.checks[0] by tri3: history/trajectory clauses (max distance before return, 3 stretch-relax cycles, after removal + cycles + hands released): held/history/event precedent, coordinator decision 2026-11-15T05:21Z (scene is L2-only at Level 1). L2 also needs particle_sets upper_handle/lower_handle exported and a shaft-axis feature (routed by the coordinator)."
+  },
+  {
+   "predicate": "success.checks[1]",
+   "clause": "Observe removal, three distinct stretch-and-relax cycles, and a subsequent stable return to the original hook; the initial hanging state alone must never count as success.",
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "pink_resistance_band",
+     "b": "pink_resistance_band",
+     "a_set": "upper_handle",
+     "b_set": "lower_handle",
+     "reduction": "centroid",
+     "temporal_reduction": "stretch_relax_cycles",
+     "required_cycles": 3,
+     "reset_below_m": 0.62,
+     "after_removal": true
+    },
+    "op": ">=",
+    "value": 0.82,
+    "units": "m",
+    "hold_s": 0.15,
+    "holds_at_start": false
+   },
+   "note": "moved UNCHANGED from Level 1 success.checks[1] by tri3: history/trajectory clauses (max distance before return, 3 stretch-relax cycles, after removal + cycles + hands released): held/history/event precedent, coordinator decision 2026-11-15T05:21Z (scene is L2-only at Level 1). L2 also needs particle_sets upper_handle/lower_handle exported and a shaft-axis feature (routed by the coordinator)."
+  },
+  {
+   "predicate": "success.checks[2]",
+   "clause": "Observe removal, three distinct stretch-and-relax cycles, and a subsequent stable return to the original hook; the initial hanging state alone must never count as success.",
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "pink_resistance_band",
+     "b": "display_hook",
+     "a_set": "upper_handle",
+     "a_reduction": "centroid",
+     "b_feature": "finite_shaft_axis",
+     "after_removal_and_three_cycles": true,
+     "require_handle_encircles_shaft": true,
+     "require_hands_released": true
+    },
+    "op": "<=",
+    "value": 0.06,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "note": "moved UNCHANGED from Level 1 success.checks[2] by tri3: history/trajectory clauses (max distance before return, 3 stretch-relax cycles, after removal + cycles + hands released): held/history/event precedent, coordinator decision 2026-11-15T05:21Z (scene is L2-only at Level 1). L2 also needs particle_sets upper_handle/lower_handle exported and a shaft-axis feature (routed by the coordinator)."
+  }
+ ],
+ "detail_checks": [
+  {
+   "measure": "NEEDS_MEASURE:hung_on",
+   "args": {
+    "a": "pink_resistance_band",
+    "b": "display_hook"
+   },
+   "op": ">=",
+   "value": 1,
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_MEASURE:count",
+   "args": {
+    "a": "pink_resistance_band",
+    "stretch_cycles_over_episode": true,
+    "high_m": 0.82,
+    "low_m": 0.62
+   },
+   "op": ">=",
+   "value": 3,
+   "hold_s": 1.0,
+   "tier": "PROCESS"
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "core_outcomes_missing_or_unmodelled": "NO_CORE: end state == start state (band hung on hook); remove/stretch/relax is history-only (PROCESS)",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

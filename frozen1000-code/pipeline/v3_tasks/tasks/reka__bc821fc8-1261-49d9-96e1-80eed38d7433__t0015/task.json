@@ -1,0 +1,453 @@
+{
+ "scene_id": "reka__bc821fc8-1261-49d9-96e1-80eed38d7433__t0015",
+ "clip_id": "reka:bc821fc8-1261-49d9-96e1-80eed38d7433",
+ "instruction": "Fasten two screws into each of four circular bases with the electric screwdriver, return the first three bases to the conveyor, and leave the fourth in the work area.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.8,
+   "action": "grasp",
+   "description": "Left hand picks the first circular base from the incoming conveyor."
+  },
+  {
+   "t_start": 0.8,
+   "t_end": 2.7,
+   "action": "fasten",
+   "description": "Right hand takes a screw from the feeder with the electric driver and fastens the first hole while the left hand steadies the base."
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 4.7,
+   "action": "fasten",
+   "description": "Right hand collects and fastens the second screw in the first base."
+  },
+  {
+   "t_start": 4.7,
+   "t_end": 6.5,
+   "action": "place",
+   "description": "Left hand returns the first completed base to the conveyor."
+  },
+  {
+   "t_start": 6.5,
+   "t_end": 10.0,
+   "action": "wait",
+   "description": "Operator waits for the next base while holding the driver."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 10.9,
+   "action": "grasp",
+   "description": "Left hand picks the second base."
+  },
+  {
+   "t_start": 10.9,
+   "t_end": 13.8,
+   "action": "fasten",
+   "description": "Right hand fastens two screws into the second base."
+  },
+  {
+   "t_start": 13.8,
+   "t_end": 15.0,
+   "action": "place",
+   "description": "Left hand returns the second completed base."
+  },
+  {
+   "t_start": 15.0,
+   "t_end": 15.8,
+   "action": "grasp",
+   "description": "Left hand picks the third base."
+  },
+  {
+   "t_start": 15.8,
+   "t_end": 18.6,
+   "action": "fasten",
+   "description": "Right hand fastens two screws into the third base."
+  },
+  {
+   "t_start": 18.6,
+   "t_end": 19.3,
+   "action": "place",
+   "description": "Left hand returns the third completed base to the conveyor."
+  },
+  {
+   "t_start": 19.3,
+   "t_end": 20.0,
+   "action": "grasp",
+   "description": "Left hand picks the fourth base."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 23.0,
+   "action": "fasten",
+   "description": "Right hand fastens two screws into the fourth base, which remains at the working position when the clip ends."
+  }
+ ],
+ "objects": [
+  {
+   "name": "base_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_8",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_plate_1_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_plate_1_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_plate_1_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_plate_1_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_plate_1_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_plate_2_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_plate_2_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_plate_2_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_plate_2_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "electric_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_cable",
+   "role": "tool",
+   "material": "cable"
+  },
+  {
+   "name": "screw_feeder",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "feeder_power_switch",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "green_workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "conveyor_belt",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "empty_bottle",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "electric_driver_trigger",
+   "role": "tool",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Four circular bases are unscrewed, boss-side up, in the incoming lane.",
+  "Eight separated screws are head-down in the feeder hopper.",
+  "The free electric driver rests on the green bench instead of being suspended in an absent human hand.",
+  "Two stacks of spare plates and an assumed empty bottle rest on the bench."
+ ],
+ "final_state": [
+  "Two screws are seated in the two bosses of each base.",
+  "Bases 1, 2, and 3 are on the outgoing conveyor.",
+  "Base 4 remains in the working region at the end of the cropped clip."
+ ],
+ "success": {
+  "description": "All eight screws are seated on their threads and their tips remain in the assigned bore-seat regions for one second; the first three bases occupy the outgoing lane, the fourth occupies the working region, and the momentary driver trigger is released after fastening.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "screw_1",
+      "screw_2"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "base_1"
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "screw_3",
+      "screw_4"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "base_2"
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "screw_5",
+      "screw_6"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "base_3"
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "screw_7",
+      "screw_8"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "base_4"
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "outgoing_conveyor"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "base_1",
+      "base_2",
+      "base_3"
+     ]
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "base_4",
+     "b": "work_area"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.042
+     },
+     "statistic": "fraction",
+     "items": [
+      "Switch",
+      "base_1",
+      "base_2",
+      "base_3",
+      "base_4",
+      "driver_cable_edge_body_0",
+      "driver_cable_edge_body_1",
+      "driver_cable_edge_body_10",
+      "driver_cable_edge_body_11",
+      "driver_cable_edge_body_12",
+      "driver_cable_edge_body_13",
+      "driver_cable_edge_body_14",
+      "driver_cable_edge_body_15",
+      "driver_cable_edge_body_16",
+      "driver_cable_edge_body_17",
+      "driver_cable_edge_body_18",
+      "driver_cable_edge_body_19",
+      "driver_cable_edge_body_2",
+      "driver_cable_edge_body_20",
+      "driver_cable_edge_body_21",
+      "driver_cable_edge_body_22",
+      "driver_cable_edge_body_23",
+      "driver_cable_edge_body_24",
+      "driver_cable_edge_body_25",
+      "driver_cable_edge_body_26",
+      "driver_cable_edge_body_27",
+      "driver_cable_edge_body_3",
+      "driver_cable_edge_body_4",
+      "driver_cable_edge_body_5",
+      "driver_cable_edge_body_6",
+      "driver_cable_edge_body_7",
+      "driver_cable_edge_body_8",
+      "driver_cable_edge_body_9",
+      "electric_driver",
+      "electric_driver_trigger",
+      "empty_bottle",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screw_5",
+      "screw_6",
+      "screw_7",
+      "screw_8",
+      "spare_plate_1_1",
+      "spare_plate_1_2",
+      "spare_plate_1_3",
+      "spare_plate_1_4",
+      "spare_plate_1_5",
+      "spare_plate_2_1",
+      "spare_plate_2_2",
+      "spare_plate_2_3",
+      "spare_plate_2_4"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.042 m = floor z 0.012 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Observed action is screw fastening, despite the dataset snap_fit_assembly_insertion family. The scene has no routine or demonstrated robot execution. Containment uses the rigid body origin: each screw mesh origin is its lower shaft tip; each base_i_hole_j is a base-local tip-seat region at x=+/-35 mm, y=0, z=-3.5 to -0.5 mm. A fully seated screw tip is approximately z=-2 mm relative to its base, with its head resting on the boss top at base-local z=12 mm. The screw head and shaft have separate convex colliders; thread rings are visual, while screw_1_fasten through screw_8_fasten provide threaded engagement and seated-state checks. Crack torque is an assumed 0.3 N m; no motor torque or tightening routine is demonstrated. Regions move with their base. Outgoing and work-area regions are declared in scene.py; the original twelve containment conditions and eight seated checks are false at the start. The added momentary electric_driver_button is released at rest and after the driver lifts clear in ref/t022.96.jpg, so its final released check also holds at the start and does not certify a past press. No hand-clear check is used because the parked robot already has clear hands. The fourth return is outside this clip. Timings are approximate phase boundaries from the contact sheet and marked stills. No photographic texture is used.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "electric_driver_button"
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "2 screws per base (4 groups), 3 bases to conveyor (any 3), 4th base left in work area; button H0 DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

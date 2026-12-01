@@ -1,0 +1,108 @@
+{
+ "task": "Place the four cardboard boxes onto the inclined conveyor ramp one at a time.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "on",
+      "args": {
+       "b": "conveyor_ramp"
+      },
+      "op": ">=",
+      "value": 0.5
+     },
+     "items": [
+      "cardboard_box_1",
+      "cardboard_box_2",
+      "cardboard_box_3",
+      "cardboard_box_4"
+     ]
+    },
+    "op": ">=",
+    "value": 4,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "instruction": "Place the four cardboard boxes onto the inclined conveyor ramp one at a time.",
+ "scene_id": "eval_1__GX011449_cdd66942f7a2",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0006/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.945,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "cardboard_box_1",
+    "conveyor_ramp"
+   ],
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0007/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.945,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "cardboard_box_2",
+    "conveyor_ramp"
+   ],
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0008/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.945,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "cardboard_box_3",
+    "conveyor_ramp"
+   ],
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0009/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.945,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "cardboard_box_4",
+    "conveyor_ramp"
+   ],
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

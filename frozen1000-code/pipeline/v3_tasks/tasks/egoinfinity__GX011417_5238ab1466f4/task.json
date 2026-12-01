@@ -1,0 +1,268 @@
+{
+ "scene_id": "egoinfinity__GX011417_5238ab1466f4",
+ "clip_id": "egoinfinity:GX011417_5238ab1466f4",
+ "instruction": "Flip the black roller unit upright, tuck the LED module's battery and wires into its central slot, and seat the display board on the housing.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.0,
+   "action": "flip",
+   "description": "right hand grabs the upside-down roller unit by its frame and turns it upright onto the belt"
+  },
+  {
+   "t_start": 1.0,
+   "t_end": 2.8,
+   "action": "untangle",
+   "description": "both hands hold the LED module and straighten its red and black battery leads"
+  },
+  {
+   "t_start": 2.8,
+   "t_end": 4.3,
+   "action": "insert",
+   "description": "the pouch battery and the leads are pushed down into the central slot of the housing"
+  },
+  {
+   "t_start": 4.3,
+   "t_end": 5.25,
+   "action": "snap",
+   "description": "the display board is pressed onto the housing over the slot and the hands let go"
+  }
+ ],
+ "objects": [
+  {
+   "name": "roller_unit_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "led_module_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "led_module_1_battery",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "led_module_1_wires_comp",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "led_module_1_return_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "display_mount",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "conveyor_belt",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "roller unit upside down on the conveyor belt, drums up",
+  "LED module (display board, pouch battery, red and black leads soldered between them) lying on the belt with the board face-down under the upside-down unit's housing and the leads and battery running out onto the belt",
+  "display_mount separate"
+ ],
+ "final_state": [
+  "roller unit upright on its drums, pads up",
+  "pouch battery and both leads down inside the central slot of the housing",
+  "display board snapped on the housing over the slot (display_mount snapped)"
+ ],
+ "success": {
+  "description": "The roller unit stands upright, the battery is inside the central slot (module_bay) with most of both leads, and the display board is snapped onto the housing.",
+  "checks": [
+   {
+    "measure": "upright",
+    "args": {
+     "a": "roller_unit_1"
+    },
+    "op": ">=",
+    "value": 0.906,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "led_module_1_battery",
+     "b": {
+      "frame": "roller_unit_1",
+      "ranges": [
+       -0.016,
+       -0.026,
+       0.016,
+       0.026
+      ],
+      "z_range": [
+       -0.015,
+       0.012
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "led_module_1_wires_comp",
+     "b": {
+      "frame": "roller_unit_1",
+      "ranges": [
+       -0.016,
+       -0.026,
+       0.016,
+       0.026
+      ],
+      "z_range": [
+       -0.015,
+       0.012
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.6,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "led_module_1_return_wire",
+     "b": {
+      "frame": "roller_unit_1",
+      "ranges": [
+       -0.016,
+       -0.026,
+       0.016,
+       0.026
+      ],
+      "z_range": [
+       -0.015,
+       0.012
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.6,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "display_mount"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "frame",
+      "frame_10",
+      "frame_11",
+      "frame_12",
+      "frame_13",
+      "frame_14",
+      "frame_15",
+      "frame_16",
+      "frame_17",
+      "frame_18",
+      "frame_19",
+      "frame_2",
+      "frame_20",
+      "frame_21",
+      "frame_3",
+      "frame_4",
+      "frame_5",
+      "frame_6",
+      "frame_7",
+      "frame_8",
+      "frame_9",
+      "led_module_1",
+      "led_module_1_battery",
+      "led_module_1_return_wire_edge_body_0",
+      "led_module_1_return_wire_edge_body_1",
+      "led_module_1_return_wire_edge_body_2",
+      "led_module_1_return_wire_edge_body_3",
+      "led_module_1_return_wire_edge_body_4",
+      "led_module_1_return_wire_edge_body_5",
+      "led_module_1_return_wire_edge_body_6",
+      "led_module_1_return_wire_edge_body_7",
+      "led_module_1_return_wire_edge_body_8",
+      "led_module_1_wires_comp_edge_body_0",
+      "led_module_1_wires_comp_edge_body_1",
+      "led_module_1_wires_comp_edge_body_2",
+      "led_module_1_wires_comp_edge_body_3",
+      "led_module_1_wires_comp_edge_body_4",
+      "led_module_1_wires_comp_edge_body_5",
+      "led_module_1_wires_comp_edge_body_6",
+      "led_module_1_wires_comp_edge_body_7",
+      "led_module_1_wires_comp_edge_body_8"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "module_bay is the open central slot of the housing, in roller_unit_1's body frame (origin at the slot centre; slot floor z -0.0140, housing top z +0.0115; the unit is built upside down, so the region is upside down at the start). display_mount is rss.snap(roller_unit_1/frame -> led_module_1, 6 N) built separate (board start 3.7 mm from mated, under the upside-down housing) with mated = (0, 0, 0.0168, 0,0,0,1): board 0.8 mm above the housing top. The leads are 41 mm rss.rod cables (9 segments, r 0.7 mm) soldered with attach start=board, end=battery; in the goal state their path is 1.46x the straight solder-to-terminal distance and ~85% of each lies in module_bay. scene.py with a file named GOAL beside it builds that goal state.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "led_module_1",
+    "b": "roller_unit_1"
+   },
+   "op": "<=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "note": "mated geometry paired with snap; calibrate",
+   "tier": "CORE"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,395 @@
+{
+ "scene_id": "egoinfinity__Video_9d2bba046225",
+ "clip_id": "egoinfinity:Video_9d2bba046225",
+ "instruction": "Disassemble the white tray table with the Allen key and place the tray, support ring, two leg frames, and removed screws on the desk.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 5,
+   "action": "remove",
+   "description": "Lift the loose tray off the circular support and put it on the left side of the desk."
+  },
+  {
+   "t_start": 5,
+   "t_end": 22,
+   "action": "unscrew",
+   "description": "Brace the frame with the left hand and loosen the first ring fastener with the Allen key."
+  },
+  {
+   "t_start": 22,
+   "t_end": 39,
+   "action": "unscrew",
+   "description": "Reposition the hands and remove the remaining peripheral ring fasteners."
+  },
+  {
+   "t_start": 39,
+   "t_end": 50,
+   "action": "remove",
+   "description": "Finish releasing the circular support ring and place it with the tray."
+  },
+  {
+   "t_start": 50,
+   "t_end": 69,
+   "action": "unscrew",
+   "description": "Loosen and remove the upper frame-crossing bolt."
+  },
+  {
+   "t_start": 69,
+   "t_end": 83.03,
+   "action": "unscrew",
+   "description": "Brace the lower crossing and loosen its bolt to separate the two leg frames."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lower_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "packing_paper",
+   "role": "fixture",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "The tray rests loose on the assembled support ring.",
+  "Two upright leg frames are clamped together at their crossings.",
+  "Four peripheral screws and two crossing screws are seated.",
+  "The Allen key is placed within reach on the desk."
+ ],
+ "final_state": [
+  "The tray and circular ring lie on the desk to the left of the frame.",
+  "The two leg frames are separated and placed on the desk.",
+  "All six fasteners are loose and retained on the desk."
+ ],
+ "success": {
+  "description": "All six screws are loose, all three passive interface clamps are released, the two leg frames are separated, and the tray, ring, both frames and six fasteners have their origins inside the desk placement region for one second.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "upper_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lower_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_clamp_a"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_clamp_b"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "cross_clamp"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_a",
+     "b": "frame_b"
+    },
+    "op": ">=",
+    "value": 0.15,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "parts_on_desk"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "tray",
+      "support_ring",
+      "frame_a",
+      "frame_b",
+      "ring_bolt_1",
+      "ring_bolt_2",
+      "ring_bolt_3",
+      "ring_bolt_4",
+      "upper_bolt",
+      "lower_bolt"
+     ]
+    },
+    "op": ">=",
+    "value": 9,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   }
+  ]
+ },
+ "notes": "Six screw mechanisms must be loose and three passive interface clamps separate. The clamps approximate bolted clamping and release independently of screw rotation. Actual hex sockets accept the Allen key; thread/shank geometry is implicit. The final clip is truncated during the last screw operation, so completely separated placement follows the dataset instruction. All removed body origins must be within the named parts_on_desk region (work-surface x +/-0.67 m, y +/-0.47 m, z -0.005..0.025 m), a centroid proxy for resting flat on the desk; inspect edge overhang and retain the small fasteners. The lower crossing screw starts 0.043 m above the desk, outside the 0.025 m placement-height limit. No robot routine or take is supplied.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tray",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "support_ring",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "frame_a",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "frame_b",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_bolt_1",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_bolt_2",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_bolt_3",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_bolt_4",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "upper_bolt",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "lower_bolt",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

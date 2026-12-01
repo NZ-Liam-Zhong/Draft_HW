@@ -1,0 +1,133 @@
+--- deploy_gap_connector.py.bak_9f19ad81	2026-11-13 17:05:43.225039126 -0500
++++ gap_connector.py	2026-11-13 16:45:21.855042348 -0500
+@@ -549,6 +549,14 @@
+         return self._prim(MP.slide_to_edge(self._g(g), self.world, self._name(object), float(overhang), float(force)),
+                           f"slide_to_edge {object}")
+ 
++    def edge_push(self, ctx, object: str, g: int = 0, overhang: float = 0.03) -> PrimResult:
++        """Rigid flat part (plate, panel, fragment >= 4 mm thick) on a grippy support that no grasp fits: push it
++        horizontally by its side face with the closed fingertips until it overhangs the support's nearest edge by
++        `overhang` m (at most 40 % of its length); then pick_place / edge_pinch can get a pad under it."""
++        import mech_prims as MP
++        return self._prim(MP.edge_push(self._g(g), self.world, self._name(object), float(overhang)),
++                          f"edge_push {object}")
++
+     def release(self, ctx, g: int = 0) -> GripperState:
+         """Open gripper g, back out 5 cm along its approach axis and rise 12 cm."""
+         gr = self._g(g)
+@@ -562,32 +570,86 @@
+     # ------------------------------------------------------------------ place (place.*)
+     def pick_place(self, ctx, object: str, goal: Optional[list] = None, check_indices: Optional[list] = None,
+                    grip_mode: str = "hold", margin_level: int = 0, skip_grasps: int = 0,
+-                   attempts: int = 3, slow: bool = False, clear_blockers: int = 0) -> PlaceResult:
++                   attempts: int = 3, slow: bool = False, clear_blockers: int = -1) -> PlaceResult:
+         """Planner pick-and-place (see _pick_place). slow: carry at half speed with slow wrist turns and hold grip
+-        (slips). clear_blockers N: when no grasp is collision-free because of loose neighbours, move up to N of the
+-        most-blocking neighbours >= 12 cm away from the object first (a sub-operation), then retry."""
++        (slips). When no grasp is collision-free: a thin part (<= 2 cm) held down by its support is first slid by
++        fingertip until it overhangs the support's edge, then re-grasped there; loose neighbours that block the
++        grasps are moved >= 12 cm away (sub-operations), up to `clear_blockers` of them (-1 = default 2, 0 = off)."""
++        args = (object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow)
+         try:
+-            return self._pick_place(object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow)
++            return self._pick_place(*args)
+         except OpFailure as exc:
+-            if exc.label != "grasp" or clear_blockers <= 0:
+-                raise
+-            blockers = self._blockers(object, exc.detail)[:int(clear_blockers)]
+-            if not blockers:
++            if exc.label != "grasp":
+                 raise
+-            moved = []
+-            for bname in blockers:
+-                chk = {"measure": "distance", "args": {"a": bname, "b": self._name(object)}, "op": ">=", "value": 0.12}
++            err = exc
++        notes = {}
++        # 1. a flat part whose grasps all hit the support under it: slide it over the support's edge (contact only)
++        n = self._name(object)
++        if self._flat_on_support(n, err.detail):
++            import mech_prims as MP
++            r = {}
++            if "/Deformables/" not in self.world.paths.get(n, n):
++                # rigid plate / panel on a grippy support: shove it by its side face over the edge (contact only)
++                r = MP.edge_push(self._g(0), self.world, n, 0.03)
++                self.ns["log"](f"grasp fallback: edge_push {n}: {r.get('status')} {r.get('reason')}")
++                notes["edge_push"] = r.get("reason")
++            if not r.get("ok") and self._thick(n) <= 0.02:
++                r = MP.slide_to_edge(self._g(0), self.world, n, 0.04, 8.0)
++                self.ns["log"](f"grasp fallback: slide_to_edge {n}: {r.get('status')} {r.get('reason')}")
++                notes["slid_to_edge"] = r.get("reason")
++            if r.get("ok"):
+                 try:
+-                    self._pick_place(bname, None, None, "hold", 1, 0, 3, True, derive=[chk])
+-                    moved.append(bname)
+-                except OpFailure as e2:
+-                    self.ns["log"](f"clear_blockers: could not move {bname}: {e2}")
+-            if not moved:
+-                raise
+-            self.ns["log"](f"clear_blockers: moved {moved} aside; retrying {object}")
+-            r = self._pick_place(object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow)
+-            r["detail"] = json.dumps({"moved_aside": moved, **json.loads(r.get("detail") or "{}")})
+-            return r
++                    res = self._pick_place(*args)
++                    res["detail"] = json.dumps({**notes, **json.loads(res.get("detail") or "{}")})
++                    return res
++                except OpFailure as e3:
++                    if e3.label != "grasp":
++                        raise
++                    err = e3
++        # 2. loose neighbours in the way: move the most-blocking ones aside, then retry
++        nclear = 2 if clear_blockers is None or int(clear_blockers) < 0 else int(clear_blockers)
++        if nclear <= 0:
++            raise err
++        blockers = self._blockers(object, err.detail)[:nclear]
++        if not blockers:
++            raise err
++        moved = []
++        for bname in blockers:
++            chk = {"measure": "distance", "args": {"a": bname, "b": n}, "op": ">=", "value": 0.12}
++            try:
++                self._pick_place(bname, None, None, "hold", 1, 0, 3, True, derive=[chk])
++                moved.append(bname)
++            except OpFailure as e2:
++                self.ns["log"](f"clear_blockers: could not move {bname}: {e2}")
++        if not moved:
++            raise err
++        self.ns["log"](f"clear_blockers: moved {moved} aside; retrying {object}")
++        r = self._pick_place(*args)
++        r["detail"] = json.dumps({**notes, "moved_aside": moved, **json.loads(r.get("detail") or "{}")})
++        return r
++
++    def _thick(self, n):
++        try:
++            pts = self.ns["world_points"](n)
++            return float(pts[:, 2].max() - pts[:, 2].min())
++        except Exception:  # noqa: BLE001
++            return 1.0
++
++    def _flat_on_support(self, n, detail):
++        """Flat part (<= 4 cm tall: sheet, plate, panel) whose grasp rejects are led by a static body (its support)."""
++        import re
++        try:
++            if self._thick(n) > 0.04:
++                return False
++        except Exception:  # noqa: BLE001
++            return False
++        top = [m.group(1) for m in re.finditer(r"'start:([^']+)', (\d+)", detail or "")][:1]
++        if not top:
++            return "all collide" in (detail or "")
++        try:
++            return not self.world.is_dynamic_collider(top[0])
++        except Exception:  # noqa: BLE001
++            return False
+ 
+     def _blockers(self, object, detail):
+         """Named loose objects that block the grasps, most frequent first, from the planner's reject list."""
+@@ -1134,6 +1196,7 @@
+     ("grasp.select", "select"), ("grasp.pick", "pick"), ("grasp.edge_pinch", "edge_pinch"), ("grasp.release", "release"),
+     ("place.pick_place", "pick_place"), ("place.to_thread_start", "to_thread_start"),
+     ("place.slide_to_edge", "slide_to_edge"),
++    ("place.edge_push", "edge_push"),
+     ("mech.screw_in", "screw_in"), ("mech.screw_out", "screw_out"), ("mech.snap", "snap"), ("mech.hinge", "hinge"),
+     ("mech.slide", "slide"), ("mech.press", "press"), ("mech.run_check", "run_check"),
+     ("mech.bag_open_insert", "bag_open_insert"), ("mech.seal_press", "seal_press"),

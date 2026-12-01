@@ -1,0 +1,16 @@
+--- shipped/twin/task.json	2026-11-13 07:41:42.000000000 +0000
++++ staged/twin/task.json	2026-11-13 08:38:41.431178934 +0000
+@@ -136,10 +136,11 @@
+           "b": "power_strip_1"
+         },
+         "op": "<=",
+-        "value": 0.05,
++        "value": 0.06,
+         "units": "m",
+         "hold_s": 1.0,
+-        "holds_at_start": false
++        "holds_at_start": false,
++        "note": "2026-11-13: 0.05 -> 0.06 m: origin-to-origin at the plug's own mated pose is 0.0538 m, so no plugged goal could pass 0.05; 0.06 keeps 'within ~5 cm of the strip' (start 0.072 still fails)"
+       },
+       {
+         "measure": "height",

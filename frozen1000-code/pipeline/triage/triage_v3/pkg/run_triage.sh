@@ -1,0 +1,33 @@
+#!/bin/bash
+# run_triage.sh <jobid> <sid>...  grader-v3 CANDIDATE triage: NEG, goal-settle, L1 x1 (v3 task) on the settled goal.
+J=$(cd "$(dirname "$0")" && pwd); cd "$J"; export OMNI_KIT_ACCEPT_EULA=YES; export TMPDIR=$J/tmp; mkdir -p tmp res scenes
+for v in $(env | grep -oE '^(DOAB_[A-Z0-9_]*|OMP_NUM_THREADS|MKL_NUM_THREADS|OPENBLAS_NUM_THREADS)='); do unset ${v%=}; done
+export DOAB_NO_WARM=1
+ID=$1; shift; OUTGS=gs://rss-frozen1000-sync/jobpool/out/v3t/$ID; T0=$(date +%s); PY=~/rss/isaac/bin/python
+GS=gs://rss-frozen1000-sync; : > summary.jsonl
+md5sum tk_dev/*.py > md5s.txt
+gsutil -q cp $GS/scratch/coordinator/release_scene_md5.tsv rel.tsv
+run() { tag=$1; S=$2; shift 2; O=$J/res/$(basename $S)/$tag; mkdir -p $O
+  timeout 900 $PY "$@" --bundle $S/isaac --twin $S/twin --out $O > $O/run.log 2>&1; echo "rc=$?" >> $O/run.log; }
+for sid in "$@"; do S=$J/scenes/$sid; mkdir -p $S/isaac $S/twin $S/goal; pre=""
+  want=$(grep "^$sid	" rel.tsv | tail -1 | cut -f2)
+  gsutil -q -m rsync -r $GS/to_gcp/doability/$sid/isaac $S/isaac >/dev/null 2>&1
+  gsutil -q -m rsync -r -x '.*\.(png|jpg|mp4)$' $GS/to_gcp/doability/$sid/twin $S/twin >/dev/null 2>&1
+  gsutil -q -m rsync -r $GS/to_gcp/doability/$sid/level1/doability $S/goal >/dev/null 2>&1
+  [ -f goals/$sid/goal.json ] && cp -r goals/$sid/. $S/goal/   # released goal (NAS copy shipped in goals/)
+  gsutil -q cp $GS/scratch/rewrite_v3/v3/$sid/task.json $S/twin/task.json 2>/dev/null
+  have=$(md5sum $S/isaac/scene.usda 2>/dev/null | cut -d' ' -f1)
+  mkdir -p res/$sid; [ -z "$want" ] && echo "md5 not in release table (unverified)" > res/$sid/md5_note.txt
+  if { [ -n "$want" ] && [ "$have" != "$want" ]; } || [ -z "$have" ] || [ ! -f $S/goal/goal.json ] || [ ! -f $S/twin/task.json ]; then
+    echo "{\"sid\":\"$sid\",\"fetch_error\":\"md5/files: have=$have want=$want goal=$([ -f $S/goal/goal.json ] && echo y || echo n) task=$([ -f $S/twin/task.json ] && echo y || echo n)\"}" >> summary.jsonl; rm -rf $S; continue; fi
+  G=$S/goal/goal.json
+  run NEG $S $J/tk_dev/negative_control.py
+  run SETTLE $S $J/tk_dev/goal_settle.py --goal $G --settle-out $J/res/$sid/settled_goal
+  if [ -f res/$sid/settled_goal/goal.json ]; then run L1 $S $J/tk_dev/level1.py --goal $J/res/$sid/settled_goal/goal.json; fi
+  python3 triage_summary.py res/$sid >> summary.jsonl 2>&1 || echo "{\"sid\":\"$sid\",\"summary_error\":1}" >> summary.jsonl
+  rm -rf $S   # keep disk small
+done
+tar czf out.tgz summary.jsonl md5s.txt $(find res -name '*.json' -o -name '*.npy' -o -name run.log) 2>/dev/null
+N=$#; G=$(wc -l < summary.jsonl)
+{ echo "# $ID $([ $G -eq $N ] && echo DONE || echo FAILED)"; echo "host $(hostname) runtime $(( $(date +%s)-T0 ))s scenes $N rows $G"; cut -c1-300 summary.jsonl; } > RESULT.md
+gsutil -q cp out.tgz summary.jsonl RESULT.md "$OUTGS/"; exit 0

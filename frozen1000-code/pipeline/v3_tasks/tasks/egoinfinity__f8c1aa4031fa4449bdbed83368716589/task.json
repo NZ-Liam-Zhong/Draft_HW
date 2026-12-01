@@ -1,0 +1,162 @@
+{
+ "scene_id": "egoinfinity__f8c1aa4031fa4449bdbed83368716589",
+ "clip_id": "egoinfinity:f8c1aa4031fa4449bdbed83368716589",
+ "instruction": "Sweep or transfer all six chip fragments from the glass tabletop into the collection receptacle at the table edge.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.4,
+   "action": "approach",
+   "description": "Six fragments lie near the glass table edge; hands approach."
+  },
+  {
+   "t_start": 1.4,
+   "t_end": 2.1,
+   "action": "position",
+   "description": "The left hand cups below the edge while the right hand reaches the fragments."
+  },
+  {
+   "t_start": 2.1,
+   "t_end": 5.6,
+   "action": "sweep",
+   "description": "The right hand sweeps the first group over the edge into the left palm."
+  },
+  {
+   "t_start": 5.6,
+   "t_end": 9.8,
+   "action": "sweep",
+   "description": "Further passes collect the remaining visible fragments."
+  },
+  {
+   "t_start": 9.8,
+   "t_end": 12.6,
+   "action": "clear",
+   "description": "The right hand makes final clearing passes; all six pieces are in the left hand."
+  },
+  {
+   "t_start": 12.6,
+   "t_end": 15.7,
+   "action": "remove",
+   "description": "The left hand carries the collected chips out of view, leaving the glass clear."
+  }
+ ],
+ "objects": [
+  {
+   "name": "chip_piece_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_piece_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_piece_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_piece_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_piece_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_piece_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "collection_receptacle",
+   "role": "container",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "All six free rigid chip fragments rest on the glass tabletop near its edge.",
+  "chip_piece_4 partially overlaps chip_piece_5.",
+  "The receiving tray is empty and rests on its support just below the edge."
+ ],
+ "final_state": [
+  "All six chip fragments are inside the collection receptacle.",
+  "No chip fragment remains on the tabletop."
+ ],
+ "success": {
+  "description": "Every one of the six fragments is collected inside the tray for at least one second; dropping pieces on the floor does not count.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "collection_interior"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "chip_piece_1",
+      "chip_piece_2",
+      "chip_piece_3",
+      "chip_piece_4",
+      "chip_piece_5",
+      "chip_piece_6"
+     ]
+    },
+    "op": ">=",
+    "value": 6,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "chip_piece_1",
+      "chip_piece_2",
+      "chip_piece_3",
+      "chip_piece_4",
+      "chip_piece_5",
+      "chip_piece_6",
+      "collection_receptacle"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Fresh task definition from the supplied video, not copied from the earlier package. The clip uses a cupped human left hand; the batch excludes human anatomy, so a removable rigid receiving tray is the explicit robot benchmark adaptation. All six chips are hard brittle food fragments; there is no soft prop or operated mechanism in this scene. collection_interior is a RegionSpec attached to collection_receptacle, with local xy ranges [-0.034,-0.055,0.034,0.055] m and z range [0,0.040] m. Its xy inset allows for fragment extent because the rigid containment measure reads a body origin. The z lower bound includes resting origins slightly below the 2 mm tray-floor top due to contact tolerance. All six containment readings are 0.0 initially, recorded in run/task_initial_readings.json. Each must be 1.0 for one second; floor disposal or partial collection fails. The tray need not leave view: removal of the cupped hand is adapted to collection in a persistent receptacle. No routine or task execution was requested. The work-surface frame has world origin [0,0,0.75] m.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

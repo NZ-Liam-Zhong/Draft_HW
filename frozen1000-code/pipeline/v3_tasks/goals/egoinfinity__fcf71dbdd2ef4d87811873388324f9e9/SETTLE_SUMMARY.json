@@ -1,0 +1,273 @@
+{
+ "sid": "egoinfinity__fcf71dbdd2ef4d87811873388324f9e9",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/egoinfinity__fcf71dbdd2ef4d87811873388324f9e9",
+ "drv": "v2",
+ "task_md5": "c19f5eebf8198c696092bd06ff4618d4",
+ "n_scored": 6,
+ "kind": "kit_release",
+ "usda": "3a99ab27481dc884e5efabe761718e82",
+ "verified": true,
+ "cand_md5": "5aad5f205df44a1b79585a788572f806",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "settle_goal_errors": [],
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "/root/Robots/articulation_2/lid",
+   0.01955,
+   31.195
+  ],
+  [
+   "/root/Mechanisms/bag_seal_1/top_0",
+   0.01313,
+   17.779
+  ],
+  [
+   "/root/Mechanisms/bag_seal_1/top_2",
+   0.01308,
+   25.586
+  ],
+  [
+   "/root/Mechanisms/bag_seal_0/top_1",
+   0.01242,
+   13.856
+  ],
+  [
+   "/root/Mechanisms/bag_seal_0/top_2",
+   0.01177,
+   13.391
+  ],
+  [
+   "/root/Mechanisms/bag_seal_1/bottom_2",
+   0.01149,
+   27.982
+  ]
+ ],
+ "l1_goal_errors": [],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "count",
+   "args": {
+    "items": [
+     "ring_0",
+     "ring_1",
+     "ring_2"
+    ],
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": [
+       "plastic_box_0",
+       "plastic_box_1",
+       "plastic_box_2"
+      ]
+     },
+     "op": ">=",
+     "value": 0.95
+    }
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 3,
+   "value": 3.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "upright",
+   "args": {
+    "a": "/root/Robots/articulation_2/lid",
+    "b": "/root/Robots/articulation_2/base"
+   },
+   "tier": "CORE",
+   "op": "<=",
+   "threshold": 10.0,
+   "value": 0.395882,
+   "margin": 9.60412,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "upright",
+   "args": {
+    "a": "/root/Robots/articulation_3/lid",
+    "b": "/root/Robots/articulation_3/base"
+   },
+   "tier": "CORE",
+   "op": "<=",
+   "threshold": 10.0,
+   "value": 0.490363,
+   "margin": 9.50964,
+   "pass": true
+  },
+  {
+   "i": 3,
+   "measure": "count",
+   "args": {
+    "items": [
+     "plastic_box_0",
+     "plastic_box_1",
+     "plastic_box_2"
+    ],
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": [
+       "plastic_bag_0",
+       "plastic_bag_1",
+       "plastic_bag_2"
+      ]
+     },
+     "op": ">=",
+     "value": 0.95
+    }
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 3,
+   "value": 3.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 4,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": "bin_interior"
+     },
+     "op": ">=",
+     "value": 1.0
+    },
+    "items": [
+     "plastic_bag_0",
+     "plastic_bag_1",
+     "plastic_bag_2"
+    ]
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 3,
+   "value": 3.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 5,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": 0.03
+    },
+    "statistic": "fraction",
+    "items": [
+     "articulation",
+     "articulation_10",
+     "articulation_11",
+     "articulation_12",
+     "articulation_13",
+     "articulation_14",
+     "articulation_15",
+     "articulation_16",
+     "articulation_17",
+     "articulation_18",
+     "articulation_2",
+     "articulation_3",
+     "articulation_4",
+     "articulation_5",
+     "articulation_6",
+     "articulation_7",
+     "articulation_8",
+     "articulation_9",
+     "finished_ring_0",
+     "finished_ring_1",
+     "finished_ring_2",
+     "ring_0",
+     "ring_1",
+     "ring_2",
+     "stock_ring_0_0",
+     "stock_ring_0_1",
+     "stock_ring_0_2",
+     "stock_ring_0_3",
+     "stock_ring_0_4",
+     "stock_ring_0_5",
+     "stock_ring_0_6",
+     "stock_ring_0_7",
+     "stock_ring_1_0",
+     "stock_ring_1_1",
+     "stock_ring_1_2",
+     "stock_ring_1_3",
+     "stock_ring_1_4",
+     "stock_ring_1_5",
+     "stock_ring_1_7",
+     "stock_ring_2_0",
+     "stock_ring_2_2",
+     "stock_ring_2_3",
+     "stock_ring_2_4",
+     "stock_ring_2_5",
+     "stock_ring_2_6",
+     "stock_ring_2_7",
+     "stock_ring_3_0",
+     "stock_ring_3_1",
+     "stock_ring_3_2",
+     "stock_ring_3_3",
+     "stock_ring_3_4",
+     "stock_ring_3_5",
+     "stock_ring_3_6",
+     "stock_ring_3_7",
+     "stock_ring_4_0",
+     "stock_ring_4_1",
+     "stock_ring_4_2",
+     "stock_ring_4_3",
+     "stock_ring_4_4",
+     "stock_ring_4_5",
+     "stock_ring_4_6",
+     "stock_ring_4_7",
+     "stock_ring_5_0",
+     "stock_ring_5_1",
+     "stock_ring_5_2",
+     "stock_ring_5_3",
+     "stock_ring_5_4",
+     "stock_ring_5_5",
+     "stock_ring_5_6",
+     "stock_ring_5_7",
+     "stock_ring_6_0",
+     "stock_ring_6_1",
+     "stock_ring_6_2",
+     "stock_ring_6_3",
+     "stock_ring_6_4",
+     "stock_ring_6_5",
+     "stock_ring_6_6",
+     "stock_ring_6_7"
+    ]
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

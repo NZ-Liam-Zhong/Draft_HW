@@ -1,0 +1,79 @@
+--- dl82b/rss/isaac_doab/level2gap/gap_connector.py	2026-11-14 00:00:00.000000000 +0000
++++ gate/plug_in_v3/gap_connector.py	2026-11-15 13:03:45.102751968 +0000
+@@ -576,13 +576,36 @@
+                    and (self.task[i].get("args") or {}).get("a") == n
+                    and self.task[i]["measure"] in ("containment", "distance", "height")]
+             why = "no derivable check"
+-            for chk in der:
+-                try:
+-                    goal, why = ns["derive_goal"](n, chk)
+-                except Exception as exc:  # noqa: BLE001
+-                    goal, why = None, f"derive error {type(exc).__name__}: {exc}"
+-                if goal:
+-                    break
++            # the gripper keeps its grasp: the spot must leave its palm clear (planner margin) at the place height
++            # and along the 5 cm descent above it (EM1-1129 g0: first spot put the palm 1 mm from the wall)
++            p_h0, q_h0 = self.world.pose(n)
++            tp0, tq0 = gr.tcp()
++            Rm0, qmul0, qinv0, qn0 = ns["Rm"], ns["qmul"], ns["qinv"], ns["qn"]
++            r_p = Rm0(q_h0).T @ (_np.asarray(tp0) - _np.asarray(p_h0))
++            r_q = qn0(qmul0(qinv0(q_h0), tq0))
++            w0 = max(gr.width(), 0.0)
++
++            def _fit(o, q):
++                tq_ = qmul0(q, r_q)
++                for dz in (0.008, 0.03, 0.058):
++                    tp_ = tuple(float(v) for v in (_np.asarray(o) + Rm0(q) @ r_p + _np.array((0.0, 0.0, dz))))
++                    if not self.P._clear(self.world, tp_, tq_, w0, (ns["obj_path"](n),), palm_only=True):
++                        return False
++                return True
++            ext = ns.get("_EXT")
++            if ext is not None:
++                ext["goal_fit"] = _fit
++            try:
++                for chk in der:
++                    try:
++                        goal, why = ns["derive_goal"](n, chk)
++                    except Exception as exc:  # noqa: BLE001
++                        goal, why = None, f"derive error {type(exc).__name__}: {exc}"
++                    if goal:
++                        break
++            finally:
++                if ext is not None:
++                    ext.pop("goal_fit", None)
+             if not goal:
+                 raise OpFailure("path", f"{n}: no goal ({why})")
+         Rm, qmul, qinv, qn = ns["Rm"], ns["qmul"], ns["qinv"], ns["qn"]
+@@ -1026,6 +1049,23 @@
+         """Press a button / trigger along its manifest axis until its pressed state."""
+         return self._prim(self.P.press(self._g(g), self.world, mechanism), f"press {mechanism}")
+ 
++    def plug_in(self, ctx, mechanism: str, g: int = 0, grip_mode: str = "hold", margin_level: int = 1,
++                skip_grasps: int = 0) -> PrimResult:
++        """Seat a connector (plug mechanism: wall adapter, charger, USB plug) in its socket: pick it, line it up
++        3 cm out on the socket's insert axis in the mated orientation, push it in along the axis until the runtime
++        reports plugged, release. Alternatives: skip_grasps 1..2, margin_level 2."""
++        m = self._mech(mechanism)
++        import mech_prims as MP
++        return self._prim(MP.plug_in(self, m, g=int(g), grip_mode=str(grip_mode), margin_level=int(margin_level),
++                                     skip_grasps=int(skip_grasps)), f"plug_in {mechanism}")
++
++    def plug_out(self, ctx, mechanism: str, g: int = 0) -> PrimResult:
++        """Unplug a seated connector: grip it, pull it out along the socket's insert axis until the runtime reports
++        unplugged; it stays held 4 cm out (follow with place.carry_held to put it down)."""
++        m = self._mech(mechanism)
++        import mech_prims as MP
++        return self._prim(MP.plug_out(self, m, g=int(g)), f"plug_out {mechanism}")
++
+     def run_check(self, ctx, check_index: int, g: int = 0) -> PrimResult:
+         """Generic mechanism step for one mechanism_state check (picks screw_in/out, snap or press from the
+         mechanism type and goal state)."""
+@@ -1362,7 +1402,7 @@
+     ("place.pick_place", "pick_place"), ("place.to_thread_start", "to_thread_start"),
+     ("place.slide_to_edge", "slide_to_edge"),
+     ("grasp.fence_scoop", "fence_scoop"), ("place.carry_held", "carry_held"),
+-    ("mech.screw_in", "screw_in"), ("mech.screw_out", "screw_out"), ("mech.snap", "snap"), ("mech.hinge", "hinge"),
++    ("mech.screw_in", "screw_in"), ("mech.screw_out", "screw_out"), ("mech.snap", "snap"), ("mech.plug_in", "plug_in"), ("mech.plug_out", "plug_out"), ("mech.hinge", "hinge"),
+     ("mech.slide", "slide"), ("mech.press", "press"), ("mech.run_check", "run_check"),
+     ("mech.bag_open_insert", "bag_open_insert"), ("mech.seal_press", "seal_press"),
+     ("verify.check", "check"),

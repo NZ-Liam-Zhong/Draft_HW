@@ -1,0 +1,236 @@
+{
+ "scene_id": "egoinfinity__GX011123_a4be891c2795",
+ "clip_id": "egoinfinity:GX011123_a4be891c2795",
+ "instruction": "Fold each of the two purple pouches, slide it into a clear plastic bag taken from the centre carton, and put the bagged pouches into the left carton.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.4,
+   "action": "fold",
+   "description": "both hands fold the first purple pouch into a small bundle over the centre carton"
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 4.8,
+   "action": "grasp",
+   "description": "right hand picks a clear plastic bag out of the centre carton while the left holds the folded pouch"
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 9.6,
+   "action": "insert",
+   "description": "both hands open the bag's mouth and slide the folded pouch into it"
+  },
+  {
+   "t_start": 9.6,
+   "t_end": 11.5,
+   "action": "place",
+   "description": "left hand drops the bagged pouch onto the heap in the left carton"
+  },
+  {
+   "t_start": 11.5,
+   "t_end": 14.4,
+   "action": "grasp",
+   "description": "hands fetch the second purple pouch and a second clear bag from the centre carton"
+  },
+  {
+   "t_start": 14.4,
+   "t_end": 18.0,
+   "action": "fold",
+   "description": "both hands fold the second pouch"
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 25.5,
+   "action": "insert",
+   "description": "both hands open the second bag and slide the folded pouch into it"
+  },
+  {
+   "t_start": 25.5,
+   "t_end": 27.7,
+   "action": "place",
+   "description": "left hand puts the second bagged pouch into the left carton"
+  }
+ ],
+ "objects": [
+  {
+   "name": "purple_pouch_1",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "purple_pouch_2",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "clear_bag_1",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "clear_bag_2",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "clear_bag_3",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "center_box_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "left_box_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "left_box_lower_layers",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "packaged_pouch_01",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "purple_pouch_1 and purple_pouch_2 lie flat and unfolded on the floor right of the centre carton",
+  "clear_bag_1, clear_bag_2 and clear_bag_3 lie empty in the bottom of the centre carton",
+  "the left carton is a bit over half full of packaged pouches (packaged_pouch_01 ... packaged_pouch_21 on left_box_lower_layers)"
+ ],
+ "final_state": [
+  "purple_pouch_1 and purple_pouch_2 are folded, each inside a clear bag",
+  "both bagged pouches lie on the heap inside the left carton",
+  "one clear bag is left in the centre carton"
+ ],
+ "success": {
+  "description": "Both purple pouches end inside the left carton, at rest on the heap, and at least two of the clear bags are in the left carton with them (each pouch wrapped in a bag: a bag's centre within 6 cm of its pouch's).",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "purple_pouch_1",
+      "purple_pouch_2"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "clear_bag_1",
+        "clear_bag_2",
+        "clear_bag_3"
+       ]
+      },
+      "op": ">=",
+      "value": 0.8
+     }
+    },
+    "op": ">=",
+    "value": 2,
+    "note": "fix4: soft body in a region/container = >= 0.8 of vertices (rubric v3 tolerance table); pouches and bags are deformables ('bag')"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "purple_pouch_1",
+     "b": {
+      "ranges": [
+       -0.236,
+       0.424,
+       0.156,
+       0.736
+      ],
+      "z_range": [
+       0.1,
+       0.4
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "purple_pouch_2",
+     "b": {
+      "ranges": [
+       -0.236,
+       0.424,
+       0.156,
+       0.736
+      ],
+      "z_range": [
+       0.1,
+       0.4
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Regions are in the work-surface frame (x away from the robot, y to its left, z up from the floor); the left carton's inside is x -0.236..0.156, y 0.424..0.736, its heap's top at z ~0.19 and its rim at z 0.26. The two containment checks and the two distance checks are false as built (the pouches start on the floor ~1.1 m to the right of the left carton, ~1.1 m from left_box_floor); speed and hands_clear hold at the start and only say the end state is at rest and released. Which clear bag wraps which pouch is free: an evaluator that can should also require, for each pouch, some clear_bag_N whose centroid is within 0.06 m of the pouch's centroid (false as built: the nearest bag is ~0.4 m away). The bags have no seal in the clip (open-top poly bags), so none is modelled. The cartons are static; the packaged pouches already in the left carton are soft wads (rss.sponge) on a static block that stands for the unseen lower layers. The pouches' start place is an assumption: in the clip the first pouch starts in the left hand and the second comes from off-picture.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "purple_pouch_1",
+    "b": "left_box_floor"
+   },
+   "op": "<=",
+   "value": 0.3,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "purple_pouch_2",
+    "b": "left_box_floor"
+   },
+   "op": "<=",
+   "value": 0.3,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "pouch_fold"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "fix4": [
+  "fix4: soft body in a region/container = >= 0.8 of vertices (rubric v3 tolerance table); pouches and bags are deformables ('bag')"
+ ]
+}

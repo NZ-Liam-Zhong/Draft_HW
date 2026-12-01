@@ -1,0 +1,269 @@
+--- twin/task.json	2026-11-15 12:30:05.442682572 +0000
++++ staged_twin/task.json	2026-11-15 12:30:05.443682688 +0000
+@@ -184,8 +184,8 @@
+         "measure": "containment",
+         "args": {
+           "a": "mailers",
+-          "a_component": 1,
+-          "b": "bin_interior"
++          "b": "bin_interior",
++          "particle_set": "mailer_01"
+         },
+         "op": ">=",
+         "value": 0.95,
+@@ -198,11 +198,9 @@
+         "args": {
+           "a": "mailers",
+           "b": "mailers",
+-          "a_component": 1,
+-          "b_component": 1,
+-          "a_points": "top/lip_tip_row",
+-          "b_points": "top/fold_landing_row",
+-          "aggregation": "centroid_distance"
++          "a_set": "mailer_01/top/lip_tip_row",
++          "b_set": "mailer_01/top/fold_landing_row",
++          "reduction": "centroid_distance"
+         },
+         "op": "<=",
+         "value": 0.012,
+@@ -227,8 +225,8 @@
+         "measure": "containment",
+         "args": {
+           "a": "mailers",
+-          "a_component": 2,
+-          "b": "bin_interior"
++          "b": "bin_interior",
++          "particle_set": "mailer_02"
+         },
+         "op": ">=",
+         "value": 0.95,
+@@ -241,11 +239,9 @@
+         "args": {
+           "a": "mailers",
+           "b": "mailers",
+-          "a_component": 2,
+-          "b_component": 2,
+-          "a_points": "top/lip_tip_row",
+-          "b_points": "top/fold_landing_row",
+-          "aggregation": "centroid_distance"
++          "a_set": "mailer_02/top/lip_tip_row",
++          "b_set": "mailer_02/top/fold_landing_row",
++          "reduction": "centroid_distance"
+         },
+         "op": "<=",
+         "value": 0.012,
+@@ -270,8 +266,8 @@
+         "measure": "containment",
+         "args": {
+           "a": "mailers",
+-          "a_component": 3,
+-          "b": "bin_interior"
++          "b": "bin_interior",
++          "particle_set": "mailer_03"
+         },
+         "op": ">=",
+         "value": 0.95,
+@@ -284,11 +280,9 @@
+         "args": {
+           "a": "mailers",
+           "b": "mailers",
+-          "a_component": 3,
+-          "b_component": 3,
+-          "a_points": "top/lip_tip_row",
+-          "b_points": "top/fold_landing_row",
+-          "aggregation": "centroid_distance"
++          "a_set": "mailer_03/top/lip_tip_row",
++          "b_set": "mailer_03/top/fold_landing_row",
++          "reduction": "centroid_distance"
+         },
+         "op": "<=",
+         "value": 0.012,
+@@ -313,8 +307,8 @@
+         "measure": "containment",
+         "args": {
+           "a": "mailers",
+-          "a_component": 4,
+-          "b": "bin_interior"
++          "b": "bin_interior",
++          "particle_set": "mailer_04"
+         },
+         "op": ">=",
+         "value": 0.95,
+@@ -327,11 +321,9 @@
+         "args": {
+           "a": "mailers",
+           "b": "mailers",
+-          "a_component": 4,
+-          "b_component": 4,
+-          "a_points": "top/lip_tip_row",
+-          "b_points": "top/fold_landing_row",
+-          "aggregation": "centroid_distance"
++          "a_set": "mailer_04/top/lip_tip_row",
++          "b_set": "mailer_04/top/fold_landing_row",
++          "reduction": "centroid_distance"
+         },
+         "op": "<=",
+         "value": 0.012,
+@@ -356,8 +348,8 @@
+         "measure": "containment",
+         "args": {
+           "a": "mailers",
+-          "a_component": 5,
+-          "b": "bin_interior"
++          "b": "bin_interior",
++          "particle_set": "mailer_05"
+         },
+         "op": ">=",
+         "value": 0.95,
+@@ -370,11 +362,9 @@
+         "args": {
+           "a": "mailers",
+           "b": "mailers",
+-          "a_component": 5,
+-          "b_component": 5,
+-          "a_points": "top/lip_tip_row",
+-          "b_points": "top/fold_landing_row",
+-          "aggregation": "centroid_distance"
++          "a_set": "mailer_05/top/lip_tip_row",
++          "b_set": "mailer_05/top/fold_landing_row",
++          "reduction": "centroid_distance"
+         },
+         "op": "<=",
+         "value": 0.012,
+@@ -399,8 +389,8 @@
+         "measure": "containment",
+         "args": {
+           "a": "mailers",
+-          "a_component": 6,
+-          "b": "bin_interior"
++          "b": "bin_interior",
++          "particle_set": "mailer_06"
+         },
+         "op": ">=",
+         "value": 0.95,
+@@ -413,11 +403,9 @@
+         "args": {
+           "a": "mailers",
+           "b": "mailers",
+-          "a_component": 6,
+-          "b_component": 6,
+-          "a_points": "top/lip_tip_row",
+-          "b_points": "top/fold_landing_row",
+-          "aggregation": "centroid_distance"
++          "a_set": "mailer_06/top/lip_tip_row",
++          "b_set": "mailer_06/top/fold_landing_row",
++          "reduction": "centroid_distance"
+         },
+         "op": "<=",
+         "value": 0.012,
+@@ -442,8 +430,8 @@
+         "measure": "containment",
+         "args": {
+           "a": "mailers",
+-          "a_component": 7,
+-          "b": "bin_interior"
++          "b": "bin_interior",
++          "particle_set": "mailer_07"
+         },
+         "op": ">=",
+         "value": 0.95,
+@@ -456,11 +444,9 @@
+         "args": {
+           "a": "mailers",
+           "b": "mailers",
+-          "a_component": 7,
+-          "b_component": 7,
+-          "a_points": "top/lip_tip_row",
+-          "b_points": "top/fold_landing_row",
+-          "aggregation": "centroid_distance"
++          "a_set": "mailer_07/top/lip_tip_row",
++          "b_set": "mailer_07/top/fold_landing_row",
++          "reduction": "centroid_distance"
+         },
+         "op": "<=",
+         "value": 0.012,
+@@ -485,8 +471,8 @@
+         "measure": "containment",
+         "args": {
+           "a": "mailers",
+-          "a_component": 8,
+-          "b": "bin_interior"
++          "b": "bin_interior",
++          "particle_set": "mailer_08"
+         },
+         "op": ">=",
+         "value": 0.95,
+@@ -499,11 +485,9 @@
+         "args": {
+           "a": "mailers",
+           "b": "mailers",
+-          "a_component": 8,
+-          "b_component": 8,
+-          "a_points": "top/lip_tip_row",
+-          "b_points": "top/fold_landing_row",
+-          "aggregation": "centroid_distance"
++          "a_set": "mailer_08/top/lip_tip_row",
++          "b_set": "mailer_08/top/fold_landing_row",
++          "reduction": "centroid_distance"
+         },
+         "op": "<=",
+         "value": 0.012,
+@@ -528,8 +512,8 @@
+         "measure": "containment",
+         "args": {
+           "a": "mailers",
+-          "a_component": 9,
+-          "b": "bin_interior"
++          "b": "bin_interior",
++          "particle_set": "mailer_09"
+         },
+         "op": ">=",
+         "value": 0.95,
+@@ -542,11 +526,9 @@
+         "args": {
+           "a": "mailers",
+           "b": "mailers",
+-          "a_component": 9,
+-          "b_component": 9,
+-          "a_points": "top/lip_tip_row",
+-          "b_points": "top/fold_landing_row",
+-          "aggregation": "centroid_distance"
++          "a_set": "mailer_09/top/lip_tip_row",
++          "b_set": "mailer_09/top/fold_landing_row",
++          "reduction": "centroid_distance"
+         },
+         "op": "<=",
+         "value": 0.012,
+@@ -571,8 +553,8 @@
+         "measure": "containment",
+         "args": {
+           "a": "mailers",
+-          "a_component": 10,
+-          "b": "bin_interior"
++          "b": "bin_interior",
++          "particle_set": "mailer_10"
+         },
+         "op": ">=",
+         "value": 0.95,
+@@ -585,11 +567,9 @@
+         "args": {
+           "a": "mailers",
+           "b": "mailers",
+-          "a_component": 10,
+-          "b_component": 10,
+-          "a_points": "top/lip_tip_row",
+-          "b_points": "top/fold_landing_row",
+-          "aggregation": "centroid_distance"
++          "a_set": "mailer_10/top/lip_tip_row",
++          "b_set": "mailer_10/top/fold_landing_row",
++          "reduction": "centroid_distance"
+         },
+         "op": "<=",
+         "value": 0.012,
+@@ -600,4 +580,4 @@
+     ]
+   },
+   "notes": "Initial-state twin only; no robot routine or final pose is scripted. mailers is one SuperDex shell actor with eleven mechanically disconnected sewn pockets, so shell self-contact handles bag-against-bag contact. There are no triangles, constraints, welds or attachments between different pockets. A component number i selects entity.bag_grids entry whose name is mailer_%02d % i; its indices select that pocket from sim[\"mailers\"].particle_q. Containment with b_component requires the craft packet to be inside that particular sewn pocket, not merely the group bounding box. bin_interior is the explicit usable cavity region. Fold checks use top[-1,:] versus top[nx-lip_cells,:] for the selected component, comparing row centroids; require <=12 mm for one second. Exactly components 1\u201310 count; component 11 is the unfinished last cycle. Film thickness/contact radius are enlarged for stable contact. Artwork is procedural; no frame projection or photographed shading is used. Later cycle timing is approximate. Final live validation is incomplete: the strict 100-step rest gate reports 2.46 mm mailer motion against a 2 mm bar. Penetration and finite-state checks pass; the separate audit measures positive layer gaps and 1.91 mm/s maximum final point speed. See REPORT.md and run/settling_probe.json. No task execution is claimed."
+-}
++}
+\ No newline at end of file

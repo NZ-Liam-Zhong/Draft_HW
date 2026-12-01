@@ -1,0 +1,36 @@
+--- /home/test/rss/isaac_doab/doab_eval.py	2026-11-15 16:50:41.259012262 +0000
++++ deploy_fric/rebase_629ca18c/doab_eval.py	2026-11-15 22:18:27.084239297 +0000
+@@ -1732,6 +1732,7 @@
+     def on_step(self, t):
+         """Call every physics step: buttons and latches count presses as the stage's own controller would."""
+         self.t = t
++        self._friction_step(t)
+         dev = self.devices()
+         if dev["latches"] is not None:
+             dev["latches"].step(self._pose_of, t)
+@@ -1742,6 +1743,25 @@
+                     st = b["states"]
+                     b["state"] = st[(st.index(b["state"]) + 1) % len(st)] if b["state"] in st else st[0]
+ 
++    def _friction_step(self, t):
++        """f7e DEV (898c69ae): run the exporter's friction sticks (static friction of resting volume deformables,
++        mech_runtime._FrictionStick) every step, as Level 2 does; without them their as-built bonds never let go."""
++        fr = self.__dict__.get("_fric")
++        if fr is None:
++            fr = self._fric = []
++            ds = [d for d in (self.manifest.get("mechanisms") or [])
++                  if d.get("type") == "stick" and (d.get("params") or {}).get("mode") == "friction"]
++            if ds:
++                mdir = os.environ.get("FIX_MECH_DIR") or str(Path(__file__).resolve().parent / "level2")
++                sys.path.insert(0, mdir)
++                import mech_runtime as _mr
++                rt = _mr.MechanismRuntime(self.stage, {"mechanisms": ds}, self.physx)
++                self._fric_pose = rt._pose
++                fr.extend(rt.sticks.values())
++                self.friction_sticks = {"n": len(fr), "unsupported": rt.unsupported, "mech_runtime": _mr.__file__}
++        for sk in fr:
++            sk.step(self._fric_pose, t)
++
+     def _lift_seen(self, a, args):
+         """Whether a has stayed >= requires_prior_lift_m above its first-sampled height for prior_lift_hold_s."""
+         self._lift = getattr(self, "_lift", {})

@@ -1,0 +1,62 @@
+{
+ "sid": "openaoe__raw_019fdb5a-4ad1-41d5-a65a-c90d0cf7ba58_seg_1__t0000",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g3_00",
+ "owner": "v3g",
+ "change": "laptop (chassis pose, whole articulation moves rigidly) flipped bottom-up: 180 deg about world y at same xy, chassis origin z 0.754->0.781 so the ~25 mm-thick closed body rests lid-down on the tablecloth (upright=-1); service_panel moved with it (rel pose kept: -0.0085,-0.1,0.776, quat 0,1,0,0) so it sits in its recess on top; screws stay in bowl; rest unchanged",
+ "presettle_goal_md5": "521e964c62b58d6f1f8f6c4f05996a1d",
+ "settled_goal_md5": "4f5759a4f12d32e862cfc3fc42f6c6ab",
+ "core_hold_on_rested": true,
+ "L1_core": "2/2",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 2,
+  "total": 2,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "screw_left": {
+    "body": "/root/Objects/screw",
+    "moved_m": 0.00475,
+    "turned_deg": 0.274
+   },
+   "screw_right": {
+    "body": "/root/Objects/screw_2",
+    "moved_m": 0.00843,
+    "turned_deg": 162.409
+   },
+   "laptop": {
+    "body": "/root/Robots/Asset/chassis",
+    "moved_m": 0.0033,
+    "turned_deg": 0.338
+   },
+   "service_panel": {
+    "body": "/root/Objects/panel",
+    "moved_m": 0.00729,
+    "turned_deg": 0.34
+   }
+  },
+  "deformable_points": {},
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

@@ -1,0 +1,128 @@
+{
+ "sid": "openaoe__raw_019ff5a4-80c0-484d-8e5f-338e67f6ba2d_seg_1__t0000",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/openaoe__raw_019ff5a4-80c0-484d-8e5f-338e67f6ba2d_seg_1__t0000",
+ "drv": "v2",
+ "task_md5": "b213e13d31cd40b75c4c8a2eb9942793",
+ "n_scored": 5,
+ "kind": "to_gcp",
+ "usda": "b05e4e99d88b5e2069c66b02a877fce3",
+ "verified": true,
+ "cand_md5": "3f3c8ac483f663351ce96adb76f33bad",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "settle_goal_errors": [],
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "/root/Objects/body_4",
+   0.0002,
+   0.036
+  ]
+ ],
+ "l1_goal_errors": [],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "distance",
+   "args": {
+    "a": "selected_bit",
+    "b": "screwdriver"
+   },
+   "tier": null,
+   "op": "<=",
+   "threshold": 0.065,
+   "value": 0.04807,
+   "margin": 0.01693,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screwdriver_bit_retention"
+   },
+   "tier": null,
+   "op": "==",
+   "threshold": "snapped",
+   "value": "snapped",
+   "margin": null,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "distance",
+   "args": {
+    "a": "display_panel",
+    "b": "phone_chassis"
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 0.06,
+   "value": 0.177,
+   "margin": 0.117,
+   "pass": true
+  },
+  {
+   "i": 3,
+   "measure": "mechanism_state",
+   "args": {
+    "a": "phone_display_retention"
+   },
+   "tier": null,
+   "op": "==",
+   "threshold": "separate",
+   "value": "separate",
+   "margin": null,
+   "pass": true
+  },
+  {
+   "i": 4,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": -0.714
+    },
+    "statistic": "fraction",
+    "items": [
+     "body",
+     "body_10",
+     "body_11",
+     "body_12",
+     "body_13",
+     "body_14",
+     "body_15",
+     "body_2",
+     "body_3",
+     "body_4",
+     "body_5",
+     "body_6",
+     "body_7",
+     "body_8",
+     "body_9"
+    ]
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

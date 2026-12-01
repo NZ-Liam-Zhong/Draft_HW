@@ -1,0 +1,218 @@
+{
+ "scene_id": "openaoe__raw_019feaef-465f-42ff-8b1b-371448bbfca0_seg_6",
+ "clip_id": "openaoe:raw_019feaef-465f-42ff-8b1b-371448bbfca0_seg_6",
+ "instruction": "Insert the black frame and foam pad into the transparent phone shell, align the camera opening, and press around the rim until the parts sit flush.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "grasp",
+   "description": "The left hand supports the transparent shell while the right hand grips the dark insert already near the shell."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 5.8,
+   "action": "press",
+   "description": "The hands turn the first unit and press its long edge and corners."
+  },
+  {
+   "t_start": 5.8,
+   "t_end": 12.5,
+   "action": "grasp",
+   "description": "The operator sets parts down and selects another shell and dark insert from the workbench."
+  },
+  {
+   "t_start": 12.5,
+   "t_end": 18.0,
+   "action": "insert",
+   "description": "The left hand holds the carrier while the right hand brings the clear shell over it and seats an edge."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 26.0,
+   "action": "align",
+   "description": "The operator rotates the unit, aligns the camera aperture, and works the insert into the perimeter."
+  },
+  {
+   "t_start": 26.0,
+   "t_end": 40.8,
+   "action": "press",
+   "description": "Both thumbs and fingertips press along the long sides, short ends, and corners to seat the assembly."
+  },
+  {
+   "t_start": 40.8,
+   "t_end": 43.0,
+   "action": "place",
+   "description": "The operator places a completed case onto the stack at the right."
+  },
+  {
+   "t_start": 43.0,
+   "t_end": 47.0,
+   "action": "grasp",
+   "description": "The hands pick up another clear shell and dark insert for the next unit."
+  },
+  {
+   "t_start": 47.0,
+   "t_end": 52.03,
+   "action": "press",
+   "description": "The operator presses and inspects the next assembly, showing the aligned camera opening at the end."
+  }
+ ],
+ "objects": [
+  {
+   "name": "clear_shell",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "black_frame",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "foam_pad",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "work_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "woven_work_mat",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "packing_foam_center",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The transparent shell lies separately on the front work surface, with its cavity facing upward.",
+  "The black frame lies to the right and behind the transparent shell, with the foam pad loosely seated inside it.",
+  "The camera openings of the shell and carrier are not aligned with each other.",
+  "Finished cases are stacked at the rear right, pink shells are at the rear left, and packing sleeves and foam occupy the left side."
+ ],
+ "final_state": [
+  "The black frame is nested inside the transparent shell with the perimeter seated flush.",
+  "The foam pad lies flat inside the carrier and shell without protruding over the rim.",
+  "The camera apertures coincide and remain open."
+ ],
+ "success": {
+  "description": "One phone-case unit has its black carrier and foam pad seated inside the transparent shell, with aligned camera openings and a flush perimeter.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "frame_shell_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "black_frame",
+     "b": "clear_shell"
+    },
+    "op": "<=",
+    "value": 0.003,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "foam_pad",
+     "b": "clear_shell"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "black_frame",
+      "black_power_cable",
+      "clear_shell",
+      "loose_case_0",
+      "loose_case_1",
+      "loose_case_2",
+      "stock_case_0_0",
+      "stock_case_0_1",
+      "stock_case_0_2",
+      "stock_case_0_3",
+      "stock_case_0_4",
+      "stock_case_1_0",
+      "stock_case_1_1",
+      "stock_case_1_2",
+      "stock_case_1_3",
+      "stock_case_1_4",
+      "stock_case_1_5",
+      "stock_case_1_6",
+      "stock_case_2_0",
+      "stock_case_2_1",
+      "stock_case_2_2",
+      "stock_case_2_3",
+      "stock_case_2_4",
+      "stock_case_2_5",
+      "stock_case_2_6",
+      "white_power_cable"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Score one assembly; the clip repeats picking, seating, pressing, and inspecting several units, whose identities are partly occluded. Phase boundaries are approximate. The hands are omitted and their initially held parts are laid down in separate, reachable positions. The pad starts loosely in the carrier. Distance means rigid body origins and the soft pad's particle centroid. Containment is the particle fraction inside the clear shell's body-local cavity, from (-0.0385,-0.0805,0.0012) to (0.0385,0.0805,0.010) m. Camera-hole yaw alignment and actual snap retention need visual/contact evaluation beyond these coarse checks. The shell and carrier are rigid approximations; only the pad is compliant. The scene contains no routine or scripted assembly. Check REPORT.md for live-build and validation status. At delivery the page was blocked by an earlier comparison render and the latest save remained pending, so final runtime validation was unavailable. All holds_at_start values are false in the authored geometry (carrier distance 0.177799 m, pad-centroid distance 0.183855 m, containment 0.0), rather than measured in a settled live scene.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "foam_pad",
+    "b": "clear_shell"
+   },
+   "op": "<=",
+   "value": 0.01,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

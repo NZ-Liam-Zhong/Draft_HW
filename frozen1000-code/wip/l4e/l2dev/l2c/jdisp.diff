@@ -1,0 +1,15 @@
+--- base/rss/isaac_doab/level2gap/gap_connector.py	2026-11-14 00:00:00.000000000 +0000
++++ ov_jdisp/rss/isaac_doab/level2gap/gap_connector.py	2026-11-15 04:30:59.861319656 +0000
+@@ -908,6 +908,12 @@
+     def slide(self, ctx, body: str, target: float, g: int = 0, joint: Optional[str] = None) -> PrimResult:
+         """Push a prismatic body (drawer, slider) to joint position `target` (m); `joint` as for mech.hinge."""
+         b = self._joint_body(body, joint)
++        jo = getattr(self.P, "_joint_of", None)
++        if jo is not None and jo(self.world, b, ("PhysicsPrismaticJoint",))[0] is None \
++                and jo(self.world, b, ("PhysicsRevoluteJoint",))[0] is not None:
++            # graph asked to slide a revolute body (joint_position check on a hinge): same joint coordinate (rad)
++            self.ns["log"](f"slide {joint or body}: body is carried by a revolute joint -> hinge to {float(target):.3f} rad")
++            return self.hinge(ctx, body, float(target), g=g, joint=joint)
+         return self._prim(self.P.slide(self._g(g), self.world, b, float(target)), f"slide {joint or body}")
+ 
+     def press(self, ctx, mechanism: str, g: int = 0) -> PrimResult:

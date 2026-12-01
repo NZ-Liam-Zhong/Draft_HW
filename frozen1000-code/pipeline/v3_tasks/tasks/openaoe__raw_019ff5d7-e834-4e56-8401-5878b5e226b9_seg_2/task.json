@@ -1,0 +1,341 @@
+{
+ "scene_id": "openaoe__raw_019ff5d7-e834-4e56-8401-5878b5e226b9_seg_2",
+ "clip_id": "openaoe:raw_019ff5d7-e834-4e56-8401-5878b5e226b9_seg_2",
+ "instruction": "Apply the printed label to the red device, arrange its coiled tether beside it, seal both inside the clear sleeve, and place the finished package in the white tray.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.5,
+   "action": "align",
+   "description": "The left hand supports the red device while the right hand aligns a peeled printed label on its rear face."
+  },
+  {
+   "t_start": 2.5,
+   "t_end": 7.5,
+   "action": "apply_label",
+   "description": "The right thumb presses and smooths the printed label onto the red housing."
+  },
+  {
+   "t_start": 7.5,
+   "t_end": 13.0,
+   "action": "press_and_inspect",
+   "description": "The operator turns the device and presses around the label and keyring end."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 17.8,
+   "action": "arrange_tether",
+   "description": "Both hands align the already attached black coiled tether alongside the labeled device."
+  },
+  {
+   "t_start": 17.8,
+   "t_end": 24.5,
+   "action": "open_bag",
+   "description": "The operator takes a clear sleeve and pinches its mouth open while holding the device and tether together."
+  },
+  {
+   "t_start": 24.5,
+   "t_end": 31.5,
+   "action": "insert",
+   "description": "The red device and bundled spring tether are inserted into the clear sleeve."
+  },
+  {
+   "t_start": 31.5,
+   "t_end": 38.5,
+   "action": "prepare_flap",
+   "description": "The hands work along the sleeve opening and prepare its closing flap; the exact release-strip contact is partly occluded."
+  },
+  {
+   "t_start": 38.5,
+   "t_end": 46.8,
+   "action": "close_bag",
+   "description": "The operator turns the package, folds the opening and presses along the closing flap."
+  },
+  {
+   "t_start": 46.8,
+   "t_end": 50.5,
+   "action": "place",
+   "description": "The completed package is carried left and laid among the finished packages in the white tray."
+  },
+  {
+   "t_start": 50.5,
+   "t_end": 57.8,
+   "action": "advance_labels",
+   "description": "The operator draws out and straightens the printed label web and its white release backing."
+  },
+  {
+   "t_start": 57.8,
+   "t_end": 64.0,
+   "action": "retrieve_next",
+   "description": "The operator picks up another red device from the surrounding stock and prepares it for labeling."
+  },
+  {
+   "t_start": 64.0,
+   "t_end": 71.37,
+   "action": "peel_next_label",
+   "description": "Another printed label is peeled from the web and brought toward the next device as a second cycle begins."
+  }
+ ],
+ "objects": [
+  {
+   "name": "red_device",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "adhesive_label",
+   "role": "manipulated",
+   "material": "tape"
+  },
+  {
+   "name": "spring_cord",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "packing_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "label_web",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "release_backing",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "next_device",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_region",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "packing_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "The red device is outside the sleeve in the labeling area, with a printed label touching part of its rear face.",
+  "The black coiled tether is already connected to the keyring end of the active device.",
+  "A clear packing sleeve is empty and the white collecting tray already contains other completed packages.",
+  "A printed label web, white release backing, and further red devices are available on the workstation."
+ ],
+ "final_state": [
+  "The first red device has its printed label pressed flat onto its rear face.",
+  "The first red device and its coiled tether are together inside a closed clear sleeve.",
+  "The finished sleeve lies inside the white tray among the completed stock.",
+  "By the end of the clip the operator has advanced the label web and begun preparing a second device."
+ ],
+ "success": {
+  "description": "The labeled first device and its coiled tether are contained together in a closed sleeve, and that package rests fully inside the white collecting tray.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "packing_bag",
+     "b": "finished_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "red_device",
+     "b": "packing_bag"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri6": "moved from Level 1 unchanged (tri6 2026-11-17, USER DECISION option (a), coordinator 2026-11-17T01:06Z): bag packing is shown by manipulation; the released goal leaves the device beside the bag (live L1 job t6A_prior: 0.0 / 0.167); certified at Level 2"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "spring_cord",
+     "b": "packing_bag"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri6": "moved from Level 1 unchanged (tri6 2026-11-17, USER DECISION option (a), coordinator 2026-11-17T01:06Z): bag packing is shown by manipulation; the released goal leaves the device beside the bag (live L1 job t6A_prior: 0.0 / 0.167); certified at Level 2"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "Device",
+      "next_device",
+      "spring_cord",
+      "stock_cord_00",
+      "stock_cord_01",
+      "stock_cord_02",
+      "stock_cord_03",
+      "stock_cord_04",
+      "stock_cord_05",
+      "stock_cord_06",
+      "stock_cord_07",
+      "stock_cord_08",
+      "stock_cord_09",
+      "stock_cord_10",
+      "stock_cord_11",
+      "stock_cord_12",
+      "stock_cord_13",
+      "stock_cord_14",
+      "stock_cord_68",
+      "stock_cord_69",
+      "stock_cord_70",
+      "stock_cord_71",
+      "stock_cord_72",
+      "stock_cord_73",
+      "stock_cord_74",
+      "stock_cord_75",
+      "stock_cord_76",
+      "stock_cord_77",
+      "stock_cord_78",
+      "stock_cord_79",
+      "stock_cord_80",
+      "stock_cord_81",
+      "stock_cord_82",
+      "stock_cord_83",
+      "stock_cord_84",
+      "stock_cord_85",
+      "stock_cord_86",
+      "stock_cord_87",
+      "stock_cord_88"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Score completion of the first packaging cycle, around 49-50 s; the remaining footage starts another cycle and is described by the last phases but is not an additional success requirement. Phase boundaries are visual estimates, approximately +/-1 s. Containment in a bag means its interior envelope rather than the solid volume of its thin film; for the cable and bag use the fraction of centerline nodes or material points inside the target. finished_region is a nonphysical evaluation volume in the finished_tray frame. Distance uses the adhesive-label particle centroid and the device housing center. These checks cannot certify print legibility, adhesive bond strength, or a hermetic flap seal; the simulated bag has a foldable lip and self-contact but no adhesive seal mechanism. The initial device is supported by arranged stock instead of the omitted human palm, and the empty sleeve and spare next_device are placed on clear tabletop for stable initial support. The scene is an initial-state reconstruction with no robot routine; the human body is omitted. Numerical initial measurements are recorded in run/initial_measurements.json. The label is initially bonded where it already contacts the casing. Only adhesive_label is a separate adhesive strip; the later labels on label_web are printed surface detail. [tri6 2026-11-17, user decision option A/(a)] Checks 'red_device in packing_bag' and 'spring_cord in packing_bag' moved UNCHANGED to level2_checks_tri6 (Level 2) by user decision 2026-11-17: bag packing is shown by manipulation, and the released goal leaves the device beside the bag. The label check 'distance(adhesive_label, red_device) <= 0.012' (label centroid to housing centre, unreachable for a label on the housing surface) became a label-on-surface check: containment of the label's particles in the housing box (shell + eyelet, red_device frame) grown 3 mm each side, >= 0.95; holds_at_start false (0.909 measured at the settled start).",
+ "level2_checks_tri6": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "red_device",
+    "b": "packing_bag"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "level2_tri6": "moved from Level 1 unchanged (tri6 2026-11-17, USER DECISION option (a), coordinator 2026-11-17T01:06Z): bag packing is shown by manipulation; the released goal leaves the device beside the bag (live L1 job t6A_prior: 0.0 / 0.167); certified at Level 2"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "spring_cord",
+    "b": "packing_bag"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "level2_tri6": "moved from Level 1 unchanged (tri6 2026-11-17, USER DECISION option (a), coordinator 2026-11-17T01:06Z): bag packing is shown by manipulation; the released goal leaves the device beside the bag (live L1 job t6A_prior: 0.0 / 0.167); certified at Level 2"
+  }
+ ],
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "red_device",
+    "b": "finished_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "adhesive_label",
+    "b": {
+     "xy_ranges": [
+      -0.0354,
+      -0.0192,
+      0.0455,
+      0.0192
+     ],
+     "z_range": [
+      -0.0093,
+      0.0093
+     ],
+     "frame": "red_device"
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "note": "tri6 2026-11-17 option A (user decision): label-on-surface check. Was distance(adhesive_label, red_device) <= 0.012 (label centroid to housing CENTRE, unreachable: label on the face ~13.6 mm out + off-centre). Now: >= 95% of the label's particles within 3 mm of the housing (shell 64.8x32.4x12.6 mm + eyelet to x 42.5 mm, box grown 3 mm each side, housing frame). Live doab_eval has no point-to-mesh surface-distance mode; this box is the closest live encoding. holds_at_start false: measured 0.909 at the settled start (live measure_start, job t6A_prior): the label's free end lifts > 3 mm."
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "bag seal",
+  "label adhesion"
+ ],
+ "not_modelled_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "packing_bag_seal"
+   },
+   "op": "==",
+   "value": "closed"
+  }
+ ],
+ "rubric": "v3",
+ "v3_notes": "bag in white tray; device and cord inside sleeve (promoted from tri6); label on device; seal not modelled; red_device-in-tray duplicates -> DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

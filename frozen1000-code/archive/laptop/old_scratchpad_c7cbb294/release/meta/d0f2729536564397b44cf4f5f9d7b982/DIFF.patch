@@ -1,0 +1,236 @@
+--- shipped/twin/task.json	2026-11-13 02:25:02.000000000 +0000
++++ staged/twin/task.json	2026-11-13 04:59:52.568816137 +0000
+@@ -481,14 +481,14 @@
+     "measure": "encircles",
+     "args": {
+      "a": "rubber_band_1",
+-     "b": "tag_stack_1_06",
++     "b": "gathered_stack",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9,
+     "hold_s": 1.0,
+     "holds_at_start": false,
+-    "note": "the band winds round the stack (Level 1 measures it in Isaac)"
++    "note": "the band winds round the stack (Level 1 measures it in Isaac) | band rule 2026-11-13: deciding check against the gathered stack region (a single 0.8 mm card let any loop pass)"
+    },
+    {
+     "measure": "distance",
+@@ -515,7 +515,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -539,7 +539,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -563,7 +563,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -587,7 +587,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -611,7 +611,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -635,7 +635,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -659,7 +659,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -683,7 +683,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -707,7 +707,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -731,7 +731,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -755,7 +755,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -779,7 +779,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -829,7 +829,7 @@
+        -0.02
+       ],
+       "z_range": [
+-       0.011,
++       0.005,
+        0.06
+       ]
+      }
+@@ -857,14 +857,14 @@
+     "measure": "encircles",
+     "args": {
+      "a": "bundled_tag_stack_001_band",
+-     "b": "bundled_tag_stack_001_tag_00",
++     "b": "bundled_tag_stack_001_gathered",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9,
+     "hold_s": 1.0,
+     "holds_at_start": true,
+-    "note": "existing bundle stays bound"
++    "note": "existing bundle stays bound | 2026-11-13: about the whole bundle region (the bottom card's 1 mm axis flipped with the SVD sign)"
+    },
+    {
+     "measure": "containment",
+@@ -931,14 +931,14 @@
+     "measure": "encircles",
+     "args": {
+      "a": "bundled_tag_stack_002_band",
+-     "b": "bundled_tag_stack_002_tag_00",
++     "b": "bundled_tag_stack_002_gathered",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9,
+     "hold_s": 1.0,
+     "holds_at_start": true,
+-    "note": "existing bundle stays bound"
++    "note": "existing bundle stays bound | 2026-11-13: about the whole bundle region (the bottom card's 1 mm axis flipped with the SVD sign)"
+    },
+    {
+     "measure": "containment",
+@@ -1005,14 +1005,14 @@
+     "measure": "encircles",
+     "args": {
+      "a": "bundled_tag_stack_003_band",
+-     "b": "bundled_tag_stack_003_tag_00",
++     "b": "bundled_tag_stack_003_gathered",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9,
+     "hold_s": 1.0,
+     "holds_at_start": true,
+-    "note": "existing bundle stays bound"
++    "note": "existing bundle stays bound | 2026-11-13: about the whole bundle region (the bottom card's 1 mm axis flipped with the SVD sign)"
+    },
+    {
+     "measure": "containment",
+@@ -1077,5 +1077,5 @@
+    }
+   ]
+  },
+- "notes": "Work-surface frame (z=0 the sheet top; x right, y away from the camera). Tags are rigid 32x85x0.8 mm card boxes. Every band is a CLOSED SuperDex Cosserat rod loop (natural rubber E=1.5 MPa, 0.8 mm cord). rubber_band_1's loop is authored at its wound length (rounded rectangle 1.9 mm outside the 32 x 11.5 mm stack cross-section, corner radius 3 mm, ~100 mm round) so that even the inextensible Isaac export (rigid capsule chain) can sit round the stack's middle cross-section (32 x 12 mm): a goal pose is the band rotated to stand in the x-z plane round tag_stack_1 at its middle (y = stack centre), axis along y. The tags' white strings are not modelled (see REPORT.md); 'secure the strings' cannot be measured. The pile region assumes the bundles stay where built."
++ "notes": "Work-surface frame (z=0 the sheet top; x right, y away from the camera). Tags are rigid 32x85x0.8 mm card boxes. Every band is a CLOSED SuperDex Cosserat rod loop (natural rubber E=1.5 MPa, 0.8 mm cord). rubber_band_1's loop is authored at its wound length (rounded rectangle 1.9 mm outside the 32 x 11.5 mm stack cross-section, corner radius 3 mm, ~100 mm round) so that even the inextensible Isaac export (rigid capsule chain) can sit round the stack's middle cross-section (32 x 12 mm): a goal pose is the band rotated to stand in the x-z plane round tag_stack_1 at its middle (y = stack centre), axis along y. The tags' white strings are not modelled (see REPORT.md); 'secure the strings' cannot be measured. The pile region assumes the bundles stay where built. FIX 2026-11-13 (fixer r4, user band rule): rubber_band_1 is a closed loop at the stack's cross-section perimeter + 1.5 mm, inextensible in Isaac, no stretch; encircles(rubber_band_1, gathered_stack) >= 0.9 decides. The pile region's z floor is calibrated to this scene's 12-tag bundles (0.011 -> 0.005 m); each bundle's encircles is about its whole-bundle region."
+ }
+\ No newline at end of file
+--- shipped/twin/scene.py	2026-11-13 02:27:13.000000000 +0000
++++ staged/twin/scene.py	2026-11-13 05:05:44.413920338 +0000
+@@ -21,7 +21,9 @@
+ 
+ register_cell(CellSpec(name="tag_bench_d0f2", ground_z=0.0, surface_z=0.75, center=(0.0, 0.0, 0.0),
+                        half=(0.50, 0.40, 0.375), statics=()))
+-physics = replace(rss.MUJOCO_500HZ, collision=rss.CollisionSpec(contact_ke=6.0e4, contact_kd=500.0, rigid_gap=0.0001)) \
++# fix 2026-11-13: contact_ke 6e4 -> 6e5: the 0.8 mm cards settled up to 0.1 mm into one another (0.70 mm pitch), and Isaac
++# pushed them apart at the start (10.7 mm/s on a resting stack)
++physics = replace(rss.MUJOCO_500HZ, collision=rss.CollisionSpec(contact_ke=6.0e5, contact_kd=1500.0, rigid_gap=0.0001)) \
+     .with_backend("*", rss.backend("mujoco", nconmax=4096, njmax=8192, enable_multiccd=True, iterations=60)) \
+     .with_backend("rod", rss.backend("superdex", substeps=2, linear_solver="ldlt", newton_iterations=4))
+ scene = rss.Scene(cell="tag_bench_d0f2", name="egoinfinity__d0f2729536564397b44cf4f5f9d7b982", physics=physics,
+@@ -120,7 +122,9 @@
+ # rubber_band_1: small yellow band, loose and flat on the sheet right of the stack. Its loop is the length that
+ # goes snug round the stack's middle (32 mm x 12 mm cross-section): a rounded rectangle 34 x 14 mm inside.
+ BAND1_XY = (-0.08, -0.16)
+-_band1 = ring_loop(BAND1_XY[0], BAND1_XY[1], TAG_W / 2, STACK_H / 2, BAND_R + 0.0001, clear=0.0019, rc=0.003, step=0.005)
++# band rule (2026-11-13): a closed loop at the stack's cross-section perimeter + 1.5 mm (no stretch in the inextensible
++# Isaac capsule chain); encircles against the gathered stack decides
++_band1 = ring_loop(BAND1_XY[0], BAND1_XY[1], TAG_W / 2, STACK_H / 2, BAND_R + 0.0001, clear=0.0015, rc=0.003, step=0.005)
+ if DEMO_GOAL:   # the same loop stood up in the x-z plane round the stack's middle
+     _zc = GOAL_BASE + STACK_H / 2 - 0.0001
+     _band1 = tuple((GOAL_XY[0] + (px - BAND1_XY[0]), GOAL_XY[1], _zc + (py - BAND1_XY[1])) for px, py, _ in _band1)
+@@ -170,7 +174,15 @@
+                    color=(0.82, 0.82, 0.84), collide=False))
+ 
+ # Regions used by task.json (work-surface frame)
+-PILE_REGION = {"ranges": [-0.245, -0.11, -0.125, -0.02], "z_range": [0.011, 0.06]}
++# z floor calibrated to this scene's 12-tag bundles (top 9.0 mm as exported), not 16-tag ones (fix 2026-11-13)
++PILE_REGION = {"ranges": [-0.245, -0.11, -0.125, -0.02], "z_range": [0.005, 0.06]}
++# the gathered stack (12 tags), riding its bottom card: what rubber_band_1 must go round (band rule)
++scene.add(rss.RegionSpec(name="gathered_stack", frame="tag_stack_1_00", xy_ranges=(-TAG_W / 2, -TAG_L / 2, TAG_W / 2, TAG_L / 2),
++                         z_range=(-TAG_T / 2 - 0.0001, STACK_H)))
++# each finished bundle as a whole, riding its bottom card: what its band must stay round
++for _bn, _bx, _by in BUNDLES:
++    scene.add(rss.RegionSpec(name=f"{_bn}_gathered", frame=f"{_bn}_tag_00", xy_ranges=(-TAG_W / 2, -TAG_L / 2, TAG_W / 2, TAG_L / 2),
++                             z_range=(-TAG_T / 2 - 0.0001, 0.0001 + N_BUNDLE * TAG_PITCH)))
+ 
+ # tag_stack_1_string_01..05: the white cotton hanging loops of the stack's tags, gathered at the stack's hole end
+ # (+y) and lying flat on the top card, side by side (closed SuperDex rod loops, 0.4 mm cord, cotton-soft)

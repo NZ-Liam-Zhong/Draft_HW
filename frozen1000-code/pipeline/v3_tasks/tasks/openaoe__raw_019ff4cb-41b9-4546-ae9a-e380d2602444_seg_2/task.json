@@ -1,0 +1,223 @@
+{
+ "scene_id": "openaoe__raw_019ff4cb-41b9-4546-ae9a-e380d2602444_seg_2",
+ "clip_id": "openaoe:raw_019ff4cb-41b9-4546-ae9a-e380d2602444_seg_2",
+ "instruction": "Wipe the sensor module and exposed internal components of the opened terminal with the white cloth, align and reseat the sensor module, and place the terminal back on the workbench.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 18.8,
+   "action": "wipe",
+   "description": "The left hand steadies the open housing while the right hand wipes the circular recesses, inner shell and exposed components."
+  },
+  {
+   "t_start": 18.8,
+   "t_end": 25.0,
+   "action": "grasp",
+   "description": "The operator holds the loose black sensor module and wipes its surfaces with the white cloth."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 31.0,
+   "action": "align",
+   "description": "Both hands orient the sensor module and its flat ribbon near the receiving cradle and circuit-board connection."
+  },
+  {
+   "t_start": 31.0,
+   "t_end": 39.6,
+   "action": "insert",
+   "description": "The module and ribbon are pressed and adjusted into position in the open housing, with intermittent wiping."
+  },
+  {
+   "t_start": 39.6,
+   "t_end": 43.2,
+   "action": "lift",
+   "description": "Both hands lift and turn the open terminal to inspect and access the sensor assembly."
+  },
+  {
+   "t_start": 43.2,
+   "t_end": 51.8,
+   "action": "wipe",
+   "description": "The left hand supports the raised housing while the right hand wipes and adjusts the sensor module and nearby components."
+  },
+  {
+   "t_start": 51.8,
+   "t_end": 57.0,
+   "action": "place",
+   "description": "The terminal is lowered and returned open-side up to the bench."
+  },
+  {
+   "t_start": 57.0,
+   "t_end": 67.16,
+   "action": "align",
+   "description": "The operator makes final wiping and seating adjustments around the sensor module and flat cable; the outer covers and keypad remain separate."
+  }
+ ],
+ "objects": [
+  {
+   "name": "terminal_housing",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "sensor_module",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "speaker",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cleaning_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "ribbon_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "display_flex",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "red_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "black_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "keypad_membrane",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "keypad_carrier",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_bezel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "silver_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wipe_packet",
+   "role": "tool",
+   "material": "soft"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The terminal housing is open-side up on the workbench with its mounted circuit board and display exposed.",
+  "The loose sensor module lies immediately left of the housing, outside the sensor_seat goal region.",
+  "The cleaning cloth rests as a small folded pad inside the housing instead of being supported by the absent person's fingers.",
+  "The detached metal bezel is behind the housing, the rear cover is to its right, and the keypad membrane lies on its separate carrier to the left.",
+  "The two screwdrivers lie beside the open terminal; the thin cables and wire strands are unanchored deformables."
+ ],
+ "final_state": [
+  "The wiped sensor module is aligned and seated in the left-hand receiving cradle of the terminal housing.",
+  "The terminal is back on the workbench, open-side up, with its internal circuit board exposed.",
+  "The detached bezel, rear cover and keypad carrier remain separate; the clip does not show the outer case being closed."
+ ],
+ "success": {
+  "description": "After wiping the module and exposed internals, seat the sensor module fully inside the housing's sensor_seat region and leave the terminal open on the bench; installing the separate outer covers is not required.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "sensor_module",
+     "b": "sensor_seat"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "sensor_module_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.712
+     },
+     "statistic": "fraction",
+     "items": [
+      "black_wire",
+      "keypad_carrier",
+      "metal_bezel",
+      "reading_glasses",
+      "rear_cover",
+      "red_wire",
+      "sensor_module",
+      "silver_screwdriver",
+      "smartphone",
+      "speaker",
+      "terminal_housing",
+      "yellow_screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.712 m = floor z -0.742 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The video is egocentric and the hands obscure contacts, so phase boundaries and the exact sensor seating depth are approximate. sensor_seat is a named RegionSpec in terminal_housing's frame. Its containment check is an endpoint proxy for reseating, not a measure of cleanliness: verifying wiping requires cloth-to-surface contact history and coverage on the later platform. There is no dirt-removal state, electrical connector mating, or snap-latch model. The mounted PCB/display are integral to the housing body. The thin keypad elastomer and flat cables use deformable cloth shells; the red/black wires use the rod kind; the wrapped wipe packet uses a soft tetrahedral body. Wire and ribbon ends are free rather than electrically attached. The robot is present but no routine or task motion is supplied. Dimensions, masses and elastic properties are inferred assumptions documented in REPORT.md. The automatic check verifies reseating only; verifying wiping, the return trajectory, and final release onto the bench requires additional evaluator logic.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe effect"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "sensor module reseated: containment + snap; wipe not modelled",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

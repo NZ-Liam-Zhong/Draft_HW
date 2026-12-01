@@ -1,0 +1,225 @@
+{
+ "scene_id": "reka__87721617-f096-41f3-8f18-6fb3bb3f5327__t0106",
+ "clip_id": "reka:87721617-f096-41f3-8f18-6fb3bb3f5327",
+ "instruction": "Turn the right-hand feed wheel to advance the metal bar under the milling cutter to the target coordinate, then stop the feed.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 9.6,
+   "action": "brush",
+   "description": "The operator clears metal chips around the bar and cutter with the yellow brush, transferring the brush between hands."
+  },
+  {
+   "t_start": 9.6,
+   "t_end": 11.0,
+   "action": "grasp",
+   "description": "The right hand puts the brush on the machine bed and grasps the side feed-wheel handle."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 33.8,
+   "action": "rotate",
+   "description": "The right hand turns the feed wheel while the left hand steadies or rests on the vise, feeding the bar under the cutter."
+  },
+  {
+   "t_start": 33.8,
+   "t_end": 35.0,
+   "action": "stop",
+   "description": "The operator stops the feed at the target coordinate and reaches for the brush."
+  },
+  {
+   "t_start": 35.0,
+   "t_end": 38.0,
+   "action": "brush",
+   "description": "The right hand brushes chips from the machining area while the feed wheel remains stopped."
+  }
+ ],
+ "objects": [
+  {
+   "name": "workpiece",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "feed_machine",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "cutter",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "quill_controls",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "brush_handle",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_brush",
+   "role": "tool",
+   "material": "soft"
+  },
+  {
+   "name": "caliper",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_handle",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "machine_knee",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "column",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_mount",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "service_cable_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "service_cable_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "swarf_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "swarf_11",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The table_feed joint of feed_machine is at 0 m and its handwheel joint is at 0 rad.",
+  "The perforated metal workpiece rests horizontally on the rear fixture support, centered at (-0.035, 0.147, 1.0315) m in the floor-based work frame.",
+  "The passive cutter is above the bar, with approximately 2 mm clearance; spindle rotation and stock removal are not powered.",
+  "The brush, caliper, wrench, and loose cylindrical handle rest on the slotted table, and twelve free rigid swarf clusters lie beside the vise.",
+  "The bimanual robot is mounted in front of the machine, without a task routine."
+ ],
+ "final_state": [
+  "The table has advanced approximately +0.020 m along x and the bar remains horizontal on its support.",
+  "The workpiece center is within 0.003 m of feed_target, centered at (-0.015, 0.147, 1.031) m.",
+  "The feed is stopped and the target position is held for at least 1 s; the ideal 4 mm/revolution wheel has turned approximately five revolutions."
+ ],
+ "success": {
+  "description": "Advance the bar to the assumed 20 mm feed coordinate and hold it within 3 mm of the target for at least one second.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "workpiece",
+     "b": "feed_target"
+    },
+    "op": "<=",
+    "value": 0.003,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   }
+  ]
+ },
+ "notes": "The absolute target coordinate and feed displacement cannot be recovered reliably from the moving-camera clip; +20 mm, a 4 mm/revolution ideal lead screw, and a 3 mm target tolerance are explicit evaluation assumptions. feed_target is a non-rendered RegionSpec in scene.py; distance means distance between the workpiece center and the region center. The measured start is table_feed=0 m, handwheel=0 rad, and workpiece-target distance 0.020006249 m; both success checks are false. The supplied annotations put grasp/feed at 0/1 s, but visible footage shows brushing until approximately 10 s; phases follow the extracted images. The brush uses robosimstudio_materials.brush with a gravity-loaded rigid handle; soft is the closest permitted schema material for its deformable bristles. Swarf is twelve free rigid compound proxies with curled surface geometry, not individually flowing chips. The bar has no real vise-clamping preload. Powered spindle motion, cutting forces, new-hole creation, and chip removal are not evaluated. No robot routine or take was requested or installed.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "feed_machine",
+    "joint": "table_feed"
+   },
+   "op": ">=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "bar at target (3 mm); feed-wheel turn PROCESS; stop-feed = history",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

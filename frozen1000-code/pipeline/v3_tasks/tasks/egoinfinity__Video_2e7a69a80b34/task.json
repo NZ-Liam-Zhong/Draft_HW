@@ -1,0 +1,292 @@
+{
+ "scene_id": "egoinfinity__Video_2e7a69a80b34",
+ "clip_id": "egoinfinity:Video_2e7a69a80b34",
+ "instruction": "Disassemble the white stool by unscrewing its four seat fasteners, lifting off the seat, undoing the central nut and bolt, and placing all separated components on the table.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 4,
+   "action": "grasp",
+   "description": "Stabilize the upside-down stool and position the screwdriver."
+  },
+  {
+   "t_start": 4,
+   "t_end": 15,
+   "action": "unscrew",
+   "description": "Loosen the first seat fastener while the other hand steadies the frame."
+  },
+  {
+   "t_start": 15,
+   "t_end": 28,
+   "action": "unscrew",
+   "description": "Remove the second seat fastener and set the removed washers and screws on the table."
+  },
+  {
+   "t_start": 28,
+   "t_end": 41,
+   "action": "unscrew",
+   "description": "Rotate the stool and remove the third seat fastener."
+  },
+  {
+   "t_start": 41,
+   "t_end": 55,
+   "action": "unscrew",
+   "description": "Remove the fourth seat fastener and place it with the loose hardware."
+  },
+  {
+   "t_start": 55,
+   "t_end": 62,
+   "action": "detach",
+   "description": "Lift the crossed leg frames away from the perforated seat."
+  },
+  {
+   "t_start": 62,
+   "t_end": 75.27,
+   "action": "unscrew",
+   "description": "Hold the frames and undo the central nut and bolt, using the wrench and fingers."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_bolt_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_bolt_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_bolt_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_bolt_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "washer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "washer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "washer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "washer_4",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Stool is upside down with the seat flat on the round table.",
+  "Four seat bolts are seated in the seat threads and physically capture the washers and leg-frame mounting tabs.",
+  "The central nut is seated on the central bolt and captures the two crossing leg frames.",
+  "Screwdriver and wrench are on the table to the right."
+ ],
+ "final_state": [
+  "All four seat bolts and washers have been removed.",
+  "Seat and both leg frames are separate on the table.",
+  "Central nut and bolt are separated and placed on the table."
+ ],
+ "success": {
+  "description": "All five threaded fasteners are loose, the seat and leg frames are separated, and the central nut has been removed from the bolt; all parts are left on the tabletop.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "central_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_b",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "leg_frame_b"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "central_bolt",
+      "central_nut",
+      "leg_frame_a",
+      "leg_frame_b",
+      "screwdriver",
+      "seat",
+      "seat_bolt_1",
+      "seat_bolt_2",
+      "seat_bolt_3",
+      "seat_bolt_4",
+      "washer_1",
+      "washer_2",
+      "washer_3",
+      "washer_4",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The supplied clip ends during central fastener removal; complete component separation is the dataset task goal, not a verified final frame. No robot routine is included. The four seat threads have 1 mm pitch, 3 mm engagement, and 0.5 N m breakaway torque; the central nut has 1 mm pitch, 6.5 mm travel, and 0.45 N m breakaway torque. Thread friction is assumed 0.002 N m after breakaway. These are native rss.screw mechanisms with clearance holes and head/washer bearing contacts, not helical contact meshes. The central nut is above the crossbar rather than hidden below it as inferred in the video. All success checks are false as built, verified through the live page. Table placement and removal of each loose washer require visual evaluation beyond the scalar checks. Bolt 3 has 0.2 mm more head clearance than the other three seat bolts. Use controlled, slow turning: abrupt ideal torque pulses can outpace the discrete helix update. All five mechanisms have been observed entering threaded and loose states in diagnostic wrench tests.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "central_nut",
+    "b": "central_bolt"
+   },
+   "op": ">",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

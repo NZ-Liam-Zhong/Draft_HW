@@ -1,0 +1,290 @@
+{
+ "scene_id": "openaoe__raw_019ff52d-46b5-44a8-ae51-e6084f8070f4_seg_4",
+ "clip_id": "openaoe:raw_019ff52d-46b5-44a8-ae51-e6084f8070f4_seg_4",
+ "instruction": "Wipe and inspect the blue phone, remove and refit its back cover, put the screwdriver and loose bit in the closed bit case, and fold the cloth beside the phone.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 8.4,
+   "action": "wipe",
+   "description": "Hold the blue phone flat with the left hand and rub its rear surface with the cloth in the right hand."
+  },
+  {
+   "t_start": 8.4,
+   "t_end": 19.6,
+   "action": "wipe",
+   "description": "Lift and turn the phone while wiping its front, edges and rear surface."
+  },
+  {
+   "t_start": 19.6,
+   "t_end": 23.0,
+   "action": "place",
+   "description": "Place the phone rear-side up and set the cloth to its right."
+  },
+  {
+   "t_start": 23.0,
+   "t_end": 29.7,
+   "action": "disassemble",
+   "description": "Lift the blue back cover with the right hand and use the left fingertips at the exposed main-board edge and loose small component."
+  },
+  {
+   "t_start": 29.7,
+   "t_end": 34.2,
+   "action": "assemble",
+   "description": "Lower and press the blue back cover onto the phone, then turn the phone lengthwise on the desk."
+  },
+  {
+   "t_start": 34.2,
+   "t_end": 40.2,
+   "action": "tool_change",
+   "description": "Pick up the precision screwdriver and separate its small interchangeable bit by hand."
+  },
+  {
+   "t_start": 40.2,
+   "t_end": 46.2,
+   "action": "place",
+   "description": "Return the screwdriver and small bit to the open bit case."
+  },
+  {
+   "t_start": 46.2,
+   "t_end": 53.5,
+   "action": "close",
+   "description": "Pick up the detached case lid, fit it over the bit case and set the closed case to the left of the phone."
+  },
+  {
+   "t_start": 53.5,
+   "t_end": 63.0,
+   "action": "wipe",
+   "description": "Handle the cloth between both hands and finish wiping the small tool or fingertips; the exact contact is occluded."
+  },
+  {
+   "t_start": 63.0,
+   "t_end": 67.86,
+   "action": "fold",
+   "description": "Fold and smooth the cloth into a narrow rectangle beside the right side of the phone, then withdraw the hands."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_chassis",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_back",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_component",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_bit",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wiping_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "bit_case",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_right_panel",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_left_panel",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "back_shim",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "right_desk_pad",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The blue phone lies horizontally in the camera view, rear-side up, with its removable blue back snapped onto the chassis.",
+  "A free cotton cloth partly covers the right end of the phone; human hands from the clip are omitted.",
+  "The bit case is open to the left of the phone, and its detached lid lies farther left and back.",
+  "The silver screwdriver lies diagonally above the phone, with its removable interchangeable bit snapped into its open socket.",
+  "A small loose component and two assumed tiny screws lie between the tray and the phone.",
+  "A second dark phone rests at the left edge of the desk."
+ ],
+ "final_state": [
+  "The blue back cover is refitted and the phone lies rear-side up with its long axis directed away from the operator.",
+  "The screwdriver and its removed bit have been returned to the bit case.",
+  "The bit case lid covers the case, and the closed case rests to the left of the phone.",
+  "The cloth is folded into a narrow rectangle to the right of the phone, clear of the blue rear surface.",
+  "The operator has withdrawn the hands; the second dark phone stays in place."
+ ],
+ "success": {
+  "description": "Complete the observed cleaning and inspection sequence, refit the phone back, stow the screwdriver and loose bit in the closed case, and leave the folded cloth beside the phone; the numeric checks are end-state proxies for tool storage and clearing the phone.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "screwdriver",
+     "b": "bit_case"
+    },
+    "op": "<",
+    "value": 0.055,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "loose_bit",
+     "b": "bit_case"
+    },
+    "op": "<",
+    "value": 0.065,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "bit_case_lid",
+     "b": "bit_case"
+    },
+    "op": "<",
+    "value": 0.02,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "bit_case_lid_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "back_shim",
+      "bit_case",
+      "bit_case_lid",
+      "loose_bit",
+      "loose_component",
+      "phone_back",
+      "phone_chassis",
+      "screw_1",
+      "screw_2",
+      "screwdriver",
+      "spare_phone"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Use rigid-body origins for solid-object distances and the mean of cloth particle positions for the cloth distance; distances are three-dimensional. The endpoint checks are all false at the authored start poses (approximately 0.308 m driver-to-case, 0.283 m bit-to-case, 0.114 m lid-to-case and 0.065 m cloth-centroid-to-phone). These values are checked from authored poses and mesh vertices in run/geometry_audit.json. The live eval timed out without running, so holds_at_start is not verified after settling. The phone already begins closed, so refitting it must be judged from the intermediate sequence rather than an end-only predicate. Dirt removal, cloth fold quality, thread torque, screw count and electrical function are not measured. Dataset notes mention unscrewing and tightening, but the sampled clip clearly shows a removable back and a screwdriver bit change; the exact screw operation is too small or occluded to confirm. Two loose screws are a stated reconstruction assumption. The board and battery are rigid visual subparts of the chassis, and the rear cover is retained by phone_back_snap; threaded fasteners are not modeled. Other tray bits are rigid details of the moving case; loose_bit is independently movable. No robot routine or motion demonstration is included. The driver bit begins retained in its socket by driver_bit_snap with the existing approximately 0.18 mm radial clearance. bit_case_lid_snap starts separate and must finish snapped; driver_bit_snap must finish separate and phone_back_snap must finish snapped. The original distance checks are retained. See REPORT.md, Retrofit, for live verification.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "wiping_cloth",
+    "b": "phone_chassis"
+   },
+   "op": ">",
+   "value": 0.085,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "phone_back_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "driver_bit_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe effect",
+  "cloth fold"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "tools in case (distance proxy), case lid closed (distance+snap); cloth fold/wipe not modelled; cloth-beside-phone DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

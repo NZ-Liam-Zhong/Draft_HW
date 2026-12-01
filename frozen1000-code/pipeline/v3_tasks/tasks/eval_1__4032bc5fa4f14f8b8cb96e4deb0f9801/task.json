@@ -1,0 +1,77 @@
+{
+  "scene_id": "eval_1__4032bc5fa4f14f8b8cb96e4deb0f9801",
+  "instruction": "Manipulate small metal rings from the table piles and place them into the red rectangular tray.",
+  "success": {
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "red_tray"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "metal_ring_target_001",
+            "metal_ring_target_002",
+            "metal_ring_target_003",
+            "metal_ring_target_004",
+            "metal_ring_target_005",
+            "metal_ring_target_006",
+            "metal_ring_target_007",
+            "metal_ring_target_008",
+            "metal_ring_target_009",
+            "metal_ring_target_010"
+          ]
+        },
+        "op": ">=",
+        "value": 10,
+        "hold_s": 1.0,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "source": "task_definition.json predicates",
+  "detail_checks": [
+    {
+      "measure": "upright",
+      "args": {
+        "a": "red_tray"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "predicate": "Upright",
+      "pred_args": [
+        "red_tray"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "on",
+      "args": {
+        "a": "red_tray",
+        "b": "wooden_table"
+      },
+      "op": ">=",
+      "value": 0.5,
+      "note": "native OnTop predicate: supported, >=50% footprint",
+      "hold_s": 1.0,
+      "predicate": "OnTop",
+      "pred_args": [
+        "red_tray",
+        "wooden_table"
+      ],
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

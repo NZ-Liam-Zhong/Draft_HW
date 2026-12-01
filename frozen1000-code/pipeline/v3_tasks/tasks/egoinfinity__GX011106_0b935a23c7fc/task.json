@@ -1,0 +1,479 @@
+{
+  "scene_id": "egoinfinity__GX011106_0b935a23c7fc",
+  "clip_id": "egoinfinity:GX011106_0b935a23c7fc",
+  "instruction": "Transfer the six black molded pads and the grey molded pad from the green sack into the blue crate, stacking the black pads together and placing the grey pad beside them.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 2.9,
+      "action": "pick_place",
+      "description": "Lift the first black pad from the green sack and place it at the near end of the blue crate."
+    },
+    {
+      "t_start": 2.9,
+      "t_end": 6.6,
+      "action": "pick_place",
+      "description": "Separate and transfer the second black pad to the same pile."
+    },
+    {
+      "t_start": 6.6,
+      "t_end": 9.3,
+      "action": "stack",
+      "description": "Place the third black pad on the black pile."
+    },
+    {
+      "t_start": 9.3,
+      "t_end": 13.4,
+      "action": "sort",
+      "description": "Lift the grey pad and place it at the far end of the crate, beside the black pile."
+    },
+    {
+      "t_start": 13.4,
+      "t_end": 18.8,
+      "action": "pick_place",
+      "description": "Separate the fourth black pad from a pale-backed pad and add it to the pile."
+    },
+    {
+      "t_start": 18.8,
+      "t_end": 23.3,
+      "action": "stack",
+      "description": "Transfer and stack the fifth black pad."
+    },
+    {
+      "t_start": 23.3,
+      "t_end": 28.83,
+      "action": "stack",
+      "description": "Separate the sixth black pad from its pale neighbour and complete the black stack."
+    }
+  ],
+  "objects": [
+    {
+      "name": "black_pad_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_pad_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_pad_3",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_pad_4",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_pad_5",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_pad_6",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "grey_pad",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "green_sack",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "blue_crate",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "concrete_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "robot_mount",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "remaining_white_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "remaining_white_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "remaining_white_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "remaining_white_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "yellow_liner",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "rear_sack_left",
+      "role": "fixture",
+      "material": "bag"
+    },
+    {
+      "name": "rear_sack_right",
+      "role": "fixture",
+      "material": "bag"
+    }
+  ],
+  "initial_state": [
+    "All six black pads and the grey pad are inside the open green sack.",
+    "The blue crate is empty.",
+    "Pale stock pads remain in and beside the sack."
+  ],
+  "final_state": [
+    "All six black pads form one stack in the near half of the blue crate.",
+    "The grey pad lies separately in the far half of the blue crate.",
+    "No task pad remains in the green sack."
+  ],
+  "success": {
+    "description": "All seven task pads remain fully inside the crate for one second; the six black pads share one horizontal footprint near the wearer, and the grey pad is beside them at the far end.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "grey_pad",
+          "b": "blue_crate"
+        },
+        "op": ">=",
+        "value": 1.0,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "blue_crate"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "black_pad_1",
+            "black_pad_2",
+            "black_pad_3",
+            "black_pad_4",
+            "black_pad_5",
+            "black_pad_6"
+          ]
+        },
+        "op": ">=",
+        "value": 6,
+        "hold_s": 1.0,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Initial arrangement only: no robot routine or take, as requested. Rigid pad dimensions, masses, friction, hidden ordering, and camera calibration are inferred; the notes supply the count and colours. Distance checks use horizontal centre distance to the container-local b_offset (metres); z is excluded, allowing a vertical stack. Containment must use the crate interior rather than its visual lattice or convex outer hull. Target slots rotate with the crate. The phase times are approximate from sampled frames. Native PhysX cloth and SuperDex bag dynamics differ; native USD is supplied separately. Four additional white stock pads inside the source sack are free rigid bodies and are not target transfers; packaged stock at the left is static. Black pads are about 0.346 by 0.275 m; the grey pad is 80% of those in-plane dimensions, with equal thickness. Initial goal flags were measured from the native USD initial geometry; live eval was blocked by renderer initialization.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_pad_1",
+        "b": "blue_crate"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_pad_2",
+        "b": "blue_crate"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_pad_3",
+        "b": "blue_crate"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_pad_4",
+        "b": "blue_crate"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_pad_5",
+        "b": "blue_crate"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_pad_6",
+        "b": "blue_crate"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_pad_1",
+        "b": "blue_crate",
+        "axes": [
+          "x",
+          "y"
+        ],
+        "b_offset": [
+          0,
+          -0.15,
+          0
+        ]
+      },
+      "op": "<=",
+      "value": 0.07,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_pad_2",
+        "b": "blue_crate",
+        "axes": [
+          "x",
+          "y"
+        ],
+        "b_offset": [
+          0,
+          -0.15,
+          0
+        ]
+      },
+      "op": "<=",
+      "value": 0.07,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_pad_3",
+        "b": "blue_crate",
+        "axes": [
+          "x",
+          "y"
+        ],
+        "b_offset": [
+          0,
+          -0.15,
+          0
+        ]
+      },
+      "op": "<=",
+      "value": 0.07,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_pad_4",
+        "b": "blue_crate",
+        "axes": [
+          "x",
+          "y"
+        ],
+        "b_offset": [
+          0,
+          -0.15,
+          0
+        ]
+      },
+      "op": "<=",
+      "value": 0.07,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_pad_5",
+        "b": "blue_crate",
+        "axes": [
+          "x",
+          "y"
+        ],
+        "b_offset": [
+          0,
+          -0.15,
+          0
+        ]
+      },
+      "op": "<=",
+      "value": 0.07,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_pad_6",
+        "b": "blue_crate",
+        "axes": [
+          "x",
+          "y"
+        ],
+        "b_offset": [
+          0,
+          -0.15,
+          0
+        ]
+      },
+      "op": "<=",
+      "value": 0.07,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "grey_pad",
+        "b": "blue_crate",
+        "axes": [
+          "x",
+          "y"
+        ],
+        "b_offset": [
+          0,
+          0.16,
+          0
+        ]
+      },
+      "op": "<=",
+      "value": 0.07,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "hold_s": 1.0,
+      "measure": "count",
+      "args": {
+        "items": [
+          "black_pad_2",
+          "black_pad_3",
+          "black_pad_4",
+          "black_pad_5",
+          "black_pad_6"
+        ],
+        "check": {
+          "measure": "distance",
+          "args": {
+            "b": "black_pad_1",
+            "axes": [
+              "x",
+              "y"
+            ]
+          },
+          "op": "<=",
+          "value": 0.05
+        }
+      },
+      "op": ">=",
+      "value": 5,
+      "note": "stacked together: pad centres within 5 cm in xy of the first pad (on the crate, which is the count above)"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "grey_pad",
+        "b": "black_pad_1",
+        "axes": [
+          "x",
+          "y"
+        ]
+      },
+      "op": "<=",
+      "value": 0.25,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

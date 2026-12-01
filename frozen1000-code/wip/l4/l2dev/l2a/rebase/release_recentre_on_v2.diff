@@ -1,0 +1,61 @@
+--- work/planner_lib.v2.py	2026-11-15 03:35:29.305134966 +0000
++++ work/planner_lib.v5.py	2026-11-15 05:15:10.303068209 +0000
+@@ -1306,16 +1306,53 @@
+     return False
+ 
+ 
++def _grip_shift(car, p0, q0, tcps):
++    """Where each gripper's grip point (TCP fixed to the object at pose p0, q0) is now, minus the TCP."""
++    p1, q1 = world.pose(car.name)
++    R0, R1 = Rm(q0), Rm(q1)
++    out = []
++    for t in tcps:
++        loc = R0.T @ (_np.asarray(t) - _np.asarray(p0))
++        out.append(R1 @ loc + _np.asarray(p1) - _np.asarray(t))
++    return out
++
++
++def _recentre(car, p0, q0):
++    """After opening, the part settles (e.g. onto the lower pad of a jaw that closes vertically: GX011416 g1 roller
++    rode on it and was dragged out with the back-off into the palm). Follow the grip point along each jaw axis so both
++    pads are clear of the part again before pulling back. Moves <= 2 cm, along the line the pads already span."""
++    tcps = [tuple(gr.tcp()[0]) for gr in car.gs]
++    moved = False
++    for gr, t, d in zip(car.gs, tcps, _grip_shift(car, p0, q0, tcps)):
++        jaw = Rm(gr.tcp()[1])[:, 1]
++        sj = float(d @ jaw)
++        if 0.002 < abs(sj) <= 0.02:
++            gr.move_to(tuple(_np.asarray(t) + jaw * sj), speed=SPEED_TOUCH, wait=False)
++            moved = True
++    if moved:
++        world.run_until_done(car.gs)
++    return moved
++
++
+ def _release(car):
++    p0, q0 = world.pose(car.name)
+     for gr in car.gs:
+         gr.open(width=min(STROKE, gr.width() + 0.02), wait=False)
+     world.run_until_done(car.gs)
+     world.wait(0.3)
+-    for gr in car.gs:
+-        tp, tq = gr.tcp()
+-        back = Rm(tq)[:, 2]
+-        gr.move_to(tuple(_np.asarray(tp) + back * 0.05), speed=SPEED_TOUCH, wait=False)
+-    world.run_until_done(car.gs)
++    if _recentre(car, p0, q0):
++        log("planner: release: pads re-centred on the settled part")
++    # back off 5 cm along the approach axis in 1 cm steps, watching that the part does not come along
++    for step in range(5):
++        pa, qa = world.pose(car.name)
++        for gr in car.gs:
++            tp, tq = gr.tcp()
++            gr.move_to(tuple(_np.asarray(tp) + Rm(tq)[:, 2] * 0.01), speed=SPEED_TOUCH, wait=False)
++        world.run_until_done(car.gs)
++        drag = math.dist(world.pose(car.name)[0], pa)
++        if drag > 0.004:
++            log(f"planner: release: part follows the back-off ({drag:.4f} m, step {step}); re-centring")
++            _recentre(car, pa, qa)
+     # then up 12 cm -- only along collision-checked moves (a blind rise put the palm into a robot arm above the goal
+     # spot: 16a5 g18, 7af6 g4, b972 g12)
+     for gr in car.gs:

@@ -1,0 +1,21 @@
+--- a/level2gap/author.py
++++ b/level2gap/author.py
+@@ -183,6 +183,8 @@
+                     ("mech.run_check", {"check_index": same[0], "g": 0}) if same else None)
+             elif v == "seated":
+                 st = ("mech.screw_in", {"screw": a, "g": 0})
++            elif mech.get("type") == "stick" and v == "stuck":
++                st = ("mech.stick_lay", {"mechanism": a, "g": 0})
+             elif v in ("loose", "threaded"):
+                 st = ("mech.screw_out", {"screw": a, "g": 0, **({"until": "threaded"} if v == "threaded" else {})})
+             elif same:
+@@ -260,6 +262,9 @@
+             tries = [[("mech.plug_in", {"mechanism": a, "g": 0})],
+                      [("mech.plug_in", {"mechanism": a, "g": 0, "skip_grasps": 1, "margin_level": 2})],
+                      [("mech.run_check", {"check_index": g[0], "g": 0})]]
++        elif typ == "stick" and v == "stuck":
++            tries = [[("mech.stick_lay", {"mechanism": a, "g": 0})], [("mech.stick_lay", {"mechanism": a, "g": 0, "force": 10.0})],
++                     [("mech.run_check", {"check_index": g[0], "g": 0})]]
+         elif v in ("snapped",) or typ in ("snap", "latch"):
+             tries = [[("mech.snap", {"mechanism": a, "g": 0})], [("mech.run_check", {"check_index": g[0], "g": 0})]]
+         else:

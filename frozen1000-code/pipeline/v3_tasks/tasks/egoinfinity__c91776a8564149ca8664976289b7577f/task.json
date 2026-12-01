@@ -1,0 +1,288 @@
+{
+ "scene_id": "egoinfinity__c91776a8564149ca8664976289b7577f",
+ "clip_id": "egoinfinity:c91776a8564149ca8664976289b7577f",
+ "instruction": "Wipe the Q and Tab keycaps and keyboard with the tissue and small screwdriver, snap both keycaps onto their switches, and place the tissue and screwdriver on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "wipe",
+   "description": "Clean the loose Q keycap with tissue while retaining the small screwdriver."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 14.5,
+   "action": "insert",
+   "description": "Align and press Q onto its exposed keyboard switch."
+  },
+  {
+   "t_start": 14.5,
+   "t_end": 32.5,
+   "action": "wipe",
+   "description": "Pick up the loose Tab keycap, wipe its top and underside, and clean the socket area."
+  },
+  {
+   "t_start": 32.5,
+   "t_end": 38.5,
+   "action": "insert",
+   "description": "Press Tab onto its keyboard switch."
+  },
+  {
+   "t_start": 38.5,
+   "t_end": 48.5,
+   "action": "wipe",
+   "description": "Hold the keyboard and wipe across the key field with tissue."
+  },
+  {
+   "t_start": 48.5,
+   "t_end": 52.83,
+   "action": "place",
+   "description": "Leave the tissue in front of the keyboard and the small screwdriver to its left."
+  }
+ ],
+ "objects": [
+  {
+   "name": "keyboard",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "q_keycap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tab_keycap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue",
+   "role": "tool",
+   "material": "paper"
+  },
+  {
+   "name": "small_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "white_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "phone_tissue",
+   "role": "fixture",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "Q and Tab keycaps are separate from their keyboard switch sockets.",
+  "The tissue, Q keycap and precision screwdriver start supported on the desk in place of the person's in-hand opening pose.",
+  "The keyboard is a free rigid body supported by the desk."
+ ],
+ "final_state": [
+  "Q is snapped onto its original keyboard switch.",
+  "Tab is snapped onto its original keyboard switch.",
+  "The used tissue lies in front of the keyboard and the small screwdriver lies to the keyboard's left."
+ ],
+ "success": {
+  "description": "Both keycaps are mechanically seated and retained; the cleaning tools are put down in their end regions. Wiping history requires visual/contact review because the available measures do not measure dirt removal.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     },
+     "items": [
+      "q_snap",
+      "tab_snap"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "tissue",
+     "b": {
+      "ranges": [
+       0.12,
+       -0.32,
+       0.29,
+       -0.19
+      ],
+      "z_range": [
+       0.01,
+       0.04
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "small_screwdriver",
+     "b": {
+      "ranges": [
+       -0.21,
+       -0.17,
+       -0.09,
+       -0.02
+      ],
+      "z_range": [
+       0.01,
+       0.035
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/q_keycap",
+     "b": "/root/Objects/keyboard_asset",
+     "b_offset": [
+      -0.173,
+      0.013,
+      0.0147
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of q_snap: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/tab_keycap",
+     "b": "/root/Objects/keyboard_asset",
+     "b_offset": [
+      -0.1967,
+      0.013,
+      0.0147
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of tab_snap: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "blue_flask_asset",
+      "green_driver_asset",
+      "keyboard_asset",
+      "keyboard_cable",
+      "monitor_asset",
+      "mouse_asset",
+      "phone_asset",
+      "power_strip_asset",
+      "precision_driver",
+      "q_keycap",
+      "secondary_keyboard_asset",
+      "tab_keycap",
+      "travel_mug_asset",
+      "white_appliance_asset",
+      "white_cable"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is supplied. In-hand retention is adapted to sequential desk-supported handling. Q and Tab have hollow keycap collision shells and two explicit 8 N rss.snap mechanisms, initially separate with mated poses. No screw is operated in this clip: the screwdriver cleans/pries; the task-family label is not a threaded mechanism. Tissue is a deformable 22 gsm paper sheet, initially laid flat rather than crumpled in a human hand. Snap-state and placement goals are false initially; cleaning cannot be certified from final geometry alone. Dimensions and forces are inferred, not measured with a physical scale. The unhandled keyboard and USB leads are SuperDex rods; their ends are not mechanically joined to the device bodies. The printed mouse mat is an unhandled static support. Key legends, woodgrain and mat artwork are procedural; no camera projection or photographic backdrop is used. Validation: q_snap and tab_snap were separate after reset, automatically snapped in a near-seat diagnostic, and remained snapped for 1.5 s. run/initial_goal_readings.json reports tissue end-region occupancy 0 and the screwdriver center outside its final region. No routine or scripted task motion is included.",
+ "detail_checks": [
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/q_keycap",
+    "b": "/root/Objects/keyboard_asset"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of q_snap (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/tab_keycap",
+    "b": "/root/Objects/keyboard_asset"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of tab_snap (z axes aligned)"
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [
+  "wipe"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

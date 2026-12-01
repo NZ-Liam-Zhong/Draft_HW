@@ -1,0 +1,77 @@
+ok   count prefix origin-containment = 4 (carton_5 origin in)  -> 4.0
+ok   count >= 4 passes  -> True
+ok   count prefix WHOLE containment = 3  -> 3.0
+ok   count >= 4 fails with whole  -> False
+ok   fraction whole = 0.6  -> 0.6
+ok   count items statistic fraction = 0.5  -> (0.5, True)
+ok   count n_items mismatch -> unmeasurable  -> None
+ok   count empty prefix -> unmeasurable  -> None
+ok   count items+prefix -> unmeasurable  -> None
+ok   count sub-check with a -> unmeasurable  -> None
+ok   count sub-check history arg -> unmeasurable  -> None
+ok   count nested -> unmeasurable  -> None
+ok   count sub-check hold_s -> unmeasurable  -> None
+ok   count sub-check unknown arg -> unmeasurable (sub guard)  -> None
+ok   count unknown arg -> unmeasurable (guard)  -> None
+ok   count prefix skips static bodies  -> None
+ok   count prefix + exclude (n_items 4) = 4  -> (4.0, True)
+ok   count match glob = 2  -> (2.0, 2)
+ok   count exclude typo -> unmeasurable  -> None
+ok   count items + exclude -> unmeasurable  -> None
+ok   count permutation invariant  -> True
+ok   v3_check_names prefix + sub b  -> ['box', 'carton_1', 'carton_2', 'carton_3', 'carton_4', 'carton_5']
+ok   whole straddling carton ~ half volume  -> 0.6
+ok   default origin test of the same carton = 1.0 (why whole exists)  -> 1.0
+ok   whole fully inside = 1.0  -> (1.0, True)
+ok   whole on a deformable -> unmeasurable  -> None
+ok   whole: 0.5 mm under the floor within the 1 mm slack  -> 1.0
+ok   side_of right (world +x) of carton_1  -> 0.45
+ok   side_of left fails  -> False
+ok   side_of behind = +y world (0.10)  -> 0.1
+ok   side_of front  -> True
+ok   side_of view_right +y: carton_4 (dy 0.05) right  -> 0.05
+ok   side_of reference frame (yawed 90: right = world +y)  -> 0.3
+ok   side_of world frame same scene: not right (dx 0)  -> False
+ok   side_of whole+edge: carton_5 x 0.175 vs carton_2 edge 0.12 -> 0.055  -> 0.055
+ok   side_of region from edge: 0.5 - 0.2 = 0.3  -> 0.3
+ok   side_of bad side -> unmeasurable  -> None
+ok   side_of side+axis -> unmeasurable  -> None
+ok   side_of axis  -> 0.45
+ok   side_of unknown arg -> unmeasurable  -> None
+ok   apart 5 mm gap  -> 0.005
+ok   apart overlapping 1 mm -> <= 0, fails  -> (True, False)
+ok   apart crossed sticks (no vertex inside the other) -> overlap  -> (True, False)
+ok   apart crossed sticks 0.1 mm above each other -> small positive  -> 0.0001
+ok   apart deformable vs box  -> 0.300813
+ok   apart same thing -> unmeasurable  -> None
+ok   on: cup resting on plate -> 1.0  -> (1.0, True)
+ok   on: half overhanging plate -> 0.5  -> 0.5
+ok   on: 20 mm above plate -> 0 (not supported)  -> 0.0
+ok   on: plate on big table (corners outside footprint)  -> 1.0
+ok   on: cup is on the plate, not directly on the table -> 0  -> 0.0
+ok   on: yawed cup fully on plate -> 1.0  -> 1.0
+ok   count of on >= 0.5 -> 2  -> (2.0, True)
+ok   outside: carton_4 outside the bin region  -> (1.0, True)
+ok   outside: carton_1 inside -> 0  -> 0.0
+ok   outside: deformable centroid inside named region -> 0  -> 0.0
+ok   outside: 10 mm out  -> 1.0
+ok   outside: 10 mm out but margin 20 mm -> 0  -> 0.0
+ok   internal _probe refused in a task  -> None
+ok   v3_options {} for a plain task  -> {}
+ok   v3_options refuses {'settle_s': '4'}  -> True
+ok   v3_options refuses {'settle_s': 0}  -> True
+ok   v3_options refuses {'settle_s': True}  -> True
+ok   v3_options refuses {'detail_checks': {}}  -> True
+ok   v3_options keeps v3 keys  -> ['detail_checks', 'level2_checks_v3', 'settle_s']
+ok   negctl: upright already passes  -> [2]
+ok   negctl: distance 1 cm off is not a clear margin  -> [1]
+ok   negctl: ok False (a check passes)  -> False
+ok   negctl: single clear failing check -> ok  -> (True, True)
+ok   live refuses count  -> None
+ok   live refuses side_of  -> None
+ok   live refuses apart  -> None
+ok   live refuses outside  -> None
+ok   live refuses on  -> None
+ok   live reads mode 'whole' as the ORIGIN test (deploy order matters)  -> 1.0
+
+ALL PASS

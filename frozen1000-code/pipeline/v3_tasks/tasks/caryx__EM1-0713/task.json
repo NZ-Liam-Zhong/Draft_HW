@@ -1,0 +1,180 @@
+{
+ "scene_id": "caryx__EM1-0713",
+ "clip_id": "caryx:EM1-0713",
+ "instruction": "Unscrew the tan lid from the glass jar, lift it off, and set it upright on the table beside the jar.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.7,
+   "action": "wait",
+   "description": "the closed glass jar stands alone on the wooden tabletop"
+  },
+  {
+   "t_start": 1.7,
+   "t_end": 2.4,
+   "action": "grasp",
+   "description": "the right hand grasps the lid while the left hand supports the jar body and handle"
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 6.7,
+   "action": "unscrew",
+   "description": "the right hand repeatedly twists and regrips the lid while the left hand steadies the jar"
+  },
+  {
+   "t_start": 6.7,
+   "t_end": 7.4,
+   "action": "lift",
+   "description": "the right hand lifts the loosened lid clear of the jar mouth"
+  },
+  {
+   "t_start": 7.4,
+   "t_end": 8.9,
+   "action": "place",
+   "description": "the right hand lowers the lid onto the tabletop beside the jar with its top face upward"
+  },
+  {
+   "t_start": 8.9,
+   "t_end": 9.5,
+   "action": "release",
+   "description": "both hands release the objects and withdraw"
+  },
+  {
+   "t_start": 9.5,
+   "t_end": 10.6,
+   "action": "finish",
+   "description": "the empty jar remains open and the detached lid rests beside it"
+  }
+ ],
+ "objects": [
+  {
+   "name": "jar",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_pedestal",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "the empty glass jar stands upright on the tabletop",
+  "the tan lid covers the mouth with the male and female screw threads engaged",
+  "the side handle is integral to the jar",
+  "the robot is supported beside the table with both arms folded clear of the jar"
+ ],
+ "final_state": [
+  "the jar is open and remains upright on the table",
+  "the lid is detached and rests with its top face upward beside the jar",
+  "the lid lies near work-surface coordinates x=0.090 m, y=0.371 m",
+  "the hands have withdrawn and the jar remains empty"
+ ],
+ "success": {
+  "description": "The lid is clear of the jar mouth and rests on the tabletop inside lid_rest for at least one second, leaving the jar open.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "lid",
+     "b": "lid_rest"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lid_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "jar",
+      "lid"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The video shows lid removal and placement, with no visible hand insertion or small-object extraction; the task follows the pixels rather than that part of the dataset notes. lid_rest is a named RegionSpec in scene.py: x=[0.025,0.155], y=[0.306,0.436], z=[-0.001,0.025] m in the tabletop frame. Containment refers to the lid collision envelope, and height is the lid body origin above the tabletop. Both checks are false at the built initial state. Scale assumes an 86 mm cap; end placement uses the final supplied camera pose. Jar and lid are separate free rigid bodies with approximate physical helical threads, not a driven joint or attachment. No robot routine or successful opening trial is supplied; the checks score lid placement, not the twist history or jar uprightness. Glass fracture and thread compliance are not modeled. The last available live status has lid origin height about 0.097 m above the tabletop, and its collision envelope is entirely above lid_rest, so both start checks are false. The final live rebuild and eval were blocked by a render lasting over 25 minutes at the reporting cutoff; see REPORT.md. Retrofit: lid_screw now joins the free lid to the free jar, initially seated, with 6 mm pitch matching the preserved coarse collision threads, 9 mm engaged travel (1.5 turns), 0.5 N m crack torque and 0.05 N m thread friction. This supersedes the contact-only closure description above; the original helical meshes are preserved. The added mechanism_state check requires lid_screw == loose for one second at completion, and is false initially. Original instruction, phases and placement checks are unchanged. See the Retrofit section in REPORT.md for current validation.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "lid",
+    "b": "table"
+   },
+   "op": "<",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "lid"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

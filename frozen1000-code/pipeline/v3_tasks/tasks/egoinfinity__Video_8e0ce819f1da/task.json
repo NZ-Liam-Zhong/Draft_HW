@@ -1,0 +1,253 @@
+{
+ "scene_id": "egoinfinity__Video_8e0ce819f1da",
+ "clip_id": "egoinfinity:Video_8e0ce819f1da",
+ "instruction": "Join the two white table frames with the screws and Allen key, open them, and bring the support ring from the tray to the frame.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "grasp",
+   "description": "Pick up the two loose white frame components from the desk."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 22.0,
+   "action": "align",
+   "description": "Spread and cross the frame components, aligning their central fixing holes."
+  },
+  {
+   "t_start": 22.0,
+   "t_end": 32.0,
+   "action": "insert",
+   "description": "Pick up a screw and start the first crossing connection by hand."
+  },
+  {
+   "t_start": 32.0,
+   "t_end": 52.0,
+   "action": "turn",
+   "description": "Hold the crossing steady and turn the Allen key repeatedly to tighten the first screw."
+  },
+  {
+   "t_start": 52.0,
+   "t_end": 57.0,
+   "action": "reorient",
+   "description": "Turn the frame to expose the other crossing and pick up another screw."
+  },
+  {
+   "t_start": 57.0,
+   "t_end": 73.0,
+   "action": "turn",
+   "description": "Insert and tighten the second crossing screw with the Allen key."
+  },
+  {
+   "t_start": 73.0,
+   "t_end": 79.0,
+   "action": "grasp",
+   "description": "Inspect and open the joined frame, then lift the thin support ring from the tray."
+  },
+  {
+   "t_start": 79.0,
+   "t_end": 85.0,
+   "action": "position",
+   "description": "Bring the support ring toward the top of the opened frame; the tray remains separate."
+  }
+ ],
+ "objects": [
+  {
+   "name": "frame_outer",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_inner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_top",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_ring_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_ring_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The two U-shaped frame components are loose and nested flat on the desk, with no crossing fastened.",
+  "Four loose screws and one L-shaped Allen key lie separately inside the frame outline.",
+  "The support ring rests inside the separate round tray on the right of the desk.",
+  "Every handled component is a free rigid body; the robot touches none of them."
+ ],
+ "final_state": [
+  "Both frame crossings are joined by screws engaged in the tapped plates, and the frame is opened above the desk.",
+  "The support ring has been lifted away from the tray and brought toward the opened frame.",
+  "The round tray is still separate; this clip does not show a completed tray mounting.",
+  "Unused hardware remains on the desk."
+ ],
+ "success": {
+  "description": "The two screw connections retain the opened leg frames, and the support ring is clear of the tray and close to the frame, as at the visible clip boundary.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "support_ring",
+     "b": "frame_inner"
+    },
+    "op": "<=",
+    "value": 0.35,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "screw_left_joint"
+    },
+    "op": "==",
+    "value": "seated"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "screw_right_joint"
+    },
+    "op": "==",
+    "value": "seated"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "frame_inner",
+      "frame_outer",
+      "screw_left",
+      "screw_right",
+      "screw_ring_left",
+      "screw_ring_right",
+      "support_ring",
+      "tray_top"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Distance uses the declared body reference origins. frame_inner is referenced at its left tapped crossing, frame_outer at its right clearance crossing, and each screw at its socket mouth. Height(a, desk) is the height of that reference origin above the desk upper surface (world z=0.750 m). Initial values and false predicates are recorded in run/initial_task_measurements.json. Distance and height are necessary geometric checks; they cannot alone prove thread engagement or clamp preload. Strict fastening evaluation must also test retention under load. The scene supplies real convex male/female helical contacts and a real hex socket: run/thread_physics.json and run/tool_contact_physics.json record retention and tool torque transfer tests. There is no screw joint, latch, attachment, scripted screw advance, or object drive. The end of this 85-second excerpt shows preparation of the support ring, not a fully mounted tray; later ring/tray fastening is outside this task. The four-screw inventory, dimensions, and coarse 8.4 mm-diameter, 2.4 mm-pitch threads are assumptions. The scene begins unassembled and every listed success predicate is false.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_left",
+    "b": "frame_inner"
+   },
+   "op": "<=",
+   "value": 0.015,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_right",
+    "b": "frame_outer"
+   },
+   "op": "<=",
+   "value": 0.01,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "frame_outer",
+    "b": "desk"
+   },
+   "op": ">=",
+   "value": 0.15,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "frame_inner",
+    "b": "desk"
+   },
+   "op": ">=",
+   "value": 0.15,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "support_ring",
+    "b": "tray_top"
+   },
+   "op": ">",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

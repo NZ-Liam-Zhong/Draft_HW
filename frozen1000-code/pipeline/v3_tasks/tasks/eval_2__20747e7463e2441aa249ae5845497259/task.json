@@ -1,0 +1,156 @@
+{
+  "task": "Transfer eight white product boxes from the blue crate into the white plastic basket.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0002/authored/base_link",
+            "/World/asset_0003/authored/base_link",
+            "/World/asset_0004/authored/base_link",
+            "/World/asset_0005/authored/base_link",
+            "/World/asset_0006/authored/base_link",
+            "/World/asset_0007/authored/base_link",
+            "/World/asset_0008/authored/base_link",
+            "/World/asset_0009/authored/base_link"
+          ],
+          "check": {
+            "args": {
+              "support": "floor_or_contents",
+              "b": [
+                {
+                  "frame": "/World/asset_0001/authored/base_link",
+                  "xy_ranges": [
+                    -0.1428,
+                    -0.2248,
+                    0.1428,
+                    0.2248
+                  ],
+                  "z_range": [
+                    -0.136,
+                    0.146
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0001/authored/base_link",
+                  "xy_ranges": [
+                    -0.1634,
+                    -0.2454,
+                    0.1634,
+                    0.2454
+                  ],
+                  "z_range": [
+                    -0.1332,
+                    0.1432
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0001/authored/base_link",
+                  "xy_ranges": [
+                    -0.1738,
+                    -0.2558,
+                    0.1738,
+                    0.2558
+                  ],
+                  "z_range": [
+                    -0.1338,
+                    0.1438
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0001/authored/base_link",
+                  "xy_ranges": [
+                    -0.1687,
+                    -0.2507,
+                    0.1687,
+                    0.2507
+                  ],
+                  "z_range": [
+                    -0.136,
+                    0.146
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0001/authored/base_link",
+                  "xy_ranges": [
+                    -0.1564,
+                    -0.2384,
+                    0.1564,
+                    0.2384
+                  ],
+                  "z_range": [
+                    -0.125,
+                    0.135
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0001/authored/base_link",
+                  "xy_ranges": [
+                    -0.1308,
+                    -0.2128,
+                    0.1308,
+                    0.2128
+                  ],
+                  "z_range": [
+                    -0.1292,
+                    0.1392
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0001/authored/base_link",
+                  "xy_ranges": [
+                    -0.1661,
+                    -0.2481,
+                    0.1661,
+                    0.2481
+                  ],
+                  "z_range": [
+                    -0.1359,
+                    0.1459
+                  ]
+                },
+                {
+                  "frame": "/World/asset_0001/authored/base_link",
+                  "xy_ranges": [
+                    -0.1628,
+                    -0.2448,
+                    0.1628,
+                    0.2448
+                  ],
+                  "z_range": [
+                    -0.136,
+                    0.146
+                  ]
+                }
+              ]
+            },
+            "measure": "containment",
+            "op": ">=",
+            "value": 1.0
+          }
+        },
+        "op": ">=",
+        "value": 8
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "detail_checks": [],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "8 boxes counted into basket (all 8 named)",
+  "instruction": "Transfer eight white product boxes from the blue crate into the white plastic basket.",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "from interim template (target basket /World/asset_0001)"
+  ]
+}

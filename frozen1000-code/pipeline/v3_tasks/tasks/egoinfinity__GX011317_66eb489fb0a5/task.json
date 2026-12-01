@@ -1,0 +1,492 @@
+{
+ "scene_id": "egoinfinity__GX011317_66eb489fb0a5",
+ "clip_id": "egoinfinity:GX011317_66eb489fb0a5",
+ "instruction": "Open the massage gun box, place the manual, gun, and four attachment heads on the desk one by one, and move the open box to the right side of the desk.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2.5,
+   "action": "position",
+   "description": "Center the closed massage gun box on the desk."
+  },
+  {
+   "t_start": 2.5,
+   "t_end": 3.6,
+   "action": "open",
+   "description": "Lift the cardboard lid about its rear fold hinge."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 5.8,
+   "action": "remove",
+   "description": "Lift the instruction manual out and put it on the right of the desk."
+  },
+  {
+   "t_start": 5.8,
+   "t_end": 9.9,
+   "action": "remove",
+   "description": "Lift out and inspect the massage gun, then put it on the desk."
+  },
+  {
+   "t_start": 9.9,
+   "t_end": 12.2,
+   "action": "remove",
+   "description": "Remove the fork head and put it in front of the box."
+  },
+  {
+   "t_start": 12.2,
+   "t_end": 13.5,
+   "action": "remove",
+   "description": "Remove the ball head and set it on the desk."
+  },
+  {
+   "t_start": 13.5,
+   "t_end": 15.8,
+   "action": "remove",
+   "description": "Remove the flat and bullet heads, represented as sequential placements."
+  },
+  {
+   "t_start": 15.8,
+   "t_end": 17.7,
+   "action": "move",
+   "description": "Carry the open box to the right side of the desk."
+  },
+  {
+   "t_start": 17.7,
+   "t_end": 22.8,
+   "action": "inspect",
+   "description": "Try attachment heads in the gun socket and pull them back out."
+  },
+  {
+   "t_start": 22.8,
+   "t_end": 27.2,
+   "action": "place",
+   "description": "Leave the gun, manual and all four separate heads on the desk; the camera rises."
+  }
+ ],
+ "objects": [
+  {
+   "name": "massage_gun_box",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "instruction_manual",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "massage_gun",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ball_head",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "fork_head",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "flat_head",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bullet_head",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "speaker",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_cup",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cup_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "charging_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "speaker_cable",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The free box rests closed near the operator side of the desk; lid_hinge is 0 rad.",
+  "The paper manual lies over the gun and four loose heads inside the molded tray.",
+  "All four head_fit snap mechanisms are separate."
+ ],
+ "final_state": [
+  "The open box rests in box_destination on the right side of the desk.",
+  "The manual, massage gun, ball head, fork head, flat head and bullet head rest on the desk outside the box.",
+  "The heads are separate after the brief fitting trials."
+ ],
+ "success": {
+  "description": "The open box has moved right, and all six unpacked items rest on the desktop in their desktop destination zones, at least 0.20 m from the box origin.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "massage_gun_box",
+     "b": "box_destination"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "massage_gun_box",
+     "joint": "lid_hinge"
+    },
+    "op": ">=",
+    "value": 1.35,
+    "units": "rad",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "instruction_manual"
+    },
+    "op": "<=",
+    "value": 0.004,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "massage_gun"
+    },
+    "op": "<=",
+    "value": 0.03,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "ball_head",
+      "fork_head",
+      "flat_head",
+      "bullet_head"
+     ],
+     "check": {
+      "measure": "height",
+      "args": {},
+      "op": "<=",
+      "value": 0.03
+     }
+    },
+    "op": ">=",
+    "value": 4
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "ball_head",
+      "fork_head",
+      "flat_head",
+      "bullet_head"
+     ],
+     "check": {
+      "measure": "on",
+      "args": {
+       "b": "desk"
+      },
+      "op": ">=",
+      "value": 0.5
+     }
+    },
+    "op": ">=",
+    "value": 4,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "CupLid",
+      "Object",
+      "charging_cable",
+      "gun",
+      "head",
+      "head_2",
+      "head_3",
+      "head_4",
+      "purple_cup",
+      "speaker_cable"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Coordinates and height thresholds use the desktop work-surface frame (world z minus 0.75 m). +x points toward the back wall; negative y is the person’s right. box_destination and the six item_destination zones are scene RegionSpecs; their z ranges allow 3 mm of contact tolerance below the desktop. Initial false flags were checked at authored poses; the final live measurements are pending the blocked renderer. The lid is an unactuated hinge on a free base, not a world-fixed box. Four optional insertion mechanisms are ball_head_fit, fork_head_fit, flat_head_fit and bullet_head_fit (8 N, start separate); the transient fitting trials are annotated phases rather than end-state success requirements, since all heads finish separate. The background cup uses cup_lid_fit (10 N, start and end snapped), which is an invariant rather than a success goal. No robot routine or motion is provided in this batch. Absolute dimensions and head socket fit are inferred; see REPORT.md. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "instruction_manual",
+    "b": "massage_gun_box"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "instruction_manual",
+    "b": "instruction_manual_destination"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "massage_gun",
+    "b": "massage_gun_box"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "massage_gun",
+    "b": "massage_gun_destination"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "ball_head",
+    "b": "massage_gun_box"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ball_head",
+    "b": "ball_head_destination"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "ball_head"
+   },
+   "op": "<=",
+   "value": 0.026,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "fork_head",
+    "b": "massage_gun_box"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "fork_head",
+    "b": "fork_head_destination"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "fork_head"
+   },
+   "op": "<=",
+   "value": 0.014,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "flat_head",
+    "b": "massage_gun_box"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "flat_head",
+    "b": "flat_head_destination"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "flat_head"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "bullet_head",
+    "b": "massage_gun_box"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "bullet_head",
+    "b": "bullet_head_destination"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "bullet_head"
+   },
+   "op": "<=",
+   "value": 0.014,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

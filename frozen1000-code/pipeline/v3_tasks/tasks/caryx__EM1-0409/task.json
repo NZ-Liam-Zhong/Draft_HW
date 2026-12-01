@@ -1,0 +1,154 @@
+{
+ "scene_id": "caryx__EM1-0409",
+ "clip_id": "caryx:EM1-0409",
+ "instruction": "Pick up the action camera with your right hand, place it face-up inside the white bowl, and align it near the center.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.3,
+   "action": "approach",
+   "description": "The right hand approaches the camera on the glass; the left hand remains idle."
+  },
+  {
+   "t_start": 1.3,
+   "t_end": 4.2,
+   "action": "grasp",
+   "description": "The right thumb and opposing fingers grasp the camera body."
+  },
+  {
+   "t_start": 4.2,
+   "t_end": 5.0,
+   "action": "lift",
+   "description": "The right hand lifts the camera clear of the glass."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 6.6,
+   "action": "transport",
+   "description": "The right hand carries the camera over the white bowl."
+  },
+  {
+   "t_start": 6.6,
+   "t_end": 7.8,
+   "action": "place",
+   "description": "The camera is lowered into the bowl with its front screen and lens facing upward."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 10.8,
+   "action": "align",
+   "description": "The right hand adjusts the camera near the bowl center with a small clockwise turn in the image."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 11.4,
+   "action": "release",
+   "description": "The right hand opens and withdraws, leaving the camera in the bowl."
+  },
+  {
+   "t_start": 11.4,
+   "t_end": 13.47,
+   "action": "settle",
+   "description": "The camera remains face-up inside the bowl after the hand clears it."
+  }
+ ],
+ "objects": [
+  {
+   "name": "action_camera",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "action_camera rests on its back on glass_table with its front screen and lens facing upward.",
+  "action_camera is outside white_bowl, approximately 0.1845 m from the bowl origin.",
+  "white_bowl is empty and stationary on glass_table.",
+  "The right hand has not grasped the camera and the left hand is idle."
+ ],
+ "final_state": [
+  "action_camera rests face-up inside white_bowl near the center of bowl_interior.",
+  "The right hand has released the camera and withdrawn; the left hand remains idle.",
+  "white_bowl remains on glass_table in its original pose."
+ ],
+ "success": {
+  "description": "The camera is seated face-up near the center of the white bowl after right-hand release and remains there for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "action_camera",
+     "b": "bowl_interior"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "action_camera"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The scene contains the initial state only; no routine or end-state rollout is supplied. The YAM right arm is the proxy for the human right hand. The bowl is fixed because it does not move in the clip. Camera contact uses a box shell; the raised lens and small controls are visual geometry. bowl_interior is an explicit scene region in the bowl frame: x/y +/-0.052 m, z 0.004 to 0.055 m. Containment measures the fraction of camera geometry within this region. Measured initial camera vertex containment is 0.0; center distance is 0.184506879 m. Both checks are false initially. Face-up orientation and hand release remain semantic requirements; their isolated predicates would hold at the start, so they are not separate relocation checks. Absolute scale, hidden supports, wood patterns, optical details and lighting are approximations documented in REPORT.md. Phase boundaries are visual estimates.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "action_camera",
+    "b": "white_bowl"
+   },
+   "op": "<=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "action_camera"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

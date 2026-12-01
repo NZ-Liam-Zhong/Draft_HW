@@ -1,0 +1,279 @@
+{
+ "scene_id": "openaoe__raw_019fe154-bbc5-46de-b651-eecdc5d42a56_seg_1__t0163",
+ "clip_id": "openaoe:raw_019fe154-bbc5-46de-b651-eecdc5d42a56_seg_1",
+ "instruction": "Attach the pink and blue pairs of hair bows to their decorative backing cards and hang both completed cards on the display rack.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "grasp",
+   "description": "Pick up the pink bows and support a decorative card with the other hand."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 11.0,
+   "action": "attach",
+   "description": "Align and fasten the two pink bows through the backing card."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 15.0,
+   "action": "hang",
+   "description": "Lift the pink card and place its top hole over the rack hook."
+  },
+  {
+   "t_start": 15.0,
+   "t_end": 19.0,
+   "action": "grasp",
+   "description": "Pick up the blue bows and another backing card."
+  },
+  {
+   "t_start": 19.0,
+   "t_end": 29.0,
+   "action": "attach",
+   "description": "Fasten the blue pair to the card while supporting it."
+  },
+  {
+   "t_start": 29.0,
+   "t_end": 34.0,
+   "action": "hang",
+   "description": "Lift and hang the completed blue card in front of the pink card."
+  }
+ ],
+ "objects": [
+  {
+   "name": "pink_bow_0",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "pink_bow_1",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "blue_bow_0",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "blue_bow_1",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "pink_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "blue_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "display_rail",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "hook_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wiping_tissue",
+   "role": "tool",
+   "material": "paper"
+  },
+  {
+   "name": "accessory_pouch",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "pastel_elastic_0",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "pastel_elastic_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "pastel_elastic_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "pastel_elastic_3",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "pastel_elastic_4",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "pastel_elastic_5",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "pastel_elastic_6",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "pastel_elastic_7",
+   "role": "manipulated",
+   "material": "rope"
+  }
+ ],
+ "initial_state": [
+  "Pink and blue fabric bow pairs and loose decorative cards lie in the central stock pile.",
+  "Display rail and hooks are fixed above the bench."
+ ],
+ "final_state": [
+  "Both pairs of bows are attached to their respective cards.",
+  "Both finished cards hang from the display rack."
+ ],
+ "success": {
+  "description": "Both cards and all four bows remain in the hanging display region for one second. Physical fastening must be inspected separately because clips on paper are unsupported.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.16,
+         0.105,
+         0.28,
+         0.32
+        ],
+        "z_range": [
+         0.98,
+         1.25
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "pink_card",
+      "blue_card"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.16,
+         0.105,
+         0.28,
+         0.32
+        ],
+        "z_range": [
+         0.98,
+         1.25
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "pink_bow_0",
+      "pink_bow_1",
+      "blue_bow_0",
+      "blue_bow_1"
+     ]
+    },
+    "op": ">=",
+    "value": 4,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "counter_comb_0",
+      "counter_comb_1",
+      "counter_comb_2",
+      "marker_pack",
+      "pastel_elastic_0",
+      "pastel_elastic_1",
+      "pastel_elastic_2",
+      "pastel_elastic_3",
+      "pastel_elastic_4",
+      "pastel_elastic_5",
+      "pastel_elastic_6",
+      "pastel_elastic_7",
+      "pile_packet_00",
+      "pile_packet_01",
+      "pile_packet_02",
+      "pile_packet_03",
+      "pile_packet_04",
+      "pile_packet_05",
+      "right_pen_pack_00",
+      "right_pen_pack_01",
+      "right_pen_pack_02",
+      "right_pen_pack_03",
+      "right_pen_pack_04",
+      "right_pen_pack_05",
+      "right_pen_pack_06",
+      "right_pen_pack_07",
+      "right_pen_pack_08"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is requested. Paper-clip attachment is not represented by a mechanism: the library explicitly excludes clips on paper and joins between soft parts. Region checks test hanging placement but cannot certify fastening. Dimensions and camera extrinsics are estimated; camera.json contains intrinsics only. Initial hand-held items are laid on the pile because the person is not built. The clear stock pouch and eight pastel elastic loops are background contents, not task success targets. The white wad is assumed to be wiping tissue. The stock pouch is open and has no seal operation in this segment. All six final-region checks were evaluated in the built initial state and measured 0.0 containment (run/start_checks.json). Isaac strict rest check and USD validation passed; the local 2 mm rest gate still reports two central packet motions of 7.60 and 8.41 mm.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "attach bows to cards (bond not modelled)"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,61 @@
+1104a1105,1139
+> def _press_pose_search(g, world, b, d, contact, back=0.01, clear_excl=None, first_side=None):
+>     """Closed-fingertip press pose on part b along d: the gripper's roll about d (the housing is long along its jaw
+>     axis) and the contact spot on b's face (centre, then +-30 % of the face) whose press pose and 4 cm pre-pose are
+>     clear of the scene and reachable (_travel, which moves the gripper there). Returns (side, contact offset) or None."""
+>     e1, e2 = _perp_basis(d)
+>     p, q = world.pose(b)
+>     lo, hi = world.local_extent(b)
+>     half = [(h - l) / 2 for l, h in zip(lo, hi)]
+>     axes = [_rot(q, e) for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+> 
+>     def ext(u):
+>         return sum(abs(_dot(u, ax)) * h for ax, h in zip(axes, half))
+>     offs = [(0.0, 0.0)] + [(s1 * 0.3, s2 * 0.3) for s1, s2 in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+>     tried = 0
+>     for o1, o2 in offs:
+>         c_off = _add(_mul(e1, o1 * ext(e1)), _mul(e2, o2 * ext(e2)))
+>         cp = _add(contact, c_off)
+>         for k in range(12):
+>             ang = math.radians(15.0 * k)
+>             side = _add(_mul(e1, math.cos(ang)), _mul(e2, math.sin(ang)))
+>             if k == 0 and o1 == o2 == 0.0 and first_side is not None:
+>                 side = first_side
+>             tcp, qq = _fingertip_pose(cp, d, side, back=back)
+>             pre = _add(tcp, _mul(d, -0.04))
+>             first = (o1, o2, k) == (0.0, 0.0, 0)   # the original pose: tried exactly as before (pre-pose travel only)
+>             if not first and not (_clear(world, tcp, qq, 0.0, clear_excl or (b,)) and _clear(world, pre, qq, 0.0, (b,))):
+>                 continue
+>             tried += 1
+>             if tried > 6:
+>                 return None
+>             if _travel(g, world, pre, qq, 0.0, (b,)):
+>                 return side, c_off
+>     return None
+> 
+> 
+1152,1153d1186
+<         side = _perp_basis(d)[0]
+<         tcp, q = _fingertip_pose(contact, d, side, back=0.01)
+1156c1189,1190
+<             if not _travel(g, world, _add(tcp, _mul(d, -0.04)), q, 0.0, (b,)):
+---
+>             sel = _press_pose_search(g, world, b, d, contact)
+>             if sel is None:
+1157a1192,1198
+>             side, c_off = sel
+>             info["press_pose"] = {"roll_deg": int(round(math.degrees(math.atan2(_dot(side, _perp_basis(d)[1]),
+>                                                                             _dot(side, _perp_basis(d)[0]))))),
+>                                   "off_mm": round(1000 * math.sqrt(_dot(c_off, c_off)), 1)}
+>         contact = _add(contact, c_off)
+>         tcp, q = _fingertip_pose(contact, d, side, back=0.01)
+>         if it == 0:
+1203c1244,1245
+<     if not _travel(g, world, _add(tcp, _mul(axis, -0.04)), q, 0.0, (b,)):
+---
+>     sel = _press_pose_search(g, world, b, axis, contact, back=0.008, clear_excl=(b, a), first_side=side)
+>     if sel is None:
+1204a1247,1249
+>     side, c_off = sel
+>     contact = _add(contact, c_off)
+>     tcp, q = _fingertip_pose(contact, axis, side, back=0.008)

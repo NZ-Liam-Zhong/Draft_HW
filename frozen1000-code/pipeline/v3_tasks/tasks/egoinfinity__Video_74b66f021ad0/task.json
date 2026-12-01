@@ -1,0 +1,273 @@
+{
+ "scene_id": "egoinfinity__Video_74b66f021ad0",
+ "clip_id": "egoinfinity:Video_74b66f021ad0",
+ "instruction": "Disassemble the white stool with the wrench and screwdriver, remove the central nut and four mounting screws, separate both leg frames from the seat and each other, and place the parts on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "approach",
+   "description": "Approach the inverted stool and central fastener."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 13.0,
+   "action": "loosen",
+   "description": "Hold the crossing leg rails and loosen the central nut with the small open-ended wrench."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 29.0,
+   "action": "unscrew",
+   "description": "Pick up the blue and black screwdriver, steady one leg, and remove the first mounting screw."
+  },
+  {
+   "t_start": 29.0,
+   "t_end": 39.0,
+   "action": "unscrew",
+   "description": "Move to the next mounting screw, unscrew it, and release its white spacer."
+  },
+  {
+   "t_start": 39.0,
+   "t_end": 62.0,
+   "action": "unscrew",
+   "description": "Unscrew the third mounting screw while supporting its leg frame."
+  },
+  {
+   "t_start": 62.0,
+   "t_end": 82.8,
+   "action": "unscrew",
+   "description": "Continue loosening the remaining mounting screw; the supplied crop ends before the fully separated state."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_screw_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Stool inverted with its seat resting on the white round table.",
+  "Two crossed leg frames retained by four seated mounting screws and white spacers.",
+  "Central nut seated on the central bolt.",
+  "Screwdriver and wrench lie on the tabletop beyond the seat."
+ ],
+ "final_state": [
+  "All four mounting screws and the central nut are loose.",
+  "Seat and both leg frames are separate and supported on the table.",
+  "Bolt, nut, spacers, screws and tools are on the table."
+ ],
+ "success": {
+  "description": "Five threaded fasteners released, and both leg frames separated from the seat and each other; components remain on the table.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "central_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_thread_0"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "leg_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_b",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "leg_frame_b"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "central_bolt",
+      "central_nut",
+      "leg_frame_a",
+      "leg_frame_b",
+      "leg_screw_0",
+      "leg_screw_1",
+      "leg_screw_2",
+      "leg_screw_3",
+      "screwdriver",
+      "seat",
+      "spacer_0",
+      "spacer_1",
+      "spacer_2",
+      "spacer_3",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Full-disassembly end state follows the supplied dataset task description, but is not visible in this 82.8-second crop: the crop ends during the last screw-removal phase. No routine or simulated disassembly is delivered. Dimensions and thread values are estimates. Separation checks use entity origins. Table placement must additionally be judged visually; the listed scalar checks do not prove support or tool use. Initial mechanism-state checks will be verified on the live page.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,1540 @@
+--- a/robosimstudio/__init__.py
++++ b/robosimstudio/__init__.py
+@@ -147,10 +147,11 @@
+     "sphere": "robosimstudio.domains.rigid",
+     "post": "robosimstudio.domains.static",
+     "slab": "robosimstudio.domains.static",
+-    # Joining two parts: glue, snap-fits.
++    # Joining two parts: glue, snap-fits, screws.
+     "MechanismSpec": "robosimstudio.specs.mechanism",
+     "join": "robosimstudio.specs.mechanism",
+     "snap": "robosimstudio.specs.mechanism",
++    "screw": "robosimstudio.specs.mechanism",
+ }
+ """Flat name -> the module that defines it. A table rather than a wildcard.
+ 
+--- a/robosimstudio/core/mechanisms.py
++++ b/robosimstudio/core/mechanisms.py
+@@ -37,6 +37,31 @@
+ ``rot_tol``) and are then brought within ``pos_tol`` and ``rot_tol`` of it: the
+ hysteresis that keeps a snap that just popped from re-forming on the spot.
+ 
++A **screw** (``rss.screw``) has three states and three rows. ``seated`` is the
++weld above (one row, the seated pose), cracked by the *loosening* torque about
++the screw's axis -- the twist component of the weld's residual, read the same
++way -- past ``crack_torque``, or by a pull past ``break_force``. ``threaded`` is
++two more WELD rows with ``torquescale`` 0: each pins one point of the screw's
++axis (its origin, and a point ``anchor_len`` along it) to a point on the hole's
++axis, so together they lock the four off-axis degrees of freedom and the axial
++position, and leave the turn about the axis free. MuJoCo has no helical
++constraint, and a free body cannot change joint type at run time, so the helix
++is closed here: every control step the stepper reads the turn (unwrapped from
++the twist about the axis) and moves both rows' hole-side points to
++``travel = pitch * turn / 2 pi`` along the axis. The screw lags its helix by at
++most one control step's turn (a 1 mm pitch at 2 rev/s: 40 um), and it is not
++back-driven: pushing it along the axis does not turn it, as a real thread's
++friction does not. While threaded the screw's free joint carries
++``thread_friction`` as MuJoCo ``frictionloss`` on its rotational dofs (an
++implicit Coulomb torque), switched off in the other states. Turned out past
++``thread_len`` it goes ``loose`` (every row off); turned back in to within
++``seat_pos_tol`` of the seat (once it has been out by twice that) it seats, the
++weld re-anchored at the seat with the turn it has. A loose screw brought within
++``pos_tol`` and ``rot_tol`` of the axis, no further out than ``pos_tol`` past
++the thread entry, engages at the depth it stands at (at most ``seat_pos_tol``
++inside the entry, so it does not come free again on the next step) -- once it
++has first got ``release_pos_tol`` away from there since it came free.
++
+ One world: rows and reads address world 0 (the compiler refuses to replicate a
+ scene with mechanisms).
+ """
+@@ -50,9 +75,19 @@
+ 
+ import numpy as np
+ 
+-from .math import mat_to_quat, quat_to_mat
++from .math import mat_to_quat, quat_from_axis_angle, quat_inverse, quat_multiply, quat_to_mat
+ 
+-__all__ = ["ROTATION_SCALE", "Mechanism", "Mechanisms", "pose_error", "relative_pose", "weld_force", "weld_impedance"]
++__all__ = [
++    "ROTATION_SCALE",
++    "Mechanism",
++    "Mechanisms",
++    "pose_error",
++    "relative_pose",
++    "screw_coordinates",
++    "twist_angle",
++    "weld_force",
++    "weld_impedance",
++]
+ 
+ _MIN_IMP, _MAX_IMP = 1e-4, 0.9999
+ """MuJoCo's clamp on a constraint's impedance (``mjMINIMP``, ``mjMAXIMP``)."""
+@@ -139,6 +174,35 @@
+     return dp, 2.0 * math.acos(min(1.0, dot))
+ 
+ 
++def _wrap(angle: float) -> float:
++    return (float(angle) + math.pi) % (2.0 * math.pi) - math.pi
++
++
++def twist_angle(q: Any, q_ref: Any, axis: Any) -> float:
++    """The twist [rad] about ``axis`` taking ``q_ref`` to ``q`` (both xyzw, ``axis`` in their common frame), in (-pi, pi]."""
++    dq = quat_multiply(q, quat_inverse(q_ref))
++    return _wrap(2.0 * math.atan2(float(np.dot(dq[:3], axis)), float(dq[3])))
++
++
++def screw_coordinates(rel: Any, seat: Any, axis_a: Any, axis_b: Any) -> tuple[float, float, float, float]:
++    """Where a screw stands against its hole: ``(travel [m], lateral [m], tilt [rad], twist [rad])``.
++
++    ``rel`` is the screw in the hole's frame, ``seat`` its seated pose there;
++    ``axis_a`` the axis in the hole's frame (pointing out), ``axis_b`` the same
++    axis in the screw's frame. Travel is how far out of its seat along the
++    axis, lateral how far off the axis, tilt the angle between the screw's axis
++    and the hole's, twist its turn about the axis from the seated orientation.
++    """
++    rel = np.asarray(rel, dtype=np.float64)
++    seat = np.asarray(seat, dtype=np.float64)
++    d = rel[:3] - seat[:3]
++    travel = float(np.dot(d, axis_a))
++    lateral = float(np.linalg.norm(d - travel * np.asarray(axis_a)))
++    now = quat_to_mat(rel[3:7]) @ np.asarray(axis_b)
++    tilt = math.acos(min(1.0, max(-1.0, float(np.dot(now, axis_a)))))
++    return travel, lateral, tilt, twist_angle(rel[3:7], seat[3:7], axis_a)
++
++
+ @dataclass
+ class Mechanism:
+     """One built mechanism: its spec, its weld row, and the state it is in.
+@@ -179,19 +243,66 @@
+     """The reduced rotational inertia [kg m^2]."""
+     events: list[tuple[float, str, str]] = field(default_factory=list)
+     """``(sim time, from state, to state)`` for every switch since the last reset."""
++    rows: dict[str, tuple[int, ...]] = field(default_factory=dict)
++    """State -> the weld rows on in it. A join or snap: ``{joined: (row,), free: ()}``."""
++
++    # -- a screw ---------------------------------------------------------------
++    axis: np.ndarray | None = None
++    """A screw: its unit axis in ``a``'s (the hole's) frame, pointing out of the hole."""
++    axis_b: np.ndarray | None = None
++    """The same axis in ``b``'s (the screw's) frame."""
++    anchor_len: float = 0.0
++    """How far [m] along the axis the second threaded row's point is from the screw's origin."""
++    friction_dofs: tuple[int, ...] = ()
++    """The screw's free-joint rotational dofs that carry the thread friction (model dof indices)."""
++    friction_weights: tuple[float, ...] = ()
++    """``thread_friction`` times these is each dof's ``frictionloss`` while threaded."""
++    travel: float = 0.0
++    """How far [m] out of its seat along the axis the screw stood at the last step."""
++    lateral: float = 0.0
++    """How far [m] off the axis."""
++    tilt: float = 0.0
++    """The angle [rad] between its axis and the hole's."""
++    turn: float = 0.0
++    """Its turn [rad] about the axis from the seated orientation, unwrapped while threaded."""
++    thread_travel: float = 0.0
++    """Where the helix holds it [m] out of its seat (the threaded rows' anchor)."""
++    seat_q: np.ndarray | None = None
++    """The orientation (xyzw, in ``a``'s frame) the seated weld holds: the mated one, turned as it seated."""
++    cracks: int = 0
++    unthreads: int = 0
++    engages: int = 0
++    seats: int = 0
++    _entry: tuple[float, float] = (0.0, 0.0)
++    """``(travel, turn)`` the helix is referenced to."""
++    _twist_prev: float = 0.0
++
++    def __post_init__(self) -> None:
++        if not self.rows:
++            states = self.spec.states
++            self.rows = {state: ((self.row,) if state == states[0] else ()) for state in states}
+ 
+     @property
+     def name(self) -> str:
+         return self.spec.name
+ 
+     @property
++    def is_screw(self) -> bool:
++        return self.spec.type == "screw"
++
++    @property
++    def all_rows(self) -> tuple[int, ...]:
++        """Every weld row it owns, in every state."""
++        return tuple(r for rows in self.rows.values() for r in rows)
++
++    @property
+     def joined(self) -> bool:
+         """Whether its weld is on."""
+         return self.state == self.spec.joined_state
+ 
+     def report(self) -> dict[str, Any]:
+         """What it is doing, JSON-ready."""
+-        return {
++        out = {
+             "name": self.name,
+             "type": self.spec.type,
+             "state": self.state,
+@@ -208,6 +319,20 @@
+             "break_torque_nm": self.spec.break_torque,
+             "events": [list(e) for e in self.events],
+         }
++        if self.is_screw:
++            out.update(
++                travel_m=round(self.travel, 6),
++                thread_travel_m=round(self.thread_travel, 6),
++                turns=round(self.turn / (2.0 * math.pi), 6),
++                lateral_m=round(self.lateral, 6),
++                tilt_rad=round(self.tilt, 6),
++                cracks=self.cracks,
++                unthreads=self.unthreads,
++                engages=self.engages,
++                seats=self.seats,
++                crack_torque_nm=self.spec.crack_torque,
++            )
++        return out
+ 
+ 
+ class Mechanisms:
+@@ -233,6 +358,7 @@
+         self._solref = np.tile(np.array([0.02, 1.0]), (len(self.items), 1))
+         self._solimp = np.tile(np.array([0.9, 0.95, 0.001, 0.5, 2.0]), (len(self.items), 1))
+         self._read_masses()
++        self._screws = any(m.is_screw for m in self.items.values())
+         mujoco = getattr(model, "mujoco", None)
+         for i, m in enumerate(self.items.values()):
+             if mujoco is not None and getattr(mujoco, "eq_solref", None) is not None:
+@@ -241,6 +367,8 @@
+                 self._solimp[i] = mujoco.eq_solimp.numpy()[m.row]
+             m.state = m.spec.initial_state
+             m.armed = m.joined
++            if m.is_screw:
++                self._init_screw(m)
+ 
+     # ------------------------------------------------------------- container
+     def __getitem__(self, name: str) -> Mechanism:
+@@ -334,61 +462,126 @@
+         self.pipeline = pipeline
+ 
+     # ---------------------------------------------------------------- switch
+-    def _write(self, changes: Sequence[tuple[Mechanism, bool]]) -> None:
+-        """Switch the rows of ``changes`` on (re-anchored to the mated pose) or off, then tell the solver."""
+-        if not changes:
++    def _init_screw(self, m: Mechanism) -> None:
++        """A screw as built: on its seat, or ``travel`` out on its helix, or loose (not yet free to engage)."""
++        spec = m.spec
++        m.seat_q = np.asarray(m.rel_pose[3:7], dtype=np.float64).copy()
++        m.turn = m._twist_prev = 0.0
++        m.travel = m.thread_travel = float(spec.travel)
++        m._entry = (float(spec.travel), 0.0)
++        m.armed = spec.initial_state == "threaded" and float(spec.travel) > 2.0 * float(spec.seat_pos_tol)
++
++    def _row_poses(self, m: Mechanism) -> dict[int, np.ndarray]:
++        """The relpose each of ``m``'s rows holds now (``b`` in ``a``'s frame, the hole-side point for a threaded row)."""
++        if not m.is_screw:
++            return {m.row: np.asarray(m.rel_pose, dtype=np.float64)}
++        seat = np.asarray(m.rel_pose, dtype=np.float64)
++        out = {m.row: np.concatenate([seat[:3], m.seat_q])}
++        base = seat[:3] + m.thread_travel * m.axis
++        for k, row in enumerate(m.rows["threaded"]):
++            out[row] = np.concatenate([base + k * m.anchor_len * m.axis, seat[3:7]])
++        return out
++
++    def _write(self, changed: Sequence[Mechanism], *, friction: Sequence[Mechanism] = ()) -> None:
++        """Switch every row of ``changed`` to what its state wants (re-anchored), then tell the solver.
++
++        ``friction``: screws whose thread friction switches (threaded or not).
++        """
++        if not changed and not friction:
+             return
+-        rows = self.solver.model.mujoco if self.solver is not None else self.model.mujoco
+-        enabled = rows.equality_constraint_enabled.numpy()
+-        poses = rows.equality_constraint_relpose.numpy()
+-        for m, on in changes:
+-            enabled[m.row] = bool(on)
+-            if on:
+-                poses[m.row] = m.rel_pose.astype(poses.dtype)
+-        rows.equality_constraint_relpose.assign(poses)
+-        rows.equality_constraint_enabled.assign(enabled)
+-        if self.solver is not None:
+-            import newton
++        import newton
+ 
+-            self.solver.notify_model_changed(int(newton.ModelFlags.CONSTRAINT_PROPERTIES))
++        flags = 0
++        if changed:
++            rows = self.solver.model.mujoco if self.solver is not None else self.model.mujoco
++            enabled = rows.equality_constraint_enabled.numpy()
++            poses = rows.equality_constraint_relpose.numpy()
++            for m in changed:
++                on = set(m.rows.get(m.state, ()))
++                targets = self._row_poses(m)
++                for row in m.all_rows:
++                    enabled[row] = row in on
++                    if row in on:
++                        poses[row] = targets[row].astype(poses.dtype)
++            rows.equality_constraint_relpose.assign(poses)
++            rows.equality_constraint_enabled.assign(enabled)
++            flags |= int(newton.ModelFlags.CONSTRAINT_PROPERTIES)
++        if friction:
++            model = self.solver.model if self.solver is not None else self.model
++            values = model.joint_friction.numpy()
++            for m in friction:
++                mu = float(m.spec.thread_friction or 0.0) if m.state == "threaded" else 0.0
++                for dof, w in zip(m.friction_dofs, m.friction_weights, strict=True):
++                    values[dof] = mu * w
++            model.joint_friction.assign(values)
++            flags |= int(newton.ModelFlags.JOINT_DOF_FORCE_PROPERTIES)
++        if self.solver is not None:
++            self.solver.notify_model_changed(flags)
+ 
+     def _switch(self, m: Mechanism, state: str, time: float) -> bool:
+-        """Move ``m`` to ``state``; returns whether its weld flips."""
++        """Move ``m`` to ``state``; returns whether its rows change."""
+         if state == m.state:
+             return False
+-        before, was = m.state, m.joined
++        before = m.state
++        changes = set(m.rows.get(before, ())) != set(m.rows.get(state, ())) or m.is_screw
+         m.state = state
+         m.events.append((round(float(time), 6), before, state))
+         if not m.joined:
+             m.force = m.torque = 0.0
+-        return was != m.joined
++        return changes
++
++    def _enter_thread(self, m: Mechanism, travel: float, turn: float) -> None:
++        """Put ``m`` on its helix at ``travel`` out, referenced to its turn now."""
++        travel = min(max(float(travel), 0.0), float(m.spec.thread_len))
++        m.thread_travel = travel
++        m._entry = (travel, float(turn))
++        m.turn = m._twist_prev = float(turn)
++        m.armed = travel > 2.0 * float(m.spec.seat_pos_tol)
++
++    def _seat_at(self, m: Mechanism, turn: float) -> None:
++        """Re-anchor the seated weld at the seat, turned by ``turn`` about the axis: nothing spins back."""
++        mated = np.asarray(m.rel_pose[3:7], dtype=np.float64)
++        m.seat_q = quat_multiply(quat_from_axis_angle(m.axis, float(turn)), mated)
++        m.thread_travel = 0.0
+ 
+     def set_state(self, name: str, state: str) -> None:
+         """Put one mechanism in ``state`` now: a snap or join re-forms at its mated pose, or lets go.
+ 
+         What a controller (or a test) calls; the parts are not moved, so a
+-        snap re-formed far from its mated pose pulls them together.
++        snap re-formed far from its mated pose pulls them together. A screw
++        seated now seats with the turn it has; threaded now, it engages where
++        it stands along the axis (pulled onto the axis if it is off it).
+         """
+         m = self[name]
+         if state not in m.spec.states:
+             raise ValueError(f"mechanism {name!r} is {' or '.join(m.spec.states)}, not {state!r}")
+         time = float(getattr(self.pipeline, "sim_time", 0.0) or 0.0)
++        before = m.state
++        if m.is_screw:
++            if state == "seated":
++                self._seat_at(m, m.turn)
++            elif state == "threaded":
++                self._enter_thread(m, m.travel, m.turn)
+         if self._switch(m, state, time):
+-            self._write([(m, m.joined)])
+-        m.armed = m.joined
++            self._write([m], friction=[m] if m.is_screw and "threaded" in (before, state) else ())
++        if not m.is_screw:
++            m.armed = m.joined
++        elif state == "loose":
++            m.armed = False
+ 
+     def reset(self) -> None:
+         """Every mechanism back to its initial state, its counters cleared."""
+-        changes = []
+         self._read_masses()
+         for m in self.items.values():
+             m.state = m.spec.initial_state
+             m.armed = m.joined
+-            m.breaks = m.snaps = 0
++            m.breaks = m.snaps = m.cracks = m.unthreads = m.engages = m.seats = 0
+             m.force = m.torque = m.peak_force = m.peak_torque = 0.0
+             m.events.clear()
+-            changes.append((m, m.joined))
+-        self._write(changes)
++            if m.is_screw:
++                self._init_screw(m)
++        screws = [m for m in self.items.values() if m.is_screw]
++        self._write(list(self.items.values()), friction=screws)
+ 
+     # ------------------------------------------------------------------ step
+     def after(self, state: Any, dt: float) -> None:
+@@ -396,14 +589,25 @@
+         if not self.items:
+             return
+         body_q = state.body_q.numpy()
++        body_qd = state.body_qd.numpy() if self._screws and getattr(state, "body_qd", None) is not None else None
+         time = float(getattr(self.pipeline, "sim_time", 0.0) or 0.0) + float(dt)
+-        changes = []
++        changes: list[Mechanism] = []
++        friction: list[Mechanism] = []
+         for i, m in enumerate(self.items.values()):
+             pa = body_q[m.body_a] if m.body_a >= 0 else None
+             pb = body_q[m.body_b] if m.body_b >= 0 else None
+             if (pa is not None and not np.isfinite(pa).all()) or (pb is not None and not np.isfinite(pb).all()):
+                 continue
+-            gap, angle = pose_error(relative_pose(pa, pb), m.rel_pose)
++            rel = relative_pose(pa, pb)
++            if m.is_screw:
++                before = m.state
++                spin = self._spin(m, pa, body_qd) * float(dt)
++                if self._step_screw(m, i, rel, time, spin):
++                    changes.append(m)
++                if "threaded" in (before, m.state) and before != m.state:
++                    friction.append(m)
++                continue
++            gap, angle = pose_error(rel, m.rel_pose)
+             m.gap, m.angle = gap, angle
+             spec = m.spec
+             if m.joined:
+@@ -420,12 +624,110 @@
+                     m.breaks += 1
+                     m.armed = False
+                     if self._switch(m, spec.free_state, time):
+-                        changes.append((m, False))
++                        changes.append(m)
+             elif spec.type == "snap":
+                 if not m.armed and (gap > float(spec.release_tol) or angle > 2.0 * float(spec.rot_tol)):
+                     m.armed = True
+                 elif m.armed and gap <= float(spec.pos_tol) and angle <= float(spec.rot_tol):
+                     m.snaps += 1
+                     if self._switch(m, spec.joined_state, time):
+-                        changes.append((m, True))
+-        self._write(changes)
++                        changes.append(m)
++        self._write(changes, friction=friction)
++
++    def _spin(self, m: Mechanism, pose_a: np.ndarray | None, body_qd: np.ndarray | None) -> float:
++        """How fast [rad/s] the screw turns about its axis relative to the hole, from the bodies' velocities."""
++        if body_qd is None or m.body_b < 0:
++            return 0.0
++        w = np.asarray(body_qd[m.body_b][3:6], dtype=np.float64)
++        axis = m.axis
++        if pose_a is not None:
++            w = w - np.asarray(body_qd[m.body_a][3:6], dtype=np.float64)
++            axis = quat_to_mat(pose_a[3:7]) @ axis
++        value = float(np.dot(w, axis))
++        return value if math.isfinite(value) else 0.0
++
++    def _step_screw(self, m: Mechanism, i: int, rel: np.ndarray, time: float, spin: float = 0.0) -> bool:
++        """One control step of a screw; returns whether its rows need writing (a switch, or the helix moved).
++
++        ``spin`` is the turn [rad] its angular velocity predicts over the step: the twist read off the pose
++        only says where it is modulo a turn, so the step's turn is the prediction plus the wrapped residual
++        -- which tracks a screw spinning many turns a step, not only under half a turn.
++        """
++        spec = m.spec
++        seat = np.asarray(m.rel_pose, dtype=np.float64)
++        travel, lateral, tilt, twist = screw_coordinates(rel, seat, m.axis, m.axis_b)
++        m.travel, m.lateral, m.tilt = travel, lateral, tilt
++        delta = spin + _wrap(twist - m._twist_prev - spin)
++        m._twist_prev = twist
++        pitch, thread_len, seat_tol = float(spec.pitch), float(spec.thread_len), float(spec.seat_pos_tol)
++
++        if m.state == "seated":
++            m.turn += delta
++            held = np.concatenate([seat[:3], m.seat_q])
++            gap, angle = pose_error(rel, held)
++            m.gap, m.angle = gap, angle
++            residual = math.hypot(gap, math.sin(0.5 * angle))
++            loosen = twist_angle(rel[3:7], m.seat_q, m.axis)
++            m.force = weld_force(gap, m.mass, self._solref[i], self._solimp[i], self.dt, residual)
++            m.torque = ROTATION_SCALE * weld_force(
++                abs(loosen), m.inertia, self._solref[i], self._solimp[i], self.dt, residual
++            )
++            m.peak_force = max(m.peak_force, m.force)
++            m.peak_torque = max(m.peak_torque, m.torque)
++            over_f = spec.break_force is not None and m.force > float(spec.break_force)
++            over_t = spec.crack_torque is not None and loosen > 0.0 and m.torque > float(spec.crack_torque)
++            if over_f or over_t:
++                m.cracks += 1
++                m.breaks += int(over_f)
++                self._enter_thread(m, 0.0, m.turn)
++                return self._switch(m, "threaded", time)
++            return False
++
++        if m.state == "threaded":
++            m.turn += delta
++            # the force the rows carry: their stretch off the helix point they held this step
++            target = seat[:3] + m.thread_travel * m.axis
++            r = quat_to_mat(rel[3:7])
++            gap0 = float(np.linalg.norm(rel[:3] - target))
++            gap1 = float(np.linalg.norm(rel[:3] + r @ (m.anchor_len * m.axis_b) - target - m.anchor_len * m.axis))
++            m.gap, m.angle = max(gap0, gap1), tilt
++            m.force = weld_force(m.gap, m.mass, self._solref[i], self._solimp[i], self.dt)
++            m.torque = 0.0
++            m.peak_force = max(m.peak_force, m.force)
++            entry_travel, entry_turn = m._entry
++            want = entry_travel + pitch * (m.turn - entry_turn) / (2.0 * math.pi)
++            if want < 0.0:  # turned in hard against the seat before it ever came out: it stays there
++                self._enter_thread(m, 0.0, m.turn)
++                want = 0.0
++            if spec.break_force is not None and m.force > float(spec.break_force):
++                m.breaks += 1
++                m.armed = False
++                return self._switch(m, "loose", time)
++            if want > thread_len:
++                m.unthreads += 1
++                m.armed = False
++                return self._switch(m, "loose", time)
++            if not m.armed and want > 2.0 * seat_tol:
++                m.armed = True
++            if m.armed and want <= seat_tol:
++                m.seats += 1
++                self._seat_at(m, m.turn)
++                return self._switch(m, "seated", time)
++            moved = abs(want - m.thread_travel) > 1e-7
++            m.thread_travel = want
++            return moved
++
++        # loose
++        m.turn = twist
++        m.force = m.torque = 0.0
++        release, pos_tol, rot_tol = float(spec.release_tol), float(spec.pos_tol), float(spec.rot_tol)
++        if not m.armed:
++            if lateral > release or travel > thread_len + release or tilt > 2.0 * rot_tol:
++                m.armed = True
++            return False
++        if lateral <= pos_tol and tilt <= rot_tol and -pos_tol <= travel <= thread_len + pos_tol:
++            m.engages += 1
++            # one seat tolerance inside the entry: a screw that just engaged does not come free on the next step
++            self._enter_thread(m, min(travel, thread_len - seat_tol), twist)
++            return self._switch(m, "threaded", time)
++        return False
+--- a/robosimstudio/scene/mechanisms.py
++++ b/robosimstudio/scene/mechanisms.py
+@@ -10,6 +10,12 @@
+ two bodies' relative pose as built (``b`` in ``a``'s frame: the mated pose),
+ enabled iff the initial state is the joined one.
+ :class:`~robosimstudio.core.mechanisms.Mechanisms` switches it from there.
++
++A screw gets three rows: the seated weld (at its seated pose: the as-built pose,
++less ``travel`` along the axis) and the two threaded ones -- WELD rows with
++``torquescale`` 0, each pinning one point of the screw's axis (its origin, and
++``anchor_len`` along it) to the hole's axis -- and its free joint's rotational
++dofs carry the thread friction while it is threaded.
+ """
+ 
+ from __future__ import annotations
+@@ -20,9 +26,20 @@
+ import newton
+ import numpy as np
+ 
++from robosimstudio.core.math import quat_to_mat
+ from robosimstudio.core.mechanisms import Mechanism, relative_pose
+ 
+-__all__ = ["add_mechanism_rows", "resolve_part"]
++__all__ = ["SCREW_ROW", "add_mechanism_rows", "resolve_part"]
++
++SCREW_ROW = {"mujoco:eq_solref": (0.004, 1.0), "mujoco:eq_solimp": (0.9999, 0.9999, 0.001, 0.5, 2.0)}
++"""A screw's rows: as stiff as MuJoCo goes, and a linear spring. A weld's stiffness is an acceleration, so
++what it holds scales with the body's inertia, and a screw is light: on a 20 g bolt (2.5e-7 kg m^2 about its
++axis) the default row (0.02 s, impedance 0.9 -> 0.95 over 1 mm) gives way 3 rad under 0.01 N m. At two
++steps' time constant (MuJoCo's floor at 500 Hz) and a flat impedance of 0.9999 (MuJoCo's ceiling) it holds
++0.025 N m within 0.4 mrad and a 1 N side push within 1 um, and the load reads straight off the stretch (a
++steep impedance curve makes that inversion ill-conditioned). What it holds per radian of twist is about
++``1.6e8 * I_axis`` N m, so a crack torque far above that (N m on a gram-scale screw) shows as a visible twist
++before it cracks."""
+ 
+ 
+ def resolve_part(builder: newton.ModelBuilder, entities: Sequence[Any], part: str, mechanism: str) -> int:
+@@ -106,6 +123,27 @@
+         for key, attr in builder.custom_attributes.items()
+         if getattr(attr, "frequency", None) == "mujoco:equality_constraint"
+     }
++    weld = int(SolverMuJoCo.EqType.WELD)
++
++    def add_row(spec, a, b, relpose, *, enabled, anchor=(0.0, 0.0, 0.0), torquescale=1.0, label="", stiff=False):
++        values = {
++            **defaults,
++            **(SCREW_ROW if stiff else {}),
++            "mujoco:equality_constraint_type": weld,
++            "mujoco:equality_constraint_objtype": 1,  # mjOBJ_BODY
++            "mujoco:equality_constraint_body1": int(a),
++            "mujoco:equality_constraint_body2": int(b),
++            "mujoco:equality_constraint_anchor": tuple(float(v) for v in anchor),
++            "mujoco:equality_constraint_relpose": tuple(float(v) for v in relpose),
++            "mujoco:equality_constraint_torquescale": float(torquescale),
++            "mujoco:equality_constraint_label": f"rss:mechanism/{spec.name}{label}",
++            "mujoco:equality_constraint_enabled": bool(enabled),
++            "mujoco:equality_constraint_world": builder.current_world,
++        }
++        values = {k: v for k, v in values.items() if k in builder.custom_attributes}
++        indices = builder.add_custom_values(**values)
++        return int(indices["mujoco:equality_constraint_type"])
++
+     built: list[Mechanism] = []
+     for spec in specs:
+         a = resolve_part(builder, entities, spec.a, spec.name)
+@@ -118,21 +156,88 @@
+                 "it to hold; make at least one of them a free part"
+             )
+         rel = relative_pose(_body_pose(builder, a), _body_pose(builder, b))
+-        values = {
+-            **defaults,
+-            "mujoco:equality_constraint_type": int(SolverMuJoCo.EqType.WELD),
+-            "mujoco:equality_constraint_objtype": 1,  # mjOBJ_BODY
+-            "mujoco:equality_constraint_body1": int(a),
+-            "mujoco:equality_constraint_body2": int(b),
+-            "mujoco:equality_constraint_anchor": (0.0, 0.0, 0.0),
+-            "mujoco:equality_constraint_relpose": tuple(float(v) for v in rel),
+-            "mujoco:equality_constraint_torquescale": 1.0,
+-            "mujoco:equality_constraint_label": f"rss:mechanism/{spec.name}",
+-            "mujoco:equality_constraint_enabled": spec.initial_state == spec.joined_state,
+-            "mujoco:equality_constraint_world": builder.current_world,
+-        }
+-        values = {k: v for k, v in values.items() if k in builder.custom_attributes}
+-        indices = builder.add_custom_values(**values)
+-        row = int(indices["mujoco:equality_constraint_type"])
++        if getattr(spec, "type", "") == "screw":
++            built.append(_add_screw(builder, spec, a, b, rel, add_row))
++            continue
++        row = add_row(spec, a, b, rel, enabled=spec.initial_state == spec.joined_state)
+         built.append(Mechanism(spec=spec, body_a=int(a), body_b=int(b), row=row, rel_pose=rel))
+     return built
++
++
++def _add_screw(builder: newton.ModelBuilder, spec: Any, a: int, b: int, rel: np.ndarray, add_row) -> Mechanism:
++    """A screw's three rows (seated, threaded x2) and its thread-friction dofs."""
++    if _is_static(builder, b):
++        raise ValueError(
++            f"screw {spec.name!r}: the screw {spec.b!r} is static; it must be a free part (the hole may be static)"
++        )
++    r_rel = quat_to_mat(rel[3:7])
++    axis = np.asarray(spec.axis if spec.axis is not None else r_rel @ np.array([0.0, 0.0, 1.0]), dtype=np.float64)
++    axis = axis / np.linalg.norm(axis)
++    seat = rel.copy()
++    seat[:3] = rel[:3] - float(spec.travel) * axis
++    axis_b = r_rel.T @ axis
++    anchor_len = max(float(spec.thread_len), 0.02)
++    initial = spec.initial_state
++    seated = add_row(spec, a, b, seat, enabled=initial == "seated", label="/seated", stiff=True)
++    threaded = tuple(
++        add_row(
++            spec,
++            a,
++            b,
++            np.concatenate([seat[:3] + (float(spec.travel) + k * anchor_len) * axis, seat[3:7]]),
++            enabled=initial == "threaded",
++            anchor=k * anchor_len * axis_b,
++            torquescale=0.0,
++            label=f"/threaded_{k}",
++            stiff=True,
++        )
++        for k in (0, 1)
++    )
++    dofs, weights = _rotation_dofs(builder, b, axis_b)
++    mu = float(spec.thread_friction or 0.0) if initial == "threaded" else 0.0
++    for dof, w in zip(dofs, weights, strict=True):
++        builder.joint_friction[dof] = mu * w
++    return Mechanism(
++        spec=spec,
++        body_a=int(a),
++        body_b=int(b),
++        row=seated,
++        rel_pose=seat,
++        rows={"seated": (seated,), "threaded": threaded, "loose": ()},
++        axis=axis,
++        axis_b=axis_b,
++        anchor_len=anchor_len,
++        friction_dofs=dofs,
++        friction_weights=weights,
++    )
++
++
++def _rotation_dofs(
++    builder: newton.ModelBuilder, body: int, axis_b: np.ndarray
++) -> tuple[tuple[int, ...], tuple[float, ...]]:
++    """The rotational dofs of ``body``'s free joint, and how the thread friction splits over them.
++
++    MuJoCo's free joint turns about the body's own axes, one ``frictionloss``
++    each: a screw whose axis is one of them takes all of it there; otherwise
++    each takes ``1 / sum |axis_i|``, so a turn about the axis meets the whole
++    friction. A screw that is not a free body (a link) gets none.
++    """
++    free = int(newton.JointType.FREE)
++    joint = next(
++        (
++            j
++            for j, (c, t) in enumerate(zip(builder.joint_child, builder.joint_type, strict=True))
++            if int(c) == body and int(t) == free
++        ),
++        None,
++    )
++    if joint is None:
++        return (), ()
++    start = int(builder.joint_qd_start[joint]) + 3
++    u = np.abs(np.asarray(axis_b, dtype=np.float64))
++    k = int(np.argmax(u))
++    if u[k] > 0.999:
++        weights = tuple(1.0 if i == k else 0.0 for i in range(3))
++    else:
++        weights = tuple(float(1.0 / u.sum()) for _ in range(3))
++    return tuple(range(start, start + 3)), weights
+--- a/robosimstudio/sim/scene.py
++++ b/robosimstudio/sim/scene.py
+@@ -493,7 +493,7 @@
+ 
+     @property
+     def state(self) -> str:
+-        """The state it is in now: ``joined``/``broken`` for a join, ``snapped``/``separate`` for a snap."""
++        """The state it is in now: ``joined``/``broken`` for a join, ``snapped``/``separate`` for a snap, ``seated``/``threaded``/``loose`` for a screw."""
+         return self.mechanism.state
+ 
+     @property
+--- a/robosimstudio/sim/sim.py
++++ b/robosimstudio/sim/sim.py
+@@ -1044,7 +1044,7 @@
+         """
+         mechanisms = getattr(self.scene, "mechanisms", None)
+         if mechanisms is None:
+-            raise RuntimeError(f"scene {self.request.full_name!r} has no mechanisms (rss.join, rss.snap)")
++            raise RuntimeError(f"scene {self.request.full_name!r} has no mechanisms (rss.join, rss.snap, rss.screw)")
+         return mechanisms
+ 
+     def __getitem__(self, name: str) -> Ref:
+--- a/robosimstudio/specs/__init__.py
++++ b/robosimstudio/specs/__init__.py
+@@ -83,7 +83,7 @@
+ )
+ from .base import IDENTITY, Quat, Vec3, Xform
+ from .cell import CellSpec
+-from .mechanism import MECHANISM_SCHEMA, MECHANISM_STATES, MechanismSpec, join, snap
++from .mechanism import MECHANISM_SCHEMA, MECHANISM_STATES, MechanismSpec, join, screw, snap
+ from .params import (
+     LIVE,
+     REBUILD,
+@@ -246,6 +246,7 @@
+     "replace",
+     "restage",
+     "rule",
++    "screw",
+     "sim_to_dict",
+     "snap",
+     "ui",
+--- a/robosimstudio/specs/mechanism.py
++++ b/robosimstudio/specs/mechanism.py
+@@ -23,13 +23,21 @@
+   by ``release_pos_tol``, so a snap that just broke does not re-form on the
+   spot).
+ 
+-Screws and seals come later on the same descriptor (``type`` and ``params``).
++Stage 3 adds :func:`screw` -- a screw, bolt or cap in a threaded hole:
++``seated`` (welded; cracked loose by a torque about its axis), ``threaded`` (on
++a helix: turning it moves it along the axis by ``pitch`` a turn), ``loose`` (a
++free body), and back: turned out past ``thread_len`` it comes free, brought
++back onto the hole's axis at the thread entry it engages, and turned in to the
++seated depth it seats. Seals come later on the same descriptor (``type`` and
++``params``).
+ 
+ Usage::
+ 
+     scene.add(rss.box(name="case", half=(0.05, 0.04, 0.03), at=(0, 0, 0.03)))
+     scene.add(rss.box(name="lid", half=(0.05, 0.04, 0.004), at=(0, 0, 0.064), mass=0.03))
+     scene.add(rss.snap("lid_snap", "lid", "case", break_force=2.0))
++    # a bolt standing in its hole, head up (its +z is the axis, pointing out)
++    scene.add(rss.screw("bolt_m6", "bolt", "block", pitch=0.001, thread_len=0.012, crack_torque=0.05))
+ """
+ 
+ from __future__ import annotations
+@@ -38,16 +46,18 @@
+ from dataclasses import dataclass
+ from typing import Any
+ 
+-__all__ = ["MECHANISM_SCHEMA", "MECHANISM_STATES", "MechanismSpec", "join", "snap"]
++__all__ = ["MECHANISM_SCHEMA", "MECHANISM_STATES", "MechanismSpec", "join", "screw", "snap"]
+ 
+ MECHANISM_SCHEMA = "rss-mechanism/1"
+ """The descriptor's schema tag."""
+ 
+-MECHANISM_STATES: dict[str, tuple[str, str]] = {
++MECHANISM_STATES: dict[str, tuple[str, ...]] = {
+     "join": ("joined", "broken"),
+     "snap": ("snapped", "separate"),
++    "screw": ("seated", "threaded", "loose"),
+ }
+-"""Type -> ``(joined state, free state)``. The weld is enabled in the first and off in the second."""
++"""Type -> its states, ``(joined state, ..., free state)``: the weld is enabled in the first and every
++row is off in the last. A screw's middle state, ``threaded``, holds it on its helix."""
+ 
+ 
+ @dataclass(frozen=True, kw_only=True)
+@@ -71,6 +81,24 @@
+         rot_tol: A snap: how close [rad] in rotation.
+         release_pos_tol: A snap: how far [m] the parts must first come apart
+             after a break before it can re-form. ``None`` is twice ``pos_tol``.
++            A screw: how far off the thread entry (or the axis) a screw that
++            came free must first get before it can engage again.
++        axis: A screw: its axis in ``a``'s (the hole's) frame, pointing out of
++            the hole -- the way it travels when it is unscrewed. ``None`` is the
++            screw's own +z as built. The axis passes through the screw's
++            origin in its seated pose.
++        pitch: A screw: how far [m] it travels per turn (right-handed: turning
++            it anticlockwise seen from the head unscrews it).
++        thread_len: A screw: how far [m] it travels from seated until it comes free.
++        crack_torque: A screw: the loosening torque [N m] about its axis that
++            breaks it loose from seated; ``None`` never cracks.
++        seat_pos_tol: A screw: how close [m] to the seated depth a threaded
++            screw turned in must come to seat.
++        thread_friction: A screw: the friction torque [N m] the thread opposes
++            turning with while threaded (Coulomb, about the axis).
++        travel: A screw: how far [m] out of its seat it stands as built
++            (non-zero only for one built ``threaded``): the seated pose is the
++            as-built pose moved ``travel`` back in along the axis.
+     """
+ 
+     name: str
+@@ -83,6 +111,13 @@
+     pos_tol: float | None = None
+     rot_tol: float | None = None
+     release_pos_tol: float | None = None
++    axis: tuple[float, float, float] | None = None
++    pitch: float | None = None
++    thread_len: float | None = None
++    crack_torque: float | None = None
++    seat_pos_tol: float | None = None
++    thread_friction: float | None = None
++    travel: float = 0.0
+ 
+     def __post_init__(self) -> None:
+         if not self.name:
+@@ -99,7 +134,17 @@
+             raise ValueError(
+                 f"mechanism {self.name!r}: a {self.type} is {' or '.join(self.states)}, not {self.initial_state!r}"
+             )
+-        for field_name in ("break_force", "break_torque", "pos_tol", "rot_tol", "release_pos_tol"):
++        for field_name in (
++            "break_force",
++            "break_torque",
++            "pos_tol",
++            "rot_tol",
++            "release_pos_tol",
++            "pitch",
++            "thread_len",
++            "crack_torque",
++            "seat_pos_tol",
++        ):
+             value = getattr(self, field_name)
+             if value is not None and not (math.isfinite(float(value)) and float(value) > 0.0):
+                 raise ValueError(
+@@ -107,16 +152,46 @@
+                 )
+         if self.type == "snap" and (self.pos_tol is None or self.rot_tol is None):
+             raise ValueError(f"snap {self.name!r} needs pos_tol and rot_tol: how close re-forms it")
++        if self.type == "screw":
++            if self.break_torque is not None:
++                raise ValueError(
++                    f"screw {self.name!r}: a screw cracks on crack_torque about its axis, not break_torque"
++                )
++            self._check_screw()
++        elif any(getattr(self, f) is not None for f in _SCREW_FIELDS) or self.travel:
++            raise ValueError(f"mechanism {self.name!r}: a {self.type} takes no screw parameters ({_SCREW_FIELDS})")
+         if self.release_pos_tol is not None and self.pos_tol is not None and self.release_pos_tol <= self.pos_tol:
+             raise ValueError(
+                 f"snap {self.name!r}: release_pos_tol ({self.release_pos_tol}) must be wider than pos_tol "
+                 f"({self.pos_tol}), or a snap that just broke re-forms on the spot"
+             )
+ 
++    def _check_screw(self) -> None:
++        name = self.name
++        for field_name in ("pitch", "thread_len", "pos_tol", "rot_tol", "seat_pos_tol"):
++            if getattr(self, field_name) is None:
++                raise ValueError(f"screw {name!r} needs {field_name}")
++        for field_name in ("thread_friction",):
++            value = getattr(self, field_name)
++            if value is not None and not (math.isfinite(float(value)) and float(value) >= 0.0):
++                raise ValueError(f"screw {name!r}: {field_name} must be >= 0, not {value!r}")
++        if self.axis is not None:
++            axis = tuple(float(v) for v in self.axis)
++            if len(axis) != 3 or not all(math.isfinite(v) for v in axis) or math.hypot(*axis) < 1e-9:
++                raise ValueError(f"screw {name!r}: axis must be a non-zero 3-vector, not {self.axis!r}")
++        if self.seat_pos_tol >= 0.5 * self.thread_len:
++            raise ValueError(
++                f"screw {name!r}: seat_pos_tol ({self.seat_pos_tol}) must be well under thread_len ({self.thread_len})"
++            )
++        if not (math.isfinite(float(self.travel)) and 0.0 <= float(self.travel) <= float(self.thread_len)):
++            raise ValueError(f"screw {name!r}: travel must be in [0, thread_len], not {self.travel!r}")
++        if self.travel and self.initial_state != "threaded":
++            raise ValueError(f"screw {name!r}: only a screw built threaded stands out of its seat (travel)")
++
+     # ------------------------------------------------------------------ states
+     @property
+-    def states(self) -> tuple[str, str]:
+-        """``(joined state, free state)``: the weld is on in the first, off in the second."""
++    def states(self) -> tuple[str, ...]:
++        """Its states, ``(joined state, ..., free state)``: the weld is on in the first, every row off in the last."""
+         return MECHANISM_STATES[self.type]
+ 
+     @property
+@@ -125,7 +200,11 @@
+ 
+     @property
+     def free_state(self) -> str:
+-        return self.states[1]
++        return self.states[-1]
++
++    @property
++    def is_screw(self) -> bool:
++        return self.type == "screw"
+ 
+     @property
+     def release_tol(self) -> float | None:
+@@ -145,6 +224,8 @@
+         bodies: tuple[str, str] | None = None,
+         joints: dict[str, list[str]] | None = None,
+         rel_pose: Any = None,
++        axis: Any = None,
++        extra_params: dict[str, Any] | None = None,
+     ) -> dict[str, Any]:
+         """The ``rss-mechanism/1`` descriptor as a JSON-ready dict.
+ 
+@@ -155,13 +236,19 @@
+                 ``FixedJoint`` prims); none when not given.
+             rel_pose: The mated pose, ``b`` in ``a``'s frame,
+                 ``(x, y, z, qx, qy, qz, qw)``, written as ``params.rel_pose``.
++                A screw's is its seated pose.
++            axis: A screw: its resolved axis in ``a``'s frame (the build's,
++                when :attr:`axis` is ``None``); :attr:`axis` when not given.
++            extra_params: Merged into ``params`` (an exporter's own keys).
+         """
+-        joined, free = self.states
++        joined, free = self.joined_state, self.free_state
+         joints = joints or {}
+         params: dict[str, Any] = {}
+         if rel_pose is not None:
+             pose = [float(v) for v in rel_pose]
+             params["rel_pose"] = {"p": pose[:3], "q": pose[3:7]}
++        if self.is_screw:
++            return self._screw_descriptor(bodies, joints, params, axis, extra_params)
+         triggers: dict[str, Any] = {}
+         if self.type == "snap":
+             triggers["snap"] = {
+@@ -185,10 +272,62 @@
+                 "to_state": free,
+             },
+             "triggers": triggers,
+-            "params": params,
++            "params": {**params, **(extra_params or {})},
++        }
++
++    def _screw_descriptor(self, bodies, joints, params, axis, extra_params) -> dict[str, Any]:
++        """A screw's descriptor: three states, the crack as its break, the helix and its triggers in ``params``."""
++        axis = self.axis if axis is None else axis
++        if axis is not None:
++            a = [float(v) for v in axis]
++            n = math.sqrt(sum(v * v for v in a))
++            params["axis"] = [v / n for v in a]
++        params.update(
++            pitch_m=float(self.pitch),
++            thread_len_m=float(self.thread_len),
++            seated_depth_m=float(self.thread_len),
++            thread_friction_nm=float(self.thread_friction or 0.0),
++        )
++        triggers: dict[str, Any] = {
++            "crack": {"from_state": "seated", "to_state": "threaded", "torque_nm": _f(self.crack_torque)},
++            "unthread": {"from_state": "threaded", "to_state": "loose", "travel_m": float(self.thread_len)},
++            "seat": {"from_state": "threaded", "to_state": "seated", "travel_m": float(self.seat_pos_tol)},
++            "thread": {
++                "from_state": "loose",
++                "to_state": "threaded",
++                "pos_tol_m": float(self.pos_tol),
++                "rot_tol_rad": float(self.rot_tol),
++                "entry_tol_m": float(self.pos_tol),
++                "release_pos_tol_m": float(self.release_tol),
++            },
++        }
++        if self.break_force is not None:
++            triggers["strip"] = {"from_state": "threaded", "to_state": "loose", "force_n": float(self.break_force)}
++        return {
++            "schema": MECHANISM_SCHEMA,
++            "name": self.name,
++            "type": self.type,
++            "bodies": list(bodies) if bodies is not None else [self.a, self.b],
++            "initial_state": self.initial_state,
++            "states": {state: {"joints": list(joints.get(state, []))} for state in self.states},
++            "break": {
++                "force": _f(self.break_force),
++                "torque": _f(self.crack_torque),
++                "from_state": "seated",
++                "to_state": "threaded",
++            },
++            "triggers": triggers,
++            "params": {**params, **(extra_params or {})},
+         }
+ 
+ 
++_SCREW_FIELDS = ("axis", "pitch", "thread_len", "crack_torque", "seat_pos_tol", "thread_friction")
++
++
++def _f(value: float | None) -> float | None:
++    return None if value is None else float(value)
++
++
+ def _split(part: str) -> tuple[str, str]:
+     entity, _, body = str(part).partition("/")
+     return entity, body
+@@ -263,3 +402,89 @@
+         rot_tol=rot_tol,
+         release_pos_tol=release_pos_tol,
+     )
++
++
++def screw(
++    name: str,
++    part: str,
++    into: str,
++    *,
++    pitch: float,
++    thread_len: float,
++    crack_torque: float | None,
++    axis: tuple[float, float, float] | None = None,
++    state: str = "seated",
++    break_force: float | None = None,
++    seat_pos_tol: float | None = None,
++    pos_tol: float = 0.002,
++    rot_tol: float = 0.08,
++    release_pos_tol: float | None = None,
++    thread_friction: float | None = None,
++    travel: float = 0.0,
++) -> MechanismSpec:
++    """A screw, bolt or screw cap ``part`` in a threaded hole of ``into``: seated, threaded or loose.
++
++    Build it where it stands seated (or, ``state="threaded"``, ``travel``
++    out of its seat): that pose is the seated one.
++
++    * ``seated``: welded to ``into``. A loosening torque about the axis past
++      ``crack_torque`` cracks it: ``threaded`` at the seated depth. A pull past
++      ``break_force`` (if given) does too.
++    * ``threaded``: held on its helix -- turning it about the axis moves it
++      along it by ``pitch`` a turn, every other motion locked, the thread
++      opposing turning with ``thread_friction``. Turned out past
++      ``thread_len`` it comes free (``loose``); turned back in to within
++      ``seat_pos_tol`` of the seated depth it seats. A pull past ``break_force``
++      strips it (``loose``).
++    * ``loose``: a free body. Brought back onto the axis (within ``pos_tol``
++      and ``rot_tol``) at the thread entry (no further out than ``pos_tol``
++      past ``thread_len``) it engages (``threaded``) -- once it has first got
++      ``release_pos_tol`` away from there since it came free.
++
++    Args:
++        name: The screw's name in the scene.
++        part: The screw: an entity's name, or ``"entity/body"``.
++        into: The part with the threaded hole (may be static: a slab, the world).
++        pitch: Travel [m] per turn, > 0; right-handed.
++        thread_len: Travel [m] from seated to free.
++        crack_torque: The loosening torque [N m] that cracks it; ``None``
++            never cracks (only :meth:`~robosimstudio.core.mechanisms.Mechanisms.set_state` frees it).
++        axis: The axis in ``into``'s frame, pointing out of the hole; ``None``
++            is the screw's own +z as built (a cylinder's axis). It passes
++            through the screw's origin.
++        state: ``"seated"`` (the default), ``"threaded"`` or ``"loose"``.
++        break_force: The pull [N] that rips it out of its seat or strips its
++            thread; ``None`` never.
++        seat_pos_tol: How close [m] to the seated depth turning it in seats
++            it; ``None`` is a quarter turn's travel, at most 0.5 mm.
++        pos_tol: How close [m] to the axis a loose screw must come to engage.
++        rot_tol: How close [rad] to aligned.
++        release_pos_tol: How far [m] a screw that came free must first get
++            from the thread entry or the axis before it can engage again;
++            ``None`` is twice ``pos_tol``.
++        thread_friction: The thread's friction torque [N m]; ``None`` is a
++            tenth of ``crack_torque`` (0 when that is ``None``).
++        travel: How far [m] out of its seat it is built (``state="threaded"`` only).
++    """
++    if seat_pos_tol is None and pitch is not None:
++        seat_pos_tol = min(0.25 * float(pitch), 5e-4)
++    if thread_friction is None:
++        thread_friction = 0.1 * float(crack_torque) if crack_torque is not None else 0.0
++    return MechanismSpec(
++        name=name,
++        type="screw",
++        a=into,
++        b=part,
++        initial_state=state,
++        break_force=break_force,
++        pos_tol=pos_tol,
++        rot_tol=rot_tol,
++        release_pos_tol=release_pos_tol,
++        axis=None if axis is None else tuple(float(v) for v in axis),
++        pitch=pitch,
++        thread_len=thread_len,
++        crack_torque=crack_torque,
++        seat_pos_tol=seat_pos_tol,
++        thread_friction=thread_friction,
++        travel=float(travel),
++    )
+--- a/tests/test_mechanism_cpu.py
++++ b/tests/test_mechanism_cpu.py
+@@ -1,22 +1,27 @@
+ # SPDX-License-Identifier: Apache-2.0
+-"""A lid snapped onto a case and two blocks glued, built and stepped on MuJoCo's C library.
++"""A lid snapped onto a case, two blocks glued and a bolt screwed into a block, built and stepped on MuJoCo's C library.
+ 
+ The claims of :mod:`robosimstudio.core.mechanisms` that need a solver: at rest
+ for two seconds nothing drifts and the welds stay on; the stretch reads the
+ load a weld carries (a part hung from the world under a known pull); a pull
+ whose weld load is 0.9x the break force holds and 1.1x breaks; a popped snap
+ lifted clear and let fall re-forms; a reset snaps it again; and a scene with
+-no robot steps its mechanisms all the same.
++no robot steps its mechanisms all the same. A screw: seated it holds at rest
++and under half its crack torque (reading it), a torque ramped past the crack
++torque cracks it within 5 %, turned out it travels its pitch a turn (within 1 %)
++and comes free past its thread length, lifted clear and dropped back onto the
++axis it engages at the entry and holds under its weight, and turned in it seats.
+ """
+ 
+ from __future__ import annotations
+ 
++import math
+ import unittest
+ 
+ import numpy as np
+ 
+ TIER = "cpu"
+-"""Four small scenes, a few seconds of scene time each, on Warp's CPU device."""
++"""Five small scenes, a few seconds of scene time each, on Warp's CPU device."""
+ 
+ 
+ def _scene():
+@@ -122,5 +127,121 @@
+         self.assertEqual(m.state, "joined")
+ 
+ 
++class TestTheScrew(unittest.TestCase):
++    """A 20 g bolt (a cylinder) standing on a 500 g block, screwed in: 2 mm pitch, 8 mm of thread, 0.02 N m to crack."""
++
++    @classmethod
++    def setUpClass(cls) -> None:
++        import warp as wp
++
++        import robosimstudio as rss
++
++        scene = rss.Scene(cell="void", physics=rss.MUJOCO_500HZ)
++        scene.add(rss.slab(name="table", at=(0.0, 0.0, -0.02), half=(0.3, 0.3, 0.02)))
++        scene.add(rss.box(name="block", half=(0.03, 0.03, 0.02), at=(0.0, 0.0, 0.02), mass=0.5))
++        scene.add(rss.cylinder(name="bolt", radius=0.005, half_height=0.01, at=(0.0, 0.0, 0.05), mass=0.02))
++        cls.ref = scene.add(rss.screw("bolt_screw", "bolt", "block", pitch=0.002, thread_len=0.008, crack_torque=0.02))
++        cls.sim = sim = scene.build(device="cpu")
++        cls.hz = int(sim.pipeline.control_hz)
++        cls.bolt = list(sim.model.body_label).index("bolt")
++        inertia = float(np.asarray(sim.model.body_inertia.numpy()[cls.bolt])[2, 2])
++
++        @wp.kernel
++        def drive(
++            b: int, p: wp.array[float], body_qd: wp.array[wp.spatial_vector], body_f: wp.array[wp.spatial_vector]
++        ):
++            # p: force z, torque z, then a nut runner [active, target w, gain, feedforward, max torque]
++            tau = p[1]
++            if p[2] != 0.0:
++                w = wp.spatial_bottom(body_qd[b])[2]
++                tau = tau + wp.clamp(p[5] + p[4] * (p[3] - w), -p[6], p[6])
++            wp.atomic_add(body_f, b, wp.spatial_vector(wp.vec3(0.0, 0.0, p[0]), wp.vec3(0.0, 0.0, tau)))
++
++        cls.params = wp.zeros(7, dtype=float, device="cpu")
++        cls.gain = 0.9 * inertia / sim.pipeline.sim_dt
++
++        def hook(state, dt):
++            wp.launch(drive, 1, inputs=[cls.bolt, cls.params, state.body_qd], outputs=[state.body_f], device="cpu")
++
++        sim.pipeline.hooks.rigid_force.append(hook)
++        sim.pipeline.invalidate_graph()
++
++    def push(self, force=0.0, torque=0.0, spin=None, max_torque=0.04) -> None:
++        """A force and torque along/about +z, and a nut runner turning it at ``spin`` [rad/s] (None: off)."""
++        ff = (
++            0.0
++            if spin is None or spin == 0.0
++            else math.copysign(float(self.sim.mechanisms["bolt_screw"].spec.thread_friction), spin)
++        )
++        values = [force, torque, 0.0 if spin is None else 1.0, spin or 0.0, self.gain, ff, max_torque]
++        self.params.assign(np.asarray(values, dtype=np.float32))
++
++    def test_the_whole_cycle(self) -> None:
++        sim, hz, m = self.sim, self.hz, self.sim.mechanisms["bolt_screw"]
++        sim.reset()
++        self.push()
++        q0 = sim.pipeline.state_0.body_q.numpy().copy()
++        sim.run(hz)
++        drift = np.linalg.norm(sim.pipeline.state_0.body_q.numpy()[:, :3] - q0[:, :3], axis=1).max()
++        self.assertLess(float(drift), 0.002)
++        self.assertEqual(self.ref.state, "seated")
++        self.push(torque=0.01)
++        sim.run(hz // 2)
++        self.assertEqual(m.state, "seated")
++        self.assertAlmostEqual(m.torque, 0.01, delta=0.0005)  # the weld reads the torque it holds
++        for k in range(40):  # 0.5x -> 1.5x the crack torque, 2.5 % a step
++            applied = (0.5 + k / 40.0) * 0.02
++            self.push(torque=applied)
++            sim.run(1)
++            if m.state != "seated":
++                break
++        self.assertEqual(m.state, "threaded")
++        self.assertAlmostEqual(applied / 0.02, 1.0, delta=0.05)
++        self.push(spin=4 * math.pi)  # out, 2 rev/s
++        start = None
++        for _ in range(8 * hz):
++            sim.run(1)
++            if m.state != "threaded":
++                break
++            if start is None and m.travel > 0.001:
++                start = (m.travel, m.turn)
++            last = (m.travel, m.turn)
++        per_turn = (last[0] - start[0]) / ((last[1] - start[1]) / (2 * math.pi))
++        self.assertAlmostEqual(per_turn / 0.002, 1.0, delta=0.01)
++        self.assertEqual((m.state, m.unthreads), ("loose", 1))
++        self.assertGreater(m.travel, 0.0075)
++        self.push(force=1.5 * 0.02 * 9.81, spin=0.0)  # held (no spin) and lifted clear of the entry
++        for _ in range(3 * hz):
++            sim.run(1)
++            if m.travel > 0.013:
++                break
++        self.assertTrue(m.armed)
++        self.push(spin=0.0)  # let go: it drops back onto the axis and engages at the entry
++        for _ in range(hz):
++            sim.run(1)
++            if m.state == "threaded":
++                break
++        self.assertEqual((m.state, m.engages), ("threaded", 1))
++        self.assertAlmostEqual(m.thread_travel, 0.008 - m.spec.seat_pos_tol, delta=1e-6)
++        sim.run(hz // 2)
++        self.assertEqual(m.state, "threaded")
++        self.assertAlmostEqual(m.travel, m.thread_travel, delta=0.0003)  # its weight does not back-drive it
++        self.push(spin=-4 * math.pi)  # back in
++        for _ in range(8 * hz):
++            sim.run(1)
++            if m.state == "seated":
++                break
++        self.assertEqual((m.state, m.seats), ("seated", 1))
++        self.push()
++        sim.run(hz // 2)
++        self.assertEqual(m.state, "seated")
++        self.assertEqual(
++            [e[1:] for e in m.events],
++            [("seated", "threaded"), ("threaded", "loose"), ("loose", "threaded"), ("threaded", "seated")],
++        )
++        sim.reset()
++        self.assertEqual((m.state, m.events, m.cracks), ("seated", [], 0))
++
++
+ if __name__ == "__main__":
+     unittest.main()
+--- a/tests/test_mechanism_spec.py
++++ b/tests/test_mechanism_spec.py
+@@ -1,5 +1,5 @@
+ # SPDX-License-Identifier: Apache-2.0
+-"""``rss.join`` and ``rss.snap``: the spec, its descriptor, the scene keeping it, the weld row the build adds.
++"""``rss.join``, ``rss.snap``, ``rss.screw``: the spec, its descriptor, the scene keeping it, the rows the build adds.
+ 
+ What :mod:`robosimstudio.specs.mechanism`, :mod:`robosimstudio.scene.mechanisms`
+ and :mod:`robosimstudio.core.mechanisms` promise without a solver: a spec
+@@ -8,7 +8,10 @@
+ the entities and in the request, the build adds one WELD row between the two
+ bodies with their as-built relative pose (refusing two static parts), and the
+ stepper breaks a stretched weld and re-forms a snap brought home, with the
+-hysteresis between.
++hysteresis between. A screw: three rows (a stiff seated weld, two
++``torquescale`` 0 threaded rows on its axis), cracked by a loosening twist only,
++held on its helix (``pitch`` a turn), loose past ``thread_len``, engaged again at
++the entry only after it has got clear, and seated when turned back in.
+ """
+ 
+ from __future__ import annotations
+@@ -186,6 +189,158 @@
+         self.assertEqual(weld_force(0.0, 0.05, solref, solimp), 0.0)
+ 
+ 
++class TestTheScrewSpec(unittest.TestCase):
++    def test_screw_is_a_flat_name_with_three_states(self) -> None:
++        import robosimstudio as rss
++
++        s = rss.screw("bolt_m6", "bolt", "block", pitch=0.001, thread_len=0.008, crack_torque=0.05)
++        self.assertEqual((s.type, s.a, s.b, s.initial_state), ("screw", "block", "bolt", "seated"))
++        self.assertEqual(s.states, ("seated", "threaded", "loose"))
++        self.assertEqual((s.joined_state, s.free_state), ("seated", "loose"))
++        self.assertAlmostEqual(s.seat_pos_tol, 0.00025)  # a quarter turn's travel
++        self.assertAlmostEqual(s.thread_friction, 0.005)  # a tenth of the crack torque
++        self.assertEqual(
++            rss.screw("c", "cap", "jar", pitch=0.004, thread_len=0.006, crack_torque=None).thread_friction, 0.0
++        )
++
++    def test_it_refuses_what_cannot_be_built(self) -> None:
++        import robosimstudio as rss
++        from robosimstudio.specs import MechanismSpec
++
++        kw = {"pitch": 0.001, "thread_len": 0.008, "crack_torque": 0.05}
++        with self.assertRaises(ValueError):
++            rss.screw("x", "bolt", "block", **{**kw, "pitch": -0.001})
++        with self.assertRaises(ValueError):
++            rss.screw("x", "bolt", "block", **kw, axis=(0.0, 0.0, 0.0))
++        with self.assertRaises(ValueError):
++            rss.screw("x", "bolt", "block", **kw, travel=0.002)  # out of its seat, but seated
++        with self.assertRaises(ValueError):
++            rss.screw("x", "bolt", "block", **kw, state="threaded", travel=0.02)  # past the thread
++        with self.assertRaises(ValueError):
++            rss.screw("x", "bolt", "block", **kw, state="snapped")
++        with self.assertRaises(ValueError):
++            rss.screw("x", "bolt", "block", **kw, seat_pos_tol=0.005)  # half the thread
++        with self.assertRaises(ValueError):
++            rss.join("x", "a", "b").__class__(name="x", type="join", a="a", b="b", initial_state="joined", pitch=0.001)
++        with self.assertRaises(ValueError):
++            MechanismSpec(
++                name="x",
++                type="screw",
++                a="a",
++                b="b",
++                initial_state="seated",
++                break_torque=1.0,
++                pitch=0.001,
++                thread_len=0.008,
++                pos_tol=0.002,
++                rot_tol=0.1,
++                seat_pos_tol=0.0002,
++            )  # a screw cracks on crack_torque
++        with self.assertRaises(TypeError):
++            rss.screw("x", "bolt", "block", pitch=0.001, thread_len=0.008)  # say what cracks it
++
++    def test_the_descriptor(self) -> None:
++        import robosimstudio as rss
++
++        s = rss.screw("bolt_m6", "bolt", "block", pitch=0.001, thread_len=0.008, crack_torque=0.05, break_force=40.0)
++        d = s.descriptor(
++            bodies=("/root/Objects/block", "/root/Objects/bolt"),
++            joints={
++                "seated": ["/root/Mechanisms/bolt_m6/seated_0"],
++                "threaded": ["/root/Mechanisms/bolt_m6/threaded_turn"],
++            },
++            rel_pose=(0.0, 0.0, 0.03, 0.0, 0.0, 0.0, 1.0),
++            axis=(0.0, 0.0, 2.0),
++        )
++        self.assertEqual((d["schema"], d["type"], d["initial_state"]), ("rss-mechanism/1", "screw", "seated"))
++        self.assertEqual(
++            d["states"],
++            {
++                "seated": {"joints": ["/root/Mechanisms/bolt_m6/seated_0"]},
++                "threaded": {"joints": ["/root/Mechanisms/bolt_m6/threaded_turn"]},
++                "loose": {"joints": []},
++            },
++        )
++        self.assertEqual(d["break"], {"force": 40.0, "torque": 0.05, "from_state": "seated", "to_state": "threaded"})
++        self.assertEqual(sorted(d["triggers"]), ["crack", "seat", "strip", "thread", "unthread"])
++        self.assertEqual(d["triggers"]["unthread"], {"from_state": "threaded", "to_state": "loose", "travel_m": 0.008})
++        self.assertEqual(d["triggers"]["thread"]["release_pos_tol_m"], 0.004)
++        p = d["params"]
++        self.assertEqual(p["axis"], [0.0, 0.0, 1.0])
++        self.assertEqual((p["pitch_m"], p["thread_len_m"], p["seated_depth_m"]), (0.001, 0.008, 0.008))
++        self.assertEqual(p["rel_pose"], {"p": [0.0, 0.0, 0.03], "q": [0.0, 0.0, 0.0, 1.0]})
++        self.assertNotIn(
++            "strip", rss.screw("b", "x", "y", pitch=0.001, thread_len=0.008, crack_torque=0.05).descriptor()["triggers"]
++        )
++
++
++class TestTheScrewRows(unittest.TestCase):
++    def _built(self, **kw):
++        import newton
++        import warp as wp
++        from newton.solvers import SolverMuJoCo
++
++        import robosimstudio as rss
++        from robosimstudio.scene.mechanisms import add_mechanism_rows
++
++        builder = newton.ModelBuilder()
++        SolverMuJoCo.register_custom_attributes(builder)
++        block = builder.add_body(xform=wp.transform((0.0, 0.0, 0.02), wp.quat_identity()), label="block")
++        builder.add_shape_box(block, hx=0.03, hy=0.03, hz=0.02)
++        q = wp.quat_from_axis_angle(wp.vec3(0.0, 0.0, 1.0), 0.4)  # turned about its axis: the axis is still +z
++        bolt = builder.add_body(xform=wp.transform((0.0, 0.0, 0.05), q), label="bolt")
++        builder.add_shape_cylinder(bolt, radius=0.004, half_height=0.01)
++        spec = rss.screw("bolt_screw", "bolt", "block", pitch=0.002, thread_len=0.008, crack_torque=0.02, **kw)
++        (m,) = add_mechanism_rows(builder, [_Part("block", [block]), _Part("bolt", [bolt])], [spec])
++        return builder, m, block, bolt
++
++    def test_three_rows_seated_on_and_the_threaded_pair_on_the_axis(self) -> None:
++        from robosimstudio.scene.mechanisms import SCREW_ROW
++
++        builder, m, block, bolt = self._built()
++        self.assertEqual(m.rows, {"seated": (0,), "threaded": (1, 2), "loose": ()})
++        np.testing.assert_allclose(m.axis, [0, 0, 1], atol=1e-6)
++        np.testing.assert_allclose(m.axis_b, [0, 0, 1], atol=1e-6)
++        self.assertAlmostEqual(m.anchor_len, 0.02)
++        model = builder.finalize(device="cpu")
++        eq = model.mujoco
++        self.assertEqual(eq.equality_constraint_enabled.numpy().tolist(), [True, False, False])
++        self.assertEqual(eq.equality_constraint_body1.numpy().tolist(), [block] * 3)
++        self.assertEqual(eq.equality_constraint_body2.numpy().tolist(), [bolt] * 3)
++        np.testing.assert_allclose(eq.equality_constraint_torquescale.numpy(), [1.0, 0.0, 0.0])
++        np.testing.assert_allclose(
++            eq.equality_constraint_anchor.numpy(), [[0, 0, 0], [0, 0, 0], [0, 0, 0.02]], atol=1e-7
++        )
++        relpose = eq.equality_constraint_relpose.numpy()
++        np.testing.assert_allclose(relpose[0][:3], [0, 0, 0.03], atol=1e-6)
++        np.testing.assert_allclose(relpose[1][:3], [0, 0, 0.03], atol=1e-6)
++        np.testing.assert_allclose(relpose[2][:3], [0, 0, 0.05], atol=1e-6)
++        np.testing.assert_allclose(eq.eq_solimp.numpy()[0], SCREW_ROW["mujoco:eq_solimp"], atol=1e-6)
++        self.assertEqual(len(m.friction_dofs), 3)
++        self.assertEqual(m.friction_weights, (0.0, 0.0, 1.0))
++        self.assertEqual([float(model.joint_friction.numpy()[d]) for d in m.friction_dofs], [0.0, 0.0, 0.0])
++
++    def test_built_threaded_out_of_its_seat(self) -> None:
++        builder, m, _block, _bolt = self._built(state="threaded", travel=0.003)
++        np.testing.assert_allclose(m.rel_pose[:3], [0, 0, 0.027], atol=1e-6)  # the seat is 3 mm further in
++        model = builder.finalize(device="cpu")
++        self.assertEqual(model.mujoco.equality_constraint_enabled.numpy().tolist(), [False, True, True])
++        np.testing.assert_allclose(model.mujoco.equality_constraint_relpose.numpy()[1][:3], [0, 0, 0.03], atol=1e-6)
++        self.assertAlmostEqual(float(model.joint_friction.numpy()[m.friction_dofs[2]]), 0.002, places=6)
++
++    def test_a_static_screw_is_refused(self) -> None:
++        import robosimstudio as rss
++        from robosimstudio.scene.mechanisms import add_mechanism_rows
++
++        builder, a, _b, c = _builder()
++        with self.assertRaisesRegex(ValueError, "static"):
++            add_mechanism_rows(
++                builder,
++                [_Part("case", [a]), _Part("post", [c])],
++                [rss.screw("s", "post", "case", pitch=0.001, thread_len=0.008, crack_torque=0.05)],
++            )
++
++
+ class _Rows:
+     def __init__(self, enabled, relpose) -> None:
+         import warp as wp
+@@ -195,13 +350,14 @@
+ 
+ 
+ class _Model:
+-    def __init__(self, n_rows: int) -> None:
++    def __init__(self, n_rows: int, n_dofs: int = 12) -> None:
+         import warp as wp
+ 
+         self.body_mass = wp.array([0.4, 0.05], dtype=float, device="cpu")
+         inertia = np.stack([np.eye(3) * 1e-4, np.eye(3) * 1e-5]).astype(np.float32)
+         self.body_inertia = wp.array(inertia, dtype=wp.mat33, device="cpu")
+         self.mujoco = _Rows([True] * n_rows, [[0, 0, 0, 0, 0, 0, 1]] * n_rows)
++        self.joint_friction = wp.zeros(n_dofs, dtype=float, device="cpu")
+ 
+ 
+ class _State:
+@@ -265,5 +421,119 @@
+             mechanisms.set_state("glue", "snapped")
+ 
+ 
++class TestTheScrewStepper(unittest.TestCase):
++    """A bolt (body 1) in a block (body 0), its axis world +z, seated 30 mm over the block's origin."""
++
++    PITCH, THREAD = 0.002, 0.008
++
++    def _mechanisms(self, **kw):
++        import robosimstudio as rss
++        from robosimstudio.core.mechanisms import Mechanism, Mechanisms
++
++        spec = rss.screw("s", "bolt", "block", pitch=self.PITCH, thread_len=self.THREAD, crack_torque=0.02, **kw)
++        seat = np.array([0, 0, 0.03, 0, 0, 0, 1.0])
++        m = Mechanism(
++            spec=spec,
++            body_a=0,
++            body_b=1,
++            row=0,
++            rel_pose=seat,
++            rows={"seated": (0,), "threaded": (1, 2), "loose": ()},
++            axis=np.array([0.0, 0.0, 1.0]),
++            axis_b=np.array([0.0, 0.0, 1.0]),
++            anchor_len=0.02,
++            friction_dofs=(9, 10, 11),
++            friction_weights=(0.0, 0.0, 1.0),
++        )
++        model = _Model(3)
++        mechanisms = Mechanisms(model, [m])
++        mechanisms.dt = 0.002
++        mechanisms.reset()
++        return mechanisms, mechanisms["s"], model
++
++    @staticmethod
++    def at(travel: float = 0.0, turn: float = 0.0, x: float = 0.0, tilt: float = 0.0) -> _State:
++        q = np.array([math.sin(tilt / 2), 0.0, 0.0, math.cos(tilt / 2)])
++        tw = np.array([0.0, 0.0, math.sin(turn / 2), math.cos(turn / 2)])
++        from robosimstudio.core.math import quat_multiply
++
++        return _State([[0, 0, 0.02, 0, 0, 0, 1], [x, 0, 0.05 + travel, *quat_multiply(tw, q)]])
++
++    def test_it_cracks_on_a_loosening_twist_only(self) -> None:
++        from robosimstudio.core.mechanisms import ROTATION_SCALE, weld_force
++
++        mechanisms, m, model = self._mechanisms()
++        # the twist whose weld load is 1.5x the crack torque (default rows: 0.02 s, 0.9-0.95 over 1 mm)
++        angle = 0.01
++        while (
++            ROTATION_SCALE
++            * weld_force(angle, m.inertia, (0.02, 1.0), (0.9, 0.95, 0.001, 0.5, 2.0), 0.002, math.sin(angle / 2))
++            < 0.03
++        ):
++            angle *= 1.1
++        mechanisms.after(self.at(turn=-angle), 0.02)  # tightening: holds
++        self.assertEqual(m.state, "seated")
++        self.assertGreater(m.torque, 0.02)
++        mechanisms.after(self.at(turn=angle), 0.02)
++        self.assertEqual((m.state, m.cracks), ("threaded", 1))
++        self.assertEqual(model.mujoco.equality_constraint_enabled.numpy().tolist(), [False, True, True])
++        self.assertAlmostEqual(float(model.joint_friction.numpy()[11]), 0.002, places=6)
++
++    def test_threaded_it_follows_the_helix_comes_free_and_reengages_at_the_entry(self) -> None:
++        mechanisms, m, model = self._mechanisms()
++        mechanisms.set_state("s", "threaded")
++        quarter = math.pi / 2
++        for k in range(1, 15):  # 3.5 turns, a quarter a step: 7 mm out
++            mechanisms.after(self.at(travel=self.PITCH * k / 4, turn=k * quarter), 0.02)
++        self.assertEqual(m.state, "threaded")
++        self.assertAlmostEqual(m.thread_travel, 0.007, places=6)
++        relpose = model.mujoco.equality_constraint_relpose.numpy()
++        np.testing.assert_allclose(relpose[1][:3], [0, 0, 0.037], atol=1e-6)
++        np.testing.assert_allclose(relpose[2][:3], [0, 0, 0.057], atol=1e-6)
++        for k in range(15, 18):
++            mechanisms.after(self.at(travel=self.PITCH * k / 4, turn=k * quarter), 0.02)
++        self.assertEqual((m.state, m.unthreads), ("loose", 1))
++        self.assertEqual(model.mujoco.equality_constraint_enabled.numpy().tolist(), [False, False, False])
++        self.assertEqual(float(model.joint_friction.numpy()[11]), 0.0)
++        mechanisms.after(self.at(travel=0.0085), 0.02)  # still at the entry: it has not got clear yet
++        self.assertEqual(m.state, "loose")
++        mechanisms.after(self.at(travel=0.0083, x=0.01), 0.02)  # 10 mm off the axis: armed
++        mechanisms.after(self.at(travel=0.0083, tilt=0.2), 0.02)  # back on it, but tilted
++        self.assertEqual(m.state, "loose")
++        mechanisms.after(self.at(travel=0.0083, turn=0.3), 0.02)
++        self.assertEqual((m.state, m.engages), ("threaded", 1))
++        self.assertAlmostEqual(m.thread_travel, self.THREAD - m.spec.seat_pos_tol)  # just inside the entry
++        # turned back in, a quarter a step, until it seats
++        travel, turn = m.thread_travel, 0.3
++        for _ in range(20):
++            turn -= quarter
++            travel -= self.PITCH / 4
++            mechanisms.after(self.at(travel=max(travel, 0.0), turn=turn), 0.02)
++            if m.state == "seated":
++                break
++        self.assertEqual((m.state, m.seats), ("seated", 1))
++        self.assertEqual(model.mujoco.equality_constraint_enabled.numpy().tolist(), [True, False, False])
++        seat_q = model.mujoco.equality_constraint_relpose.numpy()[0][3:7]
++        self.assertAlmostEqual(abs(float(seat_q[3])), abs(math.cos(turn / 2)), places=5)  # it seats as turned
++        self.assertEqual([e[1:] for e in m.events][-1], ("threaded", "seated"))
++
++    def test_turned_in_against_the_seat_it_does_not_go_past_it(self) -> None:
++        mechanisms, m, _model = self._mechanisms()
++        mechanisms.set_state("s", "threaded")
++        mechanisms.after(self.at(turn=-math.pi / 2), 0.02)
++        self.assertEqual((m.state, m.thread_travel), ("threaded", 0.0))
++        mechanisms.after(self.at(travel=0.0005, turn=0.0), 0.02)  # a quarter turn back out
++        self.assertAlmostEqual(m.thread_travel, 0.0005)
++
++    def test_built_threaded_and_reset(self) -> None:
++        mechanisms, m, model = self._mechanisms(state="threaded", travel=0.004)
++        self.assertEqual((m.state, m.thread_travel, m.armed), ("threaded", 0.004, True))
++        mechanisms.set_state("s", "loose")
++        self.assertEqual(model.mujoco.equality_constraint_enabled.numpy().tolist(), [False, False, False])
++        mechanisms.reset()
++        self.assertEqual((m.state, m.thread_travel, m.events), ("threaded", 0.004, []))
++        self.assertEqual(model.mujoco.equality_constraint_enabled.numpy().tolist(), [False, True, True])
++
++
+ if __name__ == "__main__":
+     unittest.main()

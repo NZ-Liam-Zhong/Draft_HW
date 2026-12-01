@@ -1,0 +1,356 @@
+{
+ "scene_id": "openaoe__raw_019fe58c-abbb-4d06-b7e2-cf0022b520be_seg_1__t0173",
+ "clip_id": "openaoe:raw_019fe58c-abbb-4d06-b7e2-cf0022b520be_seg_1",
+ "instruction": "Remove the two front-panel screws from the black rack device with the cordless drill and set them beside the loose screws on the left.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.5,
+   "action": "grasp",
+   "description": "Hold and turn the cordless drill to display its rear cap and brand badge while the other hand takes the rack device."
+  },
+  {
+   "t_start": 5.5,
+   "t_end": 8.0,
+   "action": "adjust",
+   "description": "Adjust the drill direction control and lift the connector edge of the rack device."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 10.0,
+   "action": "reposition",
+   "description": "Reposition the hands and camera; the lens is briefly covered."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 18.0,
+   "action": "align",
+   "description": "The left hand stabilizes the tilted chassis while the right hand brings the driver bit toward the front-edge screw."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 27.0,
+   "action": "unscrew",
+   "description": "Engage the first screw and run the drill in reverse while holding the chassis steady."
+  },
+  {
+   "t_start": 27.0,
+   "t_end": 33.0,
+   "action": "reposition",
+   "description": "Withdraw the bit from the first location and reposition for the next screw; screw release is partly hidden by the left hand."
+  },
+  {
+   "t_start": 33.0,
+   "t_end": 48.0,
+   "action": "unscrew",
+   "description": "Engage a second screw on the tilted connector panel and continue reversing the drill."
+  },
+  {
+   "t_start": 48.0,
+   "t_end": 53.46,
+   "action": "withdraw",
+   "description": "Withdraw and reorient the drill while continuing to support the rack device; the device panel remains in place."
+  }
+ ],
+ "objects": [
+  {
+   "name": "rack_device",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "drill",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "caliper_beam",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "power_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "service_mat",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "loose_screw_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_14",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "rack_device rests flat on worktop with its circular connector panel facing the operator",
+  "screw_1 and screw_2 are seated in the upper front lip of rack_device",
+  "fifteen loose screws from earlier disassembly lie to the left of rack_device",
+  "drill rests upright on its battery near the front worktop edge, with its rear cap toward the phone",
+  "the cabinet drawers are closed and the power cable lies in a loop behind the device"
+ ],
+ "final_state": [
+  "screw_1 and screw_2 are clear of the device and set with the screws on its left",
+  "rack_device remains assembled and supported, with its connector edge tilted toward the operator",
+  "drill is withdrawn from the screw locations"
+ ],
+ "success": {
+  "description": "Both selected screws have been removed from the rack device and moved to the loose-screw area on its left; a panel-removal action is not required.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "loose"
+     },
+     "items": [
+      "screw_1_joint",
+      "screw_2_joint"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "screw_1",
+      "screw_2"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "rack_device"
+      },
+      "op": ">=",
+      "value": 0.27
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.708
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "Asset_2",
+      "housing",
+      "keyboard",
+      "power_cable_edge_body_0",
+      "power_cable_edge_body_1",
+      "power_cable_edge_body_10",
+      "power_cable_edge_body_11",
+      "power_cable_edge_body_12",
+      "power_cable_edge_body_13",
+      "power_cable_edge_body_14",
+      "power_cable_edge_body_15",
+      "power_cable_edge_body_16",
+      "power_cable_edge_body_17",
+      "power_cable_edge_body_18",
+      "power_cable_edge_body_19",
+      "power_cable_edge_body_2",
+      "power_cable_edge_body_20",
+      "power_cable_edge_body_21",
+      "power_cable_edge_body_22",
+      "power_cable_edge_body_23",
+      "power_cable_edge_body_24",
+      "power_cable_edge_body_25",
+      "power_cable_edge_body_26",
+      "power_cable_edge_body_27",
+      "power_cable_edge_body_28",
+      "power_cable_edge_body_29",
+      "power_cable_edge_body_3",
+      "power_cable_edge_body_30",
+      "power_cable_edge_body_31",
+      "power_cable_edge_body_32",
+      "power_cable_edge_body_33",
+      "power_cable_edge_body_34",
+      "power_cable_edge_body_35",
+      "power_cable_edge_body_36",
+      "power_cable_edge_body_37",
+      "power_cable_edge_body_38",
+      "power_cable_edge_body_4",
+      "power_cable_edge_body_5",
+      "power_cable_edge_body_6",
+      "power_cable_edge_body_7",
+      "power_cable_edge_body_8",
+      "power_cable_edge_body_9",
+      "screw",
+      "screw_10",
+      "screw_11",
+      "screw_12",
+      "screw_13",
+      "screw_14",
+      "screw_15",
+      "screw_16",
+      "screw_17",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screw_5",
+      "screw_6",
+      "screw_7",
+      "screw_8",
+      "screw_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.708 m = floor z -0.738 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Times follow the sampled clip and are approximate; dataset annotations are offset for some phases. Complete screw release and the final placement are occluded, so setting both screws on the left is an evaluation target inferred from the full-recording notes, not a visually confirmed end state. The two named screw locations are representative upper-lip positions rather than confidently identified source fasteners. Screws are free rigid parts in clearance bores with no simulated thread coupling; the passive drill chuck is not powered. Distance checks are coarse removal proxies: they do not verify reverse rotation, bit engagement, seating torque, or placement specifically on the left. Reset-time ctl eval gave initial center distances of 0.221462 m and 0.176253 m, both below 0.27 m; the final common vertical translation of case and screws preserves them. No routine or take is provided. The repair session re-seated the free drill upright on its battery, moving its origin 45 mm inward and its motor housing about 13 mm; the demonstrated hand-held tilt is not retained. Screw contact surfaces are finite convex proxies with unchanged visible geometry. Live 100-step checks pass: the repaired group at 2 mm, and all free objects at 20 mm; see REPORT.md#repair. A fresh Isaac Sim export and the task final-state conditions were not tested in this repair session. Targeted retrofit 2026-11-06: existing screw_1_joint and screw_2_joint provide thread coupling (superseding the earlier no-thread statement). Existing asset joints reverse_slide and trigger_pull are retained without scene or asset edits. End-state checks require reverse_slide >= 0.003 m (positive X assumed to mean reverse; clip hides the selector endpoint) and trigger_pull >= -0.001 m (released after withdrawal, inferred; already true at reset). These position checks do not certify earlier trigger actuation or powered bit engagement. No motor or return spring was added.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "drill",
+    "joint": "reverse_slide"
+   },
+   "op": ">=",
+   "value": 0.003,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "drill",
+    "joint": "trigger_pull"
+   },
+   "op": ">=",
+   "value": -0.001,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

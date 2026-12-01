@@ -1,0 +1,299 @@
+{
+ "scene_id": "egoinfinity__Video_de5fb0a992b7",
+ "clip_id": "egoinfinity:Video_de5fb0a992b7",
+ "instruction": "Disassemble the white round tray table standing on the round table: lift the tray off and lay it on the table, take out the four ring screws with the Allen key and take the support ring off, take out the centre bolt, separate the two leg frames and lay them flat on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.0,
+   "action": "approach",
+   "description": "the person looks across the room at the curtain and turns down to the tray table standing on the round table"
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 10.0,
+   "action": "lift",
+   "description": "both hands lift the loose tray off the stand and lay it on the round table to the left of the stand"
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 28.0,
+   "action": "unscrew",
+   "description": "the first screw on a cross tube's end is loosened with the Allen key (right hand) while the left hand holds the frame, and taken out"
+  },
+  {
+   "t_start": 28.0,
+   "t_end": 46.0,
+   "action": "unscrew",
+   "description": "the stand is turned and the next ring screws are loosened with the Allen key and taken out"
+  },
+  {
+   "t_start": 46.0,
+   "t_end": 56.0,
+   "action": "unscrew",
+   "description": "the last ring screw is taken out; the screws are put on the table beside the screwdriver"
+  },
+  {
+   "t_start": 56.0,
+   "t_end": 61.0,
+   "action": "separate",
+   "description": "the support ring is lifted off the leg frames and laid on the tray"
+  },
+  {
+   "t_start": 61.0,
+   "t_end": 72.0,
+   "action": "unscrew",
+   "description": "the crossed leg frames are laid on their side on the table and the fastener where they cross is worked loose"
+  },
+  {
+   "t_start": 72.0,
+   "t_end": 82.0,
+   "action": "separate",
+   "description": "the crossed frames are stood up, the centre bolt is taken out and the two leg frames are pulled apart"
+  },
+  {
+   "t_start": 82.0,
+   "t_end": 89.7,
+   "action": "place",
+   "description": "the two leg frames are laid flat on the round table beside the tray; the camera turns back up to the curtain"
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray_top",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "centre_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "round_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "tray table stands assembled on round_table: tray_top lies loose on support_ring, inside the four leg tops",
+  "support_ring lies on the cross tubes of leg_frame_a and leg_frame_b and is held by ring_screw_1..4 (seated), one on each tube end just inside the ring",
+  "leg_frame_a and leg_frame_b cross at the table's axis and are held by centre_bolt (seated)",
+  "screwdriver and allen_key lie on round_table to the right of the tray table"
+ ],
+ "final_state": [
+  "tray_top lies on round_table, left of where the tray table stood",
+  "all four ring screws out of their threads (loose), lying on round_table",
+  "support_ring off the leg frames, lying on the tray",
+  "centre_bolt out, leg_frame_a and leg_frame_b apart and lying flat on round_table",
+  "screwdriver where it was"
+ ],
+ "success": {
+  "description": "The four ring screws and the centre bolt are out of their threads, the ring is no longer joined to either leg frame, the two leg frames are no longer joined to each other, and the tray and both leg frames lie low on the round table.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_1_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_2_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_3_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_4_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "centre_bolt_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_to_frame_a"
+    },
+    "op": "==",
+    "value": "broken",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_to_frame_b"
+    },
+    "op": "==",
+    "value": "broken",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "frame_a_to_frame_b"
+    },
+    "op": "==",
+    "value": "broken",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "tray_top",
+     "b": "round_table"
+    },
+    "op": "<",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "round_table"
+    },
+    "op": "<",
+    "value": 0.06,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "leg_frame_b",
+     "b": "round_table"
+    },
+    "op": "<",
+    "value": 0.06,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "centre_bolt",
+      "ring_screw_1",
+      "ring_screw_2",
+      "ring_screw_3",
+      "ring_screw_4",
+      "screwdriver",
+      "support_ring"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The scene starts as the clip's task does: the tray table assembled and standing on the round table (the clip's first seconds look at the curtain; the table comes into view at 4.6 s). Heights are of each body's origin above round_table's origin, which is the underside of its 20 mm top (measured as built: tray_top 0.506 m, leg frames 0.28 m; a tray laid on the table would read about 0.02 m, a leg frame lying flat about 0.03 m). All eleven checks were measured false on the built scene (threads 'seated', joins 'joined'); no routine was run, so their being true at the end is not measured. The clamp the screws make is modelled as a breakable rss.join (ring_to_frame_a, ring_to_frame_b, frame_a_to_frame_b) beside the rss.screw of each fastener: the joins do not depend on the screws, so the evaluator must check both. The clip's notes speak of four hex screws; the fifth fastener here, centre_bolt, is the silver dot the clip shows where the cross tubes meet (11 s, 74 s) and is an assumption. Where the ring and the screws are put down is not checked. The round table in the clip is about 0.55 m high; the scene's is the 0.75 m bench with a round top, and the room's floor is built 0.55 m under the table top. The curtain and the safety net behind the table are static meshes with a hanging shape (curtain_light, curtain_dark, safety_net), not cloth. The person's body is not built; the yam_bimanual stands where the person does and performs nothing.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

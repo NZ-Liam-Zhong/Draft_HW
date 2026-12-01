@@ -1,0 +1,212 @@
+{
+  "scene_id": "egoinfinity__GX011209_ac7b9a25bfd2",
+  "clip_id": "egoinfinity:GX011209_ac7b9a25bfd2",
+  "instruction": "Remove the white measuring tape from its clear wrapper, leave the wrapper on the pink yoga mat, press and release the retract button twice, and latch the tape tip into the housing slot.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 2.2,
+      "action": "unwrap",
+      "description": "Hold the housing and pull away its clear plastic sleeve."
+    },
+    {
+      "t_start": 2.2,
+      "t_end": 3.5,
+      "action": "place",
+      "description": "Leave the open wrapper on the mat and grasp the tape tip."
+    },
+    {
+      "t_start": 3.5,
+      "t_end": 8.4,
+      "action": "extend_retract",
+      "description": "Extend the measuring strip across the mat, then retract it."
+    },
+    {
+      "t_start": 8.4,
+      "t_end": 11.2,
+      "action": "inspect",
+      "description": "Extend and retract the strip again and inspect the housing slot."
+    },
+    {
+      "t_start": 11.2,
+      "t_end": 15.4,
+      "action": "latch",
+      "description": "A second person helps guide the tape tip into its housing slot."
+    },
+    {
+      "t_start": 15.4,
+      "t_end": 16.3,
+      "action": "hold",
+      "description": "Hold the compact measuring tape with the wrapper left on the mat."
+    }
+  ],
+  "objects": [
+    {
+      "name": "tape_housing",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "tape_tip",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "measuring_strip",
+      "role": "manipulated",
+      "material": "tape"
+    },
+    {
+      "name": "retract_button",
+      "role": "tool",
+      "material": "jointed"
+    },
+    {
+      "name": "clear_wrapper",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "yoga_mat",
+      "role": "support",
+      "material": "soft"
+    },
+    {
+      "name": "concrete_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "phone",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wooden_pole",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "power_twister_carton",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "small_carton",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "grey_pouch",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "exercise_strap_0",
+      "role": "tool",
+      "material": "cloth"
+    },
+    {
+      "name": "exercise_strap_1",
+      "role": "tool",
+      "material": "cloth"
+    },
+    {
+      "name": "exercise_strap_2",
+      "role": "tool",
+      "material": "cloth"
+    },
+    {
+      "name": "exercise_grip_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "exercise_grip_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "exercise_grip_2",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The white housing is immediately outside the mouth of its open clear sleeve on the mat.",
+    "The tape tip is separate from its latch.",
+    "The short exposed measuring ribbon lies between the housing and tip; its end connections are not modelled."
+  ],
+  "final_state": [
+    "The clear wrapper is left on the mat, separated from the housing.",
+    "The tape tip is snapped into the housing slot."
+  ],
+  "success": {
+    "description": "Separate the housing from its wrapper, exercise the retract button twice, and seat the tip in the housing latch.",
+    "checks": [
+      {
+        "measure": "distance",
+        "args": {
+          "a": "tape_housing",
+          "b": "clear_wrapper"
+        },
+        "op": ">",
+        "value": 0.22,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "tip_latch"
+        },
+        "op": "==",
+        "value": "snapped",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "The rigid housing and tip, spring-loaded retract button and native tip_latch snap are physical. Button success uses two press/release events, so it is false initially. The hidden spring reel, changing stored tape length and the unsupported tape-end clips are omitted; the nonadhesive strip remains a free flexible shell. Repeated long extensions are only in the reference. For passive stability the hand-held housing is lowered onto the foam mat and the wrapper starts immediately outside it; removal is approximated by increasing housing-wrapper separation beyond 0.22 m. No robot routine is included. All sizes are inferred. See REPORT.md for final validation and support-clearance measurements. Repair: five small placement corrections only; dimensions, materials and mechanisms unchanged. Final native gate from reset passes with 1.60 mm maximum drift in 100 steps; lint is clean. Final Isaac 1.5 s check meets the requested repair limits: rigid drift 10.84 mm, start-pose error 0.294 mm, largest deformable lowest-point drop 17.49 mm. Its own verdict is PASS with relaxed tolerance (strict_ok=false), because wrapper maximum point motion remains 111.26 mm. Exported wrapper support remains imperfect. See REPORT.md, Repair, and run/repair_isaac_final.json.",
+  "detail_checks": [
+    {
+      "measure": "on",
+      "args": {
+        "a": "clear_wrapper",
+        "b": "yoga_mat"
+      },
+      "op": ">=",
+      "value": 0.5,
+      "note": "wrapper left on mat (support, >=50% footprint)",
+      "tier": "CORE",
+      "holds_at_start": true
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "retract_control",
+        "sequence": [
+          "pressed",
+          "released",
+          "pressed",
+          "released"
+        ],
+        "min_presses": 2
+      },
+      "op": "==",
+      "value": "released",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "PROCESS"
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

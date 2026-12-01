@@ -1,0 +1,16 @@
+# f7cfc02 DONE
+host rss-pool-s11 sid egoinfinity__39fc7ea2ff37451cbf281fb23d3f42a8 pkg f76cdd4eab7418fcaeb9a8ee97c7452f nl1 3 env 'RSS_SOFT_X=default RSS_FR_REST_BEND=flat FR_TWIN_URL=gs://rss-frozen1000-sync/film_reexport/test_twins/egoinfinity__39fc7ea2ff37451cbf281fb23d3f42a8/twin' twin gs://rss-frozen1000-sync/film_reexport/test_twins/egoinfinity__39fc7ea2ff37451cbf281fb23d3f42a8/twin runtime 43 min
+FCDONE
+md5 a4b32b189f2df8fd26c02cdefa4a7552  /home/test/rss/isaac_doab/level1.py
+md5 3bed247a9cfa9fa229cb3dabf63f5300  pipe_new/rss_isaac_export/usd_export.py
+md5 e6f40d997d797059b3d5fb28ac2b6f80  pipe_old/rss_isaac_export/usd_export.py
+md5 a81883cec4e9edc6fe880e631e8eff37  pipe_new/rss_isaac_export/isaac_check.py
+md5 a81883cec4e9edc6fe880e631e8eff37  pipe_old/rss_isaac_export/isaac_check.py
+old: check ok=True tol=strict drift=0.0 over=0 | L1 69/115u 72/115u 73/115u | {} unsup {}
+  old fails: ['upright:pouch_1', 'containment:tie_008/pouch_1', 'containment:tie_012/pouch_1', 'containment:tie_013/pouch_1', 'containment:tie_014/pouch_1', 'containment:tie_017/pouch_1', 'containment:tie_018/pouch_1', 'containment:tie_019/pouch_1', 'upright:pouch_2', 'containment:tie_028/pouch_2', 'containment:tie_029/pouch_2', 'containment:tie_032/pouch_2']
+  old fails: ['upright:pouch_1', 'containment:tie_012/pouch_1', 'containment:tie_013/pouch_1', 'containment:tie_014/pouch_1', 'containment:tie_017/pouch_1', 'containment:tie_018/pouch_1', 'containment:tie_019/pouch_1', 'upright:pouch_2', 'containment:tie_028/pouch_2', 'containment:tie_029/pouch_2', 'containment:tie_032/pouch_2', 'containment:tie_033/pouch_2']
+  old fails: ['containment:tie_012/pouch_1', 'containment:tie_013/pouch_1', 'containment:tie_014/pouch_1', 'containment:tie_017/pouch_1', 'containment:tie_018/pouch_1', 'containment:tie_019/pouch_1', 'upright:pouch_2', 'containment:tie_028/pouch_2', 'containment:tie_029/pouch_2', 'containment:tie_032/pouch_2', 'containment:tie_033/pouch_2', 'containment:tie_034/pouch_2']
+new: check ok=True tol=strict drift=0.0 over=0 | L1 68/115u 66/115u 66/115u | {'cloth_superdex_rest_shape': 13, 'cloth_superdex_iterations': 13, 'cloth_superdex_shell_material': 13} unsup {}
+  new fails: ['containment:tie_007/pouch_1', 'containment:tie_008/pouch_1', 'containment:tie_009/pouch_1', 'containment:tie_012/pouch_1', 'containment:tie_013/pouch_1', 'containment:tie_014/pouch_1', 'containment:tie_017/pouch_1', 'containment:tie_018/pouch_1', 'containment:tie_019/pouch_1', 'containment:tie_027/pouch_2', 'containment:tie_028/pouch_2', 'containment:tie_029/pouch_2']
+  new fails: ['containment:tie_008/pouch_1', 'containment:tie_010/pouch_1', 'containment:tie_012/pouch_1', 'containment:tie_013/pouch_1', 'containment:tie_015/pouch_1', 'containment:tie_017/pouch_1', 'containment:tie_020/pouch_1', 'containment:tie_027/pouch_2', 'containment:tie_028/pouch_2', 'containment:tie_029/pouch_2', 'containment:tie_032/pouch_2', 'containment:tie_033/pouch_2']
+  new fails: ['containment:tie_008/pouch_1', 'containment:tie_012/pouch_1', 'containment:tie_013/pouch_1', 'containment:tie_016/pouch_1', 'containment:tie_017/pouch_1', 'containment:tie_018/pouch_1', 'containment:tie_020/pouch_1', 'containment:tie_027/pouch_2', 'containment:tie_028/pouch_2', 'containment:tie_029/pouch_2', 'containment:tie_032/pouch_2', 'containment:tie_033/pouch_2']

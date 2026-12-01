@@ -1,0 +1,91 @@
+--- /tmp/l2op_s476/routine_823132.py	2026-11-19 16:26:45.801472906 +0000
++++ mech_actuate_routine.py	2026-11-19 16:27:26.872577970 +0000
+@@ -27,6 +27,7 @@
+ FX = float(os.environ.get("MACT_FORCE_X", "1"))
+ TX = float(os.environ.get("MACT_TIME_X", "1"))
+ PRE_M = float(os.environ.get("MACT_PREPOSE_M", "0.02"))
++SWEEP = os.environ.get("MACT_SEAL_SWEEP", "1") == "1"   # v4.5: zipper-sweep close for multi-unit seals
+ HAND_REV_S = float(os.environ.get("MACT_HAND_REV_S", "2"))   # v4: hand-speed limit on free-running threads (rev/s); 0 = off
+ HOLD = HOLD * TX
+ class MechBudget(Exception):
+@@ -252,7 +253,10 @@
+         force(mov, f)
+         if anch:
+             force(anch, mul(sub(f, g), -1))   # v4.3: the other hand holds the anchor against the drive (not the weight)
+-        tv = add(mul(w_err, I * KP), mul(w, -I * KD))
++        # v4.5 (s436 seal re-closes: strips 13-59 deg off, 'not home'): the orientation PD also acts on the dragged inertia
++        # (me/m x own; damping bounded by 0.5 I/dt as for the translation), torque cap f_cap*L as before
++        Ie = min(I * me / m, I / (KP * DT * DT)) if m_drag else I   # dt*w_n <= 1 (explicit step stable; 5000x diverged)
++        tv = add(mul(w_err, Ie * KP), mul(w, -min(Ie * KD, 0.5 * I / DT)))
+         if m_drag and norm(w) > DRAG_WMAX:
+             tv = mul(w, -I * KD)
+         tn = norm(tv)
+@@ -388,6 +392,8 @@
+     def do_close():
+         ok = True; r_before = resid(); rt_before = rep(name); pre_gap = []; pre_cap2 = []; BLOWUPS.clear()
+         diag = []; anc_drift = []
++        if SEAL and MULTI and SWEEP:
++            return sweep_close(r_before, rt_before)
+         for (mv, an), a, b, rel in movs:
+             tf = target(a, rel); out_d = out_dir(mv, a, rel); p0m, p0a = pose(mv)[0], pose(a)[0]
+             pre = lambda tf=tf, out_d=out_d: (add(tf()[0], mul(out_d, PRE_M)), tf()[1])
+@@ -413,6 +419,59 @@
+                             "pre_pose_gap_mm": pre_gap, "anchor_drift_mm": anc_drift, "anchor_held": bool(SEAL), "pre_firm_retry": pre_cap2, "stuck_diag": diag, "residual": res, "runtime": rep(name),
+                             "blowups": list(BLOWUPS)})
+         return st == joined
++    def sweep_close(r_before, rt_before):
++        """v4.5 zipper sweep (multi-unit seals; s436: per-unit servo pulled out / re-seated one unit at a time and broke the
++        neighbour it had just formed, dp 30 mm): all units out to the pre-pose TOGETHER (one hand per unit), then close
++        unit by unit along the strip while every unit already closed stays held on its mated pose, like a finger running
++        along a zipper. Same caps as the per-unit servo (max(3x break, 5 N), firmer retry max(10x, 15 N))."""
++        cap = FX * max(3 * fu, 5.0); BLOWUPS.clear()
++        tfs = [target(a, rel) for (mv, an), a, b, rel in movs]
++        pres = [(lambda tf=tf, od=out_dir(mv, a, rel): (add(tf()[0], mul(od, PRE_M)), tf()[1])) for tf, ((mv, an), a, b, rel) in zip(tfs, movs)]
++        p0 = [pose(mv)[0] for (mv, an), a, b, rel in movs]; p0a = [pose(a)[0] for (mv, an), a, b, rel in movs]
++        def near(k):
++            (p, q), (tp, tq) = pose(movs[k][0][0]), pres[k](); dq = qmul(tq, conj(q))
++            return norm(sub(tp, p)) < 0.003 and 2 * math.acos(min(1.0, abs(dq[3]))) < math.radians(4)
++        def blown():
++            for k, ((mv, an), a, b, rel) in enumerate(movs):
++                if norm(sub(pose(mv)[0], p0[k])) > BLOWUP_M:
++                    BLOWUPS.append({"body": mv.rsplit("/", 1)[-1], "moved_m": rnd(norm(sub(pose(mv)[0], p0[k])), 3)}); return True
++            return False
++        def drive(tgts, c, until, secs):
++            lds = [pd_load(mv, tg, c, an, mdrag(c)) for ((mv, an), a, b, rel), tg in zip(movs, tgts)]
++            def each(i, t):
++                if until() or blown():
++                    return True
++                for ld in lds:
++                    ld(i, t)
++            run(secs, each)
++        drive(pres, cap, lambda: all(near(k) for k in range(len(movs))), 6.0 * TX)
++        gap = lambda k: 1000 * norm(sub(pose(movs[k][0][0])[0], pres[k]()[0]))
++        pre_cap2 = []
++        if not BLOWUPS and any(gap(k) > 15 for k in range(len(movs))):
++            drive(pres, FX * max(10 * fu, 15.0), lambda: all(near(k) for k in range(len(movs))), 6.0 * TX)
++            pre_cap2 = [movs[k][0][0].rsplit("/", 1)[-1] for k in range(len(movs)) if gap(k) > 15]
++        pre_gap = [rnd(gap(k), 2) for k in range(len(movs))]
++        anc_drift = [rnd(1000 * norm(sub(pose(a)[0], p0a[k])), 2) for k, ((mv, an), a, b, rel) in enumerate(movs)]
++        # zipper order: along the strip (largest spread axis of the mated poses), from one end
++        mp = [tf()[0] for tf in tfs]; c0 = tuple(sum(x[j] for x in mp) / len(mp) for j in range(3))
++        ax = max(((1, 0, 0), (0, 1, 0), (0, 0, 1)), key=lambda e: max(dot(sub(x, c0), e) for x in mp) - min(dot(sub(x, c0), e) for x in mp))
++        order = sorted(range(len(movs)), key=lambda k: dot(sub(mp[k], c0), ax))
++        mated_t = []
++        for n, k in enumerate(order):
++            if BLOWUPS:
++                break
++            tg = [tfs[j] if (j in order[:n + 1]) else pres[j] for j in range(len(movs))]
++            drive(tg, cap, lambda k=k: at_mated(movs[k][0][0], tfs[k]), 6.0 * TX)
++            mated_t.append({"body": movs[k][0][0].rsplit("/", 1)[-1], "at_mated": at_mated(movs[k][0][0], tfs[k])})
++        # all held home for 0.5 s, then let go (the joints, not the hand, must hold from here)
++        if not BLOWUPS:
++            drive(tfs, cap, lambda: False, 0.5)
++        st = state(name); res = resid(); ul = units_left(name); ok = st == joined and (ul is None or ul == len(units))
++        r["phases"].append({"phase": "close", "action": "zipper sweep: all units to 2 cm out together, then home one by one along the strip, closed ones held (cap max(3x break, 5 N))",
++                            "end": st, "ok": ok, "units_joined": ul, "residual_before": r_before, "runtime_before": rt_before,
++                            "pre_pose_gap_mm": pre_gap, "anchor_drift_mm": anc_drift, "anchor_held": True, "pre_firm_retry": pre_cap2, "sweep": mated_t,
++                            "residual": res, "runtime": rep(name), "blowups": list(BLOWUPS)})
++        return ok
+     def do_hold(want, label, load=None, settle=True):
+         r0 = resid(); mx = {}
+         def ld(i, t):

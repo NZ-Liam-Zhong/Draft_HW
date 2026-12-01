@@ -1,0 +1,511 @@
+{
+ "scene_id": "egoinfinity__Video_4cf679cbb19b",
+ "clip_id": "egoinfinity:Video_4cf679cbb19b",
+ "instruction": "Disassemble the white stool and place the seat, both leg frames, all screws, spacers, bolt and nut separately on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.5,
+   "action": "approach",
+   "description": "Approach the upright white stool on the desk and grasp the seat."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 8.0,
+   "action": "flip",
+   "description": "Lift and turn the stool upside down, placing the seat on the desktop."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 24.0,
+   "action": "unscrew",
+   "description": "Brace the first leg frame and turn the screwdriver at the first seat fastener; set the released hardware aside."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 35.0,
+   "action": "unscrew",
+   "description": "Remove another seat screw and its white spacer while stabilizing the frame."
+  },
+  {
+   "t_start": 35.0,
+   "t_end": 48.0,
+   "action": "unscrew",
+   "description": "Loosen the next seat fastener and collect the loose screws and spacers on the desk."
+  },
+  {
+   "t_start": 48.0,
+   "t_end": 59.5,
+   "action": "unscrew",
+   "description": "Use the screwdriver and fingers to free the remaining seat screw and spacer."
+  },
+  {
+   "t_start": 59.5,
+   "t_end": 66.5,
+   "action": "unfasten",
+   "description": "Hold the crossed frames and remove the central nut and connecting bolt by hand."
+  },
+  {
+   "t_start": 66.5,
+   "t_end": 77.0,
+   "action": "separate",
+   "description": "Lift the two U-shaped leg frames away from the perforated seat and separate the frames."
+  },
+  {
+   "t_start": 77.0,
+   "t_end": 80.0,
+   "action": "place",
+   "description": "Leave the detached seat, leg frames, screws, white spacers, bolt, nut and tools on the desktop."
+  },
+  {
+   "t_start": 80.0,
+   "t_end": 81.57,
+   "action": "inspect",
+   "description": "The camera turns away from the completed disassembly toward the room window."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "left_monitor",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "main_monitor",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_cable_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "power_cable_2",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The perforated white seat is on top of two crossed, upright U-shaped leg frames on the desk.",
+  "Four white spacers and four seat screws occupy the four seat mounting locations.",
+  "The central bolt and nut are at the crossing of the frames.",
+  "The screwdriver and small ring wrench lie on the right of the work area.",
+  "The stool components are separate dynamic rigid bodies in an assembled, gravity-supported layout."
+ ],
+ "final_state": [
+  "The perforated seat lies flat on the desk, with its underside facing upward.",
+  "Both U-shaped frames are detached, laid flat and separated on the desktop.",
+  "All four seat screws, four white spacers, central bolt and central nut lie separately on the desk beside the seat.",
+  "The screwdriver and wrench are on the desk and the hands are clear of the parts."
+ ],
+ "success": {
+  "description": "The stool is disassembled: the seat and every removable fastener and spacer are in the usable desktop region, both frames lie flat, and the frames are separated by more than 100 mm for at least one second.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_a",
+     "b": "frame_b"
+    },
+    "op": ">",
+    "value": 0.1,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_1_joint"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_2_joint"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_3_joint"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_screw_4_joint"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "central_bolt_joint"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "central_nut_joint"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "parts_on_desk"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "seat",
+      "seat_screw_1",
+      "seat_screw_2",
+      "seat_screw_3",
+      "seat_screw_4",
+      "spacer_1",
+      "spacer_2",
+      "spacer_3",
+      "spacer_4",
+      "central_bolt",
+      "central_nut"
+     ]
+    },
+    "op": ">=",
+    "value": 10,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "central_bolt",
+      "central_nut",
+      "frame_a",
+      "frame_b",
+      "screwdriver",
+      "seat",
+      "seat_screw_1",
+      "seat_screw_2",
+      "seat_screw_3",
+      "seat_screw_4",
+      "spacer_1",
+      "spacer_2",
+      "spacer_3",
+      "spacer_4",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Initial layout is the first frame; task completion is visible around 78 s, before the final camera turn. There is no robot routine. The four seat screws are unthreaded gravity-seated pins with heads supported above the spacers, rather than underside screw threads. The central nut and bolt have clearance, with no threaded engagement or retaining constraint. All stool pieces remain free; no welds, attachments, motors, scripted object motion or added finger colliders are used. The evaluator must interpret upright as the absolute dot product of the frame local +z axis with world +z: 1 standing, 0 laid flat. Distance uses body origins. parts_on_desk is a named non-colliding RegionSpec: x [-0.88,0.88], y [-0.50,0.55], z [0.749,0.785] m in the void cell work-surface frame, whose origin is on the floor. Containment denotes the object reference point inside this region; additionally inspect support contact and non-overlap of full part geometry. Exact screw turning, the seat underside orientation, hands_clear and the precise final arrangement are not covered by the numeric checks. All 14 checks must be false in the built initial state; measured values are saved in run/task_initial_measurements.json. Installed background power leads use robosimstudio_materials.rod on SuperDex with fixed plugged ends; no deformable is manipulated. Dimensions and masses are inferred, not measured from known scale. The small ring wrench is visible on the desk, but its use is not confirmed; it is available as a tool and is not required by the goal. Because the initial assembly has no tensile retention, lifting or flipping it can release components before the real unscrewing sequence.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "frame_a"
+   },
+   "op": "<",
+   "value": 0.25,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "frame_b"
+   },
+   "op": "<",
+   "value": 0.25,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_1",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_2",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_3",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_4",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "spacer_1",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "spacer_2",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "spacer_3",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "spacer_4",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "central_bolt",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "central_nut",
+    "b": "parts_on_desk"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

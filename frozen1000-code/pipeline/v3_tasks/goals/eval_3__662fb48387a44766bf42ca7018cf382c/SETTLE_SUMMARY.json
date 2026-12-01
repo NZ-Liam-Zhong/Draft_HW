@@ -1,0 +1,63 @@
+{
+ "sid": "eval_3__662fb48387a44766bf42ca7018cf382c",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/eval_3__662fb48387a44766bf42ca7018cf382c",
+ "drv": "v2",
+ "task_md5": "53730e9199f69a147cc2f01e49e1622f",
+ "n_scored": 1,
+ "kind": "eval_package",
+ "usda": "3c484318cb6cb0fcdf2be0bcb2dabec7",
+ "verified": true,
+ "cand_md5": "2ac9117be452e916f0e40c3d867dfacd",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "settle_goal_errors": [],
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "action_camera_1",
+   0.00217,
+   null
+  ]
+ ],
+ "l1_goal_errors": [],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0000/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0001/authored/base_link",
+     "xy_ranges": [
+      -0.035,
+      -0.035,
+      0.035,
+      0.035
+     ],
+     "z_range": [
+      -0.0104,
+      0.0241
+     ],
+     "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+    }
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

@@ -1,0 +1,34 @@
+--- l2/planner_lib.23ca8515.py	2026-11-14 10:36:52.031390575 +0000
++++ l2/planner_lib.py	2026-11-14 10:50:42.418378843 +0000
+@@ -350,6 +350,31 @@
+                   if not flat:
+                       rej["not_antipodal"] = rej.get("not_antipodal", 0) + 1
+                       continue
++                  # oblique walls (l2op 2026-11-14, 1ddaa tray rim): when the gripped wall runs on past the pad
++                  # (in-pad points span > 15 mm along the pad), each jaw must touch it along at least half that
++                  # span; a jaw closing at an angle to a thin wall only touches a corner strip and slips.
++                  iu = u[inpad]
++                  span_u = float(iu.max() - iu.min())
++                  if span_u > 0.015:
++                      oblique = False
++                      for side in (v[inpad] - v0 < 0.003, v1 - v[inpad] < 0.003):
++                          su = iu[side]
++                          if len(su) < 2 or float(su.max() - su.min()) < 0.5 * span_u:
++                              oblique = True
++                      if oblique:
++                          rej["oblique_wall"] = rej.get("oblique_wall", 0) + 1
++                          continue
++                  # skins (l2op 2026-11-14): on a slightly tilted thin plate (tray floor) the height cut keeps a strip
++                  # of its top surface, which sampling gaps split into fake 2-3 mm "walls". A real contact face is a
++                  # 2-D patch in the pad plane (u, w); a plate skin cut at v = const is a line there.
++                  skin = False
++                  for side in (v[inpad] - v0 < 0.003, v1 - v[inpad] < 0.003):
++                      uw = _np.column_stack((u[inpad][side], w[inpad][side]))
++                      if len(uw) < 3 or float(_np.linalg.svd(uw - uw.mean(0), compute_uv=False)[-1]) / math.sqrt(len(uw)) < 0.0003:
++                          skin = True
++                  if skin:
++                      rej["plate_skin"] = rej.get("plate_skin", 0) + 1
++                      continue
+                   palm = (_np.abs(u - uc) < _PALM_H[0] + 0.006) & (_np.abs(v - vc) < _PALM_H[1] + 0.006) & \
+                          (w > tz + 0.045 - 0.008)
+                   if palm.any():

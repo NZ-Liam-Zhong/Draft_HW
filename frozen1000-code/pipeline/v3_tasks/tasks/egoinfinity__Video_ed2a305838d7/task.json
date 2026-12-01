@@ -1,0 +1,322 @@
+{
+ "scene_id": "egoinfinity__Video_ed2a305838d7",
+ "clip_id": "egoinfinity:Video_ed2a305838d7",
+ "instruction": "Wake the printer and return it to sleep, load the cabinet paper into tray 1, replace the black toner cartridge with the replacement on the cabinet, and close the drawer and front cover.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 5,
+   "action": "wake",
+   "description": "Press the sleep key to wake the printer."
+  },
+  {
+   "t_start": 5,
+   "t_end": 15,
+   "action": "operate",
+   "description": "Inspect the awake display and press the sleep key again."
+  },
+  {
+   "t_start": 15,
+   "t_end": 20,
+   "action": "sleep",
+   "description": "Printer returns to sleep."
+  },
+  {
+   "t_start": 20,
+   "t_end": 25,
+   "action": "open",
+   "description": "Pull tray 1 out."
+  },
+  {
+   "t_start": 25,
+   "t_end": 34,
+   "action": "load",
+   "description": "Lift paper from the side cabinet and lay it in tray 1."
+  },
+  {
+   "t_start": 34,
+   "t_end": 39,
+   "action": "close",
+   "description": "Close tray 1."
+  },
+  {
+   "t_start": 39,
+   "t_end": 57,
+   "action": "prepare",
+   "description": "Return to the printer and reach for its front cover."
+  },
+  {
+   "t_start": 57,
+   "t_end": 65,
+   "action": "open",
+   "description": "Open the downward-hinged toner cover and release the black toner."
+  },
+  {
+   "t_start": 65,
+   "t_end": 76,
+   "action": "remove",
+   "description": "Extract the old black cartridge and put it on the cabinet."
+  },
+  {
+   "t_start": 76,
+   "t_end": 84,
+   "action": "replace",
+   "description": "Insert the replacement black cartridge."
+  },
+  {
+   "t_start": 84,
+   "t_end": 86.03,
+   "action": "close",
+   "description": "Close the toner cover."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "black_toner_socket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "old_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "side_cabinet",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_load_0",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_load_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_load_2",
+   "role": "manipulated",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "Printer asleep; sleep key unpressed.",
+  "Tray 1 and toner cover closed.",
+  "Old black toner snapped into its bay; replacement on cabinet.",
+  "Three representative paper sheets lie on cabinet."
+ ],
+ "final_state": [
+  "Printer asleep after an awake interval.",
+  "Paper in closed tray 1.",
+  "Replacement toner seated; old toner on cabinet.",
+  "Toner cover closed."
+ ],
+ "success": {
+  "description": "Complete the wake/sleep cycle, load the paper, and exchange cartridges; merely starting asleep is insufficient.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "replacement_black_toner",
+     "b": {
+      "ranges": [
+       -0.245,
+       0.01,
+       -0.165,
+       0.09
+      ],
+      "z_range": [
+       0.857,
+       0.937
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "holds_at_start": false,
+    "note": "seated at the mated pose: origin within +-0.04 m of the mate point (-0.205,0.05,0.897) = socket origin + snap mated rel_pose (world frame, cell void); the old check used the thin rear socket box, outside the mated pose"
+   },
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "paper_load_0",
+      "paper_load_1",
+      "paper_load_2"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.265,
+         -0.25,
+         0.265,
+         0.25
+        ],
+        "z_range": [
+         0.66,
+         0.72
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "cartridge",
+      "cartridge_2",
+      "sleep_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine. Paper stack represented by three deformable PAPER leaves. Temporal requirement: printer_sleep must visit awake and return to sleep with sim.mechanisms[\"printer_sleep\"].presses >= 2; the supplied check vocabulary cannot encode a press counter, so the evaluator must enforce this alongside terminal checks. The sleep terminal predicate necessarily holds initially because both clip endpoints are asleep; all transfer predicates start false. Drawer closure is printer/tray_slide near 0 m and cover closure printer/cover_hinge near 0 rad. Mechanisms old_toner_seat and replacement_toner_seat use 30 N snaps. Dimensions and force thresholds estimated from video. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "replacement_toner_seat"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "old_black_toner",
+    "b": "cabinet_top"
+   },
+   "op": "<",
+   "value": 0.23,
+   "units": "m",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_sleep",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "PROCESS"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "tray_slide"
+   },
+   "op": "<=",
+   "value": 0.005,
+   "units": "m",
+   "hold_s": 1.0,
+   "note": "tray closed",
+   "tier": "CORE",
+   "holds_at_start": true
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "cover_hinge"
+   },
+   "op": "<=",
+   "value": 0.1,
+   "units": "rad",
+   "hold_s": 1.0,
+   "note": "front cover closed",
+   "tier": "CORE",
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [
+  "printer_sleep_power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

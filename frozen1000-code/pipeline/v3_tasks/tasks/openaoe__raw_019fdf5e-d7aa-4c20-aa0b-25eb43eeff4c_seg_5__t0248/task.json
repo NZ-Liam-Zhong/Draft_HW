@@ -1,0 +1,303 @@
+{
+ "scene_id": "openaoe__raw_019fdf5e-d7aa-4c20-aa0b-25eb43eeff4c_seg_5__t0248",
+ "clip_id": "openaoe:raw_019fdf5e-d7aa-4c20-aa0b-25eb43eeff4c_seg_5",
+ "instruction": "Remove the grey retainer and guide rod from the optical drive and place them beside the control board, then lift the laser sled free and return it loosely to the chassis.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.8,
+   "action": "remove",
+   "description": "Lift the small grey retainer from the upper-right corner of the drive mechanism."
+  },
+  {
+   "t_start": 0.8,
+   "t_end": 2.0,
+   "action": "place",
+   "description": "Place the retainer with the already removed components to the left."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 6.0,
+   "action": "adjust",
+   "description": "Use both hands to work the central spindle and laser-carriage area."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 8.0,
+   "action": "rotate",
+   "description": "Turn the entire drive chassis to expose the other side of the mechanism."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 14.0,
+   "action": "loosen",
+   "description": "Wiggle the internal metal frame and loosen the guide rod from its seats."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 17.0,
+   "action": "extract",
+   "description": "Withdraw the long metal guide rod and put it beside the removed parts."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 21.0,
+   "action": "lift",
+   "description": "Release and lift the black laser sled away from the guide rails."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 23.0,
+   "action": "disconnect",
+   "description": "Handle the flexible ribbon and laser sled above the open mechanism."
+  },
+  {
+   "t_start": 23.0,
+   "t_end": 25.0,
+   "action": "replace",
+   "description": "Lower the released sled loosely back into the chassis and continue adjusting it."
+  }
+ ],
+ "objects": [
+  {
+   "name": "drive_chassis",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "inner_frame",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "grey_retainer",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "guide_rod",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "laser_sled",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ribbon_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "disc",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "control_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "motor_bracket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "top_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "front_bezel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "case_latch_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "organizer",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_mount",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_3",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The optical-drive chassis is open on the worktop, with its inner metal frame and both guide rails present.",
+  "The grey retainer rests over the right guide-rod bearing and the guide rod is seated in the frame.",
+  "The black laser sled spans the rails above a red-and-white optical disc.",
+  "The ribbon cable forms a loop beneath the sled; its electrical connector is not mechanically modelled.",
+  "The top cover, tray panel, front bezel, motor bracket and control board are already removed and lie to the left.",
+  "An open bit case, a screwdriver and loose screws lie on the right; a phone and tissue are at the back-left."
+ ],
+ "final_state": [
+  "The grey retainer is outside the chassis, on or beside the control board to the left.",
+  "The long guide rod is outside the mechanism, on the worktop beside the removed components.",
+  "The chassis has been turned to access its other side.",
+  "The laser sled has been lifted free and is loosely back inside the open chassis, still being adjusted in the final frames."
+ ],
+ "success": {
+  "description": "Remove the grey retainer and guide rod from their initial seats and place them near the control board; release and lift the laser sled, then leave it loose in the open chassis.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "guide_rod",
+     "b": "control_board"
+    },
+    "op": "<",
+    "value": 0.085,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "grey_retainer",
+     "b": "control_board"
+    },
+    "op": "<",
+    "value": 0.075,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.036
+     },
+     "statistic": "fraction",
+     "items": [
+      "BitCase",
+      "disc",
+      "drive_chassis",
+      "grey_retainer",
+      "guide_rod",
+      "inner_frame",
+      "laser_sled",
+      "ribbon_cable"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.036 m = floor z 0.006 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only reconstruction; no robot routine or demonstrated task execution. Distances mean Euclidean distances between scene body origins. The four automatic checks score retainer/rod removal and left-side placement; they do not establish the transient sled lift or electrical disconnection, which require trajectory review. The annotations say sled removal at 17 s, but the inspected 21-25 s frames show cable handling and the sled returning inside the case; hands obscure its exact seating. Mechanical dimensions, masses and placement tolerances are estimates. The flat flex is approximated by a round compliant cable with no connector constraint. See REPORT.md for collision and rendering approximations.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "guide_rod",
+    "b": "drive_chassis"
+   },
+   "op": ">",
+   "value": 0.11,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "grey_retainer",
+    "b": "drive_chassis"
+   },
+   "op": ">",
+   "value": 0.105,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "laser_sled",
+    "b": "drive_chassis"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "units": "fraction"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "sled return kept as DETAIL (true at start, lifting is process)",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

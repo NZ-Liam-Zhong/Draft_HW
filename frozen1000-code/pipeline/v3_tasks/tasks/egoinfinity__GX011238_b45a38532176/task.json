@@ -1,0 +1,232 @@
+{
+  "scene_id": "egoinfinity__GX011238_b45a38532176",
+  "clip_id": "egoinfinity:GX011238_b45a38532176",
+  "instruction": "Unfold the black folding cot, extend all three support legs, and set it upright and flat on the floor.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 0.7,
+      "action": "grasp",
+      "description": "Reach for and grasp the folded cot beside the cartons."
+    },
+    {
+      "t_start": 0.7,
+      "t_end": 3.5,
+      "action": "unfold",
+      "description": "Pull the stacked bed sections apart and expose the underside."
+    },
+    {
+      "t_start": 3.5,
+      "t_end": 5.9,
+      "action": "extend",
+      "description": "Swing out the first U-shaped support leg."
+    },
+    {
+      "t_start": 5.9,
+      "t_end": 8.6,
+      "action": "extend",
+      "description": "Swing out the remaining two U-shaped support legs."
+    },
+    {
+      "t_start": 8.6,
+      "t_end": 11.9,
+      "action": "flip",
+      "description": "Lift and turn the cot so all three supports face the floor."
+    },
+    {
+      "t_start": 11.9,
+      "t_end": 14.4,
+      "action": "press",
+      "description": "Press down on the fabric and frame to flatten and seat the unfolded cot."
+    },
+    {
+      "t_start": 14.4,
+      "t_end": 16.0,
+      "action": "release",
+      "description": "Release the deployed cot on the floor."
+    }
+  ],
+  "objects": [
+    {
+      "name": "folding_cot",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "fabric_center",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "fabric_head",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "fabric_foot",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "warehouse_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_lower_front",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_upper_front",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_lower_back",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_middle_back",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_top_back",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The free cot stands folded on edge on the warehouse floor beside the cartons.",
+    "The head and foot frames are folded approximately 180 degrees onto the center frame.",
+    "All three U-shaped support legs are folded against their frame sections.",
+    "Three sewn cloth panels span the frames."
+  ],
+  "final_state": [
+    "The main bed sections are unfolded into a usable cot.",
+    "All three support legs are extended beneath the frame.",
+    "The cot is right side up and rests on the floor.",
+    "The head end may retain a modest recline, as visible in the last reference frame."
+  ],
+  "success": {
+    "description": "The cot is unfolded with all three supports deployed, its bed normal points upward, and its center lies at the expected supported height in the floor area for at least one second.",
+    "checks": [
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "folding_cot",
+          "joint": "head_fold"
+        },
+        "op": "<=",
+        "value": 0.8,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "folding_cot",
+          "joint": "foot_fold"
+        },
+        "op": "<=",
+        "value": 0.12,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "folding_cot",
+          "joint": "head_leg"
+        },
+        "op": ">=",
+        "value": -0.12,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "folding_cot",
+          "joint": "middle_leg"
+        },
+        "op": "<=",
+        "value": 0.12,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "folding_cot",
+          "joint": "foot_leg"
+        },
+        "op": "<=",
+        "value": 0.12,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "upright",
+        "args": {
+          "a": "folding_cot",
+          "axis": [
+            0,
+            0,
+            1
+          ]
+        },
+        "op": ">=",
+        "value": 0.9,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "The cot is a free six-link articulation with five passive revolute joints and three native cloth panels (365 particles each, 225 dynamic interiors each). Joint names in success.args.joint refer to folding_cot. Upright is the dot product of the cot_center local +Z bed normal and world +Z: measured 0.00201 initially. The five hinge predicates and upright predicate were measured false initially; a copied hypothetical deployed state makes them true. The floor-height containment predicate also starts false: reset center z=0.314872 m is below its 0.320 m lower bound. The hypothetical deployed center z=0.328 m is inside. The floor area bounds are assumed from the clear aisle, not tracked from the moving camera. No robot routine or scripted task motion is supplied. The native rest gate passes with 0.34 mm penetration and 1.25 mm maximum drift over 100 steps. Head tolerance 0.8 rad permits the raised head end visible at the end; other joint tolerances are 0.12 rad. Dimensions, pivot friction and lock details are assumptions. Joint stops/friction approximate deployment; there is no discrete locking catch. The cloth cover is split into three sewn panels and its weight is not transferred back onto the frame. Construction-time gravity relaxation establishes the initial fabric sag.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "folding_cot",
+        "b": {
+          "ranges": [
+            -0.5,
+            -2.0,
+            0.8,
+            1.5
+          ],
+          "z_range": [
+            0.32,
+            0.35
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

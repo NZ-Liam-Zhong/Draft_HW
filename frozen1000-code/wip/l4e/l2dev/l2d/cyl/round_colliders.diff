@@ -1,0 +1,71 @@
+--- ../corner/planner_lib.py	2026-11-15 18:13:54.352585874 +0000
++++ planner_lib.py	2026-11-15 20:13:22.793174380 +0000
+@@ -79,6 +79,55 @@
+     return p or name
+ 
+ 
++def _round_samples(prim, spacing=0.005):
++    """l2d: surface points of a UsdGeom Cylinder/Capsule/Cone/Sphere in its local frame (None for other prims)."""
++    from pxr import UsdGeom
++    kind = next((k for k, t in (("cyl", UsdGeom.Cylinder), ("cap", UsdGeom.Capsule), ("cone", UsdGeom.Cone),
++                                ("sph", UsdGeom.Sphere)) if prim.IsA(t)), None)
++    if kind is None:
++        return None
++    def _a(n, d):
++        a = prim.GetAttribute(n)
++        v = a.Get() if a else None
++        return d if v is None else v
++    r = float(_a("radius", 1.0 if kind == "sph" else 1.0))
++    h = 0.0 if kind == "sph" else float(_a("height", 2.0))
++    ax = "Z" if kind == "sph" else str(_a("axis", "Z"))
++    if r <= 0:
++        return None
++    nth = max(12, min(180, int(2 * _np.pi * r / spacing) + 1))
++    th = _np.linspace(0, 2 * _np.pi, nth, endpoint=False)
++    nz = max(2, min(80, int(h / spacing) + 1))
++    pts = []
++    if kind in ("cyl", "cap", "cone") and h > 0:
++        zs = _np.linspace(-h / 2, h / 2, nz)
++        for z in zs:
++            rr = r * (0.5 - z / h) if kind == "cone" else r   # cone: radius r at -h/2, apex at +h/2
++            pts.append(_np.stack([rr * _np.cos(th), rr * _np.sin(th), _np.full(nth, z)], 1))
++    if kind == "cyl" or kind == "cone":   # flat caps (cone: base only)
++        for z, sgn in ((-h / 2, 1),) + (((h / 2, 1),) if kind == "cyl" else ()):
++            for rr in _np.arange(r, 0, -spacing):
++                m = max(6, int(2 * _np.pi * rr / spacing) + 1)
++                t = _np.linspace(0, 2 * _np.pi, m, endpoint=False)
++                pts.append(_np.stack([rr * _np.cos(t), rr * _np.sin(t), _np.full(m, z)], 1))
++            pts.append(_np.array([[0.0, 0.0, z]]))
++    if kind in ("cap", "sph"):   # hemispheres (sphere: both, centred)
++        nph = max(4, min(60, int(_np.pi * r / 2 / spacing) + 1))
++        for sgn in (1, -1):
++            zc = sgn * h / 2
++            for ph in _np.linspace(0, _np.pi / 2, nph):
++                rr = r * _np.cos(ph)
++                m = max(1, int(2 * _np.pi * rr / spacing) + 1)
++                t = _np.linspace(0, 2 * _np.pi, m, endpoint=False)
++                pts.append(_np.stack([rr * _np.cos(t), rr * _np.sin(t), _np.full(m, zc + sgn * r * _np.sin(ph))], 1))
++    P = _np.vstack(pts)
++    if ax == "X":
++        P = P[:, [2, 0, 1]]
++    elif ax == "Y":
++        P = P[:, [1, 2, 0]]
++    return P
++
++
+ def _surface_samples(prim, spacing=0.005, cap=4000):
+     """Points on a collider prim's surface in its own local frame: mesh triangles sampled by area, else its
+     extent box's faces on a grid."""
+@@ -123,6 +172,12 @@
+         sq = _np.sqrt(r1)
+         S = (1 - sq) * A[pick] + sq * (1 - r2) * Bv[pick] + sq * r2 * C[pick]
+         return _np.vstack([V, S])
++    # l2d: implicit round colliders (Cylinder/Capsule/Sphere/Cone) collide as their true shape, not their extent
++    # box; sampled as boxes, a 76 mm bottle got 'top' pinches at the box corners where there is no glass
++    # (3da8c7 g6 bottle_10: grasps 4 cm off-axis, pads on neighbour caps, lift 0)
++    _rnd = _round_samples(prim, spacing)
++    if _rnd is not None:
++        return _rnd
+     ext = UsdGeom.Boundable(prim).ComputeExtent(0) if prim.IsA(UsdGeom.Boundable) else None
+     if not ext:
+         return None

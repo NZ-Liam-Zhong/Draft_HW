@@ -1,0 +1,153 @@
+{
+ "scene_id": "caryx__EM1-0525",
+ "clip_id": "caryx:EM1-0525",
+ "instruction": "Pick up the black action camera, set it on the white plate, and push it a short distance across the plate before releasing it.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.8,
+   "action": "wait",
+   "description": "The black camera rests beside the empty white plate."
+  },
+  {
+   "t_start": 2.8,
+   "t_end": 3.3,
+   "action": "reach",
+   "description": "The right hand approaches the camera from the upper left of the phone view; the left hand stays idle."
+  },
+  {
+   "t_start": 3.3,
+   "t_end": 5.7,
+   "action": "grasp",
+   "description": "The right thumb and fingers close around opposite sides of the camera."
+  },
+  {
+   "t_start": 5.7,
+   "t_end": 6.4,
+   "action": "lift",
+   "description": "The right hand lifts the camera clear of the glass tabletop."
+  },
+  {
+   "t_start": 6.4,
+   "t_end": 8.9,
+   "action": "transfer",
+   "description": "The right hand carries the camera toward and over the white plate."
+  },
+  {
+   "t_start": 8.9,
+   "t_end": 10.2,
+   "action": "place",
+   "description": "The camera is lowered onto the plate while still held."
+  },
+  {
+   "t_start": 10.2,
+   "t_end": 11.2,
+   "action": "push",
+   "description": "The right hand nudges the camera a short distance along the plate surface."
+  },
+  {
+   "t_start": 11.2,
+   "t_end": 12.6,
+   "action": "release",
+   "description": "The right fingers open and the hand withdraws, leaving the camera on the plate."
+  },
+  {
+   "t_start": 12.6,
+   "t_end": 15.2,
+   "action": "wait",
+   "description": "The camera remains at rest on the plate."
+  }
+ ],
+ "objects": [
+  {
+   "name": "action_camera",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_plate",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_tabletop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wooden_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "action_camera stands upright on glass_tabletop outside white_plate, with its rear screen facing the phone.",
+  "white_plate is empty and stationary on glass_tabletop.",
+  "The camera-to-plate origin distance is approximately 0.1451 m."
+ ],
+ "final_state": [
+  "action_camera rests upright on white_plate after being moved along its surface.",
+  "The manipulating hand has released action_camera and withdrawn.",
+  "white_plate remains stationary on the table."
+ ],
+ "success": {
+  "description": "The action camera has been transferred onto the white plate and left there after a short push across the plate surface.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "action_camera",
+     "b": "white_plate"
+    },
+    "op": "<=",
+    "value": 0.07,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.033
+     },
+     "statistic": "fraction",
+     "items": [
+      "action_camera"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.033 m = floor z 0.003 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The small black object is interpreted as an action camera. The scene represents the initial frame: action_camera is free and white_plate is fixed because the plate does not move in the clip. All task objects are rigid. Coordinates use the void cell floor frame; the tabletop is at z=0.750 m. The distance check compares body origins and is a final-placement proxy; the measured initial distance is 0.145062 m. The grasp/lift/push sequence, uprightness, support contact and hands-clear condition require trajectory or visual evaluation in addition to this scalar check. No task routine or simulated end state is supplied. The right arm can reach the camera with an oblique approach; a strictly vertical approach above its initial position is near the reach limit. Phase times and hidden dimensions are estimates; see REPORT.md.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_MEASURE:pushed_across_plate",
+   "args": {
+    "a": "action_camera",
+    "b": "white_plate",
+    "min_slide_m": 0.01
+   },
+   "op": "==",
+   "value": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

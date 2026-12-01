@@ -1,0 +1,413 @@
+{
+ "scene_id": "egoinfinity__9502d0615a454aafb89ad139161d1d37",
+ "clip_id": "egoinfinity:9502d0615a454aafb89ad139161d1d37",
+ "instruction": "Stack the loose hang tags into an aligned bundle, secure it with the black elastic band, and place it beside the existing bundles on the left.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 72.0,
+   "action": "pick_and_stack",
+   "description": "Accumulate tags from the central pile into the right hand, aligning their long edges."
+  },
+  {
+   "t_start": 72.0,
+   "t_end": 78.0,
+   "action": "align",
+   "description": "Square the completed stack and gather its white tag strings."
+  },
+  {
+   "t_start": 78.0,
+   "t_end": 83.8,
+   "action": "bind",
+   "description": "Stretch the black elastic band around the stack and release it to grip."
+  },
+  {
+   "t_start": 83.8,
+   "t_end": 85.1,
+   "action": "place",
+   "description": "Place the bound bundle beside the existing bundles on the left."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tag_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "elastic_band",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "existing_1_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_1_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_1_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_1_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_1_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_1_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_1_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_1_08",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_2_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_2_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_2_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_2_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_2_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_2_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_2_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_2_08",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cup",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cup_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_divider",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "right_divider",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_panel",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Eight separate unbound task tags lie at varied yaw in the central work area.",
+  "Two existing tag stacks stand on the left.",
+  "The black elastic band lies slack and separate from the task tags."
+ ],
+ "final_state": [
+  "All eight task tags form a single aligned stack.",
+  "The continuous black band encircles every tag and is under elastic tension.",
+  "The finished bundle rests on the table beside the existing left stacks."
+ ],
+ "success": {
+  "description": "An aligned bundle physically retained by a stretched closed elastic band rests beside the existing bundles.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "elastic_band"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "tag_01",
+      "tag_02",
+      "tag_03",
+      "tag_04",
+      "tag_05",
+      "tag_06",
+      "tag_07",
+      "tag_08"
+     ]
+    },
+    "op": ">=",
+    "value": 8,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "existing_2_01"
+      },
+      "op": "<",
+      "value": 0.12
+     },
+     "items": [
+      "tag_01",
+      "tag_02",
+      "tag_03",
+      "tag_04",
+      "tag_05",
+      "tag_06",
+      "tag_07",
+      "tag_08"
+     ]
+    },
+    "op": ">=",
+    "value": 8,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "elastic_band",
+      "existing_1_01",
+      "existing_1_02",
+      "existing_1_03",
+      "existing_1_04",
+      "existing_1_05",
+      "existing_1_06",
+      "existing_1_07",
+      "existing_1_08",
+      "existing_2_01",
+      "existing_2_02",
+      "existing_2_03",
+      "existing_2_04",
+      "existing_2_05",
+      "existing_2_06",
+      "existing_2_07",
+      "existing_2_08",
+      "tag_01",
+      "tag_02",
+      "tag_03",
+      "tag_04",
+      "tag_05",
+      "tag_06",
+      "tag_07",
+      "tag_08"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Eight tags represent the larger hand-accumulated bundle; sequential robot pick-and-stack adaptation. Band containment MUST use loop winding about each tag long axis within its span AND length/rest_length >=1.03; an AABB, centroid-distance or ring-near-stack test is not sufficient. task_eval.py supplies this read-only containment adapter and alignment diagnostics. These band semantics require the later evaluator to call that adapter; do not silently substitute generic volume containment. Physical binding validation is in progress; see REPORT.md. No robot routine. VALIDATION LIMIT: the live initial rest check passed, but a released band-on-dynamic-stack binding trial was not completed. The task must not be marked mechanically verified. Initial readings: band stretch 0.99999995; all eight band-containment checks false; stack xy error 0.165445 m; minimum long-axis dot 0.315529; next-to distance 0.316868 m.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_02",
+    "b": "tag_01"
+   },
+   "op": "<",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_03",
+    "b": "tag_01"
+   },
+   "op": "<",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_04",
+    "b": "tag_01"
+   },
+   "op": "<",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_05",
+    "b": "tag_01"
+   },
+   "op": "<",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_06",
+    "b": "tag_01"
+   },
+   "op": "<",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_07",
+    "b": "tag_01"
+   },
+   "op": "<",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_08",
+    "b": "tag_01"
+   },
+   "op": "<",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "band proxied by tags-in-band containment (no encircles name check); beside existing bundle by distance count.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

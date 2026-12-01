@@ -1,0 +1,447 @@
+{
+ "scene_id": "egoinfinity__fc14daef3eec43aab0679e6dc4748bc4",
+ "clip_id": "egoinfinity:fc14daef3eec43aab0679e6dc4748bc4",
+ "instruction": "Pack ten craft packets from the center stack into separate black mailers, fold each flap without peeling the adhesive liner, and stack the ten packed mailers neatly inside the white bin.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3.5,
+   "action": "grasp",
+   "description": "Select the first craft packet and separate the top mailer from the left stack."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 7.7,
+   "action": "insert",
+   "description": "Hold the mouth open with the left hand and insert the first craft packet with the right hand."
+  },
+  {
+   "t_start": 7.7,
+   "t_end": 12.8,
+   "action": "fold",
+   "description": "Flatten the packed mailer and fold its top flap without peeling the adhesive liner."
+  },
+  {
+   "t_start": 12.8,
+   "t_end": 14.0,
+   "action": "place",
+   "description": "Lay the first packed mailer flat inside the white bin."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 83.8,
+   "action": "repeat",
+   "description": "Repeat selecting, inserting, folding and placing until ten craft packets occupy ten separate mailers in the bin."
+  },
+  {
+   "t_start": 83.8,
+   "t_end": 90.0,
+   "action": "partial",
+   "description": "Start handling an eleventh craft packet and mailer; this cycle is incomplete at the clip boundary."
+  }
+ ],
+ "objects": [
+  {
+   "name": "craft_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_16",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_17",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "craft_18",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "shipping_carton",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "mailers",
+   "role": "manipulated",
+   "material": "bag"
+  }
+ ],
+ "initial_state": [
+  "All eighteen craft packets are stacked on the center of the worktop; craft_01 is the uppermost packet.",
+  "Eleven disconnected empty black mailer pockets form the mailers shell group on the left; component 1 is uppermost.",
+  "The white bin on the right is empty.",
+  "All mailer flaps are unfolded and their adhesive liners remain present."
+ ],
+ "final_state": [
+  "craft_01 through craft_10 are individually enclosed in mailers components 1 through 10.",
+  "The ten packed mailers lie flat and neatly stacked inside bin_interior.",
+  "Each packed mailer flap is folded over, with the adhesive liner unpeeled.",
+  "The eleventh cycle is incomplete and is excluded from the ten-item success count."
+ ],
+ "success": {
+  "description": "All ten craft packets are inside separate mailers, all ten mailers are in the white bin with folded flaps, and this arrangement persists for one second.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "craft_01",
+      "craft_02",
+      "craft_03",
+      "craft_04",
+      "craft_05",
+      "craft_06",
+      "craft_07",
+      "craft_08",
+      "craft_09",
+      "craft_10"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "mailers"
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 10,
+    "note": "distinct-mailer assignment dropped (any mailer)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "craft_01",
+      "craft_02",
+      "craft_03",
+      "craft_04",
+      "craft_05",
+      "craft_06",
+      "craft_07",
+      "craft_08",
+      "craft_09",
+      "craft_10"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "bin_interior"
+      },
+      "op": ">=",
+      "value": 1.0
+     }
+    },
+    "op": ">=",
+    "value": 10,
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "units": "items"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "craft_01",
+      "craft_02",
+      "craft_03",
+      "craft_04",
+      "craft_05",
+      "craft_06",
+      "craft_07",
+      "craft_08",
+      "craft_09",
+      "craft_10",
+      "craft_11",
+      "craft_12",
+      "craft_13",
+      "craft_14",
+      "craft_15",
+      "craft_16",
+      "craft_17",
+      "craft_18"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Initial-state twin only; no robot routine or final pose is scripted. mailers is one SuperDex shell actor with eleven mechanically disconnected sewn pockets, so shell self-contact handles bag-against-bag contact. There are no triangles, constraints, welds or attachments between different pockets. A component number i selects entity.bag_grids entry whose name is mailer_%02d % i; its indices select that pocket from sim[\"mailers\"].particle_q. Containment with b_component requires the craft packet to be inside that particular sewn pocket, not merely the group bounding box. bin_interior is the explicit usable cavity region. Fold checks use top[-1,:] versus top[nx-lip_cells,:] for the selected component, comparing row centroids; require <=12 mm for one second. Exactly components 1–10 count; component 11 is the unfinished last cycle. Film thickness/contact radius are enlarged for stable contact. Artwork is procedural; no frame projection or photographed shading is used. Later cycle timing is approximate. Final live validation is incomplete: the strict 100-step rest gate reports 2.46 mm mailer motion against a 2 mm bar. Penetration and finite-state checks pass; the separate audit measures positive layer gaps and 1.91 mm/s maximum final point speed. See REPORT.md and run/settling_probe.json. No task execution is claimed.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "mailers",
+    "b": "mailers",
+    "a_set": "mailer_01_lip_tip_row",
+    "b_set": "mailer_01_fold_landing_row",
+    "reduction": "centroid_distance"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "mailers",
+    "b": "mailers",
+    "a_set": "mailer_02_lip_tip_row",
+    "b_set": "mailer_02_fold_landing_row",
+    "reduction": "centroid_distance"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "mailers",
+    "b": "mailers",
+    "a_set": "mailer_03_lip_tip_row",
+    "b_set": "mailer_03_fold_landing_row",
+    "reduction": "centroid_distance"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "mailers",
+    "b": "mailers",
+    "a_set": "mailer_04_lip_tip_row",
+    "b_set": "mailer_04_fold_landing_row",
+    "reduction": "centroid_distance"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "mailers",
+    "b": "mailers",
+    "a_set": "mailer_05_lip_tip_row",
+    "b_set": "mailer_05_fold_landing_row",
+    "reduction": "centroid_distance"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "mailers",
+    "b": "mailers",
+    "a_set": "mailer_06_lip_tip_row",
+    "b_set": "mailer_06_fold_landing_row",
+    "reduction": "centroid_distance"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "mailers",
+    "b": "mailers",
+    "a_set": "mailer_07_lip_tip_row",
+    "b_set": "mailer_07_fold_landing_row",
+    "reduction": "centroid_distance"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "mailers",
+    "b": "mailers",
+    "a_set": "mailer_08_lip_tip_row",
+    "b_set": "mailer_08_fold_landing_row",
+    "reduction": "centroid_distance"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "mailers",
+    "b": "mailers",
+    "a_set": "mailer_09_lip_tip_row",
+    "b_set": "mailer_09_fold_landing_row",
+    "reduction": "centroid_distance"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "mailers",
+    "b": "mailers",
+    "a_set": "mailer_10_lip_tip_row",
+    "b_set": "mailer_10_fold_landing_row",
+    "reduction": "centroid_distance"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "mailer_flap_fold",
+  "adhesive_liner"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

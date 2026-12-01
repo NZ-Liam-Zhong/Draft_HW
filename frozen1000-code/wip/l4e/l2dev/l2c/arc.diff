@@ -1,0 +1,36 @@
+--- base/rss/isaac_doab/level2gap/mech_prims.py	2026-11-14 00:00:00.000000000 +0000
++++ ov_arc/rss/isaac_doab/level2gap/mech_prims.py	2026-11-15 03:40:36.136293176 +0000
+@@ -184,6 +184,7 @@
+     mov = jg.moving
+     g.close(force=15, wait=0.4)
+     cur = None            # (frac, kind) in use
++    unreach = set()       # push poses (mm-rounded tcp) whose 3 cm pre-pose no collision-free travel reaches
+     last_v, stall, n, switches = v0, 0, 0, 0
+     while world.t - t0 < max_sim_s:
+         v = jg.value()
+@@ -205,6 +206,8 @@
+                 # where this pose goes after the step: rotated about the hinge with the panel
+                 tcp2 = P._rot_about(tcp, axis, ang, pivot)
+                 q2 = P._qmul(P._aa(axis, ang), q)
++                if (frac, kind) != cur and tuple(round(c, 3) for c in tcp) in unreach:
++                    continue
+                 if _pose_ok(world, tcp, q, mov) and _pose_ok(world, tcp2, q2, mov):
+                     chosen = (frac, kind, tcp, q, tcp2, q2, tdir)
+                     break
+@@ -230,8 +233,14 @@
+                 switches += 1
+             pre = P._add(tcp, P._mul(tdir, -0.03))
+             if not P._travel(g, world, pre, q, 0.0, (mov,)):
+-                return P._res(world, t0, "no_engage", f"no clear path to a {kind} push pose at value {v:.4f}",
+-                              value=round(v, 4))
++                # this pose is clear but unreachable (travel plans before it moves): try the next push pose, and the
++                # width pinch once none is left, instead of giving up on the first one
++                unreach.add(tuple(round(c, 3) for c in tcp))
++                cur = None
++                if len(unreach) > 60:
++                    return P._res(world, t0, "no_engage", f"no clear path to a {kind} push pose at value {v:.4f}",
++                                  value=round(v, 4))
++                continue
+             g.move_to(tcp, q, speed=0.03)
+             cur = (frac, kind)
+             # make contact: force-limited press along the push direction (the computed contact offset can stand off
