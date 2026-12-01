@@ -1,0 +1,73 @@
+--- a/rss_real2sim_pipeline/rss_isaac_export/usd_export.py	2026-11-06 00:28:22.582083034 -0500
++++ b/rss_real2sim_pipeline/rss_isaac_export/usd_export.py	2026-11-06 00:28:22.586083068 -0500
+@@ -473,6 +473,7 @@
+         self._deformables()
+         self._filter_interpenetrating_rods()
+         self._held_mechanisms()
++        self._articulation_break_limits()
+         self._gpu_capacities()
+         self._cameras()
+         if self.opts.include_lights or self.opts.include_scenery:
+@@ -1217,6 +1218,62 @@
+     SEAL_STRIP_HALF_THICKNESS = 7.5e-4
+     SEAL_ZIP_IN_S = 0.2
+ 
++    # PhysX defaults for unauthored solver position iteration counts (PhysxArticulationAPI / PhysxRigidBodyAPI)
++    ARTICULATION_POSITION_ITERATIONS = 32
++    RIGID_POSITION_ITERATIONS = 16
++
++    def _articulation_break_limits(self) -> None:
++        """Break limits of mechanism joints on an articulation's link, scaled for PhysX's GPU TGS solver.
++
++        Isaac Sim 6.2 (GPU dynamics, TGS) measures the force on a maximal joint that has an articulation link as a
++        body summed over the solver's position iterations (the larger of the two bodies' counts), not averaged: a
++        0.55 kg toner hung on a printer chassis link by a 22 N snap read ~173 N (5.4 N x 32) and broke on the 3rd
++        step; 200 N held, 100 N broke; 8 / 64 iterations moved the threshold to 8x / 64x; the same joint to the world
++        or to a free body (the CPU pipeline, PGS too) held at 22 N. So such a joint's ``breakForce`` / ``breakTorque``
++        is authored times that count (the physical limit stays in the descriptor and in customData
++        ``rss:break_force_n`` / ``rss:break_torque_nm``); joints between free bodies are left as they are.
++        """
++        from pxr import Usd, UsdPhysics
++
++        mech = self.stage.GetPrimAtPath(f"{ROOT}/Mechanisms")
++        if not mech or not getattr(self, "articulation_roots", None):
++            return
++        roots = {r: self.stage.GetPrimAtPath(r) for r in self.articulation_roots}
++
++        def link_root(path: str):
++            for r, prim in roots.items():
++                if path.startswith(r + "/"):
++                    return prim
++            return None
++
++        def iterations(path: str) -> int:
++            root = link_root(path)
++            if root is not None:
++                a = root.GetAttribute("physxArticulation:solverPositionIterationCount")
++                return int(a.Get()) if a and a.HasAuthoredValue() else self.ARTICULATION_POSITION_ITERATIONS
++            prim = self.stage.GetPrimAtPath(path)
++            if not prim or not prim.HasAPI(UsdPhysics.RigidBodyAPI):
++                return 1  # the world
++            a = prim.GetAttribute("physxRigidBody:solverPositionIterationCount")
++            return int(a.Get()) if a and a.HasAuthoredValue() else self.RIGID_POSITION_ITERATIONS
++
++        for prim in Usd.PrimRange(mech):
++            if not prim.IsA(UsdPhysics.Joint):
++                continue
++            joint = UsdPhysics.Joint(prim)
++            bodies = [str(t) for rel in (joint.GetBody0Rel(), joint.GetBody1Rel()) for t in rel.GetTargets()]
++            if not any(link_root(b) is not None for b in bodies):
++                continue
++            n = max([iterations(b) for b in bodies] + [1])
++            for attr, key in ((joint.GetBreakForceAttr(), "rss:break_force_n"),
++                              (joint.GetBreakTorqueAttr(), "rss:break_torque_nm")):
++                v = attr.Get() if attr and attr.HasAuthoredValue() else None
++                if v is None or not math.isfinite(float(v)):
++                    continue
++                prim.SetCustomDataByKey(key, float(v))
++                attr.Set(float(v) * n)
++                self.counts["articulation_link_break_limits_scaled"] += 1
++
+     def _held_mechanisms(self) -> None:
+         """Seals and sticks (rss-mechanism/1 ``seal``, ``stick``): what holds a deformable, the PhysX way.
+ 

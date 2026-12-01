@@ -1,0 +1,105 @@
+--- fx7b/usd_export.base61ec.py	2026-11-13 20:00:52.694899871 -0500
++++ fx7b/usd_export_tape.py	2026-11-13 23:13:24.035053274 -0500
+@@ -39,6 +39,12 @@
+ SCHEMA = "rss-isaac-export/1"
+ ROOT = "/root"
+ 
++
++def _spec_is(spec, cls_name: str) -> bool:
++    """Whether a spec is (a subclass of) the RoboSimStudio spec class named cls_name (PaperSpec, TapeSpec): by
++    type, since twins rename entity (rss.tape(entity="repair_tape"))."""
++    return any(c.__name__ == cls_name for c in type(spec).__mro__)
++
+ # newton.GeoType / JointType / ShapeFlags values (checked against newton 1.7 at import).
+ _GEO = dict(PLANE=1, HFIELD=2, SPHERE=3, CAPSULE=4, ELLIPSOID=5, CYLINDER=6, BOX=7, MESH=8, CONE=9, CONVEX_MESH=10, GAUSSIAN=11)
+ _JOINT = dict(PRISMATIC=0, REVOLUTE=1, BALL=2, FIXED=3, FREE=4, DISTANCE=5, D6=6, CABLE=7)
+@@ -3197,6 +3203,89 @@
+                 [Gf.Vec3f(*map(float, p)) for p in local])
+             att.CreateAttribute("omniphysics:attachmentEnabled", Sdf.ValueTypeNames.Bool).Set(True)
+             self.counts["cloth_attachments"] += 1
++            if label.startswith("bonded_") and body is not None and _spec_is(spec, "TapeSpec"):
++                self._tape_stick(spec, self._entity_of(name), path, src1, str(att.GetPath()), len(vtx), idx)
++
++    def _entity_of(self, name: str):
++        """The scene entity behind a spec name (``self.sim[name].entity``), or None."""
++        try:
++            return self.sim[name].entity
++        except Exception:  # noqa: BLE001
++            return None
++
++    def _tape_stick(self, spec, h, sheet: str, body: str, att_path: str, bonds: int, particles=None) -> None:
++        """rss.tape -> an rss ``stick`` (2026-11-14, user-approved): the tape's bonds on ``body`` (the attachment just
++        written) get a stick descriptor, so the mechanism runtime peels them as RoboSimStudio's tape does.
++
++        RoboSimStudio (robosimstudio_materials/tape.py, opening adhesion): every bond is a spring of ``tack x cell
++        area`` N/m that lets go once the sheet has lifted off the face by more than ``break_opening`` along the face's
++        normal (shear never breaks one), and stays broken. So: ``hold_n_per_m`` = tack x cell area, break force =
++        hold x break_opening (the runtime's release stretch is then break_opening), ``peel_law`` "opening" with the
++        face normal in the body's frame (the entity's ``normal``), no re-stick. Contact adhesion (bonds formed where
++        pressed, ipc-toolkit's law; ``stuck=False`` tapes and labels) holds a bond with RoboSimStudio's own spring
++        (``bond area x contact_stiffness``, the model's attachment stiffness) up to the material's ``strength`` x
++        bond area, which is ipc-toolkit's peak pull, and makes new bonds where the sheet is pressed on (``restick``).
++        The bonds the export's settle made are kept, since they are the twin's start, but now as PEELABLE bonds,
++        not a permanent weld (019ff5e2: adhesive_label had been welded to red_device). Not modelled: the ipc
++        force's decay from its peak at ``peak_opening`` to zero at ``reach``. The bond lets go at the peak."""
++        from pxr import UsdGeom
++
++        mat = getattr(spec, "material", None)
++        law = str(getattr(mat, "adhesion", "opening") or "opening")
++        tack, brk_open = float(getattr(mat, "tack", 0.0) or 0.0), float(getattr(mat, "break_opening", 0.0) or 0.0)
++        across, along = (float(v) for v in getattr(spec, "cell", (0.0, 0.0)))
++        restick = False
++        if law == "contact":
++            strength = float(getattr(mat, "strength", 0.0) or 0.0)
++            if strength <= 0.0:  # adhesion off: no bond forms and every bond lets go
++                self.stage.GetPrimAtPath(att_path).GetAttribute("omniphysics:attachmentEnabled").Set(False)
++                self.notes.append(f"tape {spec.name!r}: contact adhesion with strength 0, settle bonds not exported")
++                return
++            ks = None
++            k_all = self._np_cached("attachment_particle_body_stiffness")
++            att_p = self._np_cached("attachment_particle_body_particle")
++            if k_all is not None and att_p is not None and particles is not None and len(particles):
++                ks = np.asarray(k_all, float)[np.isin(att_p, np.asarray(particles))]
++            area = getattr(h, "bond_area", None)
++            area = np.asarray(area if area is not None else (), float).reshape(-1)
++            a_bond = float(np.median(area)) if area.size else across * along
++            if ks is not None and ks.size:
++                hold = float(np.median(ks))
++            else:
++                from robosimstudio_materials.tape import contact_stiffness
++                hold = a_bond * float(contact_stiffness(mat, float(mat.particle_radius)))
++            brk_force, reach, restick = strength * a_bond, float(getattr(mat, "reach", 0.0) or 0.0), True
++        elif law == "opening":
++            if tack <= 0.0 or brk_open <= 0.0:
++                return  # no bond strength: RoboSimStudio's bonds never let go, the plain attachment is that
++            hold = tack * across * along
++            brk_force, reach = hold * brk_open, brk_open
++        else:
++            self.unsupported[f"tape {spec.name!r}: {law} adhesion not mapped to a stick (plain attachment)"] += 1
++            return
++        if hold <= 0.0:
++            self.unsupported[f"tape {spec.name!r}: no bond stiffness, not mapped to a stick"] += 1
++            return
++        normal = getattr(h, "normal", None)
++        params = {"hold_n_per_m": hold, "reach_m": reach or brk_force / hold, "restick": restick, "sheet": sheet,
++                  "attachments": [att_path], "bonds": int(bonds), "peel_law": "opening", "adhesion": law}
++        if normal is not None and np.linalg.norm(np.asarray(normal, float)) > 0:
++            n = np.asarray(normal, float).reshape(3)
++            params["opening_normal_local"] = [float(v) for v in n / np.linalg.norm(n)]
++        else:
++            self.notes.append(f"tape {spec.name!r}: no face normal on the entity; the stick peels by stretch")
++        UsdGeom.Scope.Define(self.stage, f"{ROOT}/Mechanisms")
++        scope = self.names(f"{ROOT}/Mechanisms", f"{spec.name}_{body.rsplit('/', 1)[-1]}", "mechanism")
++        UsdGeom.Scope.Define(self.stage, scope)
++        descriptor = {"schema": "rss-mechanism/1", "name": scope.rsplit("/", 1)[-1], "type": "stick",
++                      "bodies": [sheet, body], "initial_state": "stuck",
++                      "states": {"stuck": {"joints": []}, "peeled": {"joints": []}},
++                      "break": {"force": brk_force, "torque": None, "from_state": "stuck", "to_state": "peeled"},
++                      "triggers": {}, "params": params, "source": "rss.tape"}
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        self.counts["tape_sticks"] += 1
+ 
+     # Newton model.mpm per-particle arrays -> NewtonMPMMaterialAPI attributes (newton_usd_schemas, Isaac 6.2).
+     _MPM_ATTRS = {"young_modulus": "youngsModulus", "poisson_ratio": "poissonsRatio", "friction": "internalFriction",

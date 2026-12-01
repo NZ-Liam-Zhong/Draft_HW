@@ -1,0 +1,5 @@
+#!/bin/bash
+export OMNI_KIT_ACCEPT_EULA=YES ROBOSIMSTUDIO_ASSETS=$HOME/rss/robosimstudio/assets FIX_MECH_DIR=/home/test/rss/fixes/f7e/fric/c15job/dev F7E_TRACE=/home/test/rss/fixes/f7e/fric/dbg019/trace_fix.jsonl
+rm -f /home/test/rss/fixes/f7e/fric/dbg019/trace_fix.jsonl; mkdir -p /home/test/rss/fixes/f7e/fric/dbg019/l1fix
+cd /home/test/rss/fixes/f7e/fric/dbg019/doab_dbg; nice -n 5 timeout 3600 /home/test/rss/isaac/bin/python /home/test/rss/fixes/f7e/fric/dbg019/doab_dbg/level1.py --bundle /home/test/rss/fixes/f7e/fric/dbg019/w/openaoe__raw_019febea-0bcf-4eaf-843b-cf4ce3d08b1a_seg_3__t0249/new/staged/isaac --twin /home/test/rss/fixes/f7e/fric/dbg019/w/openaoe__raw_019febea-0bcf-4eaf-843b-cf4ce3d08b1a_seg_3__t0249/new/staged/twin --goal /home/test/rss/fixes/f7e/fric/dbg019/w/openaoe__raw_019febea-0bcf-4eaf-843b-cf4ce3d08b1a_seg_3__t0249/goal.json --out /home/test/rss/fixes/f7e/fric/dbg019/l1fix > /home/test/rss/fixes/f7e/fric/dbg019/l1fix.log 2>&1
+echo "rc=$? $(date -u +%H:%MZ)"; echo L1FIXDONE

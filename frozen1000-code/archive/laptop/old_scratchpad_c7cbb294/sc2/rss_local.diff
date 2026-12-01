@@ -1,0 +1,102 @@
+diff --git a/robosimstudio/engines/superdex/bridge.py b/robosimstudio/engines/superdex/bridge.py
+index b77fac2..4ce1a3b 100644
+--- a/robosimstudio/engines/superdex/bridge.py
++++ b/robosimstudio/engines/superdex/bridge.py
+@@ -32,6 +32,7 @@ keeps a wave's physics the serial physics -- see :class:`SuperdexBridge`.
+ from __future__ import annotations
+ 
+ import logging
++import os
+ import warnings
+ from concurrent.futures import ThreadPoolExecutor
+ from itertools import repeat
+@@ -98,6 +99,11 @@ def ensure_initialized(threads: int = -1):
+             "cloth, bag, rope and soft body (pip install 'robosimstudio[cpu]'). It ships for Python 3.12 only."
+         ) from error
+     if not physics.is_initialized():
++        # -1 is every core: right for one process, but several on one host (a batch of pages) then each start a
++        # full pool and oversubscribe the CPU. ROBOSIMSTUDIO_SUPERDEX_THREADS caps the default for this process.
++        env_threads = os.environ.get("ROBOSIMSTUDIO_SUPERDEX_THREADS", "").strip()
++        if int(threads) == -1 and env_threads.lstrip("-").isdigit():
++            threads = int(env_threads)
+         physics.initialize(num_worker_threads=int(threads))
+         _ENGINE["threads"] = int(threads)
+ 
+diff --git a/robosimstudio/scene/physics/routing.py b/robosimstudio/scene/physics/routing.py
+index b9b6520..d7d7125 100644
+--- a/robosimstudio/scene/physics/routing.py
++++ b/robosimstudio/scene/physics/routing.py
+@@ -67,13 +67,53 @@ def _island_of(islands: list[Island], name: str) -> Island | None:
+ 
+ def _rows_between(pairs: np.ndarray, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+     """Rows of ``pairs`` with one shape in ``a`` and the other in ``b``."""
+-    if pairs.size == 0 or a.size == 0 or b.size == 0:
+-        return np.zeros((0, 2), dtype=np.int32)
+-    in_a0 = np.isin(pairs[:, 0], a)
+-    in_b1 = np.isin(pairs[:, 1], b)
+-    in_a1 = np.isin(pairs[:, 1], a)
+-    in_b0 = np.isin(pairs[:, 0], b)
+-    return pairs[(in_a0 & in_b1) | (in_a1 & in_b0)]
++    return _PairIndex(pairs).between(a, b)
++
++
++class _PairIndex:
++    """The pair table indexed by shape, so cutting it costs the rows the shapes touch, not the whole table.
++
++    :func:`route` cuts the table once per interaction edge, and edges grow with the square of the entities: a bench
++    of ~280 loose nuts (12 convex pieces each) had millions of pairs and tens of thousands of edges, and a full scan
++    per edge took the build past 40 minutes. :meth:`between` returns exactly the rows, in table order, that the scan
++    ``(p0 in a & p1 in b) | (p1 in a & p0 in b)`` returns.
++    """
++
++    def __init__(self, pairs: np.ndarray) -> None:
++        self.pairs = pairs
++        n_rows = len(pairs)
++        if not n_rows:
++            self.n = 0
++            return
++        ends = np.concatenate([pairs[:, 0], pairs[:, 1]]).astype(np.int64)
++        self.n = int(ends.max()) + 1
++        order = np.argsort(ends, kind="stable")
++        self.rows = np.concatenate([np.arange(n_rows), np.arange(n_rows)])[order]
++        counts = np.bincount(ends, minlength=self.n)
++        self.start = np.concatenate([[0], np.cumsum(counts)[:-1]])
++        self.count = counts
++
++    def _touching(self, shapes: np.ndarray) -> np.ndarray:
++        """Sorted unique row indices with either end in ``shapes``."""
++        s = np.unique(np.asarray(shapes, np.int64))
++        s = s[(s >= 0) & (s < self.n)]
++        if not s.size:
++            return np.zeros(0, np.int64)
++        lens = self.count[s]
++        total = int(lens.sum())
++        if not total:
++            return np.zeros(0, np.int64)
++        # concatenated ranges [start, start+len) for every shape, without a Python loop
++        offs = np.repeat(self.start[s] - np.concatenate([[0], np.cumsum(lens)[:-1]]), lens)
++        return np.unique(self.rows[np.arange(total) + offs])
++
++    def between(self, a: np.ndarray, b: np.ndarray) -> np.ndarray:
++        if self.pairs.size == 0 or np.size(a) == 0 or np.size(b) == 0:
++            return np.zeros((0, 2), dtype=np.int32)
++        cand = self._touching(a if np.size(a) <= np.size(b) else b)
++        sub = self.pairs[cand]
++        keep = (np.isin(sub[:, 0], a) & np.isin(sub[:, 1], b)) | (np.isin(sub[:, 1], a) & np.isin(sub[:, 0], b))
++        return self.pairs[cand[keep]]
+ 
+ 
+ def _rows_within(pairs: np.ndarray, shapes: np.ndarray) -> np.ndarray:
+@@ -127,6 +167,12 @@ def route(
+         else np.zeros((0, 2), np.int32)
+     )
+     routing = Routing()
++    index = _PairIndex(pairs)
++
++    def _rows_between(_pairs, a, b):
++        """The same cut, through the index built once for this table."""
++        return index.between(a, b)
++
+     destinations = {c.destination for c in channels}
+     replicated = worlds is not None and worlds.num_worlds > 1
+ 

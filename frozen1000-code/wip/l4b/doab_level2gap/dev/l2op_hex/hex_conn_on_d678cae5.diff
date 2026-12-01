@@ -1,0 +1,71 @@
+913a914,921
+>             if not r2.get("ok") and not str(r2.get("status")).startswith("guard:") and MP._hk_find_tool(self.world):
+>                 self._park_idle_others(gr, name)
+>                 r3 = MP.hex_key_turn(gr, self.world, name, until)
+>                 self.ns["log"](f"{what}: twist {r2.get('status')}, hex key -> {r3.get('status')}: {r3.get('reason')}")
+>                 if not r3.get("ok") and not str(r3.get("status")).startswith("guard:"):
+>                     self._hk_clear_hand(gr)
+>                 r3["reason"] = f"{r2['reason'][:200]}; hex key: {r3.get('reason')}"
+>                 return r3
+915a924,984
+> 
+>     def _hk_clear_hand(self, gr):
+>         """After a failed hex-key op: set a still-held key down (checked lowering, then open) and take the hand out of
+>         the frame (checked rise, else checked back-out + rise), so the next node does not start with the hand wedged
+>         beside a frame leg (1ddaa g0 *_30d7e8: t3 tray_off palm on leg_frame_b right after the hex attempt)."""
+>         held = bool(gr.holding())
+>         if held:
+>             self._safe_move(gr, (0.0, 0.0, -0.10), speed=0.02, steps=(1.0, 0.5, 0.25, 0.1))
+>             gr.open(width=0.03, wait=0.3)
+>         up = self._safe_move(gr, (0.0, 0.0, 0.25), speed=0.05)
+>         how = f"rise {up:.2f}"
+>         if up < 0.5:
+>             import math
+>             for d in (0.10, 0.20):
+>                 done = False
+>                 for k in range(8):
+>                     a = k * math.pi / 4.0
+>                     if self._safe_move(gr, (d * math.cos(a), d * math.sin(a), 0.0), speed=0.05, steps=(1.0,)) > 0.0:
+>                         up2 = self._safe_move(gr, (0.0, 0.0, 0.25), speed=0.05)
+>                         how += f", back-out {d:.2f} az {k * 45} rise {up2:.2f}"
+>                         done = True
+>                         break
+>                 if done:
+>                     break
+>             if not done:
+>                 # the start pose itself is inside the clearance boxes (hand beside a frame leg, 1ddaa g0 *_8667e4:
+>                 # rise 0.00, no back-out, then t3 palm on leg_frame_b): escape ignoring ONLY the bodies already
+>                 # within the margin at the start, to a pose that is fully clear, then a normal checked rise
+>                 p0, q0, w = tuple(gr.target_pos), tuple(gr.target_quat), gr.width()
+>                 hits0 = tuple(self.P._hits(self.world, p0, q0, w))
+>                 how += f", start in margin of {[h.split('/')[-1] for h in hits0][:4]}"
+>                 for d in ((0.0, 0.0, 0.25), (0.0, 0.0, 0.12)) + tuple(
+>                         (r * math.cos(k * math.pi / 4.0), r * math.sin(k * math.pi / 4.0), 0.0)
+>                         for r in (0.05, 0.10, 0.20) for k in range(8)):
+>                     p1 = tuple(a + b for a, b in zip(p0, d))
+>                     if hits0 and self.P._clear(self.world, p1, q0, w) and \
+>                             self.P._sweep_clear(self.world, p0, q0, p1, q0, w, ignore=hits0):
+>                         gr.move_to(p1, q0, speed=0.03)
+>                         up3 = self._safe_move(gr, (0.0, 0.0, 0.25), speed=0.05) if d[2] == 0.0 else 0.0
+>                         how += f", escape {_r(d)} rise {up3:.2f}"
+>                         break
+>                 else:
+>                     how += ", no escape"
+>         self.ns["log"](f"hex key: cleared hand after fail (held {held}): {how} -> {_r(gr.target_pos)}")
+> 
+>     def _park_idle_others(self, gr, screw):
+>         """Before a driven-tool op: move every OTHER gripper that holds nothing up and away from the screw (collision-
+>         checked sweeps), so it does not block the key transit (1ddaa g0 run12: right fingers over the lying key)."""
+>         try:
+>             sp = self.world.pose(self.P.find_screw(self.world, screw).b)[0]
+>         except Exception:  # noqa: BLE001
+>             sp = None
+>         for o in self.grippers:
+>             if o is gr or o.holding():
+>                 continue
+>             self._safe_move(o, (0.0, 0.0, 0.25), speed=0.1)
+>             if sp is not None:
+>                 d = [float(o.target_pos[0]) - float(sp[0]), float(o.target_pos[1]) - float(sp[1])]
+>                 n = (d[0] ** 2 + d[1] ** 2) ** 0.5 or 1.0
+>                 self._safe_move(o, (0.3 * d[0] / n, 0.3 * d[1] / n, 0.0), speed=0.1)
+>             self.ns["log"](f"hex key: parked idle gripper {o.idx} at {_r(o.target_pos)}")

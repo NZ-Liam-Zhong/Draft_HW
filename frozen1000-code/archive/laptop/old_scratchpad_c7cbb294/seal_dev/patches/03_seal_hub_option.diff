@@ -1,0 +1,69 @@
+--- logs/usd_export.after_patch02.py	2026-11-07 14:32:42.454213903 +0800
++++ dev/rss_isaac_export/usd_export.py	2026-11-07 14:39:25.971759692 +0800
+@@ -1514,8 +1514,8 @@
+         import os as _os
+         collides = bool(int(_os.environ.get("RSS_SEAL_STRIP_COLLIDE", "1" if self.SEAL_STRIP_COLLIDES else "0") or 0))
+         coupling = (_os.environ.get("RSS_SEAL_COUPLING", self.SEAL_COUPLING) or self.SEAL_COUPLING).strip().lower()
+-        if coupling == "pairs":
+-            self._seal_pair_ties(m, scope, bag, local_of, tops, bots, rot, closed)
++        if coupling in ("pairs", "hub"):
++            self._seal_pair_ties(m, scope, bag, local_of, tops, bots, rot, closed, coupling)
+             return
+         UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(bag))
+         filtered = UsdPhysics.FilteredPairsAPI(self.stage.GetPrimAtPath(bag)).CreateFilteredPairsRel()
+@@ -1610,26 +1610,35 @@
+             f"{spec.break_force} N (re-closed by the rss_mechanisms controller)"
+             + ("" if collides else "; the strips have no collider (the bag's cloth carries the contact)"))
+ 
+-    def _seal_pair_ties(self, m, scope: str, bag: str, local_of: dict, tops, bots, rot, closed: bool) -> None:
+-        """A seal as RoboSimStudio holds it: per lip node pair a tie (seal_ties.build_pair_ties)."""
++    def _seal_pair_ties(self, m, scope: str, bag: str, local_of: dict, tops, bots, rot, closed: bool,
++                        coupling: str = "pairs") -> None:
++        """A seal as RoboSimStudio holds it, node pair by node pair: ``pairs`` (seal_ties.build_pair_ties, a breakable
++        tie per pair at break_force / pairs) or ``hub`` (seal_ties.build_hub_ties: hold-N/m springs from each node to
++        a hub per lip, the two hubs one joint breaking at break_force -- the pairs' pull summed)."""
+         from pxr import UsdPhysics
+ 
+-        from .seal_ties import TIE_MASS_KG, build_pair_ties
++        from .seal_ties import TIE_MASS_KG, build_hub_ties, build_pair_ties
+ 
+         spec = m.spec
+         points = list(m.points)
+         vt = [[local_of[int(g)] for g in p.a_nodes] for p in points]
+         vb = [[local_of[int(g)] for g in p.b_nodes] for p in points]
+-        joints, point_params, attachments, first, n_bodies = build_pair_ties(
+-            self.stage, scope, bag, tops, bots, vt, vb, rot, closed, spec.break_force)
++        if coupling == "hub":
++            joints, point_params, attachments, first, n_bodies = build_hub_ties(
++                self.stage, scope, bag, tops, bots, vt, vb, rot, closed, spec.break_force,
++                hold_n_per_m=float(getattr(spec, "hold", None) or 500.0))
++        else:
++            joints, point_params, attachments, first, n_bodies = build_pair_ties(
++                self.stage, scope, bag, tops, bots, vt, vb, rot, closed, spec.break_force)
+         # the bag never collides with its own ties (they have no collider; kept for a strips/ties mix)
+         UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(bag))
+         self.counts["seal_tie_bodies"] += n_bodies
+         self.counts["mechanism_attachments"] += len(attachments)
+         self.counts["mechanism_joints"] += len(joints)
++        self.counts[f"seal_coupling_{coupling}"] += 1
+         extra = {
+             "bag": bag,
+-            "coupling": "pairs",
++            "coupling": coupling,
+             "points": point_params,
+             "attachments": attachments,
+             "tie": {"mass_kg": TIE_MASS_KG, "collides": False},
+@@ -1646,6 +1655,13 @@
+         self.mechanism_descriptors.append(descriptor)
+         self.counts["mechanisms"] += 1
+         npairs = sum(p["nodes"] for p in point_params)
++        if coupling == "hub":
++            self.notes.append(
++                f"seal {spec.name!r}: tied as RoboSimStudio ties it: {npairs} lip node pairs over {len(points)} points, "
++                f"each node a {TIE_MASS_KG * 1e3:g} g tie body (no collider) drawn by a "
++                f"{point_params[0]['link_stiffness_n_per_m']:g} N/m spring to its lip's hub; the two hubs of a point one "
++                f"FixedJoint breaking at {spec.break_force} N (the pairs' pull summed)")
++            return
+         self.notes.append(
+             f"seal {spec.name!r}: tied as RoboSimStudio ties it, lip node to lip node: {npairs} pairs over "
+             f"{len(points)} points, each pair two {TIE_MASS_KG * 1e3:g} g tie bodies (no collider) on its nodes and a "

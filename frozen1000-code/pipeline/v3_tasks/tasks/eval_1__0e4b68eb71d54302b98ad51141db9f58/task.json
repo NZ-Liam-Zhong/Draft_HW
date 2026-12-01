@@ -1,0 +1,148 @@
+{
+  "scene_id": "egoinfinity__0e4b68eb71d54302b98ad51141db9f58",
+  "clip_id": "egoinfinity:0e4b68eb71d54302b98ad51141db9f58",
+  "instruction": "Pick up the power adapter from the floor and plug it into the wall outlet.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 3.75,
+      "action": "approach",
+      "description": "hand reaches toward the white power adapter lying on the wooden floor near the baseboard"
+    },
+    {
+      "t_start": 3.75,
+      "t_end": 5.25,
+      "action": "grasp_lift",
+      "description": "hand grasps power_adapter on wooden_floor and lifts it up toward wall_outlet, the cable trailing"
+    },
+    {
+      "t_start": 5.5,
+      "t_end": 10.25,
+      "action": "insert_release",
+      "description": "hand turns the adapter prongs-to-wall, aligns it with the right socket of wall_outlet, presses it in and releases it; it stays plugged"
+    },
+    {
+      "t_start": 10.25,
+      "t_end": 12.27,
+      "action": "retract",
+      "description": "hand withdraws; adapter hangs in the outlet with the cable running down to the floor"
+    }
+  ],
+  "objects": [
+    {
+      "name": "power_adapter",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "usb_cable",
+      "role": "manipulated",
+      "material": "cable"
+    },
+    {
+      "name": "wall_outlet",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "outlet_cover_plate",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wooden_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_and_baseboard",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "baseboard",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "adjacent_wall_plates_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "adjacent_wall_plates_1",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "power_adapter lies flat on wooden_floor about 13 cm in front of the baseboard, prongs pointing toward the wall",
+    "usb_cable is plugged into the adapter's bottom (port) face and loops on the floor (mechanism cable_in_adapter: plugged)",
+    "power_adapter is not in wall_outlet (mechanism adapter_in_outlet: unplugged)"
+  ],
+  "final_state": [
+    "power_adapter plugged into the right socket of wall_outlet, prongs in, hanging on its own (adapter_in_outlet: plugged)",
+    "usb_cable still plugged into the adapter's bottom port, running down to the floor (cable_in_adapter: plugged)",
+    "the robot's grippers are clear of the adapter"
+  ],
+  "success": {
+    "description": "The adapter is off the floor and plugged into wall_outlet (the plug mechanism is in state plugged), held there on its own after the robot lets go, and the cable is still plugged into the adapter.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "adapter_in_outlet"
+        },
+        "op": "==",
+        "value": "plugged",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "power_adapter",
+          "b": "wall_outlet"
+        },
+        "op": "<=",
+        "value": 0.04,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Floor frame (cell void): wall face at y=0.19, outlet receptacle centre about 25 cm above the floor. adapter_in_outlet is an rss.plug (break_force 15 N, insert_axis -y out of the receptacle) built unplugged with mated = right socket, adapter back face 1.5 mm off the receptacle face; the receptacle slots/earth holes are visual-only strips (no collider, not holes), and the adapter's blades are visual only (collider = the 42x45x28 mm body) so the seated pose does not interpenetrate. A wrong destination (adjacent coax plates, baseboard) cannot read plugged: the plug only re-seats lined up on the right socket's axis. The cable (rss.rod on SuperDex) is held in the adapter's port by a soft rss.plug cable_in_adapter on its first two nodes (break_force 8 N); its detaching reads unplugged. hands_clear is the robot's gripper distance from the adapter (true at start; it matters together with the plugged check at the end).",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "power_adapter"
+      },
+      "op": ">=",
+      "value": 0.15,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "cable_in_adapter"
+      },
+      "op": "==",
+      "value": "plugged",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

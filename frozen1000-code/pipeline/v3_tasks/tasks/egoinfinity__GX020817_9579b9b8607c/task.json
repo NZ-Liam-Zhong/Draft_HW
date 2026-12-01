@@ -1,0 +1,235 @@
+{
+ "scene_id": "egoinfinity__GX020817_9579b9b8607c",
+ "clip_id": "egoinfinity:GX020817_9579b9b8607c",
+ "instruction": "Pipe silver glitter paste swirls, a circumferential border, and scalloped edging onto the red and green Christmas bauble, wiping away the mistake before continuing.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 16.5,
+   "action": "pipe",
+   "description": "Support the bauble by its working handle and pipe silver curls onto the red hemisphere."
+  },
+  {
+   "t_start": 16.5,
+   "t_end": 20.0,
+   "action": "wipe",
+   "description": "Pause piping and use a fingertip to remove or smooth the mistaken line."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 24.5,
+   "action": "wipe",
+   "description": "Wipe the fingertip and ornament near the pink cloth, then inspect the corrected area."
+  },
+  {
+   "t_start": 24.5,
+   "t_end": 30.0,
+   "action": "pipe",
+   "description": "Resume the silver swirl while turning the ornament with the supporting hand."
+  },
+  {
+   "t_start": 30.0,
+   "t_end": 46.0,
+   "action": "rotate",
+   "description": "Rotate the bauble to expose the green half and the gold equatorial band and start its silver border."
+  },
+  {
+   "t_start": 46.0,
+   "t_end": 76.5,
+   "action": "pipe",
+   "description": "Continue the circumferential silver edging and scallops while progressively rotating the bauble."
+  },
+  {
+   "t_start": 76.5,
+   "t_end": 81.5,
+   "action": "inspect",
+   "description": "Raise and turn the ornament to inspect the border and remaining undecorated section."
+  },
+  {
+   "t_start": 81.5,
+   "t_end": 85.0,
+   "action": "pipe",
+   "description": "Return the piping tip to the band and continue the final visible scalloped section."
+  }
+ ],
+ "objects": [
+  {
+   "name": "bauble",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "piping_bag",
+   "role": "tool",
+   "material": "bag"
+  },
+  {
+   "name": "piping_nozzle",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wiping_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "work_paper",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "sample_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sample_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sample_front",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_ribbon",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "scissors",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glue_bottle",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "brush_holder",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "paint_pot",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "tea_mug",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "power_bank",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_case",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "fine_brush",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "eraser",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "charging_cable",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The bauble already carries silver swirls and dividing lines on its red hemisphere; its equatorial silver border and scallops are unfinished.",
+  "The bauble and its integral working handle rest freely on the workbench instead of being held by a person.",
+  "The tapered piping bag and separate metal nozzle rest on the bench to the right of the bauble.",
+  "The pink wiping cloth, work paper, three finished sample ornaments, and craft tools are on the bench."
+ ],
+ "final_state": [
+  "The red hemisphere retains the corrected silver swirls.",
+  "Silver edging and a growing scalloped border have been added along the gold band; the last visible section is still being piped.",
+  "The bauble is turned to expose the green hemisphere, and the piping tip is next to the band at the last visible section."
+ ],
+ "success": {
+  "description": "The corrected swirls and the visible newly piped silver border and scallops match the final reference frames; the nozzle is at the ornament surface during the last visible piping phase. Completion beyond the 85-second excerpt is not required.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Scissors",
+      "bauble",
+      "charging_cable",
+      "eraser",
+      "fine_brush",
+      "glue_bottle",
+      "phone",
+      "piping_nozzle",
+      "power_bank",
+      "purple_case"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The numerical check is only a final piping-position prerequisite, not a sufficient decoration score. The allowed geometric measures cannot measure new deposited paint or distinguish it from the existing swirls; an evaluator must additionally inspect surface coverage and scallop continuity against the clip. No paste-extrusion or curing model is supplied. The initial decorations are rigid geometric surface detail. The simulator starts with the held objects independently supported on the bench, so nozzle proximity is initially false in this supported arrangement although the real clip begins mid-piping. Dimensions and timing are estimated from monocular video. No routine or take is supplied. Live reset-state nozzle-to-bauble center distance was measured as 0.124824 m (threshold 0.065 m), so the prerequisite is false at the start. Final live SuperDex bag rest gate remains unresolved: 21.82 mm point drift in 100 steps (2 mm bar). The native Isaac PhysX package independently passes strict 1.5-second rest: maximum rigid drift 1.573 mm, all deformables finite with no downward drop.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "piping_nozzle",
+    "b": "bauble"
+   },
+   "op": "<=",
+   "value": 0.065,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "piping",
+  "wipe"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,221 @@
+{
+ "scene_id": "egoinfinity__e1461cffa5a54a17b30c3ea12fa7b0b7",
+ "clip_id": "egoinfinity:e1461cffa5a54a17b30c3ea12fa7b0b7",
+ "instruction": "Bind the two loose stacks of white hang tags with rubber bands and place both bundles beside the organized array on the right.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 14.0,
+   "action": "align",
+   "description": "Align the first accumulated stack and gather its hanging strings."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 23.0,
+   "action": "bind",
+   "description": "Stretch a rubber band around the first stack."
+  },
+  {
+   "t_start": 23.0,
+   "t_end": 25.0,
+   "action": "place",
+   "description": "Place the first bound stack beside the right-hand array."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 31.0,
+   "action": "align",
+   "description": "Align the second stack and clear its strings."
+  },
+  {
+   "t_start": 31.0,
+   "t_end": 39.0,
+   "action": "bind",
+   "description": "Stretch and wrap the second rubber band."
+  },
+  {
+   "t_start": 39.0,
+   "t_end": 43.0,
+   "action": "place",
+   "description": "Place the second completed bundle into the right-hand arrangement."
+  },
+  {
+   "t_start": 43.0,
+   "t_end": 48.63,
+   "action": "gather",
+   "description": "Begin accumulating more tags for the next bundle."
+  }
+ ],
+ "objects": [
+  {
+   "name": "stack_first",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "stack_second",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "rubber_band_1",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "rubber_band_2",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "array_1_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "array_1_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "array_1_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "array_1_4",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "array_2_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "array_2_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "array_2_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "array_2_4",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "work_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Eight completed bundles stand in two rows at the right.",
+  "Two unbound stacks are outside the destination regions.",
+  "Two loose rubber bands lie separately on the table."
+ ],
+ "final_state": [
+  "Both task stacks are bound and placed beside the existing right-hand array."
+ ],
+ "success": {
+  "description": "Both task stacks remain inside their right-hand destination footprints, with their rubber bands centered around them.",
+  "checks": [
+   {
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "stack_first",
+      "stack_second"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "destination_first",
+        "destination_second"
+       ]
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "encircles",
+    "args": {
+     "a": "rubber_band_1",
+     "b": "stack_first",
+     "axis": "auto"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "encircles",
+    "args": {
+     "a": "rubber_band_2",
+     "b": "stack_second",
+     "axis": "auto"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "rubber_band_1",
+      "rubber_band_2"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Stacks are coarse volumetric paper slabs, not individually simulated layers. No robot routine is provided. Distance is between particle centroids, not minimum surface distance. Band proximity is necessary but does not prove encirclement or tension; visual/topological verification is required for genuine binding. Paper uses VBD and closed rods SuperDex, so physical binding across these solvers is not validated. Destination regions are virtual named scene regions. The in-hand initial stack is placed on the tabletop for an unattended stable initial state. Phases are approximate visual timestamps. FIX 2026-11-13 (band rule): each rubber band is a closed loop at its stack's cross-section perimeter + 1.5 mm; encircles(band, stack) >= 0.9 is the binding check (was band-to-stack distance <= 0.015 m).",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "2 bundles encircled + beside array (region).",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

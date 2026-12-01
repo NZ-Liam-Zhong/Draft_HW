@@ -1,0 +1,139 @@
+--- ../pin2/planner_lib.py	2026-11-15 16:02:01.728371051 +0000
++++ pin2fast.py	2026-11-15 16:26:55.576263249 +0000
+@@ -306,7 +306,7 @@
+     amax = math.atan(_MU) - math.radians(5)
+     rs = _np.random.RandomState(7)
+     for side, sg in ((iv - v0 < min(0.5 * width, 0.03), -1.0), (v1 - iv < min(0.5 * width, 0.03), 1.0)):
+-        Q = _np.c_[iu[side], iw[side], iv[side]]
++        Q = _np.column_stack((iu[side], iw[side], iv[side]))
+         n = len(Q)
+         if n < 4:
+             continue
+@@ -315,8 +315,12 @@
+         # square to the jaw, or a round part at its widest. An oblique face only gives a 1-2 mm strip.
+         Tp = Q[touch, :2]
+         if len(Tp) >= 3:
+-            ev = _np.linalg.eigvalsh(_np.cov((Tp - Tp.mean(0)).T))
+-            if 4.0 * math.sqrt(max(float(ev[0]), 0.0)) >= 0.003:
++            # smaller eigenvalue of the 2x2 sample covariance (closed form)
++            Dp = Tp - Tp.mean(0)
++            sxx, syy, sxy = (float(x) / (len(Tp) - 1) for x in ((Dp[:, 0] ** 2).sum(), (Dp[:, 1] ** 2).sum(),
++                                                                (Dp[:, 0] * Dp[:, 1]).sum()))
++            ev0 = 0.5 * (sxx + syy) - math.sqrt(0.25 * (sxx - syy) ** 2 + sxy * sxy)
++            if 4.0 * math.sqrt(max(ev0, 0.0)) >= 0.003:
+                 continue
+         T = rs.randint(0, n, size=(120, 3))
+         nr = _np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]])
+@@ -325,13 +329,20 @@
+         if not ok.any():
+             continue
+         nr, T = nr[ok] / nn[ok, None], T[ok]
+-        d = _np.abs((Q[None, :, :] - Q[T[:, 0]][:, None, :]) @ nr[:, :, None])[:, :, 0] < 0.0015   # (K, n)
++        # l2d 2026-11-15 (cost): point-plane distances as one (K,n) product, and the in-plane extent only for the
++        # planes that pass the cheap tests (count, touch point, <= 80 deg) - same planes, same verdict as before.
++        d = _np.abs(nr @ Q.T - _np.einsum("ij,ij->i", nr, Q[T[:, 0]])[:, None]) < 0.0015   # (K, n)
+         ang = _np.arccos(_np.minimum(1.0, _np.abs(nr[:, 2])))
+-        big = 1e3
+-        lo = _np.where(d[:, :, None], Q[None, :, :2], big).min(1)
+-        hi = _np.where(d[:, :, None], Q[None, :, :2], -big).max(1)
+-        good = (d.sum(1) >= 4) & (d & touch[None, :]).any(1) & (_np.linalg.norm(hi - lo, axis=1) >= 0.008) & \
++        m = (d.sum(1) >= 4) & (d & touch[None, :]).any(1) & \
+             (ang <= math.radians(80))   # a face along the closing axis (card top, box lid): the pad slides on it
++        if not m.any():
++            continue
++        good = _np.zeros(len(m), bool)
++        for i in _np.flatnonzero(m)[_np.argsort(ang[m])]:
++            Qi = Q[d[i], :2]
++            if float(_np.linalg.norm(Qi.max(0) - Qi.min(0))) >= 0.008:
++                good[i] = True
++                break   # planes visited by increasing angle: the first good one is the best
+         best = float(ang[good].min()) if good.any() else None
+         if best is not None and best > amax:
+             return True
+@@ -435,16 +446,6 @@
+                   if not flat:
+                       rej["not_antipodal"] = rej.get("not_antipodal", 0) + 1
+                       continue
+-                  # l2d 2026-11-15 (GX010838 transfer_box corner wedges): a run that is narrow only because the slice
+-                  # cuts across a CORNER of a large solid (box edge at 30-60 deg to the jaw) gives a pad a face oblique
+-                  # to the closing axis -> outside the friction cone, the squeeze wedges the part away. Per jaw: planes
+-                  # through the in-pad points (>= 4 within 1.5 mm, >= 8 mm long) that contain the point the pad meets
+-                  # first; the pad seats on the one most square to the closing axis. If even that one is steeper than
+-                  # the friction cone (mu, 5 deg margin) it is not a grip. Curved faces always offer a near-square
+-                  # tangent plane at the touch point and thin parts have no 8 mm plane -> not judged.
+-                  if _wedge_side(u[inpad], v[inpad], w[inpad], v0, v1, width):
+-                      rej["wedge"] = rej.get("wedge", 0) + 1
+-                      continue
+                   # oblique walls (l2op 2026-11-14, 1ddaa tray rim): when the gripped wall runs on past the pad
+                   # (in-pad points span > 15 mm along the pad), each jaw must touch it along at least half that
+                   # span; a jaw closing at an angle to a thin wall only touches a corner strip and slips.
+@@ -492,6 +493,17 @@
+                   if palm.any():
+                       rej["palm_hits_object"] = rej.get("palm_hits_object", 0) + 1
+                       continue
++                  # l2d 2026-11-15 (GX010838 transfer_box corner wedges): a run that is narrow only because the slice
++                  # cuts across a CORNER of a large solid (box edge at 30-60 deg to the jaw) gives a pad a face oblique
++                  # to the closing axis -> outside the friction cone, the squeeze wedges the part away. Per jaw: planes
++                  # through the in-pad points (>= 4 within 1.5 mm, >= 8 mm long) that contain the point the pad meets
++                  # first; the pad seats on the one most square to the closing axis. If even that one is steeper than
++                  # the friction cone (mu, 5 deg margin) it is not a grip. Curved faces always offer a near-square
++                  # tangent plane at the touch point and thin parts have no 8 mm plane -> not judged.
++                  # (checked last: the costliest per-run test, only on runs every cheaper test accepted)
++                  if _wedge_side(u[inpad], v[inpad], w[inpad], v0, v1, width):
++                      rej["wedge"] = rej.get("wedge", 0) + 1
++                      continue
+                   tcp = uc * xg + vc * yg + tz * zg
+                   d_com = float(_np.linalg.norm((tcp - com)[:2])) + 0.3 * abs(float(tcp[2] - com[2]))
+                   score = d_com + 0.0003 * ((yaw - oy) % 90) + 0.2 * max(0.0, width - 0.06) + \
+@@ -1031,26 +1043,40 @@
+     return sorted(hs)
+ 
+ 
+-def grasp_ok(c, ign, goal_info, name):
+-    """Gripper bodies clear of the scene at the grasp, along the approach (and the drop to the pre-grasp), and at
+-    the goal pose with the same grasp."""
+-    tq, tp, ap = c["q"], _np.asarray(c["tcp"]), _np.asarray(c["approach"])
++def _start_side(tp, tq, ap, w_open, ign, name):
++    """grasp_ok's goal-independent part: ('', pinned) if clear, else (reject reason, False)."""
+     pinned = False
+     for k in range(0, 5):
+         x = tp + ap * 0.02 * k
+-        h = hits_gripper(tuple(x), tq, c["w_open"], ign)
++        h = hits_gripper(tuple(x), tq, w_open, ign)
+         if h:
+-            return False, "start:" + h[0]
++            return "start:" + h[0], False
+         if k == 0:  # l2d: a pad tip sunk into a loose neighbour's top pins it -> ranked after unpinned grasps
+-            pinned = bool(hits_gripper(tuple(x), tq, c["w_open"], ign, pin=True))
+-        h = _inside_self(tuple(x), tq, c["w_open"], name)
++            pinned = bool(hits_gripper(tuple(x), tq, w_open, ign, pin=True))
++        h = _inside_self(tuple(x), tq, w_open, name)
+         if h:
+-            return False, "self:" + h[0]
++            return "self:" + h[0], False
+     pre = tp + ap * 0.08
+     for z in _np.arange(pre[2], max(pre[2], tp[2] + 0.10) + 1e-6, 0.03):
+-        h = hits_gripper((pre[0], pre[1], float(z)), tq, c["w_open"], ign)
++        h = hits_gripper((pre[0], pre[1], float(z)), tq, w_open, ign)
+         if h:
+-            return False, "start:" + h[0]
++            return "start:" + h[0], False
++    return "", pinned
++
++
++def grasp_ok(c, ign, goal_info, name):
++    """Gripper bodies clear of the scene at the grasp, along the approach (and the drop to the pre-grasp), and at
++    the goal pose with the same grasp."""
++    tq, tp, ap = c["q"], _np.asarray(c["tcp"]), _np.asarray(c["approach"])
++    # l2d 2026-11-15: the start-side checks (grasp pose, approach, drop to the pre-grasp, own colliders, pinned) do not
++    # depend on the goal variant; pick_place calls grasp_ok once per variant (up to 10) -> evaluate them once per
++    # candidate (the scene does not step between the calls) and reuse the verdict.
++    ck = (tuple(ign), name, round(c["w_open"], 6), tuple(_M))
++    if c.get("_start_ck") != ck:
++        c["_start_ck"], c["_start_r"] = ck, _start_side(tp, tq, ap, c["w_open"], ign, name)
++    if c["_start_r"][0]:
++        return False, c["_start_r"][0]
++    pinned = c["_start_r"][1]
+     p_now, q_now = world.pose(name)
+     p2, q2 = goal_info
+     rel_p = Rm(q_now).T @ (tp - _np.asarray(p_now))

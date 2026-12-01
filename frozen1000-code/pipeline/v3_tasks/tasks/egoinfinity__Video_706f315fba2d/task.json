@@ -1,0 +1,350 @@
+{
+ "scene_id": "egoinfinity__Video_706f315fba2d",
+ "clip_id": "egoinfinity:Video_706f315fba2d",
+ "instruction": "Remove the tray top, unscrew and detach the support ring and intersecting leg frames with the Allen key, then lay the frames on the desk and collect the ring, screws, and key inside the tray.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 8.5,
+   "action": "prepare",
+   "description": "Position hands over the assembled tray table."
+  },
+  {
+   "t_start": 8.5,
+   "t_end": 14,
+   "action": "remove",
+   "description": "Lift the tray top off the support ring and set it on the desk to the left."
+  },
+  {
+   "t_start": 14,
+   "t_end": 37.5,
+   "action": "unscrew",
+   "description": "Use the Allen key to remove the two screws retaining the support ring."
+  },
+  {
+   "t_start": 37.5,
+   "t_end": 42,
+   "action": "place",
+   "description": "Lift the support ring off the frames and place it inside the tray."
+  },
+  {
+   "t_start": 42,
+   "t_end": 73.5,
+   "action": "unscrew",
+   "description": "Loosen and remove the upper and lower frame-crossing screws, collecting the screws in the tray."
+  },
+  {
+   "t_start": 73.5,
+   "t_end": 82,
+   "action": "disassemble",
+   "description": "Separate the two rectangular leg frames and lay them together on the desk."
+  },
+  {
+   "t_start": 82,
+   "t_end": 88.1,
+   "action": "place",
+   "description": "Leave the frames flat beside the tray, with the hardware and Allen key collected."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray_top",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_screw_upper",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_screw_lower",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Tray rests on the assembled support ring above the desk.",
+  "Two ring screws and two frame-crossing screws are seated in frame_a.",
+  "All detachable components are dynamic; screw shafts and heads retain closed clearance holes."
+ ],
+ "final_state": [
+  "Tray lies upright on the desk to the left of the flattened frames.",
+  "Support ring, four screws, and Allen key are collected inside the tray.",
+  "Two leg frames are separated and laid flat together on the desk."
+ ],
+ "success": {
+  "description": "All four screws are fully unthreaded, the tray is on the desk, the ring is in the tray, and the separated frames lie flat beside it.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_left_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_right_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "frame_screw_upper_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "frame_screw_lower_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tray_top"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "support_ring",
+      "ring_screw_left",
+      "ring_screw_right",
+      "frame_screw_upper",
+      "frame_screw_lower",
+      "allen_key"
+     ]
+    },
+    "op": ">=",
+    "value": 6,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "frame_a",
+      "frame_b",
+      "frame_screw_lower",
+      "frame_screw_upper",
+      "ring_screw_left",
+      "ring_screw_right",
+      "screwdriver",
+      "support_ring",
+      "tray_top"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "All handled parts are dynamic. Four rss.screw mechanisms enforce 1 mm/turn travel over 10 mm engagement, with 0.35 N m breakaway torque. Screw heads and closed clearance holes physically retain the ring and second frame. These are helical constraints, not meshed thread teeth. Dimensions and masses are reference estimates. The four loose-state goals and all placement checks are false at reset. Height uses body origin in the void/world frame (desk top 0.750 m; frame origins are at mid-height). Containment means the component is within the moving tray interior, above its floor, not merely inside its XY footprint. Final layout is the 81–85 s phase; at 88 s the camera looks away. No robot execution was requested or demonstrated. The blue screwdriver is visible but unused; the task tool is the Allen key.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "tray_top"
+   },
+   "op": "<=",
+   "value": 0.79,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "frame_a"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "frame_b"
+   },
+   "op": "<=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "support_ring"
+   },
+   "op": "<=",
+   "value": 0.795,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "support_ring",
+    "b": "tray_top"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_screw_left",
+    "b": "tray_top"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_screw_right",
+    "b": "tray_top"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "frame_screw_upper",
+    "b": "tray_top"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "frame_screw_lower",
+    "b": "tray_top"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "allen_key",
+    "b": "tray_top"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

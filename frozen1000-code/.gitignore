@@ -1,0 +1,38 @@
+# data / outputs
+outputs/
+out/
+logs/
+*.log
+*.npy
+*.npz
+*.tgz
+*.tar
+*.mp4
+*.usd
+*.usdc
+# *.usda over 1 MB: not expressible in gitignore; check before adding any .usda
+*.usda
+# caches / envs
+__pycache__/
+*.pyc
+.cache/
+.venv/
+_pylib/
+# backups
+*.bak*
+*.pre_*
+*.orig
+# secrets: never commit
+*.env
+keys.env
+k[0-9]*.env
+.claude-rss/
+.config/
+*secret*
+*credential*
+*token*
+*.pem
+*_key
+*_key.pub
+id_ed25519*
+service-account*.json

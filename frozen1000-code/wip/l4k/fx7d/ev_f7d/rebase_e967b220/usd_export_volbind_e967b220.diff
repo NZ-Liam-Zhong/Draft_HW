@@ -1,0 +1,19 @@
+--- usd_export_e967b220.py	2026-11-14 09:43:29.917006338 +0000
++++ usd_export_rebased.py	2026-11-14 09:43:29.923007033 +0000
+@@ -3523,6 +3523,16 @@
+             Vt.Vec3fArray.FromNumpy(rest[parts].astype(np.float32)))
+         prim.CreateAttribute("omniphysics:restTetVtxIndices", Sdf.ValueTypeNames.Int4Array).Set(
+             [Gf.Vec4i(*map(int, t)) for t in tl])
++        # Bind pose = rest shape (fixer 7d, 2026-11-14). omni.physx 110.4 embeds the rest shape in the bind pose; with
++        # none it takes the START points and rescales the rest shape uniformly by maxextent(points)/maxextent(rest), so
++        # a body exported (or goal-written) bent, coiled or folded came back as its rest shape shrunk to that size (a
++        # folded wrist weight x0.549, J 0.16; a coiled tube at 0.48 of its volume). The rest shape is unchanged.
++        prim.AddAppliedSchema("OmniPhysicsDeformablePoseAPI:default")
++        prim.CreateAttribute("deformablePose:default:omniphysics:points", Sdf.ValueTypeNames.Point3fArray).Set(
++            Vt.Vec3fArray.FromNumpy(rest[parts].astype(np.float32)))
++        prim.CreateAttribute("deformablePose:default:omniphysics:purposes", Sdf.ValueTypeNames.TokenArray).Set(
++            ["bindPose"])
++        self.counts["volume_bind_pose"] += 1
+         UsdPhysics.CollisionAPI.Apply(prim)
+         mat = getattr(spec, "material", None)
+         self._deformable_offsets(prim, 1e-3)  # a volume's surface is its boundary: a thin layer, not a radius

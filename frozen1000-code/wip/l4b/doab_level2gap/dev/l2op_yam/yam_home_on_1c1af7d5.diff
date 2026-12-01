@@ -1,0 +1,119 @@
+1336a1337,1437
+> YAM_HOME_REPORT = re.compile(r"\bYAM\b[^.\n]{0,120}?(?:\.\s+(?:It|They|The robot)\s+[^.\n]{0,20}?)?\breplac\w*\b[^.\n]{0,60}?"
+>                              r"\b(?:hands?|arms?|person|human|operator|worker|wearer|people)\b", re.I)
+> 
+> 
+> def yam_home(stage, sim_obj, world, twin, mode, log, target_deg=0.0, speed_dps=45.0, tol_deg=2.0, hold_s=3.0):
+>     """Scene setup (coordinator DECISION 2026-11-15, option A): in scenes where the YAM arm(s) stand in for the
+>     person's hands at the work site ('YAM replaces their hands' in the twin REPORT), move every YAM arm to its
+>     retracted joint pose (arm joints 1-6 at 0 deg, the folded pose at the j2/j3 lower limits) through its OWN joint
+>     drives before the floating gripper starts. Collisions stay on, nothing is teleported or removed; drive targets
+>     are ramped at speed_dps and the run then holds until every joint is within tol_deg. Fingers are not touched.
+>     Objects disturbed by the sweep are reported (yam_home.moved), not hidden."""
+>     from pxr import Usd, UsdPhysics
+>     rep = {"mode": mode}
+>     txt = ""
+>     if twin and (Path(twin) / "REPORT.md").exists():
+>         txt = (Path(twin) / "REPORT.md").read_text(errors="replace")
+>     m = YAM_HOME_REPORT.search(txt)
+>     rep["report_match"] = m.group(0) if m else None
+>     if mode == "off" or (mode == "auto" and not m):
+>         rep["applied"] = False
+>         log["yam_home"] = rep
+>         return rep
+>     arms = {}
+>     rob = stage.GetPrimAtPath("/root/Robots")
+>     for root in (rob.GetChildren() if rob else []):
+>         if not root.HasAPI(UsdPhysics.ArticulationRootAPI):
+>             continue
+>         js = []
+>         for d in Usd.PrimRange(root):
+>             if d.IsA(UsdPhysics.RevoluteJoint) and re.search(r"joint[1-6]$", d.GetName()) \
+>                     and d.HasAPI(UsdPhysics.DriveAPI, "angular"):
+>                 js.append(d)
+>         fingers = [d for d in Usd.PrimRange(root) if d.IsA(UsdPhysics.PrismaticJoint) and "finger" in d.GetName()]
+>         if len(js) >= 5 and fingers:
+>             arms[str(root.GetPath())] = sorted(js, key=lambda d: d.GetName())
+>     rep["arms"] = {a: [d.GetName() for d in js] for a, js in arms.items()}
+>     if not arms:
+>         rep["applied"] = False
+>         rep["why"] = "no YAM arm articulation (revolute joint1-6 with drives + fingers) under /root/Robots"
+>         log["yam_home"] = rep
+>         return rep
+> 
+>     def q_now(d):
+>         sc = sim_obj.scene
+>         if sc is not None:
+>             try:
+>                 return math.degrees(sc.joint_position(None, str(d.GetPath()))[0])
+>             except Exception:  # noqa: BLE001
+>                 pass
+>         return None
+> 
+>     p0 = {n: world.pose(n)[0] for n in sorted(world.dynamic)}
+>     drives, start = [], {}
+>     for a, js in arms.items():
+>         for d in js:
+>             dr = UsdPhysics.DriveAPI(d, "angular")
+>             t0 = dr.GetTargetPositionAttr().Get()
+>             q0 = q_now(d)
+>             if q0 is None:
+>                 q0 = float(t0) if t0 is not None else 0.0
+>             lo_, hi_ = d.GetAttribute("physics:lowerLimit").Get(), d.GetAttribute("physics:upperLimit").Get()
+>             tgt = float(target_deg)
+>             if lo_ is not None and hi_ is not None:
+>                 tgt = min(max(tgt, float(lo_)), float(hi_))
+>             drives.append((d, dr, q0, tgt))
+>             start[str(d.GetPath())] = {"q0_deg": round(q0, 2), "target_deg": round(tgt, 2),
+>                                        "authored_target": None if t0 is None else round(float(t0), 2)}
+>     span = max(abs(t - q) for _, _, q, t in drives)
+>     T = max(0.5, span / speed_dps)
+>     t_start = sim_obj.t
+>     n_ramp = max(1, round(T / sim_obj.dt))
+>     for i in range(1, n_ramp + 1):
+>         f = i / n_ramp
+>         for d, dr, q0, tgt in drives:
+>             dr.GetTargetPositionAttr().Set(float(q0 + (tgt - q0) * f))
+>         sim_obj.step(1)
+>     err = None
+>     n_hold = 0
+>     while n_hold * sim_obj.dt < hold_s:
+>         sim_obj.step(max(1, round(0.1 / sim_obj.dt)))
+>         n_hold += max(1, round(0.1 / sim_obj.dt))
+>         qs = [(q_now(d), tgt) for d, _, _, tgt in drives]
+>         if any(q is None for q, _ in qs):
+>             err = None
+>             continue
+>         err = max(abs(q - t) for q, t in qs)
+>         if err <= tol_deg:
+>             break
+>     for d, _, _, tgt in drives:
+>         start[str(d.GetPath())]["q_end_deg"] = None if q_now(d) is None else round(q_now(d), 2)
+>     p1 = {n: world.pose(n)[0] for n in p0}
+>     moved = {n: round(math.dist(p0[n], p1[n]), 4) for n in p0 if math.dist(p0[n], p1[n]) > 0.003}
+>     rep.update({"applied": True, "joints": start, "ramp_s": round(T, 2), "seconds": round(sim_obj.t - t_start, 2),
+>                 "max_err_deg": None if err is None else round(err, 2),
+>                 "reached": None if err is None else bool(err <= tol_deg), "moved": moved})
+>     log["yam_home"] = rep
+>     print(f"[level2] yam_home: {len(arms)} arm(s) -> {target_deg} deg in {rep['seconds']} s, max err "
+>           f"{rep['max_err_deg']} deg, objects moved >3 mm: {moved or 'none'}", flush=True)
+>     return rep
+> 
+> 
+1377a1479,1480
+>     ap.add_argument("--yam-home", choices=("auto", "on", "off"), default="auto",
+>                     help="retract YAM arms to joint pose 0 through their own drives before the routine (auto: when the twin REPORT says YAM replaces the hands)")
+1673a1777,1786
+>         try:
+>             _yh = yam_home(stage, sim_obj, world, a.twin, a.yam_home, log)
+>             if _yh.get("applied"):     # the start the routine sees is the one after the retract
+>                 log["initial_poses_before_yam_home"] = log["initial_poses"]
+>                 log["initial_poses"] = {n: world.pose(n) for n in sorted(world.dynamic)}
+>         except BudgetExceeded:
+>             raise
+>         except Exception as exc:  # noqa: BLE001
+>             log.setdefault("errors", []).append(f"yam_home: {type(exc).__name__}: {exc}")
+>             log["yam_home"] = {"applied": False, "error": f"{type(exc).__name__}: {exc}"}
+1791a1905,1906
+>         if log.get("yam_home"):
+>             result["yam_home"] = log["yam_home"]

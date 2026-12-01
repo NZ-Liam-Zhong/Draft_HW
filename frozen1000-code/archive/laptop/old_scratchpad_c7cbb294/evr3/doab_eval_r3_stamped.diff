@@ -1,0 +1,15 @@
+978a979,988
+>             if "stamped" in args:
+>                 # a stamp latch (2026-11-13): was this part stamped -- any press with it under the face (the
+>                 # controller records the body under the face per press: latch_runtime >= 1.1.0)
+>                 paths = latch.stamped_paths() if hasattr(latch, "stamped_paths") else None
+>                 if paths is None:
+>                     raise Unmeasurable(f"latch {name}: its controller records no stamped bodies (latch_runtime < 1.1.0)")
+>                 parts = self.parts_of(args["stamped"])
+>                 hit = any(p == q or p.startswith(q + "/") for p in paths for q in parts)
+>                 return hit, {"type": typ, "stamped_paths": paths[-8:], "part": parts, "presses": latch.presses,
+>                              "stamp_events": getattr(latch, "stamp_events", [])[-8:]}
+999c1009
+<         if not soft and params.get("attachments"):
+---
+>         if not soft and params.get("attachments") and typ == "stick":  # r3 2026-11-13: a seal's attachments hold its strips on the lips (always on); its state is its joints

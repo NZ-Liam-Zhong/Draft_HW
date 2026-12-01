@@ -1,0 +1,294 @@
+{
+ "scene_id": "openaoe__raw_019fdb94-c07b-4d0d-95c1-930688799a8a_seg_1__t0088",
+ "clip_id": "openaoe:raw_019fdb94-c07b-4d0d-95c1-930688799a8a_seg_1",
+ "instruction": "Lift the cooling fan out of the laptop chassis, open the wipe pack, pull out a wet wipe, and clean the fan.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.5,
+   "action": "disassemble",
+   "description": "Release and lift the cooling fan from the empty laptop chassis."
+  },
+  {
+   "t_start": 7.5,
+   "t_end": 11.0,
+   "action": "place",
+   "description": "Lower the fan over the work area and reach for the wipe pack."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 18.5,
+   "action": "open",
+   "description": "Open the pack closure and pull out one wet wipe."
+  },
+  {
+   "t_start": 18.5,
+   "t_end": 28.0,
+   "action": "wipe",
+   "description": "Hold the removed fan and rub its housing and blades with the wet wipe."
+  }
+ ],
+ "objects": [
+  {
+   "name": "fan",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chassis",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "tweezers",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "motherboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_frame",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_plate",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_case",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "black_bracket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "battery",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wipe_pack",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "wipe_stack",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "wet_wipe",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "wipe_closure",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "swab_pouch",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "display_lead_left",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "display_lead_right",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "Fan is seated in the stripped chassis; mounting screws have already been removed.",
+  "Motherboard, display, keyboard and battery lie separately on the gridded bench.",
+  "Wipe pack has its lid closed over a folded wipe; its plastic dispensing frame is glued to the pouch."
+ ],
+ "final_state": [
+  "Fan is separate from chassis and has been wiped by hand.",
+  "Wipe pack has been opened and one wipe extracted."
+ ],
+ "success": {
+  "description": "The fan is detached and clear of its seat; cleaning requires visual or contact-history judgment.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "fan",
+     "b": "chassis"
+    },
+    "op": ">",
+    "value": 0.1,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "wipe_lid_clasp"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 0.5,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "wet_wipe",
+     "b": "wipe_pack"
+    },
+    "op": ">",
+    "value": 0.12,
+    "units": "m",
+    "hold_s": 0.5,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Closure",
+      "Object",
+      "Object_10",
+      "Object_11",
+      "Object_12",
+      "Object_13",
+      "Object_14",
+      "Object_15",
+      "Object_16",
+      "Object_17",
+      "Object_18",
+      "Object_19",
+      "Object_2",
+      "Object_20",
+      "Object_21",
+      "Object_22",
+      "Object_23",
+      "Object_24",
+      "Object_25",
+      "Object_26",
+      "Object_27",
+      "Object_28",
+      "Object_29",
+      "Object_3",
+      "Object_30",
+      "Object_31",
+      "Object_32",
+      "Object_33",
+      "Object_34",
+      "Object_35",
+      "Object_36",
+      "Object_37",
+      "Object_38",
+      "Object_39",
+      "Object_4",
+      "Object_40",
+      "Object_5",
+      "Object_6",
+      "Object_7",
+      "Object_8",
+      "Object_9",
+      "display",
+      "display_lead_left_edge_body_0",
+      "display_lead_left_edge_body_1",
+      "display_lead_left_edge_body_2",
+      "display_lead_left_edge_body_3",
+      "display_lead_left_edge_body_4",
+      "display_lead_left_edge_body_5",
+      "display_lead_left_edge_body_6",
+      "display_lead_left_edge_body_7",
+      "display_lead_right_edge_body_0",
+      "display_lead_right_edge_body_1",
+      "display_lead_right_edge_body_2",
+      "display_lead_right_edge_body_3",
+      "display_lead_right_edge_body_4",
+      "display_lead_right_edge_body_5",
+      "display_lead_right_edge_body_6",
+      "display_lead_right_edge_body_7"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine. The fan retention is an inferred 2 N seating snap after previously removed screws. The wipe pack has a real hinged cap and clasp; the glued dispensing frame should stay joined. Compressed hidden wipes are represented by a soft nonwoven core; one folded cloth wipe can be extracted. Distance checks are geometric proxies and cannot certify cleaning; a contact-history or visual assessment is still needed. Camera poses are not supplied; 50 mm grid spacing is assumed.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "fan_seat"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "pack_flange"
+   },
+   "op": "==",
+   "value": "joined",
+   "hold_s": 1,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe fan"
+ ],
+ "rubric": "v3",
+ "v3_notes": "fan_seat state DETAIL; pack_flange H DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

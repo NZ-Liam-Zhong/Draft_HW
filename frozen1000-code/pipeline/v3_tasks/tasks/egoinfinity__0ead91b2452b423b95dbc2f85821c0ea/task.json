@@ -1,0 +1,922 @@
+{
+ "scene_id": "egoinfinity__0ead91b2452b423b95dbc2f85821c0ea",
+ "clip_id": "egoinfinity:0ead91b2452b423b95dbc2f85821c0ea",
+ "instruction": "Turn on the scale, weigh approximately 50 g of gold swivel clasps from the bulk bag, pack them into the small zip-lock bag, seal it, and place it on the mat to the left of the bulk bag.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 4,
+   "action": "activate",
+   "description": "Pull the scale closer and press its power key."
+  },
+  {
+   "t_start": 4,
+   "t_end": 9,
+   "action": "prepare",
+   "description": "Move spare zip bags beside the scale."
+  },
+  {
+   "t_start": 9,
+   "t_end": 15,
+   "action": "open",
+   "description": "Spread the mouth of the bulk clasp bag."
+  },
+  {
+   "t_start": 15,
+   "t_end": 36,
+   "action": "sort",
+   "description": "Separate clasps by hand from the bulk bag."
+  },
+  {
+   "t_start": 36,
+   "t_end": 43,
+   "action": "weigh",
+   "description": "Place approximately 50 g of clasps on the scale."
+  },
+  {
+   "t_start": 43,
+   "t_end": 48,
+   "action": "open",
+   "description": "Separate the lips of a small zip-lock bag."
+  },
+  {
+   "t_start": 48,
+   "t_end": 65,
+   "action": "transfer",
+   "description": "Transfer weighed clasps into the small bag."
+  },
+  {
+   "t_start": 65,
+   "t_end": 72,
+   "action": "seal",
+   "description": "Press the zip seal closed and roll the bag."
+  },
+  {
+   "t_start": 72,
+   "t_end": 74.5,
+   "action": "place",
+   "description": "Set the filled bag on the mat left of the bulk bag."
+  }
+ ],
+ "objects": [
+  {
+   "name": "scale_body",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "power_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "bulk_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "zip_bag",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "spare_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "orange_mat",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "steel_ruler",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_16",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_17",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_18",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_19",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_20",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_21",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_22",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_23",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_24",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_25",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_26",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_27",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_28",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_29",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clasp_30",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "green_basket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_fan",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "note_paper",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "basket_paper",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "spare_bag_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "spare_bag_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "spare_bag_3",
+   "role": "container",
+   "material": "bag"
+  }
+ ],
+ "initial_state": [
+  "Scale off and empty.",
+  "Bulk bag open with thirty loose clasps.",
+  "Small zip bag empty and unsealed to the right of the scale.",
+  "Left destination empty."
+ ],
+ "final_state": [
+  "Scale on; twenty 2.5 g clasps transferred to the small bag.",
+  "Small bag sealed and resting left of the bulk bag."
+ ],
+ "success": {
+  "description": "Power activated, approximately 50 g packed inside the closed small bag, with the bag placed left of the bulk supply.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "zip_bag",
+     "b": "left_destination"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "zip_bag"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "prefix": "clasp_"
+    },
+    "op": ">=",
+    "value": 18
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "clasp_01",
+      "clasp_02",
+      "clasp_03",
+      "clasp_04",
+      "clasp_05",
+      "clasp_06",
+      "clasp_07",
+      "clasp_08",
+      "clasp_09",
+      "clasp_10",
+      "clasp_11",
+      "clasp_12",
+      "clasp_13",
+      "clasp_14",
+      "clasp_15",
+      "clasp_16",
+      "clasp_17",
+      "clasp_18",
+      "clasp_19",
+      "clasp_20",
+      "clasp_21",
+      "clasp_22",
+      "clasp_23",
+      "clasp_24",
+      "clasp_25",
+      "clasp_26",
+      "clasp_27",
+      "clasp_28",
+      "clasp_29",
+      "clasp_30",
+      "power_key",
+      "scale_body"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Sequential robot benchmark adaptation: twenty designated clasps (01-20), each assumed 2.5 g, replace human palming/counting; the thirty-clasp supply is reduced from the much larger real bulk quantity. The empty target bag is staged separately and unsealed rather than buried in the spare bundle. The scale has a free rigid assembly, a physical spring key, and power/display state, but no electronic mass readout: the evaluator should sum masses and inspect weighing_surface during the weighing phase. Four flexible spare bags approximate the large bound stack; its green tie is omitted. Final containment uses the deformed zip_bag bounds; rolling is qualitative and not independently scored. No routine or robot execution is included. The void cell work frame is world coordinates; the table top is z=0.72 m.",
+ "level2_checks_fixer2": [
+  {
+   "predicate": "scale_key_pressed_then_released",
+   "clause": "Scale on; twenty 2.5 g clasps transferred to the small bag.",
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "scale_key",
+     "sequence": [
+      "pressed",
+      "released"
+     ],
+     "min_presses": 1
+    },
+    "op": "==",
+    "value": "released",
+    "holds_at_start": false,
+    "level2_fixer1ap": "moved from Level 1 unchanged: sequence [pressed, released] / min_presses 1 count the scale key presses over the run (history); Level 1 only sees the final state (released), which is also the start state."
+   },
+   "note": "certified at Level 2 (scale_key pressed then released, >=1 press over the run), never dropped or weakened; fixer1ap 2026-11-14 (same keys as fixer6b Video_8256 / fixer1i/1q precedent)"
+  }
+ ],
+ "native_coverage_fixer2": {
+  "Scale on; twenty 2.5 g clasps transferred to the small bag.": "Level 1: mechanism_state(scale_power)==on + 20 x containment(clasp_NN, zip_bag); Level 2: level2_checks_fixer2[scale_key_pressed_then_released] (mechanism_state scale_key == released, sequence [pressed, released], min_presses 1)"
+ },
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_01",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_02",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_03",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_04",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_05",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_06",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_07",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_08",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_09",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_10",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_11",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_12",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_13",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_14",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_15",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_16",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_17",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_18",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_19",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_20",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "scale_power"
+   },
+   "op": "==",
+   "value": "on",
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "zip_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1,
+   "holds_at_start": false
+  }
+ ],
+ "interim_core_v2": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_01",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_02",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_03",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_04",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_05",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_06",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_07",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_08",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_09",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_10",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_11",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_12",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_13",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_14",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_15",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_16",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_17",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_18",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_19",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clasp_20",
+    "b": "zip_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "zip_seal",
+  "scale_power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

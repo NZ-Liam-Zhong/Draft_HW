@@ -1,0 +1,1733 @@
+{
+ "scene_id": "egoinfinity__9e408b4b790e449d9c2e715863d33a95",
+ "clip_id": "egoinfinity:9e408b4b790e449d9c2e715863d33a95",
+ "instruction": "Pick the open cartons from the left stack, fold and tuck both ends closed, and place each assembled carton in the pile on the right.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.4,
+   "action": "fold",
+   "description": "Brace the first partly erected carton with the left hand and fold and tuck the first end with the right fingers."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 5.0,
+   "action": "reorient",
+   "description": "Turn the carton between both hands to expose its opposite open end."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 8.9,
+   "action": "tuck",
+   "description": "Fold the dust flaps inward and press the second end flap and tuck tab closed."
+  },
+  {
+   "t_start": 8.9,
+   "t_end": 9.5,
+   "action": "place",
+   "description": "Release the finished carton toward the right pile and select another blank from the left stack."
+  },
+  {
+   "t_start": 9.5,
+   "t_end": 27.6,
+   "action": "repeat",
+   "description": "Repeatedly open a sleeve, fold and tuck both ends, and transfer the completed carton to the right."
+  },
+  {
+   "t_start": 27.6,
+   "t_end": 34.5,
+   "action": "repeat",
+   "description": "Continue the pick, fold, reorient, tuck, and release sequence while the pile grows."
+  },
+  {
+   "t_start": 34.5,
+   "t_end": 50.6,
+   "action": "repeat",
+   "description": "Assemble further cartons one at a time, bracing each with the opposite hand and releasing it on the right."
+  },
+  {
+   "t_start": 50.6,
+   "t_end": 56.07,
+   "action": "fold_and_place",
+   "description": "Pick and close another carton and release it toward the right as the clip ends."
+  }
+ ],
+ "objects": [
+  {
+   "name": "box_1",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "box_2",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "box_3",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "box_4",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "box_5",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "box_6",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "box_7",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "box_8",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "box_9",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "box_10",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "finished_1",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "finished_2",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "back_wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_rail",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "rail_leg_left",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "rail_leg_right",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "box_1 is an erected sleeve with both ends open, rested on the center worktop in place of the absent human support.",
+  "box_2 through box_10 are nearly flat sleeves stacked on the left with open dust flaps and tuck tabs.",
+  "finished_1 and finished_2 are already assembled, free cartons resting separately on the right.",
+  "Every carton has a free base and passive limited crease hinges; no task carton is already in the right goal region."
+ ],
+ "final_state": [
+  "box_1 through box_10 have rectangular erected sleeves, both dust-flap pairs folded inward, and both main end flaps and tuck tabs closed.",
+  "All ten task cartons rest within the right_pile region on the worktop.",
+  "The two initially finished cartons remain available as surrounding pile objects."
+ ],
+ "success": {
+  "description": "All ten modeled task cartons have erected sleeves and both folded/tucked ends and remain in the right pile region for one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.1,
+         -0.34,
+         0.245,
+         -0.085
+        ],
+        "z_range": [
+         0,
+         0.15
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6",
+      "box_7",
+      "box_8",
+      "box_9",
+      "box_10"
+     ]
+    },
+    "op": ">=",
+    "value": 10,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Carton",
+      "Carton_10",
+      "Carton_11",
+      "Carton_12",
+      "Carton_2",
+      "Carton_3",
+      "Carton_4",
+      "Carton_5",
+      "Carton_6",
+      "Carton_7",
+      "Carton_8",
+      "Carton_9",
+      "side_right"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Ten task cartons plus two initially completed cartons are an inventory assumption; the exact number of repeated cycles is obscured by hands and motion blur. Repeated phase boundaries are approximate. For joint_position, args.a is the carton entity and args.b is its named USD revolute joint; all coordinates are radians and closure is positive. Sleeve coordinates are zero when erected and +/-83 degrees when flat. Containment regions use the work-surface frame; the current articulated handler measures the root position. holds_at_start values are false by the declared configuration; the initial two-carton live build confirmed the joint coordinates, but the final full scene could not be measured after a fatal renderer crash. Passive crease friction approximates cardboard fold resistance; tuck retention is contact/friction, not a snap or adhesive seal. No robot routine or scripted object motion is included. Final live build, rest stability and visual comparison remain unverified; see REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_1",
+    "b": "/root/Robots/Carton/end_a_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_1",
+    "b": "/root/Robots/Carton/end_a_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_1",
+    "b": "/root/Robots/Carton/dust_a_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_1",
+    "b": "/root/Robots/Carton/dust_a_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_1",
+    "b": "/root/Robots/Carton/end_b_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_1",
+    "b": "/root/Robots/Carton/end_b_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_1",
+    "b": "/root/Robots/Carton/dust_b_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_1",
+    "b": "/root/Robots/Carton/dust_b_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "end_a_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "end_a_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "dust_a_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "dust_a_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "end_b_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "end_b_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "dust_b_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "dust_b_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "sleeve_left"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "sleeve_top"
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_2",
+    "b": "sleeve_right"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "end_a_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "end_a_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "dust_a_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "dust_a_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "end_b_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "end_b_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "dust_b_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "dust_b_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "sleeve_left"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "sleeve_top"
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_3",
+    "b": "sleeve_right"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "end_a_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "end_a_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "dust_a_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "dust_a_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "end_b_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "end_b_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "dust_b_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "dust_b_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "sleeve_left"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "sleeve_top"
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_4",
+    "b": "sleeve_right"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "end_a_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "end_a_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "dust_a_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "dust_a_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "end_b_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "end_b_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "dust_b_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "dust_b_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "sleeve_left"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "sleeve_top"
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_5",
+    "b": "sleeve_right"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "end_a_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "end_a_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "dust_a_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "dust_a_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "end_b_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "end_b_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "dust_b_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "dust_b_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "sleeve_left"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "sleeve_top"
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_6",
+    "b": "sleeve_right"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "end_a_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "end_a_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "dust_a_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "dust_a_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "end_b_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "end_b_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "dust_b_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "dust_b_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "sleeve_left"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "sleeve_top"
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_7",
+    "b": "sleeve_right"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "end_a_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "end_a_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "dust_a_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "dust_a_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "end_b_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "end_b_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "dust_b_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "dust_b_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "sleeve_left"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "sleeve_top"
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_8",
+    "b": "sleeve_right"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "end_a_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "end_a_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "dust_a_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "dust_a_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "end_b_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "end_b_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "dust_b_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "dust_b_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "sleeve_left"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "sleeve_top"
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_9",
+    "b": "sleeve_right"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "end_a_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "end_a_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "dust_a_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "dust_a_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "end_b_fold"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "end_b_tuck"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "dust_b_left_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "dust_b_right_fold"
+   },
+   "op": ">=",
+   "value": 1.4,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "sleeve_left"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "sleeve_top"
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "box_10",
+    "b": "sleeve_right"
+   },
+   "op": ">=",
+   "value": -0.12,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_1_tuck_a"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_1_tuck_b"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_2_tuck_a"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_2_tuck_b"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_3_tuck_a"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_3_tuck_b"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_4_tuck_a"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_4_tuck_b"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_5_tuck_a"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_5_tuck_b"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_6_tuck_a"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_6_tuck_b"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_7_tuck_a"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_7_tuck_b"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_8_tuck_a"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_8_tuck_b"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_9_tuck_a"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_9_tuck_b"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_10_tuck_a"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "box_10_tuck_b"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [
+  "carton_fold_tuck"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "10 cartons placed in right pile (count). Fold/tuck not modelled.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

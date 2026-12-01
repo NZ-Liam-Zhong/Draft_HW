@@ -1,0 +1,956 @@
+{
+  "scene_id": "egoinfinity__b9f270766e6b4618bb9c15c7273aa4b2",
+  "clip_id": "egoinfinity:b9f270766e6b4618bb9c15c7273aa4b2",
+  "instruction": "Take the three empty bags from the right tray, open and fill each with a batch of rubber bands from the center bin, press each seal closed, and place all three upright in the left bin.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 2,
+      "action": "place",
+      "description": "Finish placing existing packed stock in the left bin."
+    },
+    {
+      "t_start": 2,
+      "t_end": 5,
+      "action": "open",
+      "description": "Pick a bag from the right and separate its mouth."
+    },
+    {
+      "t_start": 5,
+      "t_end": 12,
+      "action": "fill",
+      "description": "Transfer a small batch of rubber bands into the first bag."
+    },
+    {
+      "t_start": 12,
+      "t_end": 23,
+      "action": "seal",
+      "description": "Align and press along the first bag mouth."
+    },
+    {
+      "t_start": 23,
+      "t_end": 25,
+      "action": "place",
+      "description": "Move the sealed first bag into the left bin."
+    },
+    {
+      "t_start": 25,
+      "t_end": 32,
+      "action": "open",
+      "description": "Pick and open the second bag."
+    },
+    {
+      "t_start": 32,
+      "t_end": 40,
+      "action": "fill",
+      "description": "Transfer bands into the second bag."
+    },
+    {
+      "t_start": 40,
+      "t_end": 48,
+      "action": "seal",
+      "description": "Press the second bag seal closed."
+    },
+    {
+      "t_start": 48,
+      "t_end": 50,
+      "action": "place",
+      "description": "Place the second packed bag in the left bin."
+    },
+    {
+      "t_start": 50,
+      "t_end": 55,
+      "action": "open",
+      "description": "Pick and open the third bag."
+    },
+    {
+      "t_start": 55,
+      "t_end": 61,
+      "action": "fill",
+      "description": "Transfer bands into the third bag."
+    },
+    {
+      "t_start": 61,
+      "t_end": 67,
+      "action": "seal",
+      "description": "Align and press the third seal."
+    },
+    {
+      "t_start": 67,
+      "t_end": 70,
+      "action": "place",
+      "description": "Place the third packed bag in the left bin."
+    }
+  ],
+  "objects": [
+    {
+      "name": "bag_1",
+      "role": "manipulated",
+      "material": "bag"
+    },
+    {
+      "name": "bag_2",
+      "role": "manipulated",
+      "material": "bag"
+    },
+    {
+      "name": "bag_3",
+      "role": "manipulated",
+      "material": "bag"
+    },
+    {
+      "name": "seal_1",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "seal_2",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "seal_3",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "band_001",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_002",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_003",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_004",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_005",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_006",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_007",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_008",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_009",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_010",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_011",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_012",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_013",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_014",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_015",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_016",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_017",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_018",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_019",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_020",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_021",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_022",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_023",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_024",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_025",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_026",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_027",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_028",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_029",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_030",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_031",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_032",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_033",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_034",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_035",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_036",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_037",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_038",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_039",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_040",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_041",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_042",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_043",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_044",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_045",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_046",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_047",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_048",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_049",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_050",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_051",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_052",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_053",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_054",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_055",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_056",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_057",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_058",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_059",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_060",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_061",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_062",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_063",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_064",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_065",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_066",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_067",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_068",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_069",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_070",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_071",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_072",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_073",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_074",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_075",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_076",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_077",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_078",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_079",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "band_080",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_bag_1",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "stock_seal_1",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "stock_band_1_1",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_1_2",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_1_3",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_bag_2",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "stock_seal_2",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "stock_band_2_1",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_2_2",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_2_3",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_bag_3",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "stock_seal_3",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "stock_band_3_1",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_3_2",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_3_3",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_bag_4",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "stock_seal_4",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "stock_band_4_1",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_4_2",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_4_3",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_bag_5",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "stock_seal_5",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "stock_band_5_1",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_5_2",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_5_3",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_bag_6",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "stock_seal_6",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "stock_band_6_1",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_6_2",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "stock_band_6_3",
+      "role": "manipulated",
+      "material": "rope"
+    },
+    {
+      "name": "left_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "center_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "right_tray",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "worktop",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "back_wall",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "side_cardboard",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "Three empty target bags lie unsealed in the right tray.",
+    "Eighty separate deformable rubber-band loops lie in the center bin.",
+    "Six bags of existing stock are separate from the target bags in the left bin."
+  ],
+  "final_state": [
+    "Each target bag contains a batch of bands, with its own seal closed.",
+    "All three target bags stand mouth-up inside the left bin."
+  ],
+  "success": {
+    "description": "All target bags contain their three representative batch loops, are sealed and upright within the left bin for one second.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "ranges": [
+                  -0.15,
+                  0.072,
+                  0.26,
+                  0.388
+                ],
+                "z_range": [
+                  0.008,
+                  0.16
+                ]
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "items": [
+            "bag_1",
+            "bag_2",
+            "bag_3"
+          ]
+        },
+        "op": ">=",
+        "value": 3,
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "bag_1"
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "items": [
+            "band_001",
+            "band_002",
+            "band_003"
+          ]
+        },
+        "op": ">=",
+        "value": 3,
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "bag_2"
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "items": [
+            "band_004",
+            "band_005",
+            "band_006"
+          ]
+        },
+        "op": ">=",
+        "value": 3,
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "bag_3"
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "items": [
+            "band_007",
+            "band_008",
+            "band_009"
+          ]
+        },
+        "op": ">=",
+        "value": 3,
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "height",
+            "args": {
+              "frame": "world"
+            },
+            "op": ">=",
+            "value": 0.03
+          },
+          "statistic": "fraction",
+          "match": "*"
+        },
+        "op": ">=",
+        "value": 1.0,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": true,
+        "name": "no_object_off_surface",
+        "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Batch adaptation: assign band_001..003 to bag_1, band_004..006 to bag_2, and band_007..009 to bag_3; other loops remain available. Rod loops are the matching flexible material, not grains. A bag containment check must use its deforming pocket (the two shell layers plus mouth closure), not a rigid-body origin or the whole tray. Upright means the direction from the sewn bottom seam to the mouth points upward (cosine >=0.8), not the flat membrane normal. All placement regions use the bench work-surface frame. Times are approximate visual phase boundaries, not motion timestamps. Measured after initial build: seal_1, seal_2 and seal_3 are open with 0/3 points closed; target bag fractions in the left bin are all 0.0; their upright cosines are about -0.0055. Therefore all target goals are false initially. Filled stock is not part of the success target. Seals use three physical lip constraints and must be checked after release, not while a hand merely squeezes the mouth. The nine assigned loop-to-target-bag containment values were measured as 0.0 at reset; the eighteen existing-stock loop-to-bag values were all 1.0 using winding-number containment of each bag pocket. Existing stock cannot satisfy the target checks. Mechanism diagnostic passed for all three target seals: after opening and pressing, all 3/3 points stayed closed for one second with the temporary test loads removed. No robot routine was executed. Effective film thickness is 0.6 mm; the material and scene-density approximations are documented in REPORT.md. Independent Isaac/PhysX rest check passed at strict tolerance for 1.5 seconds; all nine mechanisms passed and no joint break events occurred. See run/isaac/isaac_check.json. This verifies initial stability, not completion of the manipulation task.",
+  "level2_checks_fg1": [
+    {
+      "check": {
+        "measure": "upright",
+        "args": {
+          "a": "bag_1"
+        },
+        "op": ">=",
+        "value": 0.8,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      "predicate": "bag bag_1 upright",
+      "reason": "fg1 2026-11-15, coordinator decision 11:42Z (precedent 'bag rest as-built = flat'): on the realistic film (pkg6) a sealed flat 3-band pouch does not stand on its own (upright 0.55 vs 0.8, fg1b01r); the L1 goal lays the pouches flat in the bin; the upright clause is moved unchanged to Level 2 (pouches stood up in the bin)."
+    },
+    {
+      "check": {
+        "measure": "upright",
+        "args": {
+          "a": "bag_2"
+        },
+        "op": ">=",
+        "value": 0.8,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      "predicate": "bag bag_2 upright",
+      "reason": "fg1 2026-11-15, coordinator decision 11:42Z (precedent 'bag rest as-built = flat'): on the realistic film (pkg6) a sealed flat 3-band pouch does not stand on its own (upright 0.55 vs 0.8, fg1b01r); the L1 goal lays the pouches flat in the bin; the upright clause is moved unchanged to Level 2 (pouches stood up in the bin)."
+    },
+    {
+      "check": {
+        "measure": "upright",
+        "args": {
+          "a": "bag_3"
+        },
+        "op": ">=",
+        "value": 0.8,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      "predicate": "bag bag_3 upright",
+      "reason": "fg1 2026-11-15, coordinator decision 11:42Z (precedent 'bag rest as-built = flat'): on the realistic film (pkg6) a sealed flat 3-band pouch does not stand on its own (upright 0.55 vs 0.8, fg1b01r); the L1 goal lays the pouches flat in the bin; the upright clause is moved unchanged to Level 2 (pouches stood up in the bin)."
+    }
+  ],
+  "detail_checks": [
+    {
+      "measure": "count",
+      "args": {
+        "check": {
+          "measure": "upright",
+          "args": {},
+          "op": ">=",
+          "value": 0.8
+        },
+        "items": [
+          "bag_1",
+          "bag_2",
+          "bag_3"
+        ]
+      },
+      "op": ">=",
+      "value": 3,
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL",
+      "note": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): moved from CORE; the floppy film bags cannot free-stand in this 64 mm bin, so 'upright' is scored only. Bands-in-bags (3 counts) and bags-in-left-bin stay CORE."
+    }
+  ],
+  "level2_checks_v3": [],
+  "settle_rule_folded": [],
+  "not_modelled": [
+    "seal",
+    "upright: floppy film bags can't free-stand in this 64 mm bin; upright scored as DETAIL"
+  ],
+  "not_modelled_checks": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "seal_1"
+      },
+      "op": "==",
+      "value": "closed",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "seal_2"
+      },
+      "op": "==",
+      "value": "closed",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "seal_3"
+      },
+      "op": "==",
+      "value": "closed",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "rubric": "v3",
+  "v3_notes": "\"upright in left bin\" had no check: count of upright bags added.",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "fix4": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): CORE = 3 bands in each bag (3 counts) + 3 bags in the left-bin region + no_object_off_surface; bag upright count (>=3, upright>=0.8) moved to DETAIL. Goal may still need in-sim packing (packing agent)."
+}

@@ -1,0 +1,67 @@
+--- base/rss/isaac_doab/level2gap/gap_connector.py	2026-11-14 00:00:00.000000000 +0000
++++ ov_merge/rss/isaac_doab/level2gap/gap_connector.py	2026-11-15 04:48:30.640212365 +0000
+@@ -645,6 +645,51 @@
+         (slips). clear_blockers N: when no grasp is collision-free because of loose neighbours, move up to N of the
+         most-blocking neighbours >= 12 cm away from the object first (a sub-operation), then retry."""
+         try:
++            return self._pick_place_cb(object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts,
++                                       slow, clear_blockers)
++        except OpFailure as exc:
++            return self._flat_retry(ctx, object, exc, goal, check_indices)
++
++    def _flat_retry(self, ctx, object, exc, goal, check_indices):
++        """l2c: no collision-free grasp of a thin part lying flat (thickness <= 5 mm and its smallest extent; every
++        geometric grasp hits the support or neighbours): take it with the existing contact-only fence_scoop (fence pad
++        + presser, tip-up or end pinch; EM1-0114 g9 passes this way), else an existing edge_pinch where the lower pad
++        fits under an edge, then carry_held places it the pick_place way. Otherwise the original failure stands."""
++        import numpy as np
++        if isinstance(exc, GuardViolation) or exc.label != "grasp" or "all collide" not in str(exc.detail):
++            raise exc
++        n = self._name(object)
++        P = np.asarray(self.ns["world_points"](n))
++        ext = P.max(0) - P.min(0)
++        if not (ext[2] <= 0.005 and ext[2] <= min(ext[0], ext[1])):
++            raise exc
++        why = []
++        for how in ("fence_scoop", "edge_pinch"):
++            try:
++                if how == "fence_scoop":
++                    r = self.fence_scoop(ctx, n, g=0)
++                else:
++                    r = self.edge_pinch(ctx, n, g=0, lift=0.03)
++                if not r.get("held") or not self._g(0).holding(min_width=0.0004):
++                    raise OpFailure("grasp", f"{n}: {how} did not hold it (lift_dz {r.get('lift_dz')})")
++            except GuardViolation:
++                raise
++            except OpFailure as e2:
++                why.append(f"{how}: {e2}")
++                self.ns["log"](f"flat_retry: {how} failed: {e2}")
++                if self._g(0).width() > 0.0:
++                    self._g(0).open(width=min(0.085, self._g(0).width() + 0.02), wait=0.3)
++                    self._safe_move(self._g(0), (0.0, 0.0, 0.06), speed=0.03)
++                continue
++            self.ns["log"](f"flat_retry: {n} held by {how} {json.dumps(r, default=str)}; carry_held")
++            out = self.carry_held(ctx, n, g=0, check_indices=check_indices, goal=goal)
++            out["detail"] = json.dumps({"flat_grasp": how, **json.loads(out.get("detail") or "{}")})
++            return out
++        raise OpFailure("grasp", f"{exc.detail}; flat part: " + " | ".join(why)[:600])
++
++    def _pick_place_cb(self, object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow,
++                       clear_blockers):
++        try:
+             return self._pick_place(object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow)
+         except OpFailure as exc:
+             if exc.label != "grasp" or clear_blockers <= 0:
+@@ -908,6 +953,12 @@
+     def slide(self, ctx, body: str, target: float, g: int = 0, joint: Optional[str] = None) -> PrimResult:
+         """Push a prismatic body (drawer, slider) to joint position `target` (m); `joint` as for mech.hinge."""
+         b = self._joint_body(body, joint)
++        jo = getattr(self.P, "_joint_of", None)
++        if jo is not None and jo(self.world, b, ("PhysicsPrismaticJoint",))[0] is None \
++                and jo(self.world, b, ("PhysicsRevoluteJoint",))[0] is not None:
++            # graph asked to slide a revolute body (joint_position check on a hinge): same joint coordinate (rad)
++            self.ns["log"](f"slide {joint or body}: body is carried by a revolute joint -> hinge to {float(target):.3f} rad")
++            return self.hinge(ctx, body, float(target), g=g, joint=joint)
+         return self._prim(self.P.slide(self._g(g), self.world, b, float(target)), f"slide {joint or body}")
+ 
+     def press(self, ctx, mechanism: str, g: int = 0) -> PrimResult:

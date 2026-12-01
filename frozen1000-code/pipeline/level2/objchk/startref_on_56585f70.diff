@@ -1,0 +1,21 @@
+--- level2.56585f70.py	2026-11-20 10:11:57.219521280 +0000
++++ level2.py	2026-11-20 10:11:57.239523279 +0000
+@@ -1431,6 +1431,7 @@
+         UsdGeom.Xform.Define(stage, "/World") if not stage.GetPrimAtPath("/World") else None
+         start_applied = None
+         info0 = None
++        pre0 = None
+         if a.start_state:  # level2op: a start state built from the scene's Level 1 goal (session layer only)
+             sys.path.insert(0, a.doab_dir)
+             import doab_eval as _de0
+@@ -1591,6 +1592,10 @@
+                 if info0 is None:
+                     info0 = de.load_twin_info(Path(a.twin), bundle=bundle)
+                 scene = de.Scene(bundle, Path(a.twin), stage, twin_info=info0, physx=physx)
++            if pre0 is not None:  # as level1.py: deformables' START shapes/frames (before the goal), for upright etc.
++                scene.deform_ref = pre0.deform_ref
++                scene.goal_shape_written = getattr(pre0, "goal_shape_written", {})
++                scene.deform_ref_pose = getattr(pre0, "deform_ref_pose", {})
+             sim_obj.scene = scene
+             world.scene = scene  # world.scene.points(name) etc. (read-only)
+             # moved checks: measurable now = every arg is read by doab_eval and any history mode is one it keeps

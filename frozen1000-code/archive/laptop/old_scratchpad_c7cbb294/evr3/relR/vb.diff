@@ -1,0 +1,82 @@
+--- level1.py	2026-11-14 01:23:19.053216119 -0500
++++ level1.py	2026-11-14 01:23:47.396912380 -0500
+@@ -159,6 +159,52 @@
+     return cand[np.argsort(d[cand])[:k]]
+ 
+ 
++VOLUME_SIM_API = "OmniPhysicsVolumeDeformableSimAPI"
++POSE_API = "OmniPhysicsDeformablePoseAPI"
++
++
++def volume_bind_pose(stage, paths=None) -> dict:
++    """Give each volume deformable (UsdGeom.TetMesh with OmniPhysicsVolumeDeformableSimAPI) a bind pose equal to its
++    rest shape (OmniPhysicsDeformablePoseAPI, purposes ["bindPose"], points = omniphysics:restShapePoints), unless it
++    already has one. Isaac 6.2 / omni.physx 110.4 embeds the rest shape in the bind pose; with none it uses the mesh's
++    current points, i.e. the START shape, and rescales the rest shape uniformly by maxextent(points) / maxextent(rest)
++    (fixer 7d repro, 2026-11-14: a folded wrist weight came back as its flat rest x0.549, J 0.16; a 0.8-scaled start
++    kept 0.8 as its rest). With the bind pose = rest, the body keeps its own rest shape, size and mass and starts in
++    the written shape. Rest shape, material and topology are not changed. Idempotent; paths=None: every volume body."""
++    import numpy as np
++    from pxr import Sdf
++
++    done, skipped = [], {}
++    prims = [stage.GetPrimAtPath(p) for p in paths] if paths is not None else list(stage.Traverse())
++    for prim in prims:
++        if not prim or not prim.IsValid() or VOLUME_SIM_API not in [str(s) for s in prim.GetAppliedSchemas()]:
++            continue
++        rest = prim.GetAttribute("omniphysics:restShapePoints")
++        rest = rest.Get() if rest else None
++        pts = prim.GetAttribute("points").Get() if prim.GetAttribute("points") else None
++        if rest is None or pts is None or len(rest) != len(pts):
++            skipped[str(prim.GetPath())] = "no rest shape with the points' count"
++            continue
++        names = [str(s)[len(POSE_API) + 1:] for s in prim.GetAppliedSchemas() if str(s).startswith(POSE_API + ":")]
++        if any("bindPose" in (prim.GetAttribute(f"deformablePose:{n}:omniphysics:purposes").Get() or []) for n in names):
++            continue
++        # a graphics mesh under the body would need its own bind pose (the schema's rule): not ours to guess
++        body = prim if "OmniPhysicsDeformableBodyAPI" in [str(s) for s in prim.GetAppliedSchemas()] else prim.GetParent()
++        others = [c for c in Usd_children(stage, str(body.GetPath())) if c != str(prim.GetPath())
++                  and stage.GetPrimAtPath(c).GetAttribute("points")]
++        if others:
++            skipped[str(prim.GetPath())] = f"other point-based meshes under the body: {others[:3]}"
++            continue
++        inst = "default" if "default" not in names else "rssbind"
++        prim.AddAppliedSchema(f"{POSE_API}:{inst}")
++        prim.CreateAttribute(f"deformablePose:{inst}:omniphysics:points", Sdf.ValueTypeNames.Point3fArray).Set(rest)
++        prim.CreateAttribute(f"deformablePose:{inst}:omniphysics:purposes", Sdf.ValueTypeNames.TokenArray).Set(["bindPose"])
++        r, q = np.asarray(rest, float), np.asarray(pts, float)
++        done.append({"prim": str(prim.GetPath()), "parse_scale_avoided": round(
++            float((q.max(0) - q.min(0)).max() / max((r.max(0) - r.min(0)).max(), 1e-12)), 4)})
++    return {"bound": done, "skipped": skipped}
++
++
+ def apply_deformable_points(stage, goal: dict, sc, log: dict) -> list:
+     """goal["deformable_points"] {name: {file | points, frame: world | work_surface, n}}: a deformable's goal SHAPE --
+     its simulation mesh's vertices in USD points order (user decision 2026-11-13: bags packed round their contents,
+@@ -211,6 +257,7 @@
+                     if a and a.Get() is not None and len(a.Get()) == len(W):
+                         a.Set(Vt.Vec3fArray([Gf.Vec3f(0, 0, 0)] * len(W)))
+                 done.append(tp)
++            vb = volume_bind_pose(stage, [pts_prim])  # a volume body: keep its rest (no rescale to the written shape)
+             # its seal / stick strips ride its lips (attachments): move each with the best-fit rigid motion of the lip
+             # vertices nearest it, start -> goal (left behind, they drag the lips back: d6784057 a1, 0.3 m)
+             body_path = next((b for b, p in sc.deformables.items() if p == pts_prim), pts_prim)
+@@ -233,6 +280,7 @@
+                 sc.goal_shape_written = {}
+             sc.goal_shape_written[name] = W.copy()  # the WRITTEN goal shape (world): the settle must keep it
+             log.setdefault("deformable_points", {})[name] = {"prims": done, "n": int(len(W)), "strips_moved": len(strips_moved),
++                                                            "volume_bind_pose": vb["bound"] or None,
+                                                             "source": spec.get("source"), "frame": spec.get("frame", "world")}
+         except Exception as exc:  # noqa: BLE001
+             log.setdefault("errors", []).append(f"deformable_points {name}: {type(exc).__name__}: {exc}")
+@@ -614,6 +662,10 @@
+         pre = de.Scene(bundle, twin, stage, twin_info=info, physx=None, manifest=manifest)  # name index only (USD poses)
+         if goal:
+             result["goal_applied"] = apply_goal(stage, manifest, goal, pre)
++        vbp = volume_bind_pose(stage)  # every volume body keeps its rest shape whatever its start (export or goal)
++        result["volume_bind_pose"] = {"n": len(vbp["bound"]), "rescale_avoided": {d["prim"]: d["parse_scale_avoided"]
++                                      for d in vbp["bound"] if abs(d["parse_scale_avoided"] - 1.0) > 1e-3},
++                                      "skipped": vbp["skipped"] or None}
+         cache = UsdUtils.StageCache.Get()
+         sid = cache.GetId(stage)
+         stage_id = (sid if sid.IsValid() else cache.Insert(stage)).ToLongInt()

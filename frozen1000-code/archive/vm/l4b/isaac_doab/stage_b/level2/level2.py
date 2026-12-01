@@ -1,0 +1,573 @@
+"""Level-2 doability harness: a floating parallel gripper does the task in an exported scene, by contact only.
+
+    <isaac python> level2.py --bundle <isaac dir> --twin <twin dir> --routine routine.py --out <dir>
+                             [--record] [--camera ego] [--grippers 1|2] [--eval doab_eval.py --eval-every 250]
+
+Rules enforced: scene.usda is opened as is and never saved; the gripper(s) live under /World/Doab in a separate
+anonymous layer (dumped to <out>/doab_gripper_layer.usda for audit); the routine API has no way to set object
+poses/velocities, add joints or touch scene prims -- objects move only through gripper contact.
+
+The routine is a python file run with globals ``grippers``, ``world``, ``g`` (= grippers[0]), ``yaw_quat``,
+``log`` (print to the run log) and ``np``-free math.  See README in level2_api() below.
+"""
+from __future__ import annotations
+
+import argparse
+import inspect
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import time
+import traceback
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import gripper as G  # noqa: E402
+
+
+class Sim:
+    """Owns the PhysX stepping, the optional recorder and the optional eval hook."""
+
+    def __init__(self, a, stage, physx, sim, hz, app=None):
+        self.a, self.stage, self.physx, self.sim, self.app = a, stage, physx, sim, app
+        self.dt, self.t, self.n = 1.0 / hz, 0.0, 0
+        self.kin = []           # callables run before every physics step (gripper kinematic targets)
+        self.ffmpeg = None
+        self.annot = None
+        self.render_every = max(1, round(hz / a.fps)) if a.record else 0
+        self.frames = 0
+        self.eval_mod, self.eval_log = None, []
+        self.mech = None  # rss-mechanism runtime (seals/snaps re-form, latches), stepped with physics
+        self.render_s = 0.0
+
+    def step(self, n=1):
+        for _ in range(int(n)):
+            for f in self.kin:
+                f(self.t + self.dt)
+            self.sim.simulate(self.dt, self.t)
+            self.sim.fetch_results()
+            self.t += self.dt
+            self.n += 1
+            if self.mech is not None and self.n % self.a.mech_every == 0:
+                self.mech.step(self.t)
+            if self.render_every and self.n % self.render_every == 0:
+                self.grab()
+            if self.eval_mod and self.n % self.a.eval_every == 0:
+                self.run_eval()
+
+    # ---- recording ----
+    def start_recording(self, cam_path, out_mp4):
+        import omni.replicator.core as rep
+        w, h = self.a.res
+        self.rp = rep.create.render_product(cam_path, (w, h))
+        self.annot = rep.AnnotatorRegistry.get_annotator("rgb")
+        self.annot.attach([self.rp])
+        for _ in range(int(self.a.warmup)):
+            self.app.update()
+        self.ffmpeg = subprocess.Popen(
+            ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
+             "-r", str(self.a.fps), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23",
+             str(out_mp4)], stdin=subprocess.PIPE)
+        self.grab()
+
+    def grab(self):
+        if self.ffmpeg is None:
+            return
+        t0 = time.time()
+        self.app.update()
+        d = self.annot.get_data()
+        if d is not None and getattr(d, "size", 0):
+            self.ffmpeg.stdin.write(d[:, :, :3].tobytes())
+            self.frames += 1
+        self.render_s += time.time() - t0
+
+    def close(self):
+        if self.ffmpeg:
+            self.ffmpeg.stdin.close()
+            self.ffmpeg.wait()
+
+    # ---- eval hook (measures are someone else's module) ----
+    def run_eval(self):
+        f = getattr(self.eval_mod, "measure_all", None)
+        if f is None:
+            return
+        ctx = dict(stage=self.stage, task=self.task, twin_dir=self.a.twin, bundle_dir=self.a.bundle, t=self.t,
+                   physx=self.physx, manifest=self.manifest, world=self.world)
+        try:
+            params = inspect.signature(f).parameters
+            if any(p.kind == p.VAR_KEYWORD for p in params.values()):
+                kw = ctx
+            else:
+                kw = {k: v for k, v in ctx.items() if k in params}
+            r = f(**kw)
+        except Exception as e:  # never kill a run over a measure
+            r = {"error": repr(e)}
+        self.eval_log.append({"t": round(self.t, 4), "result": _jsonable(r)})
+
+
+class World:
+    """Read-only true state for planning, plus stepping."""
+
+    def __init__(self, simobj, stage, physx, manifest, twin):
+        self._s, self._stage, self._physx = simobj, stage, physx
+        self.paths = {}
+        names = set(manifest.get("objects") or [])
+        from pxr import UsdPhysics
+        for p in stage.Traverse():
+            n = p.GetName()
+            if n in names and str(p.GetPath()).startswith("/root") and n not in self.paths:
+                self.paths[n] = str(p.GetPath())
+        self.dynamic = {n for n, p in self.paths.items()
+                        if stage.GetPrimAtPath(p).HasAPI(UsdPhysics.RigidBodyAPI)}
+        self.regions = {}
+        sp = Path(twin) / "scene.py" if twin else None
+        if sp and sp.exists():
+            for m in re.finditer(r"RegionSpec\(name='([^']+)',frame='([^']+)',xy_ranges=\(([^)]*)\),z_range=\(([^)]*)\)",
+                                 sp.read_text()):
+                xy = [float(v) for v in m.group(3).split(",")]
+                z = [float(v) for v in m.group(4).split(",")]
+                self.regions[m.group(1)] = {"frame": m.group(2), "lo": (xy[0], xy[1], z[0]), "hi": (xy[2], xy[3], z[1])}
+        self._local_bounds = {}
+        self._is_body = {}
+        self.mechanisms = None
+
+    def mechanism_state(self, name):
+        """State of an rss mechanism (e.g. a seal 'open'/'closed') as the runtime tracks it."""
+        return self.mechanisms.state(name) if self.mechanisms else None
+
+    @property
+    def t(self):
+        return self._s.t
+
+    def names(self):
+        return sorted(self.paths)
+
+    def step(self, n=1):
+        self._s.step(n)
+
+    def wait(self, seconds):
+        self._s.step(max(1, round(seconds / self._s.dt)))
+
+    def run_until_done(self, grippers=None, timeout=120.0):
+        """Step physics until every given gripper (default: all) has finished its queued move/open/close."""
+        gs = grippers if grippers is not None else self.grippers
+        gs = [gs] if isinstance(gs, Gripper) else list(gs)
+        n = 0
+        while any(x.busy for x in gs) and n * self._s.dt < timeout:
+            self._s.step(1)
+            n += 1
+        return not any(x.busy for x in gs)
+
+    def overlap(self, center, half, quat=(0, 0, 0, 1), ignore=("/World/Doab",)):
+        """Collider prim paths overlapping a box (read-only PhysX scene query), minus ``ignore`` prefixes."""
+        from omni.physx import get_physx_scene_query_interface
+        out = []
+        get_physx_scene_query_interface().overlap_box(
+            tuple(map(float, half)), tuple(map(float, center)), tuple(map(float, quat)),
+            lambda h: (out.append(h.collision), True)[1], False)
+        return sorted({c for c in out if not any(c.startswith(i) for i in ignore)})
+
+    def path_clear(self, p0, p1, half=(0.06, 0.06, 0.06), ignore=("/World/Doab",), step=0.03):
+        """True when a box of ``half`` extents swept from p0 to p1 touches nothing (bar ``ignore`` prefixes)."""
+        n = max(1, math.ceil(math.dist(p0, p1) / step))
+        for k in range(n + 1):
+            c = tuple(a + (b - a) * k / n for a, b in zip(p0, p1))
+            if self.overlap(c, half, ignore=ignore):
+                return False
+        return True
+
+    def pose(self, name):
+        """(pos xyz, quat xyzw) of an object's body frame, live from PhysX for dynamic bodies."""
+        path = self.paths.get(name, name)
+        if path not in self._is_body:
+            from pxr import UsdPhysics
+            pr = self._stage.GetPrimAtPath(path)
+            self._is_body[path] = bool(pr) and pr.HasAPI(UsdPhysics.RigidBodyAPI)
+        if self._is_body[path]:
+            tf = self._physx.get_rigidbody_transformation(path)
+            if tf and tf.get("ret_val"):
+                return tuple(map(float, tf["position"])), tuple(map(float, tf["rotation"]))
+        from pxr import UsdGeom
+        m = UsdGeom.Xformable(self._stage.GetPrimAtPath(path)).ComputeLocalToWorldTransform(0)
+        t, q = m.ExtractTranslation(), m.ExtractRotationQuat()
+        im = q.GetImaginary()
+        return (t[0], t[1], t[2]), (im[0], im[1], im[2], q.GetReal())
+
+    def bbox(self, name):
+        """World AABB (lo, hi) of the object's geometry (colliders incl.) at its current pose."""
+        from pxr import Usd, UsdGeom
+        path = self.paths.get(name, name)
+        if path not in self._local_bounds:
+            prim = self._stage.GetPrimAtPath(path)
+            cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_, UsdGeom.Tokens.guide])
+            r = cache.ComputeRelativeBound(prim, prim).ComputeAlignedRange()
+            self._local_bounds[path] = (tuple(r.GetMin()), tuple(r.GetMax()))
+        lo, hi = self._local_bounds[path]
+        p, q = self.pose(name)
+        pts = [G._add(p, G._rot(q, (x, y, z))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+        return tuple(min(c[i] for c in pts) for i in range(3)), tuple(max(c[i] for c in pts) for i in range(3))
+
+    def local_extent(self, name):
+        self.bbox(name)
+        return self._local_bounds[self.paths.get(name, name)]
+
+    def in_region(self, obj, region):
+        """Centre-in-region test (as the task's containment predicate), True/False."""
+        r = self.regions[region]
+        fp, fq = self.pose(r["frame"])
+        p, _ = self.pose(obj)
+        rel = G._rot((-fq[0], -fq[1], -fq[2], fq[3]), tuple(a - b for a, b in zip(p, fp)))
+        return all(r["lo"][i] <= rel[i] <= r["hi"][i] for i in range(3))
+
+    def region_world(self, region):
+        """Centre (world) and half extents of a named region (axis-aligned in its frame)."""
+        r = self.regions[region]
+        fp, fq = self.pose(r["frame"])
+        c = tuple((a + b) / 2 for a, b in zip(r["lo"], r["hi"]))
+        return G._add(fp, G._rot(fq, c)), tuple((b - a) / 2 for a, b in zip(r["lo"], r["hi"]))
+
+
+class Gripper:
+    def __init__(self, idx, path, simobj, physx, stage, pos, quat, cmdlog):
+        self.idx, self.path, self._s, self._physx, self._stage = idx, path, simobj, physx, stage
+        self.target_pos, self.target_quat = tuple(pos), tuple(quat)
+        self._cmd = cmdlog
+        from pxr import Gf, UsdPhysics
+        self._Gf = Gf
+        palm = stage.GetPrimAtPath(path + "/palm")
+        self._tr, self._or = palm.GetAttribute("xformOp:translate"), palm.GetAttribute("xformOp:orient")
+        self._drives = [UsdPhysics.DriveAPI(stage.GetPrimAtPath(f"{path}/joint_{s}"), "linear") for s in ("left", "right")]
+        simobj.kin.append(self._apply)
+        self._dirty = True
+        self._plan = None          # iterator of per-step (pos, quat) targets; advanced on EVERY physics step
+        self._plan_log = None
+        self._hold_steps = 0       # open/close(wait=False): steps left before the gripper counts as done
+        self.max_force = 80.0      # squeeze force (N per finger) used by close()
+        self._closing = None       # ramped close target (half width) while closing / holding
+        self.speed_default, self.ang_speed = 0.2, 1.5
+
+    @property
+    def busy(self):
+        return self._plan is not None or self._hold_steps > 0
+
+    def _finger_half(self):
+        tp, tq = self.tcp()
+        a = self._physx.get_rigidbody_transformation(self.path + "/finger_left")["position"]
+        b = self._physx.get_rigidbody_transformation(self.path + "/finger_right")["position"]
+        ax = G._rot(tq, (0, 1, 0))
+        return (sum((x - y) * z for x, y, z in zip(a, tp, ax)), -sum((x - y) * z for x, y, z in zip(b, tp, ax)))
+
+    def _squeeze(self):
+        # position-controlled close with a force limit: target never more than F/k inside the finger's position
+        self._closing = max(-G.CLOSE_OVERTRAVEL, self._closing - G.CLOSE_SPEED * self._s.dt)
+        off = self.max_force / G.DRIVE_K
+        hl, hr = self._finger_half()
+        tl, tr = max(self._closing, hl - off), max(self._closing, hr - off)
+        # the 2F-85's linkage keeps both fingers symmetric; two independent force drives would let the pair (and the
+        # held object) float along the closing axis, so bias them back to centre (restoring 2*k*c, c = offset)
+        c = (hl - hr) / 2
+        tl, tr = tl - c, tr + c
+        self._drives[0].GetTargetPositionAttr().Set(tl)
+        self._drives[1].GetTargetPositionAttr().Set(-tr)
+
+    def _apply(self, _t):
+        if self._closing is not None:
+            self._squeeze()
+        if self._hold_steps > 0:
+            self._hold_steps -= 1
+        if self._plan is not None:
+            try:
+                self.target_pos, self.target_quat = next(self._plan)
+                self._dirty = True
+            except StopIteration:
+                self._plan = None
+                if self._plan_log:
+                    self._log(*self._plan_log[0], **self._plan_log[1], tcp=self.tcp()[0], width=self.width())
+                    self._plan_log = None
+        if not self._dirty:
+            return
+        p, q = self.target_pos, self.target_quat
+        self._tr.Set(self._Gf.Vec3d(*p))
+        self._or.Set(self._Gf.Quatd(q[3], q[0], q[1], q[2]))
+        self._dirty = False
+
+    def _log(self, cmd, **kw):
+        self._cmd.append({"t": round(self._s.t, 4), "gripper": self.idx, "cmd": cmd, **_jsonable(kw)})
+
+    def move_to(self, pos, quat=None, speed=None, wait=True):
+        """Straight-line Cartesian move of the TCP. quat xyzw (None keeps orientation).
+        wait=True blocks (stepping physics; other grippers' pending moves advance too); wait=False only queues it --
+        then call world.run_until_done(...) / world.step(n)."""
+        speed = speed or self.speed_default
+        p0, q0 = self.target_pos, self.target_quat
+        if self._plan is not None:  # replacing a running move: start from where it is now
+            self._plan = None
+        quat = G.qnorm(quat or q0)
+        pos = tuple(float(v) for v in pos)
+        L = math.dist(p0, pos)
+        ang = G.qangle(q0, quat)
+        # min-jerk timing: ``speed`` is the average speed (peak 1.9x); no step change in velocity, so a held
+        # object is not shaken out of a friction grip when a move starts or stops
+        n = max(1, math.ceil(L / (speed * self._s.dt)), math.ceil(ang / (self.ang_speed * self._s.dt)))
+
+        def plan():
+            for k in range(1, n + 1):
+                v = k / n
+                u = v * v * v * (10 - 15 * v + 6 * v * v)
+                yield tuple(a + u * (b - a) for a, b in zip(p0, pos)), G.slerp(q0, quat, u)
+        self._plan = plan()
+        self._plan_log = (("move_to",), dict(pos=pos, quat=quat, speed=speed, wait=wait))
+        self._cmd_issue("move_to", pos=pos, quat=quat, speed=speed, wait=wait)
+        if wait:
+            self.wait_done()
+
+    def wait_done(self, timeout=120.0):
+        n = 0
+        while self.busy and n * self._s.dt < timeout:
+            self._s.step(1)
+            n += 1
+
+    def stop(self):
+        """Abort a running move (holds the current target)."""
+        self._plan = None
+        self._hold_steps = 0
+
+    def _cmd_issue(self, cmd, **kw):
+        self._cmd.append({"t": round(self._s.t, 4), "gripper": self.idx, "issue": cmd, **_jsonable(kw)})
+
+    def _fingers(self, half):
+        for d, sgn in zip(self._drives, (1, -1)):
+            d.GetTargetPositionAttr().Set(sgn * half)
+
+    def open(self, width=G.STROKE, wait=0.4):
+        """Open to ``width`` (m). wait=seconds to block, or False/0 to return at once (busy for 0.5 s)."""
+        self._closing = None
+        self._fingers(min(width, G.STROKE) / 2)
+        self._finish_finger_cmd("open", wait)
+
+    def close(self, wait=0.6, force=None):
+        """Close at 0.15 m/s per finger until the pads stall, then squeeze with ``force`` N per finger
+        (default --max-force), held until open(). wait as for open()."""
+        if force is not None:
+            self.max_force = float(force)
+        self._closing = min(self._finger_half())
+        self._finish_finger_cmd("close", wait)
+
+    def _finish_finger_cmd(self, cmd, wait):
+        if wait:
+            self._s.step(round(float(wait) / self._s.dt))
+            self._log(cmd, width=self.width())
+        else:
+            self._hold_steps = max(self._hold_steps, round(0.5 / self._s.dt))
+            self._cmd_issue(cmd)
+
+    def wait(self, seconds):
+        self._s.step(max(1, round(seconds / self._s.dt)))
+
+    def tcp(self):
+        tf = self._physx.get_rigidbody_transformation(self.path + "/palm")
+        return tuple(map(float, tf["position"])), tuple(map(float, tf["rotation"]))
+
+    def width(self):
+        """Current distance between the pad faces (m)."""
+        a = self._physx.get_rigidbody_transformation(self.path + "/finger_left")["position"]
+        b = self._physx.get_rigidbody_transformation(self.path + "/finger_right")["position"]
+        return float(math.dist(a, b))
+
+    def holding(self, min_width=0.004):
+        """Closed on something: the pads stopped before meeting."""
+        return self.width() > min_width
+
+
+def _jsonable(x):
+    if isinstance(x, dict):
+        return {str(k): _jsonable(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_jsonable(v) for v in x]
+    if isinstance(x, float):
+        return round(x, 5) if math.isfinite(x) else str(x)
+    if hasattr(x, "tolist"):
+        return _jsonable(x.tolist())
+    if isinstance(x, (int, str, bool)) or x is None:
+        return x
+    return repr(x)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bundle", required=True)
+    ap.add_argument("--twin", default=None)
+    ap.add_argument("--routine", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--record", action="store_true")
+    ap.add_argument("--camera", default=None, help="manifest camera name (default: ego/first), or 'view34'")
+    ap.add_argument("--grippers", type=int, default=1, choices=(1, 2, 3, 4))
+    ap.add_argument("--max-force", type=float, default=15.0, help="squeeze force per finger (N); drive cap is 1.5x. Above ~25 N the pads creep into light exported bodies (depenetration-capped), see README")
+    ap.add_argument("--pad-friction", type=float, default=1.0)
+    ap.add_argument("--fps", type=float, default=15.0)
+    ap.add_argument("--res", type=lambda s: tuple(int(v) for v in s.split("x")), default=(640, 480))
+    ap.add_argument("--warmup", type=int, default=30, help="render updates before the first frame")
+    ap.add_argument("--settle", type=float, default=0.3, help="seconds stepped before the routine starts")
+    ap.add_argument("--eval", default=None, help="module with measure_all(); called every --eval-every steps")
+    ap.add_argument("--eval-every", type=int, default=250)
+    ap.add_argument("--gpu", type=int, default=None)
+    ap.add_argument("--mech-every", type=int, default=1, help="run the mechanism runtime every N physics steps")
+    ap.add_argument("--no-mechanisms", action="store_true")
+    ap.add_argument("--exporter", default=str(Path.home() / "rss/rss_real2sim_pipeline/rss_isaac_export"))
+    a = ap.parse_args(argv)
+    t_start = time.time()
+    bundle = Path(a.bundle).resolve()
+    out = Path(a.out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads((bundle / "manifest.json").read_text())
+    task = json.loads((Path(a.twin) / "task.json").read_text()) if a.twin and (Path(a.twin) / "task.json").exists() else {}
+    if a.gpu is not None:
+        os.environ["CUDA_VISIBLE_DEVICES"] = str(a.gpu)
+
+    from isaacsim import SimulationApp
+    app = SimulationApp({"headless": True, "width": a.res[0], "height": a.res[1]})
+    log = {"bundle": str(bundle), "routine": str(Path(a.routine).resolve()), "grippers": a.grippers,
+           "max_force_n": a.max_force, "pad_friction": a.pad_friction, "commands": [], "messages": []}
+    rc = 0
+    sim_obj = None
+    try:
+        from omni.physx import get_physx_interface, get_physx_simulation_interface
+        from pxr import Sdf, Usd, UsdGeom, UsdPhysics, UsdUtils
+
+        stage_file = str(bundle / manifest["stage"])
+        if a.record:
+            import omni.usd
+            ctx = omni.usd.get_context()
+            ctx.open_stage(stage_file)
+            for _ in range(5):
+                app.update()
+            stage = ctx.get_stage()
+            stage_id = ctx.get_stage_id()
+        else:
+            stage = Usd.Stage.Open(stage_file)
+            stage_id = UsdUtils.StageCache.Get().Insert(stage).ToLongInt()
+        # gripper layer: an anonymous sublayer of the session layer (scene.usda is never edited or saved)
+        glayer = Sdf.Layer.CreateAnonymous("doab_gripper")
+        stage.GetSessionLayer().subLayerPaths.append(glayer.identifier)
+        stage.SetEditTarget(Usd.EditTarget(stage.GetSessionLayer()))
+        UsdGeom.Xform.Define(stage, "/World") if not stage.GetPrimAtPath("/World") else None
+
+        # parked poses: above the scene's dynamic objects, clear of everything
+        lo, hi = [1e9] * 3, [-1e9] * 3
+        bbc = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_, UsdGeom.Tokens.guide])
+        for p in stage.Traverse():
+            if not p.HasAPI(UsdPhysics.RigidBodyAPI) or not str(p.GetPath()).startswith("/root/Objects"):
+                continue
+            r = bbc.ComputeWorldBound(p).ComputeAlignedRange()
+            if r.IsEmpty():
+                continue
+            lo = [min(x, y) for x, y in zip(lo, r.GetMin())]
+            hi = [max(x, y) for x, y in zip(hi, r.GetMax())]
+        cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+        ztop = hi[2] + 0.30
+        offs = {1: [(0, 0)], 2: [(0, -0.25), (0, 0.25)], 3: [(0, -0.3), (0, 0), (0, 0.3)],
+                4: [(-0.2, -0.25), (-0.2, 0.25), (0.2, -0.25), (0.2, 0.25)]}[a.grippers]
+        parks = [(cx + dx, cy + dy, ztop) for dx, dy in offs]
+        gpaths = []
+        for i, pk in enumerate(parks):
+            gp = f"/World/Doab/Gripper{i}"
+            G.build(stage, glayer, gp, pk, (0, 0, 0, 1), max_force=a.max_force, pad_friction=a.pad_friction)
+            gpaths.append(gp)
+        glayer.Export(str(out / "doab_gripper_layer.usda"))
+
+        physx, sim = get_physx_interface(), get_physx_simulation_interface()
+        sim.attach_stage(stage_id)
+        hz = float(manifest.get("physics_hz") or 120)
+        sim_obj = Sim(a, stage, physx, sim, hz, app)
+        world = World(sim_obj, stage, physx, manifest, a.twin)
+        sim_obj.world, sim_obj.task, sim_obj.manifest = world, task, manifest
+        grippers = [Gripper(i, gp, sim_obj, physx, stage, pk, (0, 0, 0, 1), log["commands"])
+                    for i, (gp, pk) in enumerate(zip(gpaths, parks))]
+        for gr in grippers:
+            gr.max_force = a.max_force
+        world.grippers = grippers
+        if manifest.get("mechanisms") and not a.no_mechanisms:
+            import mech_runtime
+            sim_obj.mech = mech_runtime.MechanismRuntime(stage, manifest, physx, a.exporter, bundle)
+            world.mechanisms = sim_obj.mech
+            log["mechanisms_start"] = sim_obj.mech.report()
+        log["parked"] = parks
+        log["initial_poses"] = {n: world.pose(n) for n in sorted(world.dynamic)}
+        if a.eval:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("doab_eval_hook", a.eval)
+            sim_obj.eval_mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(sim_obj.eval_mod)
+
+        if a.record:
+            cams = manifest.get("cameras") or []
+            cam = a.camera or ("ego" if "ego" in cams else (cams[0] if cams else "view34"))
+            cam_path = None
+            if cam != "view34":
+                for p in stage.Traverse():
+                    if p.GetTypeName() == "Camera" and p.GetName() == cam:
+                        cam_path = str(p.GetPath())
+                        break
+            if cam_path is None:  # a 3/4 view at the objects
+                from pxr import Gf
+                cam_path = "/World/Doab/view34"
+                c = UsdGeom.Camera.Define(stage, cam_path)
+                c.CreateFocalLengthAttr(18.0)
+                c.CreateClippingRangeAttr(Gf.Vec2f(0.01, 100))
+                tgt = Gf.Vec3d(cx, cy, (lo[2] + hi[2]) / 2)
+                span = max(hi[0] - lo[0], hi[1] - lo[1], 1.0)
+                eye = tgt + Gf.Vec3d(-0.9 * span, -0.9 * span, 0.9 * span)
+                m = Gf.Matrix4d().SetLookAt(eye, tgt, Gf.Vec3d(0, 0, 1)).GetInverse()
+                UsdGeom.Xformable(c).AddTransformOp().Set(m)
+            log["camera"] = cam_path
+            sim_obj.start_recording(cam_path, out / "take.mp4")
+
+        sim_obj.step(round(a.settle / sim_obj.dt))
+        t_routine = time.time()
+        env = {"grippers": grippers, "g": grippers[0], "world": world, "run_until_done": world.run_until_done, "yaw_quat": G.yaw_quat,
+               "quat_yaw_deg": G.quat_yaw_deg, "math": math, "STROKE": G.STROKE,
+               "log": lambda *m: (log["messages"].append(" ".join(map(str, m))), print("[routine]", *m, flush=True)),
+               "__name__": "__routine__"}
+        try:
+            exec(compile(Path(a.routine).read_text(), str(a.routine), "exec"), env)
+            log["routine_ok"] = True
+        except Exception:
+            log["routine_ok"] = False
+            log["routine_error"] = traceback.format_exc()
+            print(log["routine_error"], flush=True)
+            rc = 2
+        log["routine_wall_s"] = round(time.time() - t_routine, 2)
+        log["sim_s"] = round(sim_obj.t, 4)
+        log["steps"] = sim_obj.n
+        log["final_poses"] = {n: world.pose(n) for n in sorted(world.dynamic)}
+        log["moved_m"] = {n: round(math.dist(log["initial_poses"][n][0], log["final_poses"][n][0]), 4)
+                          for n in log["final_poses"]}
+        log["regions"] = world.regions
+        if sim_obj.mech is not None:
+            log["mechanisms_end"] = sim_obj.mech.report()
+        log["final_in_regions"] = {r: sorted(n for n in world.dynamic if world.in_region(n, r)) for r in world.regions}
+        if sim_obj.eval_mod:
+            sim_obj.run_eval()
+            log["eval"] = sim_obj.eval_log
+    except Exception:
+        log["error"] = traceback.format_exc()
+        print(log["error"], flush=True)
+        rc = 1
+    finally:
+        if sim_obj:
+            sim_obj.close()
+            log["frames"] = sim_obj.frames
+            log["render_wall_s"] = round(sim_obj.render_s, 2)
+        log["total_wall_s"] = round(time.time() - t_start, 2)
+        (out / "level2_log.json").write_text(json.dumps(_jsonable(log), indent=1))
+        print(f"[level2] wrote {out / 'level2_log.json'} rc={rc} wall={log['total_wall_s']}s", flush=True)
+        app.close()
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,188 @@
+{
+  "scene_id": "egoinfinity__GX010838_20ca115eab39",
+  "clip_id": "egoinfinity:GX010838_20ca115eab39",
+  "instruction": "Pick up the top sealed cardboard box from the three-box floor stack and place it upright on top of the front column of the large box stack.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 2.8,
+      "action": "approach",
+      "description": "Approach the three-box stack and turn toward the top sealed carton."
+    },
+    {
+      "t_start": 2.8,
+      "t_end": 4.2,
+      "action": "grasp",
+      "description": "Place both hands against opposite side faces of the top carton."
+    },
+    {
+      "t_start": 4.2,
+      "t_end": 5.4,
+      "action": "lift",
+      "description": "Lift the top carton clear of the two supporting cartons."
+    },
+    {
+      "t_start": 5.4,
+      "t_end": 7.7,
+      "action": "carry",
+      "description": "Carry the carton toward the front column of the adjacent large stack."
+    },
+    {
+      "t_start": 7.7,
+      "t_end": 8.9,
+      "action": "place",
+      "description": "Lower and align the carton on the top carton of the front destination column."
+    },
+    {
+      "t_start": 8.9,
+      "t_end": 9.6,
+      "action": "release",
+      "description": "Release the placed carton and withdraw both hands."
+    },
+    {
+      "t_start": 9.6,
+      "t_end": 14.0,
+      "action": "reposition",
+      "description": "Turn back toward the smaller stack; subsequent handling is outside the scored first transfer."
+    }
+  ],
+  "objects": [
+    {
+      "name": "transfer_box",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "source_middle",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "source_bottom",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "destination_top",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "stack_0_0_1",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "stack_0_0_0",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "small_floor_carton",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "open_crate_carton",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "open_floor_carton",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "blue_crate_0_2",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "packing_bench_top",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "steel_stool_seat",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "concrete_floor",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "transfer_box is the top of a three-carton floor-supported stack, above source_middle and source_bottom.",
+    "destination_top is the top of the three-carton front column of the large stack; its upper surface is clear.",
+    "All sealed cartons are free rigid bodies with solid box collision shapes."
+  ],
+  "final_state": [
+    "transfer_box rests upright and centered on destination_top, with its bottom at approximately 1.08 m and its center at approximately 1.26 m.",
+    "The source column contains source_middle and source_bottom; the destination front column contains four cartons.",
+    "The hands have released the placed carton."
+  ],
+  "success": {
+    "description": "The original top source carton is above and close to destination_top for one continuous second, forming the fourth carton of that column.",
+    "checks": [
+      {
+        "measure": "distance",
+        "args": {
+          "a": "transfer_box",
+          "b": "destination_top"
+        },
+        "op": "<=",
+        "value": 0.39,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Score the first completed transfer, which ends at about 9.6 s. Later frames begin another handling cycle. Distances and height use body centers in metres in the void work-surface/world frame, with floor z=0. These checks require moving the original transfer_box and are false initially. The target center when seated is (-1.03,-0.49,1.2606) m. The two hands in the clip are replaced by yam_bimanual; no routine is supplied in this batch. Carton dimensions (0.44 x 0.41 x 0.36 m) and 2 kg loaded mass are inferred, not measured against a known scale. The concrete_floor is a visual floor skin; the cell ground plane at the same z is its physical collision support. The checks are geometric proxies; they do not independently establish uprightness, release, or low speed. Initial values measured through ctl eval: destination center distance 0.990050 m; transfer center height 0.900600 m; source-middle center distance 0.360200 m. All three success checks are false at reset.",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "transfer_box"
+      },
+      "op": ">=",
+      "value": 1.22,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "transfer_box",
+        "b": "source_middle"
+      },
+      "op": ">=",
+      "value": 0.7,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "transfer_box"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "hold_s": 1.0,
+      "tier": "CORE",
+      "holds_at_start": true
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

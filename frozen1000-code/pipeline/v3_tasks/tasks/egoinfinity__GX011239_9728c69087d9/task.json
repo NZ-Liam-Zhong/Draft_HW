@@ -1,0 +1,213 @@
+{
+  "scene_id": "egoinfinity__GX011239_9728c69087d9",
+  "clip_id": "egoinfinity:GX011239_9728c69087d9",
+  "instruction": "Fold the black cot into a compact bundle and lean it upright against the stacked cardboard boxes.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 3.2,
+      "action": "approach",
+      "description": "Approach the open cot beside the carton stack."
+    },
+    {
+      "t_start": 3.2,
+      "t_end": 4.1,
+      "action": "grasp",
+      "description": "Grasp the near cot rail and the end of the frame."
+    },
+    {
+      "t_start": 4.1,
+      "t_end": 5.8,
+      "action": "fold",
+      "description": "Fold the raised backrest forward onto the bed."
+    },
+    {
+      "t_start": 5.8,
+      "t_end": 8.4,
+      "action": "lift",
+      "description": "Lift and tilt the cot to expose the folding supports."
+    },
+    {
+      "t_start": 8.4,
+      "t_end": 12.8,
+      "action": "fold",
+      "description": "Fold the U-shaped support legs against the underside of the frame."
+    },
+    {
+      "t_start": 12.8,
+      "t_end": 15.5,
+      "action": "fold",
+      "description": "Bring the two bed halves together into a compact flat bundle."
+    },
+    {
+      "t_start": 15.5,
+      "t_end": 19.7,
+      "action": "place",
+      "description": "Lift the folded cot, stand it on its edge, and lean it against the cartons."
+    }
+  ],
+  "objects": [
+    {
+      "name": "folding_cot",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "cot_back_fabric",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "cot_seat_fabric",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "cot_foot_fabric",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "carton_target",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "warehouse_floor",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The cot is open on its three deployed U-shaped supports.",
+    "The backrest is raised by approximately 0.8 radians.",
+    "The bed halves are extended, with the long cot axis horizontal.",
+    "The closed carton stack stands beside the cot's head end."
+  ],
+  "final_state": [
+    "The backrest is folded forward and all three support legs lie against the frame.",
+    "The two bed halves are folded together.",
+    "The compact cot bundle stands on its edge, leaning upright against the carton stack."
+  ],
+  "success": {
+    "description": "The backrest, bed hinge, and three leg hinges are folded, and the compact free cot stands upright beside the target carton stack for at least one second.",
+    "checks": [
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "folding_cot",
+          "joint": "bed_fold"
+        },
+        "op": "<=",
+        "value": -2.8,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "folding_cot",
+          "joint": "back_recline"
+        },
+        "op": ">=",
+        "value": 2.8,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "folding_cot",
+          "joint": "head_legs_fold"
+        },
+        "op": "<=",
+        "value": -1.3,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "folding_cot",
+          "joint": "middle_legs_fold"
+        },
+        "op": ">=",
+        "value": 1.3,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "folding_cot",
+          "joint": "foot_legs_fold"
+        },
+        "op": ">=",
+        "value": 1.3,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "upright",
+        "args": {
+          "a": "folding_cot",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "absolute": true
+        },
+        "op": ">=",
+        "value": 0.9,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "folding_cot",
+          "b": "carton_target"
+        },
+        "op": "<=",
+        "value": 0.62,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "The cot has a floating base and five passive revolute joints; it is not a single rigid stand-in. The three textile panels are cloth membranes with sewn perimeter constraints to their respective frame bodies. Joint positions are radians read from the named cot joints. Upright means the absolute dot product of the cot_base local X axis (the unfolded length direction) with world +Z, not the local Z normal. Height and distance use the cot_base origin and the target carton centre. These are geometric end-state checks; the batch requests no robot routine or demonstrated execution. Dimensions, hidden locking details, friction, and camera calibration are estimated from the monocular clip. The final source includes an automatic initial-state audit, but it had not completed on the overloaded live page at reporting time. The holds_at_start fields describe the declared initial geometry; a completed run/final_validation.json would provide live measurements.",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "folding_cot"
+      },
+      "op": ">=",
+      "value": 0.4,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

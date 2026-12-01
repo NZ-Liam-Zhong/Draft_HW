@@ -1,0 +1,23 @@
+--- gap_connector.fleet_fd38c9ae.py	2026-11-14 00:27:18.781246842 -0500
++++ gap_connector.py	2026-11-14 00:27:18.797246814 -0500
+@@ -527,12 +527,16 @@
+             return {"held": bool(gr.holding()), "width": round(gr.width(), 4), "lift_dz": round(dz, 4)}
+         raise OpFailure("grasp", f"{n}: no edge pinch with room for the lower pad ({tried} edge poses tried)")
+ 
+-    def slide_to_edge(self, ctx, object: str, g: int = 0, overhang: float = 0.015, force: float = 8.0) -> PrimResult:
++    def slide_to_edge(self, ctx, object: str, g: int = 0, overhang: float = 0.015, force: float = 8.0,
++                      edge: str = "auto") -> PrimResult:
+         """Flat part with no edge to pinch (sheet / card / membrane lying flat): press it with a fingertip and drag it
+-        across its support until it overhangs the nearest edge by `overhang` m; then grasp.edge_pinch can take it."""
++        across its support until it overhangs an edge by `overhang` m; then grasp.edge_pinch can take it. edge: auto
++        (nearest edge with room past it for the lower pad, e.g. not against a wall) or +x / -x / +y / -y."""
+         import mech_prims as MP
+-        return self._prim(MP.slide_to_edge(self._g(g), self.world, self._name(object), float(overhang), float(force)),
+-                          f"slide_to_edge {object}")
++        if edge not in ("auto", "+x", "-x", "+y", "-y"):
++            raise OpFailure("graph", f"slide_to_edge edge {edge!r} (auto|+x|-x|+y|-y)")
++        return self._prim(MP.slide_to_edge(self._g(g), self.world, self._name(object), float(overhang), float(force),
++                                           edge=str(edge)), f"slide_to_edge {object}")
+ 
+     def fence_scoop(self, ctx, object: str, g: int = 0, side: str = "auto", gap: float = 0.003,
+                     tilt_max: float = 36.0, lift: float = 0.03, force: float = 6.0, end_pinch: bool = True) -> PickResult:

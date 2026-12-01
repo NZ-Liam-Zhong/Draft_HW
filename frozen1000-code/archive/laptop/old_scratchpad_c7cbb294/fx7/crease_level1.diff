@@ -1,0 +1,18 @@
+--- dep_l1/level1.py	2026-11-13 19:38:29.337591883 -0500
++++ level1.py	2026-11-13 19:38:43.241158340 -0500
+@@ -590,6 +590,15 @@
+         pre = de.Scene(bundle, twin, stage, twin_info=info, physx=None, manifest=manifest)  # name index only (USD poses)
+         if goal:
+             result["goal_applied"] = apply_goal(stage, manifest, goal, pre)
++        try:  # crease: a paper / cardboard sheet bent past its yield keeps the bend (rss_isaac_export/crease.py); PhysX
++            # takes a rest shape only when it parses the stage, so this runs before attach_stage
++            sys.path.insert(0, str(Path.home() / "rss/rss_real2sim_pipeline"))
++            from rss_isaac_export import crease_runtime as _crease
++            _creased = _crease.apply_before_attach(stage)
++            if _creased:
++                result["creased"] = _creased
++        except ImportError:
++            pass
+         cache = UsdUtils.StageCache.Get()
+         sid = cache.GetId(stage)
+         stage_id = (sid if sid.IsValid() else cache.Insert(stage)).ToLongInt()

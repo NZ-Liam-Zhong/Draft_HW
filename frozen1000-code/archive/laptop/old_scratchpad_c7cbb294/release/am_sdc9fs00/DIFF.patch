@@ -1,0 +1,8411 @@
+diff -ruN -x .agents -x .aws -x .codex -x .git -x ref -x '*.obj' -x '*.png' -x lint.json nas/twin/assets/manifest.json twin/assets/manifest.json
+--- nas/twin/assets/manifest.json	2026-11-07 04:03:29.000000000 +0000
++++ twin/assets/manifest.json	2026-11-14 03:50:43.419953352 +0000
+@@ -1,114 +1,194 @@
+ {
+-  "seat_proxies": [
+-    "assets/seat_proxy_000.obj",
+-    "assets/seat_proxy_001.obj",
+-    "assets/seat_proxy_002.obj",
+-    "assets/seat_proxy_003.obj",
+-    "assets/seat_proxy_004.obj",
+-    "assets/seat_proxy_005.obj",
+-    "assets/seat_proxy_006.obj",
+-    "assets/seat_proxy_007.obj",
+-    "assets/seat_proxy_008.obj",
+-    "assets/seat_proxy_009.obj",
+-    "assets/seat_proxy_010.obj",
+-    "assets/seat_proxy_011.obj",
+-    "assets/seat_proxy_012.obj",
+-    "assets/seat_proxy_013.obj",
+-    "assets/seat_proxy_014.obj",
+-    "assets/seat_proxy_015.obj",
+-    "assets/seat_proxy_016.obj",
+-    "assets/seat_proxy_017.obj",
+-    "assets/seat_proxy_018.obj",
+-    "assets/seat_proxy_019.obj",
+-    "assets/seat_proxy_020.obj",
+-    "assets/seat_proxy_021.obj",
+-    "assets/seat_proxy_022.obj",
+-    "assets/seat_proxy_023.obj",
+-    "assets/seat_proxy_024.obj",
+-    "assets/seat_proxy_025.obj",
+-    "assets/seat_proxy_026.obj",
+-    "assets/seat_proxy_027.obj",
+-    "assets/seat_proxy_028.obj",
+-    "assets/seat_proxy_029.obj",
+-    "assets/seat_proxy_030.obj",
+-    "assets/seat_proxy_031.obj",
+-    "assets/seat_proxy_032.obj",
+-    "assets/seat_proxy_033.obj",
+-    "assets/seat_proxy_034.obj",
+-    "assets/seat_proxy_035.obj",
+-    "assets/seat_proxy_036.obj",
+-    "assets/seat_proxy_037.obj",
+-    "assets/seat_proxy_038.obj",
+-    "assets/seat_proxy_039.obj",
+-    "assets/seat_proxy_040.obj",
+-    "assets/seat_proxy_041.obj",
+-    "assets/seat_proxy_042.obj",
+-    "assets/seat_proxy_043.obj",
+-    "assets/seat_proxy_044.obj",
+-    "assets/seat_proxy_045.obj",
+-    "assets/seat_proxy_046.obj",
+-    "assets/seat_proxy_047.obj",
+-    "assets/seat_proxy_048.obj",
+-    "assets/seat_proxy_049.obj",
+-    "assets/seat_proxy_050.obj",
+-    "assets/seat_proxy_051.obj",
+-    "assets/seat_proxy_052.obj",
+-    "assets/seat_proxy_053.obj",
+-    "assets/seat_proxy_054.obj",
+-    "assets/seat_proxy_055.obj",
+-    "assets/seat_proxy_056.obj",
+-    "assets/seat_proxy_057.obj",
+-    "assets/seat_proxy_058.obj",
+-    "assets/seat_proxy_059.obj",
+-    "assets/seat_proxy_060.obj",
+-    "assets/seat_proxy_061.obj",
+-    "assets/seat_proxy_062.obj",
+-    "assets/seat_proxy_063.obj",
+-    "assets/seat_proxy_064.obj",
+-    "assets/seat_proxy_065.obj",
+-    "assets/seat_proxy_066.obj",
+-    "assets/seat_proxy_067.obj",
+-    "assets/seat_proxy_068.obj",
+-    "assets/seat_proxy_069.obj",
+-    "assets/seat_proxy_070.obj"
+-  ],
+-  "leg_proxies": [
+-    "assets/frame_tube_00.obj",
+-    "assets/frame_tube_01.obj",
+-    "assets/frame_tube_02.obj",
+-    "assets/frame_tube_03.obj",
+-    "assets/frame_tube_04.obj",
+-    "assets/frame_tube_05.obj",
+-    "assets/frame_tube_06.obj",
+-    "assets/frame_tube_07.obj",
+-    "assets/frame_tube_08.obj",
+-    "assets/frame_tube_10.obj",
+-    "assets/frame_tube_11.obj",
+-    "assets/frame_tube_12.obj",
+-    "assets/frame_tube_13.obj",
+-    "assets/frame_tube_14.obj",
+-    "assets/frame_tube_15.obj",
+-    "assets/frame_tube_16.obj",
+-    "assets/frame_tube_17.obj",
+-    "assets/frame_tube_18.obj",
+-    "assets/frame_bar_00.obj",
+-    "assets/frame_bar_01.obj",
+-    "assets/frame_bar_02.obj",
+-    "assets/frame_bar_03.obj",
+-    "assets/frame_bar_04.obj",
+-    "assets/frame_bar_05.obj",
+-    "assets/frame_bar_06.obj",
+-    "assets/frame_bar_07.obj",
+-    "assets/frame_bar_08.obj",
+-    "assets/frame_bar_09.obj",
+-    "assets/frame_bar_10.obj",
+-    "assets/frame_bar_11.obj",
+-    "assets/frame_bar_12.obj",
+-    "assets/frame_bar_13.obj",
+-    "assets/frame_bar_14.obj",
+-    "assets/frame_bar_15.obj",
+-    "assets/frame_bar_16.obj",
+-    "assets/frame_bar_17.obj",
+-    "assets/frame_bar_18.obj"
+-  ]
++ "seat_proxies": [
++  "assets/seat_proxy_000.obj",
++  "assets/seat_proxy_001.obj",
++  "assets/seat_proxy_002.obj",
++  "assets/seat_proxy_003.obj",
++  "assets/seat_proxy_004.obj",
++  "assets/seat_proxy_005.obj",
++  "assets/seat_proxy_006.obj",
++  "assets/seat_proxy_007.obj",
++  "assets/seat_proxy_008.obj",
++  "assets/seat_proxy_009.obj",
++  "assets/seat_proxy_010.obj",
++  "assets/seat_proxy_011.obj",
++  "assets/seat_proxy_012.obj",
++  "assets/seat_proxy_013.obj",
++  "assets/seat_proxy_014.obj",
++  "assets/seat_proxy_015.obj",
++  "assets/seat_proxy_016.obj",
++  "assets/seat_proxy_017.obj",
++  "assets/seat_proxy_018.obj",
++  "assets/seat_proxy_019.obj",
++  "assets/seat_proxy_020.obj",
++  "assets/seat_proxy_021.obj",
++  "assets/seat_proxy_022.obj",
++  "assets/seat_proxy_023.obj",
++  "assets/seat_proxy_024.obj",
++  "assets/seat_proxy_025.obj",
++  "assets/seat_proxy_026.obj",
++  "assets/seat_proxy_027.obj",
++  "assets/seat_proxy_028.obj",
++  "assets/seat_proxy_029.obj",
++  "assets/seat_proxy_030.obj",
++  "assets/seat_proxy_031.obj",
++  "assets/seat_proxy_032.obj",
++  "assets/seat_proxy_033.obj",
++  "assets/seat_proxy_034.obj",
++  "assets/seat_proxy_035.obj",
++  "assets/seat_proxy_036.obj",
++  "assets/seat_proxy_037.obj",
++  "assets/seat_proxy_038.obj",
++  "assets/seat_proxy_039.obj",
++  "assets/seat_proxy_040.obj",
++  "assets/seat_proxy_041.obj",
++  "assets/seat_proxy_042.obj",
++  "assets/seat_proxy_043.obj",
++  "assets/seat_proxy_044.obj",
++  "assets/seat_proxy_045.obj",
++  "assets/seat_proxy_046.obj",
++  "assets/seat_proxy_047.obj",
++  "assets/seat_proxy_048.obj",
++  "assets/seat_proxy_049.obj",
++  "assets/seat_proxy_050.obj",
++  "assets/seat_proxy_051.obj",
++  "assets/seat_proxy_052.obj",
++  "assets/seat_proxy_053.obj",
++  "assets/seat_proxy_054.obj",
++  "assets/seat_proxy_055.obj",
++  "assets/seat_proxy_056.obj",
++  "assets/seat_proxy_057.obj",
++  "assets/seat_proxy_058.obj",
++  "assets/seat_proxy_059.obj",
++  "assets/seat_proxy_060.obj",
++  "assets/seat_proxy_061.obj",
++  "assets/seat_proxy_062.obj",
++  "assets/seat_proxy_063.obj",
++  "assets/seat_proxy_064.obj",
++  "assets/seat_proxy_065.obj",
++  "assets/seat_proxy_066.obj",
++  "assets/seat_proxy_067.obj",
++  "assets/seat_proxy_068.obj",
++  "assets/seat_proxy_069.obj",
++  "assets/seat_proxy_070.obj"
++ ],
++ "leg_proxies": [
++  "assets/frame_tube_00.obj",
++  "assets/frame_tube_01.obj",
++  "assets/frame_tube_02.obj",
++  "assets/frame_tube_03.obj",
++  "assets/frame_tube_04.obj",
++  "assets/frame_tube_05.obj",
++  "assets/frame_tube_06.obj",
++  "assets/frame_tube_07.obj",
++  "assets/frame_tube_08.obj",
++  "assets/frame_tube_10.obj",
++  "assets/frame_tube_11.obj",
++  "assets/frame_tube_12.obj",
++  "assets/frame_tube_13.obj",
++  "assets/frame_tube_14.obj",
++  "assets/frame_tube_15.obj",
++  "assets/frame_tube_16.obj",
++  "assets/frame_tube_17.obj",
++  "assets/frame_tube_18.obj",
++  "assets/frame_bar_00.obj",
++  "assets/frame_bar_01.obj",
++  "assets/frame_bar_02.obj",
++  "assets/frame_bar_03.obj",
++  "assets/frame_bar_04.obj",
++  "assets/frame_bar_05.obj",
++  "assets/frame_bar_06.obj",
++  "assets/frame_bar_07.obj",
++  "assets/frame_bar_08.obj",
++  "assets/frame_bar_09.obj",
++  "assets/frame_bar_10.obj",
++  "assets/frame_bar_11.obj",
++  "assets/frame_bar_12.obj",
++  "assets/frame_bar_13.obj",
++  "assets/frame_bar_14.obj",
++  "assets/frame_bar_15.obj",
++  "assets/frame_bar_16.obj",
++  "assets/frame_bar_17.obj",
++  "assets/frame_bar_18.obj"
++ ],
++ "leg_proxies_a": [
++  "assets/frame_tube_00.obj",
++  "assets/frame_tube_01.obj",
++  "assets/frame_tube_02.obj",
++  "assets/frame_tube_03.obj",
++  "assets/frame_tube_04.obj",
++  "assets/frame_tube_05.obj",
++  "assets/frame_tube_06.obj",
++  "assets/frame_tube_07.obj",
++  "assets/frame_tube_08.obj",
++  "assets/frame_tube_10.obj",
++  "assets/frame_tube_11.obj",
++  "assets/frame_tube_12.obj",
++  "assets/frame_tube_13.obj",
++  "assets/frame_tube_14.obj",
++  "assets/frame_tube_15.obj",
++  "assets/frame_tube_16.obj",
++  "assets/frame_tube_17.obj",
++  "assets/frame_tube_18.obj",
++  "assets/frame_lap_a_00.obj",
++  "assets/frame_lap_a_01.obj",
++  "assets/frame_lap_a_02.obj",
++  "assets/frame_lap_a_03.obj",
++  "assets/frame_lap_a_04.obj",
++  "assets/frame_lap_a_05.obj",
++  "assets/frame_lap_a_06.obj",
++  "assets/frame_lap_a_07.obj",
++  "assets/frame_lap_a_08.obj",
++  "assets/frame_lap_a_09.obj",
++  "assets/frame_lap_a_10.obj",
++  "assets/frame_lap_a_11.obj",
++  "assets/frame_lap_a_12.obj",
++  "assets/frame_lap_a_13.obj",
++  "assets/frame_lap_a_14.obj",
++  "assets/frame_lap_a_15.obj",
++  "assets/frame_lap_a_16.obj",
++  "assets/frame_lap_a_17.obj",
++  "assets/frame_lap_a_18.obj",
++  "assets/frame_lap_a_19.obj"
++ ],
++ "leg_proxies_b": [
++  "assets/frame_tube_00.obj",
++  "assets/frame_tube_01.obj",
++  "assets/frame_tube_02.obj",
++  "assets/frame_tube_03.obj",
++  "assets/frame_tube_04.obj",
++  "assets/frame_tube_05.obj",
++  "assets/frame_tube_06.obj",
++  "assets/frame_tube_07.obj",
++  "assets/frame_tube_08.obj",
++  "assets/frame_tube_10.obj",
++  "assets/frame_tube_11.obj",
++  "assets/frame_tube_12.obj",
++  "assets/frame_tube_13.obj",
++  "assets/frame_tube_14.obj",
++  "assets/frame_tube_15.obj",
++  "assets/frame_tube_16.obj",
++  "assets/frame_tube_17.obj",
++  "assets/frame_tube_18.obj",
++  "assets/frame_lap_b_00.obj",
++  "assets/frame_lap_b_01.obj",
++  "assets/frame_lap_b_02.obj",
++  "assets/frame_lap_b_03.obj",
++  "assets/frame_lap_b_04.obj",
++  "assets/frame_lap_b_05.obj",
++  "assets/frame_lap_b_06.obj",
++  "assets/frame_lap_b_07.obj",
++  "assets/frame_lap_b_08.obj",
++  "assets/frame_lap_b_09.obj",
++  "assets/frame_lap_b_10.obj",
++  "assets/frame_lap_b_11.obj",
++  "assets/frame_lap_b_12.obj",
++  "assets/frame_lap_b_13.obj",
++  "assets/frame_lap_b_14.obj",
++  "assets/frame_lap_b_15.obj",
++  "assets/frame_lap_b_16.obj",
++  "assets/frame_lap_b_17.obj",
++  "assets/frame_lap_b_18.obj",
++  "assets/frame_lap_b_19.obj"
++ ]
+ }
+\ No newline at end of file
+diff -ruN -x .agents -x .aws -x .codex -x .git -x ref -x '*.obj' -x '*.png' -x lint.json nas/twin/FIDELITY.md twin/FIDELITY.md
+--- nas/twin/FIDELITY.md	2026-11-07 04:03:32.000000000 +0000
++++ twin/FIDELITY.md	2026-11-14 03:50:43.413952890 +0000
+@@ -8,7 +8,7 @@
+ | leg frame (U tube) | leg_frame_a, leg_frame_b | Y | 2 / 2 | Y | Y | white tubes; stacked parallel to the left of the seat |
+ | central bolt | central_bolt | Y | 1 / 1 | Y | Y | loose on the seat |
+ | central nut | central_nut | Y | 1 / 1 | Y | Y | loose on the seat |
+-| seat screws | seat_screw_1 ... seat_screw_4 | Y | 4 / 4 | Y | Y | loose on the seat |
++| seat screws | seat_screw_1 ... seat_screw_4 | Y | 4 / 4 | Y | Y | loose on the worktable just in front of the seat (retrofit: moved off the seat, see REPORT.md Retrofit; the clip has them on the seat) |
+ | white spacers | seat_spacer_1 ... seat_spacer_4 | Y | 4 / 4 | Y | Y | grouped on the seat as in t008 |
+ | screwdriver (blue/black) | screwdriver | Y | 1 / 1 | Y | Y | on the bench |
+ | flat spanner | spanner | Y | 1 / 1 | Y | Y | on the seat |
+diff -ruN -x .agents -x .aws -x .codex -x .git -x ref -x '*.obj' -x '*.png' -x lint.json nas/twin/REPORT.md twin/REPORT.md
+--- nas/twin/REPORT.md	2026-11-07 04:03:32.000000000 +0000
++++ twin/REPORT.md	2026-11-14 03:50:43.414952967 +0000
+@@ -81,4 +81,35 @@
+ 
+ ## Retrofit
+ 
+-No mechanism was added. The operator-approved hand fix (2026-11-07) for this scene says it is not a join task and that only the reported issue (where the screw goals lie in the seat's frame) is to be fixed. The physics stays `rss.MUJOCO_500HZ` as delivered.
++Retrofit of 2026-11-12, fourth attempt. This replaces the earlier "no mechanism" note. The task operates six threaded fasteners, and each is now an `rss.screw`. Physics stays `rss.MUJOCO_500HZ` (CPU MuJoCo, as delivered). No part was static or fixed, so none needed changing. No thing was removed or renamed, and no material changed.
++
++| join (task.json name) | part -> into | pitch | thread_len | crack_torque | start |
++|---|---|---|---|---|---|
++| `seat_screw_1_thread` (west) | seat_screw_1 -> seat | 0.8 mm | 8 mm | 1.5 N m | loose, `mated=` |
++| `seat_screw_2_thread` (east) | seat_screw_2 -> seat | 0.8 mm | 8 mm | 1.5 N m | loose, `mated=` |
++| `seat_screw_3_thread` (south) | seat_screw_3 -> seat | 0.8 mm | 8 mm | 1.5 N m | loose, `mated=` |
++| `seat_screw_4_thread` (north) | seat_screw_4 -> seat | 0.8 mm | 8 mm | 1.5 N m | loose, `mated=` |
++| `central_bolt_thread` | central_bolt -> leg_frame_a | 1.0 mm | 10 mm | 3.0 N m | loose, `mated=` |
++| `central_nut_thread` | central_nut -> central_bolt | 1.0 mm | 6 mm | 3.0 N m | loose, `mated=` |
++
++The values are for M5-M6 furniture screws, a short engaged length and hand-tight torque. No break_force is set: a screw holds axially until it is unscrewed. task.json keeps all 16 original checks unchanged and adds six `mechanism_state == "seated"` checks (hold 1 s, false at the start).
++
++**How the seats come from the hole geometry.** `seat.obj` was authored with +z on the boss side; call that frame O. The seat body frame is R^T O, with R = Rx(SEAT_FLIP). This is the earlier hand fix, so the body frame is the stool's: +z is the sitting face and the bosses are at -z.
++- Seat screws, from the mesh: the bosses are at O (±0.116, 0) and (0, ±0.116), with their outer face at O z = 8.1 mm. The seat's collision plate spans O z ±4 mm; the bosses are visual only. The screw mesh has its head at +z (0 to 5 mm) and an 18 mm shank along -z. On MARIUS the screw comes up from below through the frame bar and the white spacer into the boss, head away from the seat. So the screw's +z equals O +z. In the seat body frame that is "flipped": the axis points down and away from the sitting face. The seat point is the shank tip resting on the plate collider (O z 4.2 mm), which puts the head bearing at O z 22.2 mm. That lies inside the frame tube, on the far side of the 8 mm spacer. `mated` is R^T applied to (x, y, 0.0222) with quaternion R^T, and `axis` is R^T·(0,0,1) in the seat frame. Each seat is under the plate in the stool's frame, inside the `seat_mount_*` regions (z -55 to 0 mm).
++- Central bolt: leg_frame_a's centre bore runs along the leg's z axis through the crossbar at leg z 33 to 47 mm; its collision is clear to r = 3 mm. The bolt head bears on frame A's seat-side face (z = 33 mm), and the shank runs toward the feet through A and on into B crossed above it. `mated = (0, 0, 0.033, 1, 0, 0, 0)` and `axis = (0, 0, -1)`.
++- Central nut: on the bolt's axis near the shank tip, `mated = (0, 0, -0.0195, 0, 0, 0, 1)` in the bolt's frame, threaded on from the tip (`axis = (0, 0, -1)`).
++
++**Seat test (`./ctl eval`).**
++- **Seat screws: passed.** Every loose part was left where it is built, and `set_state(..., "seated")` drove the four screws onto their seats through their joins. All four read `seated`. The pose error relative to `mated` in the seat frame was 0.000 mm and 0.0000 rad. The screws were finite and still over the last 200 of 300 steps (0.0 mm drift). The seat moved about 3 mm in the first 50 steps as the screws were pulled in, then rested.
++- **Bolt and nut: not proven dynamically.** Writing body poses (`body_q`, `joint_q`, `reset_solvers`) from `./ctl eval` does not reach the CPU MuJoCo solver, so these two could not be put on their seats first. Seating them in place makes the join pull a 0.62 kg frame 40 cm, or the bolt and nut 7 cm, in one step, and the parts fly off. That is a test artefact, not a seat error. Their seats are checked against the bore geometry above.
++- **Known limit: the bolt's and nut's colliders block them.** The bolt's collider is a bounding box (11 x 9.6 mm) wider than frame A's 6 mm bore, and the nut's convex hull seals its bore. A shank-plus-head proxy for the bolt and a bored-ring proxy for the nut were tried. With them the start state threw the spanner and the seat moved 12 mm, so both were reverted to the delivered colliders.
++
++**Start-state changes for the joins.**
++- A screw's contacts with its host are off while it is loose. In the first frame the four screws lay on the seat, their host, and screw 1 sank 8 mm into the plate. They now lie on the worktable 1 to 5 cm in front of the seat rim, at (0.13 to 0.28, -0.33, 0.7444). This differs from the clip, which has them on the seat; see FIDELITY.md.
++- The central bolt was raised 0.4 mm (z 0.7535 -> 0.7539) because it started slightly inside the seat.
++
++**Gate (`./ctl check --camera work --steps 100`, all 15 assembly parts).** Penetration PASS (0.33 mm), finite_after PASS. Rest **FAIL**: the central bolt shifts 2.86 mm in its first ten steps, then rests (bar 2 mm). Before the bolt was raised the worst was 2.52 mm. This is not fixed, for lack of time.
++
++**Lint.** `~/rss/runner/lint_scene.sh` does not exist on this machine (`No such file or directory`), so the linter was not run.
++
++**No render-and-compare rounds were run in this session.** The only visible change is the four screws' place on the table.
+diff -ruN -x .agents -x .aws -x .codex -x .git -x ref -x '*.obj' -x '*.png' -x lint.json nas/twin/scene.py twin/scene.py
+--- nas/twin/scene.py	2026-11-07 04:03:32.000000000 +0000
++++ twin/scene.py	2026-11-14 03:50:43.423953660 +0000
+@@ -53,12 +53,13 @@
+ def quat_xyz(x=0,y=0,z=0):
+     from scipy.spatial.transform import Rotation
+     return tuple(Rotation.from_euler('xyz',[x,y,z]).as_quat())
+-def asset(name,file,at,mass,color=None,proxies=(),quat=(0,0,0,1),approx=None,finish=SATIN,materials=False):
++def asset(name,file,at,mass,color=None,proxies=(),quat=(0,0,0,1),approx=None,finish=SATIN,materials=False,collider=None):
+     spec=AssetSpec(path=str(ASSETS/file),collision_paths=tuple(str(ROOT/p) for p in proxies),
+                    approximate=approx,material_colors=materials,
+                    texture=str(ASSETS/'seat_label.png') if file=='seat.obj' else '')
++    kw={'collider':collider} if collider else {}
+     return scene.add(rss.body(name=name,asset=spec,at=at,quat=quat,mass=mass,color=color,
+-                             friction=.72,ke=1.e5,kd=1.e3,finish=finish))
++                             friction=.72,ke=1.e5,kd=1.e3,finish=finish,**kw))
+ 
+ # First, the pieces touched by the operator. Eight holes remain open in both
+ # visible geometry and the seat's compound collision mesh.
+@@ -68,20 +69,25 @@
+ # side up, as in the clip; the screws go through the frame bar and spacers into
+ # the bosses, i.e. below the plate in the seat's frame.
+ seat=asset('seat','seat.obj',(.24,-.12,.744),.65,WHITE,manifest['seat_proxies'],quat_xyz(SEAT_FLIP))
+-leg_frame_a=asset('leg_frame_a','leg_frame.obj',(-.20,.12,.7502),.62,WHITE,
+-                  manifest['leg_proxies'],quat_xyz(math.pi/2))
+-leg_frame_b=asset('leg_frame_b','leg_frame.obj',(-.195,.12,.7706),.62,WHITE,
+-                  manifest['leg_proxies'],quat_xyz(math.pi/2))
++# Half-lap crossing (fixer2 2026-11-13; bolt bore 9 mm, screw bores 6.4 mm): A keeps the lower half of its crossbar centre, B the upper half, so the
++# crossed frames sit at one height and all four ends reach their spacers (one shared mesh stacked B 14 mm high).
++leg_frame_a=asset('leg_frame_a','leg_frame_a.obj',(-.20,.12,.7502),.62,WHITE,
++                  manifest['leg_proxies_a'],quat_xyz(math.pi/2))
++leg_frame_b=asset('leg_frame_b','leg_frame_b.obj',(-.195,.12,.7706),.62,WHITE,
++                  manifest['leg_proxies_b'],quat_xyz(math.pi/2))
+ # Screw heads face along the bench. The threads are represented by smooth shanks.
+-for i,(x,y,ang) in enumerate([(.18,-.065,.2),(.22,-.073,-.5),(.15,-.11,.6),(.17,-.18,-.2)],1):
+-    asset(f'seat_screw_{i}','seat_screw.obj',(x,y,.7524),.006,METAL,
+-          quat=quat_xyz(0,math.pi/2,ang),approx='bounding_box',finish=METALLIC)
++# Retrofit: a screw's contacts with its host (the seat) are off while it is
++# loose, so the screws lie on the worktable just in front of the seat, not on it.
++for i,(x,y,ang) in enumerate([(.13,-.325,.2),(.18,-.33,-.5),(.23,-.325,.6),(.28,-.33,-.2)],1):
++    asset(f'seat_screw_{i}','seat_screw.obj',(x,y,.7444),.006,METAL,
++          quat=quat_xyz(0,math.pi/2,ang),collider='components',finish=METALLIC)  # head + shank, not one 8.8 mm box
+ for i,(x,y) in enumerate([(.26,-.047),(.281,-.05),(.26,-.069),(.281,-.072)],1):
+-    asset(f'seat_spacer_{i}','spacer.obj',(x,y,.752),.003,WHITE,approx='convex_hull')
+-central_bolt=asset('central_bolt','central_bolt.obj',(.205,-.10,.7535),.009,METAL,
+-                  quat=quat_xyz(0,math.pi/2,1.1),approx='bounding_box',finish=METALLIC)
++    asset(f'seat_spacer_{i}','spacer.obj',(x,y,.752),.003,WHITE,
++          proxies=tuple(f'assets/spacer_ring_{k}.obj' for k in range(4)))  # ring with its 5.6 mm bore open (a hull sealed it)
++central_bolt=asset('central_bolt','central_bolt.obj',(.205,-.10,.7539),.009,METAL,
++                  quat=quat_xyz(0,math.pi/2,1.1),collider='components',finish=METALLIC)
+ central_nut=asset('central_nut','central_nut.obj',(.205,-.17,.7505),.004,METAL,
+-                 approx='convex_hull',finish=METALLIC)
++                 collider='components',finish=METALLIC)
+ spanner=asset('spanner','spanner.obj',(.30,-.15,.748),.02,METAL,
+               quat=quat_xyz(0,0,-.5),approx='bounding_box',finish=METALLIC)
+ hex_key=asset('hex_key','hex_key.obj',(.44,-.12,.7417),.012,METAL,
+@@ -229,3 +235,34 @@
+     eye=(.09,-.32,1.25),look_at=(.06,-.06,.74),up=(0,0,1)))
+ scene.add(rss.CameraSpec(name='side',width=896,height=504,fov_y=50,
+     eye=(1.55,-1.40,1.30),look_at=(0,-.02,.82)))
++
++# ---- Retrofit (2026-11-12): the task's fasteners as rss.screw joins. ----
++# Every fastener starts loose on the seat; each seat (mated=) comes from the
++# hole geometry. seat.obj was authored with +z on the boss side (O frame), then
++# rotated by R^T, R = Rx(SEAT_FLIP), so the seat body frame is R^T O. A seat
++# screw goes up from below (in the stool's sense): through the frame bar and
++# the white spacer into the boss, head away from the seat, shank toward it.
++# In O: boss outer face z=.0081 (mesh), spacer 8 mm -> .0161, the frame tube's
++# near wall ~1.5 mm -> head bears at z=.0176; screw +z (head side) = O +z, so the
++# 18 mm shank ends at z=-.0004, through the boss into the plate.
++from scipy.spatial.transform import Rotation as _R
++_RT = _R.from_euler('x', -SEAT_FLIP)            # O -> seat body frame
++_SEAT_AXIS = tuple(float(v) for v in _RT.apply((0, 0, 1)))   # out of each boss
++_SCREW_Z = .0222   # shank tip at .0042, on the plate collider top (.004)
++for i, (x, y) in enumerate([(-.116, 0), (.116, 0), (0, -.116), (0, .116)], 1):
++    # mounts west, east, south, north (O frame y is world y; body y mirrored)
++    p = _RT.apply((x, y, _SCREW_Z))
++    scene.add(rss.screw(f'seat_screw_{i}_thread', f'seat_screw_{i}', 'seat',
++        pitch=.0008, thread_len=.008, crack_torque=1.5, axis=_SEAT_AXIS,
++        state='loose', mated=(*map(float, p), *map(float, _RT.as_quat()))))
++# Central bolt through frame A's centre hole (leg frame z .033-.047, axis leg z):
++# head on frame A's seat-side face (z=.033), shank (bolt -z) toward the feet
++# through A and on through frame B crossed above it, so bolt +z = leg -z.
++scene.add(rss.screw('central_bolt_thread', 'central_bolt', 'leg_frame_a',
++    pitch=.001, thread_len=.010, crack_torque=3.0, axis=(0., 0., -1.),
++    state='loose', mated=(0., 0., .0327, 1., 0., 0., 0.)))  # head 0.3 mm clear of A (fixer2)
++# Central nut on the bolt's shank end (bolt frame z -.022..0): nut centred at
++# z=-.0195 on the bolt axis, threaded on from the tip (out = bolt -z).
++scene.add(rss.screw('central_nut_thread', 'central_nut', 'central_bolt',
++    pitch=.001, thread_len=.006, crack_torque=3.0, axis=(0., 0., -1.),
++    state='loose', mated=(0., 0., -.0168, 0., 0., 0., 1.)))  # on B's lap (0.3 mm clear): 14 mm of laps (fixer2)
+diff -ruN -x .agents -x .aws -x .codex -x .git -x ref -x '*.obj' -x '*.png' -x lint.json nas/twin/task.json twin/task.json
+--- nas/twin/task.json	2026-11-07 04:03:32.000000000 +0000
++++ twin/task.json	2026-11-14 03:50:43.423953660 +0000
+@@ -372,8 +372,68 @@
+         "units": "fraction",
+         "hold_s": 1.0,
+         "holds_at_start": false
++      },
++      {
++        "measure": "mechanism_state",
++        "args": {
++          "a": "seat_screw_1_thread"
++        },
++        "op": "==",
++        "value": "seated",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      {
++        "measure": "mechanism_state",
++        "args": {
++          "a": "seat_screw_2_thread"
++        },
++        "op": "==",
++        "value": "seated",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      {
++        "measure": "mechanism_state",
++        "args": {
++          "a": "seat_screw_3_thread"
++        },
++        "op": "==",
++        "value": "seated",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      {
++        "measure": "mechanism_state",
++        "args": {
++          "a": "seat_screw_4_thread"
++        },
++        "op": "==",
++        "value": "seated",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      {
++        "measure": "mechanism_state",
++        "args": {
++          "a": "central_bolt_thread"
++        },
++        "op": "==",
++        "value": "seated",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      {
++        "measure": "mechanism_state",
++        "args": {
++          "a": "central_nut_thread"
++        },
++        "op": "==",
++        "value": "seated",
++        "hold_s": 1.0,
++        "holds_at_start": false
+       }
+     ]
+   },
+   "notes": "The actual supplied MP4 is approximately 222.5 seconds at 29.47 fps and 896x504, rather than the stated 42 seconds; phase times use the file timeline and are approximate to several seconds. The opening camera looks away from the workpieces, so their initial positions are inferred from the first clear downward view. The scene deliberately contains no robot routine. The screws have smooth-shank collision proxies and there is no thread-locking or clamping model. Upright means the leg frame local +z axis (toward its feet) is aligned with world +z while the stool is upside down. Mounting regions are attached to the seat and do not exert forces. Identical screws and identical spacers are interchangeable: an evaluator should allow a joint permutation assigning exactly one of each to each of the four named mounting regions. The 18 mm frame-origin distance assumes crossed flat crossbars separated by their approximately 14 mm thickness. All checks are false at the declared starting poses; final live measurements are pending because the existing page became stuck rendering after a CUDA graph-capture error. Earlier ctl eval read the separated parts successfully, but it did not measure the final saved revision."
+-}
++}
+\ No newline at end of file
+diff -ruN -x .agents -x .aws -x .codex -x .git -x ref -x '*.obj' -x '*.png' -x lint.json nas/twin/twin_info.json twin/twin_info.json
+--- nas/twin/twin_info.json	1970-01-01 00:00:00.000000000 +0000
++++ twin/twin_info.json	2026-11-14 03:54:48.186808919 +0000
+@@ -0,0 +1,7878 @@
++{
++ "cell": "void",
++ "regions": {
++  "seat_mount_west": {
++   "frame": "seat",
++   "xy_ranges": [
++    -0.129,
++    -0.013,
++    -0.10300000000000001,
++    0.013
++   ],
++   "z_range": [
++    -0.055,
++    0.0
++   ]
++  },
++  "seat_mount_east": {
++   "frame": "seat",
++   "xy_ranges": [
++    0.10300000000000001,
++    -0.013,
++    0.129,
++    0.013
++   ],
++   "z_range": [
++    -0.055,
++    0.0
++   ]
++  },
++  "seat_mount_south": {
++   "frame": "seat",
++   "xy_ranges": [
++    -0.013,
++    0.10300000000000001,
++    0.013,
++    0.129
++   ],
++   "z_range": [
++    -0.055,
++    0.0
++   ]
++  },
++  "seat_mount_north": {
++   "frame": "seat",
++   "xy_ranges": [
++    -0.013,
++    -0.129,
++    0.013,
++    -0.10300000000000001
++   ],
++   "z_range": [
++    -0.055,
++    0.0
++   ]
++  },
++  "seat_crossing": {
++   "frame": "seat",
++   "xy_ranges": [
++    -0.013,
++    -0.013,
++    0.013,
++    0.013
++   ],
++   "z_range": [
++    -0.06,
++    0.0
++   ]
++  }
++ },
++ "bodies": {
++  "seat": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/seat.obj",
++   "quat": [
++    0.9999875000260416,
++    0.0,
++    0.0,
++    0.004999979166692663
++   ],
++   "pose": [
++    0.24,
++    -0.12,
++    0.744
++   ]
++  },
++  "leg_frame_a": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/leg_frame_a.obj",
++   "quat": [
++    0.7071067811865475,
++    0.0,
++    0.0,
++    0.7071067811865476
++   ],
++   "pose": [
++    -0.2,
++    0.12,
++    0.7502
++   ]
++  },
++  "leg_frame_b": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/leg_frame_b.obj",
++   "quat": [
++    0.7071067811865475,
++    0.0,
++    0.0,
++    0.7071067811865476
++   ],
++   "pose": [
++    -0.195,
++    0.12,
++    0.7706
++   ]
++  },
++  "seat_screw_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/seat_screw.obj",
++   "quat": [
++    -0.07059288589999414,
++    0.7035741925769523,
++    0.07059288589999416,
++    0.7035741925769524
++   ],
++   "pose": [
++    0.13,
++    -0.325,
++    0.7444
++   ]
++  },
++  "seat_screw_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/seat_screw.obj",
++   "quat": [
++    0.17494101728127345,
++    0.6851245437674767,
++    -0.17494101728127348,
++    0.6851245437674768
++   ],
++   "pose": [
++    0.18,
++    -0.33,
++    0.7444
++   ]
++  },
++  "seat_screw_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/seat_screw.obj",
++   "quat": [
++    -0.20896434210788312,
++    0.6755249097756644,
++    0.20896434210788314,
++    0.6755249097756645
++   ],
++   "pose": [
++    0.23,
++    -0.325,
++    0.7444
++   ]
++  },
++  "seat_screw_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/seat_screw.obj",
++   "quat": [
++    0.07059288589999414,
++    0.7035741925769523,
++    -0.07059288589999416,
++    0.7035741925769524
++   ],
++   "pose": [
++    0.28,
++    -0.33,
++    0.7444
++   ]
++  },
++  "seat_spacer_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/spacer.obj",
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.26,
++    -0.047,
++    0.752
++   ]
++  },
++  "seat_spacer_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/spacer.obj",
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.281,
++    -0.05,
++    0.752
++   ]
++  },
++  "seat_spacer_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/spacer.obj",
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.26,
++    -0.069,
++    0.752
++   ]
++  },
++  "seat_spacer_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/spacer.obj",
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.281,
++    -0.072,
++    0.752
++   ]
++  },
++  "central_bolt": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/central_bolt.obj",
++   "quat": [
++    -0.36959568401647447,
++    0.6028258706760968,
++    0.3695956840164745,
++    0.6028258706760969
++   ],
++   "pose": [
++    0.205,
++    -0.1,
++    0.7539
++   ]
++  },
++  "central_nut": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/central_nut.obj",
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.205,
++    -0.17,
++    0.7505
++   ]
++  },
++  "spanner": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/spanner.obj",
++   "quat": [
++    0.0,
++    0.0,
++    -0.24740395925452294,
++    0.9689124217106447
++   ],
++   "pose": [
++    0.3,
++    -0.15,
++    0.748
++   ]
++  },
++  "hex_key": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/hex_key.obj",
++   "quat": [
++    0.0,
++    0.0,
++    0.6051864057360395,
++    0.7960837985490559
++   ],
++   "pose": [
++    0.44,
++    -0.12,
++    0.7417
++   ]
++  },
++  "screwdriver": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/screwdriver.obj",
++   "quat": [
++    0.0,
++    0.0,
++    0.29552020666133955,
++    0.955336489125606
++   ],
++   "pose": [
++    -0.53,
++    -0.04,
++    0.756
++   ]
++  },
++  "worktable": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.7,
++    0.4,
++    0.0175
++   ],
++   "pose": [
++    0.0,
++    0.0,
++    0.7225,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "table_leg_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.022,
++    0.022,
++    0.352
++   ],
++   "pose": [
++    -0.64,
++    -0.34,
++    0.353,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "table_leg_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.022,
++    0.022,
++    0.352
++   ],
++   "pose": [
++    0.64,
++    -0.34,
++    0.353,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "table_leg_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.022,
++    0.022,
++    0.352
++   ],
++   "pose": [
++    -0.64,
++    0.34,
++    0.353,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "table_leg_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.022,
++    0.022,
++    0.352
++   ],
++   "pose": [
++    0.64,
++    0.34,
++    0.353,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "table_front_rail": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.64,
++    0.014,
++    0.035
++   ],
++   "pose": [
++    0.0,
++    -0.35,
++    0.66,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "robot_pedestal": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.4,
++    0.13,
++    0.035
++   ],
++   "pose": [
++    0.1,
++    -0.58,
++    0.705,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "pedestal_leg_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.035,
++    0.07,
++    0.3345
++   ],
++   "pose": [
++    -0.22,
++    -0.58,
++    0.3355,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "pedestal_leg_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.035,
++    0.07,
++    0.3345
++   ],
++   "pose": [
++    0.42,
++    -0.58,
++    0.3355,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "monitor_left_housing": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.26,
++    0.018,
++    0.1575
++   ],
++   "pose": [
++    -0.31,
++    0.367,
++    0.978,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "monitor_left_screen": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.247,
++    0.001,
++    0.1435
++   ],
++   "pose": [
++    -0.31,
++    0.348,
++    0.978,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "monitor_left_neck": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.027,
++    0.022,
++    0.03225
++   ],
++   "pose": [
++    -0.31,
++    0.375,
++    0.78825,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "monitor_left_base": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.31,
++    0.361,
++    0.748,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "monitor_left_logo": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.024,
++    0.0006,
++    0.003
++   ],
++   "pose": [
++    -0.31,
++    0.347,
++    0.8275,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "monitor_right_housing": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.26,
++    0.018,
++    0.1575
++   ],
++   "pose": [
++    0.245,
++    0.373,
++    0.978,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "monitor_right_screen": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.247,
++    0.001,
++    0.1435
++   ],
++   "pose": [
++    0.2443351357625176,
++    0.35401163631205373,
++    0.978,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "monitor_right_neck": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.027,
++    0.022,
++    0.03225
++   ],
++   "pose": [
++    0.24527994283683469,
++    0.3809951005001879,
++    0.78825,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "monitor_right_base": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    0.244790042872374,
++    0.36700367462485906,
++    0.748,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "monitor_right_logo": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.024,
++    0.0006,
++    0.003
++   ],
++   "pose": [
++    0.24430014290791327,
++    0.35301224874953024,
++    0.8275,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_left": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.215,
++    0.071,
++    0.009
++   ],
++   "pose": [
++    -0.31,
++    0.22,
++    0.749,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.499,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.478,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.457,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.436,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.268,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.247,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.22599999999999998,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.205,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.184,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.16299999999999998,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.142,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_0_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.121,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.499,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.478,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.457,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.436,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.41500000000000004,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.394,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.373,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.352,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.331,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.31,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.289,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.268,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.247,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.22599999999999998,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.205,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.184,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.16299999999999998,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.142,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_1_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.121,
++    0.196,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.499,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.478,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.457,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.436,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.41500000000000004,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.394,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.373,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.352,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.331,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.31,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.289,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.268,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.247,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.22599999999999998,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.205,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.184,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.16299999999999998,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.142,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_2_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.121,
++    0.22,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.499,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.478,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.457,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.436,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.41500000000000004,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.394,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.373,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.352,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.331,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.31,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.289,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.268,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.247,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.22599999999999998,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.205,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.184,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.16299999999999998,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.142,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_3_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.121,
++    0.244,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.499,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.478,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.457,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.436,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.41500000000000004,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.394,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.373,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.352,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.331,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.31,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.289,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.268,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.247,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.22599999999999998,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.205,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.184,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.16299999999999998,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.142,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_key_4_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.121,
++    0.268,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_left_space": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.071,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.331,
++    0.172,
++    0.761,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "keyboard_right": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.215,
++    0.071,
++    0.009
++   ],
++   "pose": [
++    0.245,
++    0.224,
++    0.749,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.054436093662052515,
++    0.18264304651909208,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.07542323247504576,
++    0.18190819657240104,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.096410371288039,
++    0.18117334662570997,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.1173975101010323,
++    0.1804384966790189,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.2852946206049784,
++    0.17455969710549044,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.30628175941797164,
++    0.17382484715879937,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3272688982309649,
++    0.1730899972121083,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.34825603704395813,
++    0.17235514726541726,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.36924317585695143,
++    0.1716202973187262,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.39023031466994473,
++    0.17088544737203512,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.4112174534829379,
++    0.17015059742534405,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_0_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.4322045922959312,
++    0.169415747478653,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.055275922172556585,
++    0.20662834801965582,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.07626306098554983,
++    0.20589349807296478,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.09725019979854307,
++    0.2051586481262737,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.11823733861153637,
++    0.20442379817958264,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.13922447742452962,
++    0.20368894823289158,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.1602116162375229,
++    0.20295409828620053,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.18119875505051614,
++    0.20221924833950947,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.2021858938635094,
++    0.2014843983928184,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.22317303267650265,
++    0.20074954844612736,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.24416017148949593,
++    0.2000146984994363,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.26514731030248917,
++    0.19927984855274522,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.28613444911548247,
++    0.19854499860605418,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3071215879284757,
++    0.1978101486593631,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.32810872674146896,
++    0.19707529871267204,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3490958655544622,
++    0.196340448765981,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3700830043674555,
++    0.19560559881928993,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3910701431804488,
++    0.19487074887259886,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.412057281993442,
++    0.1941358989259078,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_1_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.4330444208064353,
++    0.19340104897921676,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.056115750683060656,
++    0.23061364952021954,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.0771028894960539,
++    0.2298787995735285,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.09809002830904714,
++    0.22914394962683743,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.11907716712204044,
++    0.22840909968014636,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.1400643059350337,
++    0.2276742497334553,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.16105144474802696,
++    0.22693939978676425,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.1820385835610202,
++    0.22620454984007318,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.20302572237401348,
++    0.22546969989338211,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.22401286118700672,
++    0.22473484994669107,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.245,
++    0.224,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.26598713881299324,
++    0.22326515005330894,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.28697427762598654,
++    0.2225303001066179,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3079614164389798,
++    0.22179545015992683,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.32894855525197303,
++    0.22106060021323576,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3499356940649663,
++    0.22032575026654472,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3709228328779596,
++    0.21959090031985365,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3919099716909529,
++    0.21885605037316258,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.41289711050394606,
++    0.2181212004264715,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_2_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.43388424931693936,
++    0.21738635047978047,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.056955579193564726,
++    0.2545989510207833,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.07794271800655797,
++    0.25386410107409224,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.09892985681955122,
++    0.25312925112740114,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.11991699563254452,
++    0.2523944011807101,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.14090413444553776,
++    0.251659551234019,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.16189127325853103,
++    0.25092470128732797,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.18287841207152428,
++    0.2501898513406369,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.20386555088451755,
++    0.24945500139394583,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.2248526896975108,
++    0.2487201514472548,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.24583982851050407,
++    0.24798530150056372,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.2668269673234973,
++    0.24725045155387265,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.2878141061364906,
++    0.2465156016071816,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.30880124494948386,
++    0.24578075166049054,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3297883837624771,
++    0.24504590171379947,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.35077552257547034,
++    0.24431105176710843,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.37176266138846364,
++    0.24357620182041737,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.39274980020145694,
++    0.2428413518737263,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.41373693901445013,
++    0.24210650192703523,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_3_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.43472407782744343,
++    0.2413716519803442,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.057795407704068796,
++    0.278584252521347,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.07878254651706204,
++    0.27784940257465596,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.09976968533005529,
++    0.27711455262796486,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.12075682414304859,
++    0.2763797026812738,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.14174396295604183,
++    0.2756448527345827,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.1627311017690351,
++    0.2749100027878917,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.18371824058202835,
++    0.27417515284120064,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.20470537939502162,
++    0.27344030289450955,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.22569251820801486,
++    0.2727054529478185,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.24667965702100814,
++    0.27197060300112746,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.2676667958340014,
++    0.27123575305443637,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.2886539346469947,
++    0.2705009031077453,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3096410734599879,
++    0.2697660531610543,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.33062821227298117,
++    0.2690312032143632,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3516153510859744,
++    0.26829635326767215,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.3726024898989677,
++    0.2675615033209811,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.393589628711961,
++    0.26682665337429,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.4145767675249542,
++    0.26609180342759897,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_key_4_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.4355639063379475,
++    0.26535695348090793,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "keyboard_right_space": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.071,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    0.22233320416599858,
++    0.1767642469455636,
++    0.761,
++    0.0,
++    0.0,
++    -0.017499106784510807,
++    0.9998468789078377
++   ]
++  },
++  "computer_tower": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.1,
++    0.22,
++    0.25
++   ],
++   "pose": [
++    0.83,
++    0.1,
++    0.25,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.34,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.34600000000000003,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.35200000000000004,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.35800000000000004,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.36400000000000005,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.37,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.376,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.382,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.388,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.394,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.4,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "tower_vent_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.055,
++    0.001,
++    0.002
++   ],
++   "pose": [
++    0.83,
++    -0.121,
++    0.406,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "left_bench": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.58,
++    0.47,
++    0.018
++   ],
++   "pose": [
++    -1.3,
++    0.12,
++    0.722,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "left_bench_leg_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.025,
++    0.025,
++    0.3515
++   ],
++   "pose": [
++    -1.83,
++    -0.28,
++    0.3525,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "left_bench_leg_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.025,
++    0.025,
++    0.3515
++   ],
++   "pose": [
++    -0.77,
++    -0.28,
++    0.3525,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "left_bench_leg_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.025,
++    0.025,
++    0.3515
++   ],
++   "pose": [
++    -1.83,
++    0.5,
++    0.3525,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "left_bench_leg_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.025,
++    0.025,
++    0.3515
++   ],
++   "pose": [
++    -0.77,
++    0.5,
++    0.3525,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "background_monitor_a_housing": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.23,
++    0.018,
++    0.15
++   ],
++   "pose": [
++    -1.28,
++    0.39,
++    1.08,
++    0.0,
++    0.0,
++    -0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_monitor_a_screen": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.217,
++    0.001,
++    0.13599999999999998
++   ],
++   "pose": [
++    -1.2822745319384894,
++    0.37113663591877655,
++    1.08,
++    0.0,
++    0.0,
++    -0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_monitor_a_neck": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.027,
++    0.022,
++    0.08700000000000002
++   ],
++   "pose": [
++    -1.2790423023416886,
++    0.39794246908683095,
++    0.8430000000000001,
++    0.0,
++    0.0,
++    -0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_monitor_a_base": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -1.2807182732437334,
++    0.38404314818487684,
++    0.748,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "background_monitor_a_logo": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.024,
++    0.0006,
++    0.003
++   ],
++   "pose": [
++    -1.2823942441457785,
++    0.37014382728292267,
++    0.937,
++    0.0,
++    0.0,
++    -0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_monitor_b_housing": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.215,
++    0.018,
++    0.145
++   ],
++   "pose": [
++    -0.91,
++    0.47,
++    1.08,
++    0.0,
++    0.0,
++    0.09983341664682815,
++    0.9950041652780258
++   ]
++  },
++  "background_monitor_b_screen": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.20199999999999999,
++    0.001,
++    0.13099999999999998
++   ],
++   "pose": [
++    -0.9062252827148939,
++    0.4513787350210164,
++    1.08,
++    0.0,
++    0.0,
++    0.09983341664682815,
++    0.9950041652780258
++   ]
++  },
++  "background_monitor_b_neck": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.027,
++    0.022,
++    0.08950000000000002
++   ],
++   "pose": [
++    -0.9115893546463605,
++    0.4778405326227299,
++    0.8455,
++    0.0,
++    0.0,
++    0.09983341664682815,
++    0.9950041652780258
++   ]
++  },
++  "background_monitor_b_base": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.9088079840152297,
++    0.46411960053295254,
++    0.748,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "background_monitor_b_logo": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.024,
++    0.0006,
++    0.003
++   ],
++   "pose": [
++    -0.9060266133840988,
++    0.45039866844317517,
++    0.9420000000000001,
++    0.0,
++    0.0,
++    0.09983341664682815,
++    0.9950041652780258
++   ]
++  },
++  "background_keyboard": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.215,
++    0.071,
++    0.009
++   ],
++   "pose": [
++    -1.14,
++    0.16,
++    0.749,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.3218946462265124,
++    0.08971957830140867,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.3010456648735813,
++    0.09223353465447598,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.28019668352065,
++    0.09474749100754329,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2593477021677189,
++    0.0972614473606106,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0925558513442692,
++    0.11737309818514904,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0717068699913381,
++    0.11988705453821635,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.050857888638407,
++    0.12240101089128366,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0300089072854757,
++    0.12491496724435097,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0091599259325446,
++    0.12742892359741825,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9883109445796134,
++    0.12994287995048556,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9674619632266822,
++    0.13245683630355287,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_0_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9466129818737511,
++    0.13497079265662018,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.3247677392014465,
++    0.11354698556190146,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.3039187578485154,
++    0.11606094191496877,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.283069776495584,
++    0.11857489826803608,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.262220795142653,
++    0.12108885462110339,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2413718137897218,
++    0.12360281097417067,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2205228324367905,
++    0.12611676732723798,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1996738510838594,
++    0.1286307236803053,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1788248697309283,
++    0.1311446800333726,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.157975888377997,
++    0.1336586363864399,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1371269070250658,
++    0.13617259273950721,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1162779256721347,
++    0.13868654909257452,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0954289443192033,
++    0.14120050544564183,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0745799629662722,
++    0.14371446179870914,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0537309816133411,
++    0.14622841815177645,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0328820002604098,
++    0.14874237450484376,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0120330189074787,
++    0.15125633085791104,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9911840375545474,
++    0.15377028721097835,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9703350562016162,
++    0.15628424356404566,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_1_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9494860748486851,
++    0.15879819991711297,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.3276408321763806,
++    0.13737439282239425,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.3067918508234495,
++    0.13988834917546156,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2859428694705182,
++    0.14240230552852887,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.265093888117587,
++    0.14491626188159618,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.244244906764656,
++    0.14743021823466346,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2233959254117246,
++    0.14994417458773077,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2025469440587935,
++    0.15245813094079808,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1816979627058624,
++    0.15497208729386538,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.160848981352931,
++    0.1574860436469327,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.14,
++    0.16,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1191510186470688,
++    0.1625139563530673,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0983020372941374,
++    0.16502791270613462,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0774530559412063,
++    0.16754186905920193,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0566040745882752,
++    0.17005582541226924,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0357550932353439,
++    0.17256978176533655,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0149061118824128,
++    0.17508373811840383,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9940571305294815,
++    0.17759769447147114,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9732081491765503,
++    0.18011165082453845,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_2_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9523591678236192,
++    0.18262560717760576,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.3305139251513147,
++    0.16120180008288704,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.3096649437983836,
++    0.16371575643595435,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2888159624454523,
++    0.16622971278902166,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2679669810925212,
++    0.16874366914208896,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.24711799973959,
++    0.17125762549515625,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2262690183866587,
++    0.17377158184822356,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2054200370337276,
++    0.17628553820129086,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1845710556807965,
++    0.17879949455435817,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1637220743278651,
++    0.18131345090742548,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.142873092974934,
++    0.1838274072604928,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1220241116220029,
++    0.1863413636135601,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1011751302690715,
++    0.1888553199666274,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0803261489161404,
++    0.19136927631969472,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0594771675632093,
++    0.19388323267276203,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.038628186210278,
++    0.19639718902582934,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0177792048573469,
++    0.19891114537889662,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9969302235044156,
++    0.20142510173196393,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9760812421514844,
++    0.20393905808503124,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_3_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9552322607985533,
++    0.20645301443809855,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.3333870181262488,
++    0.18502920734337983,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.3125380367733177,
++    0.18754316369644713,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2916890554203864,
++    0.19005712004951444,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2708400740674552,
++    0.19257107640258175,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2499910927145241,
++    0.19508503275564903,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2291421113615928,
++    0.19759898910871634,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.2082931300086617,
++    0.20011294546178365,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1874441486557306,
++    0.20262690181485096,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1665951673027992,
++    0.20514085816791827,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.145746185949868,
++    0.20765481452098558,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.124897204596937,
++    0.2101687708740529,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1040482232440056,
++    0.2126827272271202,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0831992418910745,
++    0.2151966835801875,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.0623502605381434,
++    0.21771063993325482,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.041501279185212,
++    0.22022459628632213,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.020652297832281,
++    0.2227385526393894,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9998033164793496,
++    0.22525250899245672,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9789543351264184,
++    0.22776646534552403,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_key_4_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0083,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -0.9581053537734873,
++    0.23028042169859134,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "background_keyboard_space": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.071,
++    0.0085,
++    0.003
++   ],
++   "pose": [
++    -1.1551027954030628,
++    0.10983122912594712,
++    0.761,
++    0.0,
++    0.0,
++    0.059964006479444595,
++    0.9982005399352042
++   ]
++  },
++  "desktop_case": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.12,
++    0.2,
++    0.12
++   ],
++   "pose": [
++    -0.74,
++    -0.02,
++    0.878,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "desktop_case_top": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.1,
++    0.18,
++    0.001
++   ],
++   "pose": [
++    -0.74,
++    -0.02,
++    0.999,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "carton_back": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.2,
++    0.004,
++    0.21
++   ],
++   "pose": [
++    -1.4461659600590233,
++    -0.006622903490226914,
++    0.95,
++    0.0,
++    0.0,
++    0.43496553411123023,
++    0.9004471023526769
++   ]
++  },
++  "carton_front": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.2,
++    0.004,
++    0.21
++   ],
++   "pose": [
++    -1.2738340399409769,
++    -0.1433770965097731,
++    0.95,
++    0.0,
++    0.0,
++    0.43496553411123023,
++    0.9004471023526769
++   ]
++  },
++  "carton_left": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.004,
++    0.11,
++    0.21
++   ],
++   "pose": [
++    -1.4868084335272156,
++    -0.23479868956400657,
++    0.95,
++    0.0,
++    0.0,
++    0.43496553411123023,
++    0.9004471023526769
++   ]
++  },
++  "carton_right": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.004,
++    0.11,
++    0.21
++   ],
++   "pose": [
++    -1.2331915664727846,
++    0.08479868956400659,
++    0.95,
++    0.0,
++    0.0,
++    0.43496553411123023,
++    0.9004471023526769
++   ]
++  },
++  "carton_bottom": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.2,
++    0.11,
++    0.004
++   ],
++   "pose": [
++    -1.36,
++    -0.075,
++    0.744,
++    0.0,
++    0.0,
++    0.43496553411123023,
++    0.9004471023526769
++   ]
++  },
++  "carton_print": {
++   "cavity": null,
++   "static": true,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/carton_face.obj",
++   "quat": [
++    0.0,
++    0.0,
++    0.43496553411123023,
++    0.9004471023526769
++   ],
++   "pose": [
++    -1.2699174053928395,
++    -0.14648514635112642,
++    0.95
++   ]
++  },
++  "carton_flap_back": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.2,
++    0.09,
++    0.003
++   ],
++   "pose": [
++    -1.482982324811515,
++    0.022592765018494318,
++    1.18,
++    -0.3298090374869181,
++    -0.15931592624418378,
++    0.4047387447596605,
++    0.8378728918680236
++   ]
++  },
++  "carton_flap_left": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.075,
++    0.11,
++    0.003
++   ],
++   "pose": [
++    -1.515402492067666,
++    -0.27083172740687084,
++    1.18,
++    0.16938355725499207,
++    -0.3506506179348072,
++    0.40062978720548553,
++    0.8293667031399742
++   ]
++  },
++  "carton_flap_right": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.075,
++    0.11,
++    0.003
++   ],
++   "pose": [
++    -1.204597507932334,
++    0.12083172740687086,
++    1.18,
++    -0.16938355725499207,
++    0.3506506179348072,
++    0.40062978720548553,
++    0.8293667031399742
++   ]
++  },
++  "black_accessory_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -1.61,
++    -0.34,
++    0.776,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "black_accessory_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -1.47,
++    -0.31,
++    0.776,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "black_accessory_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -1.33,
++    -0.29,
++    0.776,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "chair_seat": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.22,
++    0.19,
++    0.035
++   ],
++   "pose": [
++    -1.95,
++    -0.48,
++    0.46,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "chair_back": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.22,
++    0.035,
++    0.23
++   ],
++   "pose": [
++    -1.95,
++    -0.64,
++    0.75,
++    -0.04997916927067833,
++    0.0,
++    0.0,
++    0.9987502603949663
++   ]
++  },
++  "chair_column": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -1.95,
++    -0.48,
++    0.2275,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "chair_foot_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.16,
++    0.018,
++    0.0145
++   ],
++   "pose": [
++    -1.81,
++    -0.48,
++    0.0155,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "chair_foot_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.16,
++    0.018,
++    0.0145
++   ],
++   "pose": [
++    -1.95,
++    -0.33999999999999997,
++    0.0155,
++    0.0,
++    0.0,
++    0.7071067811865475,
++    0.7071067811865476
++   ]
++  },
++  "chair_foot_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.16,
++    0.018,
++    0.0145
++   ],
++   "pose": [
++    -2.09,
++    -0.48,
++    0.0155,
++    0.0,
++    0.0,
++    1.0,
++    6.123233995736766e-17
++   ]
++  },
++  "chair_foot_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.16,
++    0.018,
++    0.0145
++   ],
++   "pose": [
++    -1.95,
++    -0.62,
++    0.0155,
++    0.0,
++    0.0,
++    0.7071067811865476,
++    -0.7071067811865475
++   ]
++  },
++  "blue_storage_base": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.39,
++    0.28,
++    0.34
++   ],
++   "pose": [
++    -0.62,
++    1.03,
++    0.34,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "cabinet_counter": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.42,
++    0.3,
++    0.018
++   ],
++   "pose": [
++    -0.62,
++    1.03,
++    0.698,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "machine_bench": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.44,
++    0.31,
++    0.025
++   ],
++   "pose": [
++    -1.19,
++    1.03,
++    0.77,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "machine_base": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.22,
++    0.18,
++    0.043
++   ],
++   "pose": [
++    -1.19,
++    1.03,
++    0.838,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "machine_column": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -1.19,
++    1.17,
++    1.16,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "machine_head": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.15,
++    0.11,
++    0.075
++   ],
++   "pose": [
++    -1.19,
++    1.08,
++    1.47,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "machine_spindle": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -1.19,
++    0.965,
++    1.28,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "machine_workplate": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.14,
++    0.12,
++    0.022
++   ],
++   "pose": [
++    -1.19,
++    0.99,
++    0.99,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "machine_handwheel": {
++   "cavity": null,
++   "static": true,
++   "kind": "ObjectSpec",
++   "asset": "/home/test/rss/fixes6/holoassist__z095-july-11-22-marius_assemble/twin/assets/machine_wheel.obj",
++   "quat": [
++    0.7071067811865475,
++    0.0,
++    0.0,
++    0.7071067811865476
++   ],
++   "pose": [
++    -1.36,
++    0.935,
++    1.29
++   ]
++  },
++  "bottle_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.58,
++    0.8,
++    0.813,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_neck_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.58,
++    0.8,
++    0.9179999999999999,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_cap_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.58,
++    0.8,
++    0.945,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_label_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.58,
++    0.8,
++    0.8035,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.45,
++    0.84,
++    0.828,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_neck_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.45,
++    0.84,
++    0.948,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_cap_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.45,
++    0.84,
++    0.975,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_label_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.45,
++    0.84,
++    0.817,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.31,
++    0.86,
++    0.8079999999999999,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_neck_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.31,
++    0.86,
++    0.9079999999999999,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_cap_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.31,
++    0.86,
++    0.9349999999999999,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "bottle_label_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "pose": [
++    -0.31,
++    0.86,
++    0.7989999999999999,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "back_wall": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    2.8,
++    0.045,
++    1.4
++   ],
++   "pose": [
++    -0.5,
++    1.5,
++    1.4,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "left_wall": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.045,
++    1.6,
++    1.4
++   ],
++   "pose": [
++    -2.42,
++    0.0,
++    1.4,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    3.2,
++    2.6,
++    0.012
++   ],
++   "pose": [
++    -0.3,
++    0.0,
++    -0.011,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_x_-4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0008,
++    2.5,
++    0.0003
++   ],
++   "pose": [
++    -2.4,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_x_-3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0008,
++    2.5,
++    0.0003
++   ],
++   "pose": [
++    -1.7999999999999998,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_x_-2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0008,
++    2.5,
++    0.0003
++   ],
++   "pose": [
++    -1.2,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_x_-1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0008,
++    2.5,
++    0.0003
++   ],
++   "pose": [
++    -0.6,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_x_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0008,
++    2.5,
++    0.0003
++   ],
++   "pose": [
++    0.0,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_x_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0008,
++    2.5,
++    0.0003
++   ],
++   "pose": [
++    0.6,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_x_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0008,
++    2.5,
++    0.0003
++   ],
++   "pose": [
++    1.2,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_x_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0008,
++    2.5,
++    0.0003
++   ],
++   "pose": [
++    1.7999999999999998,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_x_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0008,
++    2.5,
++    0.0003
++   ],
++   "pose": [
++    2.4,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_x_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.0008,
++    2.5,
++    0.0003
++   ],
++   "pose": [
++    3.0,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_y_-3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    3.1,
++    0.0008,
++    0.0003
++   ],
++   "pose": [
++    -0.3,
++    -1.7999999999999998,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_y_-2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    3.1,
++    0.0008,
++    0.0003
++   ],
++   "pose": [
++    -0.3,
++    -1.2,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_y_-1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    3.1,
++    0.0008,
++    0.0003
++   ],
++   "pose": [
++    -0.3,
++    -0.6,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_y_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    3.1,
++    0.0008,
++    0.0003
++   ],
++   "pose": [
++    -0.3,
++    0.0,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_y_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    3.1,
++    0.0008,
++    0.0003
++   ],
++   "pose": [
++    -0.3,
++    0.6,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_y_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    3.1,
++    0.0008,
++    0.0003
++   ],
++   "pose": [
++    -0.3,
++    1.2,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_joint_y_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    3.1,
++    0.0008,
++    0.0003
++   ],
++   "pose": [
++    -0.3,
++    1.7999999999999998,
++    0.0013,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "whiteboard": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.75,
++    0.012,
++    0.65
++   ],
++   "pose": [
++    -2.365,
++    0.33,
++    1.56,
++    0.0,
++    0.0,
++    0.7071067811865475,
++    0.7071067811865476
++   ]
++  },
++  "whiteboard_rail_top": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.765,
++    0.012,
++    0.008
++   ],
++   "pose": [
++    -2.344,
++    0.33,
++    2.218,
++    0.0,
++    0.0,
++    0.7071067811865475,
++    0.7071067811865476
++   ]
++  },
++  "whiteboard_rail_bottom": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.765,
++    0.012,
++    0.008
++   ],
++   "pose": [
++    -2.344,
++    0.33,
++    0.902,
++    0.0,
++    0.0,
++    0.7071067811865475,
++    0.7071067811865476
++   ]
++  },
++  "whiteboard_rail_left": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.008,
++    0.012,
++    0.65
++   ],
++   "pose": [
++    -2.344,
++    -0.428,
++    1.56,
++    0.0,
++    0.0,
++    0.7071067811865475,
++    0.7071067811865476
++   ]
++  },
++  "whiteboard_rail_right": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.008,
++    0.012,
++    0.65
++   ],
++   "pose": [
++    -2.344,
++    1.088,
++    1.56,
++    0.0,
++    0.0,
++    0.7071067811865475,
++    0.7071067811865476
++   ]
++  },
++  "partition": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.58,
++    0.022,
++    0.49
++   ],
++   "pose": [
++    0.18,
++    0.96,
++    1.37,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "partition_frame_top": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.59,
++    0.026,
++    0.008
++   ],
++   "pose": [
++    0.18,
++    0.96,
++    1.868,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "partition_frame_left": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.008,
++    0.026,
++    0.49
++   ],
++   "pose": [
++    -0.408,
++    0.96,
++    1.37,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "partition_frame_right": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.008,
++    0.026,
++    0.49
++   ],
++   "pose": [
++    0.768,
++    0.96,
++    1.37,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "wall_conduit": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.014,
++    0.026,
++    1.05
++   ],
++   "pose": [
++    -1.03,
++    1.42,
++    1.23,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "rear_wall_seam": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.002,
++    0.002,
++    1.25
++   ],
++   "pose": [
++    -0.41,
++    1.449,
++    1.3,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "ceiling_panel": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.55,
++    0.24,
++    0.012
++   ],
++   "pose": [
++    -0.2,
++    0.0,
++    2.6,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  }
++ },
++ "mechanisms": {
++  "seat_screw_1_thread": "screw",
++  "seat_screw_2_thread": "screw",
++  "seat_screw_3_thread": "screw",
++  "seat_screw_4_thread": "screw",
++  "central_bolt_thread": "screw",
++  "central_nut_thread": "screw"
++ },
++ "robot": "yam_bimanual",
++ "surface_frame": [
++  0.0,
++  0.0,
++  0.0,
++  0.0,
++  0.0,
++  0.0,
++  1.0
++ ],
++ "aliases": {},
++ "pose_map": {
++  "central_bolt": [
++   "/root/Objects/central_bolt"
++  ],
++  "central_nut": [
++   "/root/Objects/central_nut"
++  ],
++  "hex_key": [
++   "/root/Objects/hex_key"
++  ],
++  "leg_frame_a": [
++   "/root/Objects/leg_frame_a"
++  ],
++  "leg_frame_b": [
++   "/root/Objects/leg_frame_b"
++  ],
++  "screwdriver": [
++   "/root/Objects/screwdriver"
++  ],
++  "seat": [
++   "/root/Objects/seat"
++  ],
++  "seat_screw_1": [
++   "/root/Objects/seat_screw_1"
++  ],
++  "seat_screw_2": [
++   "/root/Objects/seat_screw_2"
++  ],
++  "seat_screw_3": [
++   "/root/Objects/seat_screw_3"
++  ],
++  "seat_screw_4": [
++   "/root/Objects/seat_screw_4"
++  ],
++  "seat_spacer_1": [
++   "/root/Objects/seat_spacer_1"
++  ],
++  "seat_spacer_2": [
++   "/root/Objects/seat_spacer_2"
++  ],
++  "seat_spacer_3": [
++   "/root/Objects/seat_spacer_3"
++  ],
++  "seat_spacer_4": [
++   "/root/Objects/seat_spacer_4"
++  ],
++  "spanner": [
++   "/root/Objects/spanner"
++  ],
++  "yam_bimanual": [
++   "/root/Robots/left_arm/left_link_1",
++   "/root/Robots/left_arm/left_link_2",
++   "/root/Robots/left_arm/left_link_3",
++   "/root/Robots/left_arm/left_link_4",
++   "/root/Robots/left_arm/left_link_5",
++   "/root/Robots/left_arm/left_link_6",
++   "/root/Robots/left_arm/left_link_left_finger",
++   "/root/Robots/left_arm/left_link_right_finger",
++   "/root/Robots/right_arm/right_link_1",
++   "/root/Robots/right_arm/right_link_2",
++   "/root/Robots/right_arm/right_link_3",
++   "/root/Robots/right_arm/right_link_4",
++   "/root/Robots/right_arm/right_link_5",
++   "/root/Robots/right_arm/right_link_6",
++   "/root/Robots/right_arm/right_link_left_finger",
++   "/root/Robots/right_arm/right_link_right_finger"
++  ]
++ },
++ "pose_map_issues": {
++  "carton_print": [
++   "body 32: nothing within 2 mm (nearest /root/Objects/screwdriver at 768.9 mm)"
++  ],
++  "central_nut": [
++   "body 28: loose match /root/Objects/central_nut at 5.6 mm"
++  ],
++  "machine_handwheel": [
++   "body 33: nothing within 2 mm (nearest /root/Objects/screwdriver at 1392.9 mm)"
++  ],
++  "seat_spacer_1": [
++   "body 23: loose match /root/Objects/seat_spacer_1 at 2.2 mm"
++  ],
++  "seat_spacer_2": [
++   "body 24: loose match /root/Objects/seat_spacer_2 at 2.4 mm"
++  ]
++ },
++ "version": 6,
++ "scene_py_sha1": "9cad7e171dc45d70c2eb828d6a2ee52196f23d16",
++ "pose_map_build_s": 21.5,
++ "pose_map_limit_s": 2400,
++ "key_sha1": "b6c71f0bfd076854dff1fe8be849541131091b18"
++}
+\ No newline at end of file

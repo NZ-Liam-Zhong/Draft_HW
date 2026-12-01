@@ -1,0 +1,339 @@
+{
+ "scene_id": "egoinfinity__Video_d2919ee29613",
+ "clip_id": "egoinfinity:Video_d2919ee29613",
+ "instruction": "Disassemble the white round tray table on the desk: lift the tray off and set it on the desk to the right, take out the four ring screws with the Allen key and take the support ring off, take out the bolt where the leg frames' foot wires cross, loosen the frames' top joint and fold the leg frames flat onto the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "reach",
+   "description": "both hands reach for the tray of the table standing on the desk in front of the two monitors"
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 6.5,
+   "action": "lift",
+   "description": "both hands lift the loose tray off the stand and set it upside down on the desk to the right"
+  },
+  {
+   "t_start": 6.5,
+   "t_end": 29.0,
+   "action": "unscrew",
+   "description": "the screws holding the support ring to the ends of the flat top bars are loosened with the Allen key and taken out one by one, the stand turned between screws; each screw is put on the desk"
+  },
+  {
+   "t_start": 29.0,
+   "t_end": 32.5,
+   "action": "separate",
+   "description": "the support ring comes off and is put down with the tray; the screws are laid on the desk beside the tray"
+  },
+  {
+   "t_start": 32.5,
+   "t_end": 37.0,
+   "action": "unscrew",
+   "description": "the centre bolt where the two flat top bars cross is loosened with the Allen key"
+  },
+  {
+   "t_start": 37.0,
+   "t_end": 52.0,
+   "action": "unscrew",
+   "description": "the crossed leg frames are laid on their side on the desk and the bolt where the foot wires cross is taken out"
+  },
+  {
+   "t_start": 52.0,
+   "t_end": 67.5,
+   "action": "unscrew",
+   "description": "the frames are stood up again and the top joint is loosened further with the Allen key"
+  },
+  {
+   "t_start": 67.5,
+   "t_end": 71.5,
+   "action": "fold",
+   "description": "the last small parts are put with the others on the desk and the two leg frames are swung together about the top joint and laid flat on the desk"
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray_top",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "centre_bolt_top",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "centre_bolt_foot",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "monitor_left_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "monitor_right_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_base",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "tray table stands assembled on the desk in front of the two monitors: tray_top lies loose on support_ring",
+  "support_ring lies on the flat top bars of leg_frame_a and leg_frame_b and is held by ring_screw_1..4 (seated), one on each bar end just inside the ring",
+  "leg_frame_a and leg_frame_b cross at the table's axis and are held by centre_bolt_top (on the top bars) and centre_bolt_foot (on the foot wires), both seated",
+  "allen_key lies on the desk to the right of the table"
+ ],
+ "final_state": [
+  "tray_top on the desk, right of where the table stood (upside down in the clip)",
+  "all four ring screws and the foot-wire bolt out of their threads (loose), lying on the desk",
+  "support_ring off the leg frames",
+  "leg_frame_a and leg_frame_b no longer held crossed, folded together and lying flat on the desk"
+ ],
+ "success": {
+  "description": "The four ring screws and the foot-wire bolt are out, the top centre bolt is cracked loose (still on its thread, as the pivot), the ring is no longer joined to either leg frame, the two leg frames are no longer held crossed, the tray is off the stand on the desk and both leg frames lie flat on the desk.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_1_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_2_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_3_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_4_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "centre_bolt_foot_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "centre_bolt_top_thread"
+    },
+    "op": "==",
+    "value": "threaded",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_to_frame_a"
+    },
+    "op": "==",
+    "value": "broken",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_to_frame_b"
+    },
+    "op": "==",
+    "value": "broken",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "frame_a_to_frame_b"
+    },
+    "op": "==",
+    "value": "broken",
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "tray_top",
+     "b": "desk_top"
+    },
+    "op": "<",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "desk_top"
+    },
+    "op": "<",
+    "value": 0.06,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "leg_frame_b",
+     "b": "desk_top"
+    },
+    "op": "<",
+    "value": 0.06,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "side_of",
+    "args": {
+     "a": "tray_top",
+     "b": "leg_frame_a",
+     "side": "right",
+     "view_right_world": [
+      0,
+      -1,
+      0
+     ]
+    },
+    "op": ">",
+    "value": 0.25,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "centre_bolt_foot",
+      "centre_bolt_top",
+      "ring_screw_1",
+      "ring_screw_2",
+      "ring_screw_3",
+      "ring_screw_4",
+      "support_ring"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The scene starts as the clip does at 0 s: the table assembled and standing on the desk. Heights are of each body's centre above the desk top (as built: tray_top 0.456 m, leg frames 0.25 m). The clamp the screws make is modelled as a breakable rss.join (ring_to_frame_a, ring_to_frame_b, frame_a_to_frame_b) beside the rss.screw of each fastener: the joins do not depend on the screws, so the evaluator must check both (a join broken while its screws are still seated is not a disassembly). In the clip the top centre bolt (centre_bolt_top) is loosened but stays in as the pivot the two frames fold about; the scene has no hinge there (frame_a_to_frame_b is a weld that breaks), so the folded frames are two separate bodies; centre_bolt_top_thread is checked as 'threaded' (cracked loose from 'seated' but not taken out), which is what the clip shows -- an evaluator that also accepts 'loose' there is not wrong. The clip sets the tray down upside down; the check only asks that it is low on the desk. Where the ring is put down is partly off camera and is not checked. The number of small fasteners is read from the 5 parts on the desk at 69 s (4 ring screws + 1 foot bolt) plus the top bolt. The person's body is not built; the yam_bimanual stands where the person does and performs nothing.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,442 @@
+{
+  "scene_id": "egoinfinity__Video_8256a6813d4b",
+  "clip_id": "egoinfinity:Video_8256a6813d4b",
+  "instruction": "Wake the printer and put it back to sleep using its control-panel key, load the A4 paper from the windowsill into Tray 1, replace the black toner cartridge with the spare from the windowsill, and close the tray and toner cover.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.5,
+      "action": "press",
+      "description": "Press the upper-right sleep/wake key to wake the printer."
+    },
+    {
+      "t_start": 1.5,
+      "t_end": 11.8,
+      "action": "wait",
+      "description": "Wait for the control-panel display to wake."
+    },
+    {
+      "t_start": 11.8,
+      "t_end": 16.0,
+      "action": "press",
+      "description": "Press the same key again and return the printer to sleep."
+    },
+    {
+      "t_start": 16.0,
+      "t_end": 25.0,
+      "action": "open",
+      "description": "Pull Tray 1 out by its front handle."
+    },
+    {
+      "t_start": 25.0,
+      "t_end": 40.5,
+      "action": "load",
+      "description": "Retrieve A4 paper from the windowsill, fan and align it, and lower it between Tray 1's guides."
+    },
+    {
+      "t_start": 40.5,
+      "t_end": 45.0,
+      "action": "close",
+      "description": "Push the loaded Tray 1 fully closed."
+    },
+    {
+      "t_start": 45.0,
+      "t_end": 55.0,
+      "action": "inspect",
+      "description": "Look over the drawer fronts and briefly handle the lower drawer."
+    },
+    {
+      "t_start": 55.0,
+      "t_end": 59.5,
+      "action": "open",
+      "description": "Pull the toner service cover forward and fold it down."
+    },
+    {
+      "t_start": 59.5,
+      "t_end": 64.5,
+      "action": "remove",
+      "description": "Pull the leftmost black toner cartridge out of its seat and carry it to the windowsill."
+    },
+    {
+      "t_start": 64.5,
+      "t_end": 72.5,
+      "action": "replace",
+      "description": "Pick up the replacement black cartridge and push it into the vacated bay."
+    },
+    {
+      "t_start": 72.5,
+      "t_end": 75.03,
+      "action": "close",
+      "description": "Raise and latch the front toner cover."
+    }
+  ],
+  "objects": [
+    {
+      "name": "printer",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "control_panel",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "sleep_key",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "tray_1",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "tray_2",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "tray_3",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "tray_4",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "toner_cover",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "black_old",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_replacement",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "a4_paper_1",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "a4_paper_2",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "a4_paper_3",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "windowsill",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "toner_carton_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "toner_carton_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "toner_carton_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "spare_color_toner",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "scanner",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "card_reader",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "cyan_toner",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "magenta_toner",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "yellow_toner",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "cabinet_left",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "radiator",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "robot_pedestal",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "toner_bay_cradle",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "Printer asleep: printer_sleep latch is asleep, zero presses.",
+    "Tray 1 closed and empty; all three representative A4 sheets lie on the windowsill.",
+    "Old black toner seated; replacement cartridge lies on the windowsill.",
+    "Toner cover closed and snapped to the printer."
+  ],
+  "final_state": [
+    "Printer asleep after a wake-then-sleep key cycle.",
+    "A4 paper lies inside the closed Tray 1.",
+    "Replacement black toner snapped into the printer; old cartridge removed to the windowsill.",
+    "Toner cover closed and snapped after opening."
+  ],
+  "success": {
+    "description": "Complete the wake/sleep cycle, transfer the paper, exchange the black toner, and close the printer; an untouched sleeping printer cannot pass.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "old_toner_seat"
+        },
+        "op": "==",
+        "value": "separate",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "replacement_toner_seat"
+        },
+        "op": "==",
+        "value": "snapped",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "tray_1",
+              "region": {
+                "ranges": [
+                  -0.111,
+                  -0.216,
+                  0.111,
+                  0.093
+                ],
+                "z_range": [
+                  0.005,
+                  0.06
+                ]
+              }
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "a4_paper_1",
+            "a4_paper_2",
+            "a4_paper_3"
+          ]
+        },
+        "op": ">=",
+        "value": 3,
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "The scene uses a physical 3 mm spring-loaded momentary key (printer_sleep_key) driving the printer_sleep latch; asleep means sleep, not mains power disconnected. For the device check the evaluator MUST enforce min_presses and required_sequence against sim.mechanisms[a].presses and .events; checking off alone is invalid because it is true initially. min_breaks and min_snaps similarly read native mechanism counters. Paper containment uses particle fraction in the tray body frame and additionally requires the tray joint travel <= max_joint_position. Rigid containment checks the cartridge centre. Three actual paper-material A4 sheets represent the larger uncountable stack. Printer dimensions, forces, and drawer travel are estimates. No robot routine is supplied for this batch. evaluation.py implements all check qualifiers without changing the scene; use current_checks(sim) and enforce hold_s over continuous time. See REPORT.md for measured validation. Final live validation measured all eight checks false after reset, verified the physical off/on/off button cycle, opened and re-latched the cover, and passed the complete 100-step penetration/rest/finite gate. The cover snap uses a 0.001 rad mating tolerance to avoid engaging before the hinge is fully closed. Visual housing/background fidelity remains approximate; no whole-task execution or Isaac Sim rollout was performed.",
+  "level2_checks_fixer2": [
+    {
+      "predicate": "cover_opened_and_resnapped",
+      "clause": "Toner cover closed and snapped after opening.",
+      "check": {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "cover_latch",
+          "min_breaks": 1,
+          "min_snaps": 1
+        },
+        "op": "==",
+        "value": "snapped",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "level2_fixer6": "moved from Level 1 unchanged: min_breaks/min_snaps count the latch's break and re-snap events over the run (history). Release K refuses them at Level 1; ADVICE: LEVEL 2. The final state alone (snapped) is the start state."
+      },
+      "note": "certified at Level 2 (cover_latch snapped with >=1 break and >=1 snap over the run), never dropped or weakened; fixer6 2026-11-14"
+    }
+  ],
+  "native_coverage_fixer2": {
+    "Toner cover closed and snapped after opening.": "Level 2: level2_checks_fixer2[cover_opened_and_resnapped] (mechanism_state cover_latch == snapped, min_breaks 1, min_snaps 1)"
+  },
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_old",
+        "b": "windowsill",
+        "ranges": [
+          -0.31,
+          -0.32,
+          0.44,
+          0.32
+        ],
+        "z_range": [
+          0.025,
+          0.15
+        ]
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "a4_paper_1",
+        "b": "tray_1",
+        "ranges": [
+          -0.111,
+          -0.216,
+          0.111,
+          0.093
+        ],
+        "z_range": [
+          0.005,
+          0.06
+        ]
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "converted_fixer6": "max_joint_position 0.005 split into the separate check joint_position(tray_1, tray_1_joint) <= 0.005 (Release K refuses the key; ADVICE CONVERT)",
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "a4_paper_2",
+        "b": "tray_1",
+        "ranges": [
+          -0.111,
+          -0.216,
+          0.111,
+          0.093
+        ],
+        "z_range": [
+          0.005,
+          0.06
+        ]
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "converted_fixer6": "max_joint_position 0.005 split into the separate check joint_position(tray_1, tray_1_joint) <= 0.005 (Release K refuses the key; ADVICE CONVERT)",
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "a4_paper_3",
+        "b": "tray_1",
+        "ranges": [
+          -0.111,
+          -0.216,
+          0.111,
+          0.093
+        ],
+        "z_range": [
+          0.005,
+          0.06
+        ]
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "converted_fixer6": "max_joint_position 0.005 split into the separate check joint_position(tray_1, tray_1_joint) <= 0.005 (Release K refuses the key; ADVICE CONVERT)",
+      "interim_named": true
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "printer_sleep",
+        "sequence": [
+          "awake",
+          "asleep"
+        ],
+        "min_presses": 2
+      },
+      "op": "==",
+      "value": "asleep",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "tray_1",
+        "joint": "tray_1_joint"
+      },
+      "op": "<=",
+      "value": 0.005,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "converted_fixer6": "from containment.max_joint_position 0.005 on checks 4-6 (twin evaluation.py: |tray_1 travel| <= 0.005; travel lower limit 0, so q <= 0.005 is the same). The tray is closed at the start, so this split-out check holds there; the paper containment checks it qualified do not."
+    }
+  ],
+  "not_modelled": [
+    "power_state"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

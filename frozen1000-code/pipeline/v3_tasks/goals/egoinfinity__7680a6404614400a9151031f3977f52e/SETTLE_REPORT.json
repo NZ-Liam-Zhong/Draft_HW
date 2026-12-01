@@ -1,0 +1,65 @@
+{
+ "sid": "egoinfinity__7680a6404614400a9151031f3977f52e",
+ "cls": "PHYSICS",
+ "attempt": 1,
+ "job": "a1g0_00",
+ "owner": "v3g",
+ "change": "both inserts given explicit folded deformable_points (snapped 3x9 panel at mate pose, free half folded flat back over it 2.4 mm above, centroid 2.4 mm from mate point vs 10/6.7 mm draped); plastic_strip_2 no longer stacked on strip_1 (it toppled 172 deg in settle) but laid flat on worktop in a free gap at (0.665,0.26,0.7637) yaw 0, 76 mm from finished_pile; tag_2 pose moved with it; strip_1, mechanisms unchanged",
+ "presettle_goal_md5": "1e10ca033d441ec36c8d3a55025e182b",
+ "settled_goal_md5": "13e2939d223568595356ea6168a300fa",
+ "core_hold_on_rested": true,
+ "L1_core": "4/4",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 2,
+  "total": 2,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "plastic_strip_1": {
+    "body": "/root/Objects/plastic_strip_1",
+    "moved_m": 0.00011,
+    "turned_deg": 0.034
+   },
+   "paper_tag_1": "deformable: pose kept, rested points written",
+   "plastic_strip_2": {
+    "body": "/root/Objects/plastic_strip_2",
+    "moved_m": 0.0002,
+    "turned_deg": 0.0
+   },
+   "paper_tag_2": "deformable: pose kept, rested points written"
+  },
+  "deformable_points": {
+   "paper_tag_1": {
+    "n": 45,
+    "file": "paper_tag_1_goal_points.npy",
+    "p95_moved_from_written_m": 0.00312
+   },
+   "paper_tag_2": {
+    "n": 45,
+    "file": "paper_tag_2_goal_points.npy",
+    "p95_moved_from_written_m": 0.00321
+   }
+  },
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

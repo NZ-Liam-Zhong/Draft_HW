@@ -1,0 +1,20 @@
+358a359,363
+>     MULTI = len(movs) > 1   # v4.1: multi-unit (seal strips, multi-point snaps): the mechanism reads joined as soon as ONE unit
+>     #   forms, so a global 'joined' stop left units 2..n never pulled out / never driven home (GX011136 smoke: top_1/2 moved 0 mm)
+>     def at_mated(mv, tf):
+>         (p, q), (tp, tq) = pose(mv), tf(); dq = qmul(tq, conj(q))
+>         return norm(sub(tp, p)) < 0.001 and 2 * math.acos(min(1.0, abs(dq[3]))) < math.radians(3)
+368,369c373,374
+<             servo(mv, pre, FX * max(3 * fu, 5.0), lambda: state(name) == joined or near(), 6.0 * TX, None, mdrag(FX * max(3 * fu, 5.0)))
+<             if state(name) != joined and 1000 * norm(sub(pose(mv)[0], pre()[0])) > 15:
+---
+>             servo(mv, pre, FX * max(3 * fu, 5.0), lambda: (not MULTI and state(name) == joined) or near(), 6.0 * TX, None, mdrag(FX * max(3 * fu, 5.0)))
+>             if (MULTI or state(name) != joined) and 1000 * norm(sub(pose(mv)[0], pre()[0])) > 15:
+371c376
+<                 servo(mv, pre, FX * max(10 * fu, 15.0), lambda: state(name) == joined or near(), 6.0 * TX, None, mdrag(FX * max(10 * fu, 15.0)))
+---
+>                 servo(mv, pre, FX * max(10 * fu, 15.0), lambda: (not MULTI and state(name) == joined) or near(), 6.0 * TX, None, mdrag(FX * max(10 * fu, 15.0)))
+378c383
+<             ok &= servo(mv, tf, FX * max(3 * fu, 5.0), lambda: state(name) == joined, 6.0 * TX, None, mdrag(FX * max(3 * fu, 5.0)))
+---
+>             ok &= servo(mv, tf, FX * max(3 * fu, 5.0), (lambda mv=mv, tf=tf: at_mated(mv, tf)) if MULTI else (lambda: state(name) == joined), 6.0 * TX, None, mdrag(FX * max(3 * fu, 5.0)))

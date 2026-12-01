@@ -1,0 +1,67 @@
+{
+ "sid": "egoinfinity__GX011123_a4be891c2795",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g1_00",
+ "owner": "v3g",
+ "change": "purple_pouch_1/2 folded in half and wrapped inside clear_bag_1/2 (new deformable_points: bag films below/above each folded pouch) lying on the left-carton heap at the old settled spots (z~0.938); poses shifted by centroid delta; rest unchanged",
+ "presettle_goal_md5": "edc2bef983beebdb3725e756c3709d0b",
+ "settled_goal_md5": "aa92f178510e7174de7094f0df340b6b",
+ "core_hold_on_rested": true,
+ "L1_core": "3/3",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 2,
+  "total": 2,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "purple_pouch_1": "deformable: pose kept, rested points written",
+   "purple_pouch_2": "deformable: pose kept, rested points written",
+   "clear_bag_1": "deformable: pose kept, rested points written",
+   "clear_bag_2": "deformable: pose kept, rested points written"
+  },
+  "deformable_points": {
+   "clear_bag_1": {
+    "n": 127,
+    "file": "clear_bag_1_goal_points.npy",
+    "p95_moved_from_written_m": 0.00987
+   },
+   "purple_pouch_1": {
+    "n": 136,
+    "file": "purple_pouch_1_goal_points.npy",
+    "p95_moved_from_written_m": 0.01297
+   },
+   "clear_bag_2": {
+    "n": 127,
+    "file": "clear_bag_2_goal_points.npy",
+    "p95_moved_from_written_m": 0.01259
+   },
+   "purple_pouch_2": {
+    "n": 136,
+    "file": "purple_pouch_2_goal_points.npy",
+    "p95_moved_from_written_m": 0.01177
+   }
+  },
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

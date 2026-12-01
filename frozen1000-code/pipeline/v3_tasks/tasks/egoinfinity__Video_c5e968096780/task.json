@@ -1,0 +1,329 @@
+{
+ "scene_id": "egoinfinity__Video_c5e968096780",
+ "clip_id": "egoinfinity:Video_c5e968096780",
+ "instruction": "Disassemble the white stool using the wrench and screwdriver, removing its four captive mounting retainers and center bolt and nut, and lay the seat and both leg frames separately on the desk.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3,
+   "action": "flip",
+   "description": "Turn the assembled stool upside down onto the desk."
+  },
+  {
+   "t_start": 3,
+   "t_end": 19,
+   "action": "unscrew",
+   "description": "Use the small wrench to loosen the center nut."
+  },
+  {
+   "t_start": 19,
+   "t_end": 27,
+   "action": "unscrew",
+   "description": "Unscrew the first captive mounting retainer with the screwdriver."
+  },
+  {
+   "t_start": 27,
+   "t_end": 34,
+   "action": "unscrew",
+   "description": "Remove the second mounting retainer."
+  },
+  {
+   "t_start": 34,
+   "t_end": 43,
+   "action": "unscrew",
+   "description": "Remove the third mounting retainer."
+  },
+  {
+   "t_start": 43,
+   "t_end": 55,
+   "action": "unscrew",
+   "description": "Remove the fourth mounting retainer and set it with the other fasteners."
+  },
+  {
+   "t_start": 55,
+   "t_end": 67,
+   "action": "separate",
+   "description": "Lift the crossed leg frames away from the seat."
+  },
+  {
+   "t_start": 67,
+   "t_end": 85,
+   "action": "unscrew",
+   "description": "Finish removing the center nut and withdraw the bolt to separate both leg frames."
+  },
+  {
+   "t_start": 85,
+   "t_end": 88.8,
+   "action": "release",
+   "description": "Continue releasing the crossing frames; the head-camera view does not expose the complete final layout."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retainer_east",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retainer_west",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retainer_north",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retainer_south",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "monitor_power_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "aux_power_lead",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The complete stool stands upright on all four feet on the desk.",
+  "Four captive retainer screws are seated in the seat and capture the two leg frames.",
+  "The center nut is seated on the bolt passing through the crossed frames.",
+  "Wrench and screwdriver rest beside the stool."
+ ],
+ "final_state": [
+  "The seat lies on the desk, separate from both leg frames.",
+  "All four captive retaining screws are unthreaded and set on the desk.",
+  "The center nut is unthreaded and the bolt is withdrawn.",
+  "Both leg frames are separate from one another."
+ ],
+ "success": {
+  "description": "All five threads are loose; both frames, seat and center bolt are separated; every disassembled component is in the tabletop placement region.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "retainer_east_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "retainer_west_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "retainer_north_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "retainer_south_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_nut_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "seat",
+     "b": "leg_frame_a"
+    },
+    "op": ">",
+    "value": 0.24,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "seat",
+     "b": "leg_frame_b"
+    },
+    "op": ">",
+    "value": 0.24,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "disassembled_parts_area"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "retainer_east",
+      "retainer_west",
+      "retainer_north",
+      "retainer_south",
+      "center_bolt",
+      "center_nut",
+      "seat",
+      "leg_frame_a",
+      "leg_frame_b"
+     ]
+    },
+    "op": ">=",
+    "value": 9,
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "note": "what the instruction names: 4 retainers + center bolt + nut + seat + both leg frames (9) laid on the desk"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "center_bolt",
+      "center_nut",
+      "leg_frame_a",
+      "leg_frame_b",
+      "retainer_east",
+      "retainer_north",
+      "retainer_south",
+      "retainer_west",
+      "screwdriver",
+      "seat",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is supplied, as requested. Four white mounting retainers each include their captive steel screw as one rigid body, consistent with the visible removed assemblies. The center nut and bolt are separate free bodies. Physical holes and head/collar contact retain the frames; the five rss.screw mechanisms impose pitch and thread engagement. All success conditions are false in the assembled initial state; measurements are saved in run/initial_success.json. Retainer engagement is 14 mm and center nut engagement is 9 mm, with 1 mm pitch. Slotted screw heads and an open 13.8 mm wrench jaw provide physical tool engagement. The named disassembled_parts_area is the tabletop region in the work-surface frame, x=-0.78..0.78 m, y=-0.41..0.41 m, z=0..0.065 m; the work-surface origin is at world z=0.74 m. Containment tests each rigid body origin, following the library convention. Approximate phase boundaries; the moving head camera does not show every component together at the final instant. Dimensions, friction and tightening torque are inferred rather than measured. The separate-on-desk final layout follows the supplied task notes; the last reference frame still has leg-frame pieces in the wearer's hands, so exact final placements are not observable.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "leg_frame_a",
+    "b": "leg_frame_b"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "center_bolt",
+    "b": "leg_frame_a"
+   },
+   "op": ">",
+   "value": 0.08,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

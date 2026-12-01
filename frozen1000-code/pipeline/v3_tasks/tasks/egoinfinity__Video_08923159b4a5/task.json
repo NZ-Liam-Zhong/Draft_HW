@@ -1,0 +1,274 @@
+{
+ "scene_id": "egoinfinity__Video_08923159b4a5",
+ "clip_id": "egoinfinity:Video_08923159b4a5",
+ "instruction": "Wake the printer, turn its power off, load the paper from the side ledge into tray 1, replace the black toner cartridge with the spare from the ledge, and close the tray and front cover.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "approach",
+   "description": "Turn from the storage cabinets toward the multifunction printer."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 18.0,
+   "action": "wake",
+   "description": "Touch the controls and wake the initially dark display."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 25.5,
+   "action": "power_off",
+   "description": "Press the upper-right power key; the display goes dark."
+  },
+  {
+   "t_start": 25.5,
+   "t_end": 34.0,
+   "action": "open_drawer",
+   "description": "Pull tray 1 forward and adjust the paper already inside."
+  },
+  {
+   "t_start": 34.0,
+   "t_end": 42.0,
+   "action": "load_paper",
+   "description": "Transfer paper from the side ledge into tray 1 and push the drawer closed."
+  },
+  {
+   "t_start": 42.0,
+   "t_end": 51.5,
+   "action": "inspect_tray",
+   "description": "Briefly reopen the paper drawer to inspect the loaded paper, then close it."
+  },
+  {
+   "t_start": 51.5,
+   "t_end": 57.0,
+   "action": "open_cover",
+   "description": "Pull the front toner cover down about its lower hinge."
+  },
+  {
+   "t_start": 57.0,
+   "t_end": 65.0,
+   "action": "remove_toner",
+   "description": "Pull the leftmost black toner bottle forward out of its seat."
+  },
+  {
+   "t_start": 65.0,
+   "t_end": 71.0,
+   "action": "fetch_spare",
+   "description": "Exchange the old bottle for a spare black toner bottle on the side ledge."
+  },
+  {
+   "t_start": 71.0,
+   "t_end": 78.0,
+   "action": "insert_toner",
+   "description": "Insert and press the replacement bottle into the leftmost toner socket."
+  },
+  {
+   "t_start": 78.0,
+   "t_end": 84.47,
+   "action": "close_cover",
+   "description": "Close the front cover and turn back toward the cabinets."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_cap",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "wake_cap",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "printer_power",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "printer_power_key",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "printer_wake_key",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "tray_1",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "toner_cover",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "cover_latch",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "old_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "old_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "spare_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "paper_supply",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_in_tray",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "side_ledge",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_bank",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Printer power is on but its display is asleep.",
+  "Tray 1 and the front toner cover are closed.",
+  "Some paper is already in tray 1; additional paper is on the right ledge.",
+  "The old black toner is snapped into its seat; the spare is separate on the ledge."
+ ],
+ "final_state": [
+  "Printer was woken and then switched off.",
+  "Paper from the ledge is contained in tray 1.",
+  "Old black toner is removed and the spare is snapped into the vacated black toner seat.",
+  "Tray 1 and front cover are closed."
+ ],
+ "success": {
+  "description": "The power mechanism is off after a wake action, ledge paper is loaded, and the replacement cartridge is seated in place of the old one; visually verify tray and cover closure.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "spare_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paper_supply",
+     "b": "tray_paper_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "old_black_toner",
+      "power_cap",
+      "spare_black_toner",
+      "toner_cover",
+      "tray_1",
+      "wake_cap"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "A4 dimensions set the scale; no ruler is visible. Two deformable PAPER sheets represent the existing paper and the transferred bundle, not every sheet in a ream. The clip's dark-display control is represented as a latching on/off power state plus an independent wake-history latch; it does not simulate printer firmware, mains electronics, or printing. State checks require the named rss mechanism descriptors. Tray and cover closure start true, so those are phase/end-state requirements rather than independently rewarded success checks. No robot routine or take is supplied by batch instruction. First-frame camera faces cabinets; printer_view shows the work area. Live eval confirmed all five success checks false initially: power on, wake asleep, old seat snapped, spare seat separate, and paper-supply containment fraction 0.0. The force probe demonstrated on -> off -> on under successive presses, with off retained for one second after release. The wake key uses a 1 mm tactile stroke and was verified awake after a 6 N press and release. The final gate passed: zero reported penetration and 0.01 mm maximum drift over 100 steps. Cartridge extraction and drawer travel were force-tested; full spare insertion and a robot trajectory were not demonstrated. See REPORT.md for precise limits. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_power",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "cover_latch"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

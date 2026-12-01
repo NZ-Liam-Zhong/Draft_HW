@@ -1,0 +1,236 @@
+{
+ "scene_id": "openaoe__raw_019fe9bc-1671-4df9-a886-3c6ac98f3bf5_seg_3",
+ "clip_id": "openaoe:raw_019fe9bc-1671-4df9-a886-3c6ac98f3bf5_seg_3",
+ "instruction": "Tighten the underside screws of the upside-down keyboard, set the precision screwdriver on the desk, and gather the USB cable onto the keyboard.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 36.5,
+   "action": "turn_screw",
+   "description": "The right hand repeatedly turns the precision screwdriver in an underside screw while the left hand steadies the keyboard shell."
+  },
+  {
+   "t_start": 36.5,
+   "t_end": 50.5,
+   "action": "regrasp_and_turn",
+   "description": "The operator changes the finger grip and continues working the central underside screw."
+  },
+  {
+   "t_start": 50.5,
+   "t_end": 62.5,
+   "action": "reposition_and_turn",
+   "description": "The keyboard is shifted and the driver is used near the right rear corner and folding support foot."
+  },
+  {
+   "t_start": 62.5,
+   "t_end": 69.5,
+   "action": "lift_and_inspect",
+   "description": "The left hand lifts the keyboard edge while the right hand continues working near the corner."
+  },
+  {
+   "t_start": 69.5,
+   "t_end": 77.5,
+   "action": "seat_screw",
+   "description": "A small screw is handled at the screwdriver tip, returned to the underside, and turned while the shell is supported."
+  },
+  {
+   "t_start": 77.5,
+   "t_end": 80.5,
+   "action": "place_tool",
+   "description": "The driver is laid on the desk behind the keyboard and the hands move to the cable."
+  },
+  {
+   "t_start": 80.5,
+   "t_end": 89.82,
+   "action": "gather_cable",
+   "description": "Both hands lift and gather the loose USB cable, leaving its plug and part of its length draped over the keyboard underside."
+  }
+ ],
+ "objects": [
+  {
+   "name": "keyboard",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "screw_center",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "loose_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wire_clip",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "bit_tray",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "optical_drive",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "packet_contents",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cup",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_organizer",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "oak_backsplash",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "electronics_tray",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_parts_tray",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_mount",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The keyboard is assembled, lies face down with its gray underside upward, and has both folding feet closed.",
+  "The keyboard cable lies in loose bends behind the shell, with its USB plug on the desk to the left.",
+  "The precision driver is at the work area; in the clip it is held in the right hand, while the unattended twin initially lays it horizontally across the case.",
+  "The spare black round-key keyboard, a second cable, the bit tray, and the optical drive remain on the desk.",
+  "The representative screw joint begins at zero rotation; this coordinate does not encode a calibrated thread engagement."
+ ],
+ "final_state": [
+  "The keyboard remains upside down and closed, with the worked screws visually seated.",
+  "The precision screwdriver lies on the desk behind the keyboard rather than on its shell.",
+  "The USB plug and part of the keyboard cable rest on the keyboard underside.",
+  "The supporting hand releases the gathered cable near the end of the clip."
+ ],
+ "success": {
+  "description": "Leave the shell closed with its worked screws seated, place the screwdriver on the desk, and gather the USB cable over the keyboard; the automated check scores cable placement, while tool placement and screw seating require separate inspection.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_screw_joint"
+    },
+    "op": "==",
+    "value": "seated"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "keyboard_cable",
+     "b": {
+      "ranges": [
+       -0.22,
+       -0.075,
+       0.22,
+       0.075
+      ],
+      "z_range": [
+       0.757,
+       0.79
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.2,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "on",
+    "args": {
+     "a": "screwdriver",
+     "b": "desk"
+    },
+    "op": ">=",
+    "value": 0.5,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This 89.82 s segment shows underside screw service and cable gathering, not a visible membrane-laying or keycap-insertion operation. Phase boundaries are approximate because the camera moves with the person. The void cell makes world and work-surface coordinates identical; the desk top is z=0.750 m. Cable containment means the fraction of rod segment centers inside the stated box, following the shipped rod containment measure; it is an end-state proxy rather than proof of coiling or thread engagement. The region assumes the keyboard stays close to its starting desk position. A live read on the earlier scene measured cable containment as 0.0, so its check was false; final cable layout geometry also analytically gives a false start check. The earlier driver-height check was removed because that scene had a sinking-case collision error. The case support has been corrected in the delivered USD asset, but live validation of that last correction was blocked by a native USD/RTX process crash. The latest scene selects the supported tiled renderer to avoid another RTX initialization. The page was not restarted. The screw has a passive revolute joint with a real cross-slot, but no helical thread, axial advance, tightening torque, or electronic function model. Most seated screw heads and the spare keyboard's keycaps are rigid visual details. The main cable abuts the rear case outlet but is not physically fastened to the case; its USB plug is geometry on its final rod segment. Both cables use the shipped deformable rod kind with grasp latches disabled. The supply packet uses the shipped SuperDex bag shell. No robot routine or scripted object motion is provided. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

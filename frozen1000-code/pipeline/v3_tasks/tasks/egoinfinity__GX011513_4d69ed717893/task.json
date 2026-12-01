@@ -1,0 +1,512 @@
+{
+ "scene_id": "egoinfinity__GX011513_4d69ed717893",
+ "clip_id": "egoinfinity:GX011513_4d69ed717893",
+ "instruction": "Pick the wrapped metal disc from the purple basket, remove its protective sleeve, and place the bare disc flat on the green worktable.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.7,
+   "action": "reach",
+   "description": "Finish placing a previous disc and reach into the basket."
+  },
+  {
+   "t_start": 1.7,
+   "t_end": 2.8,
+   "action": "grasp",
+   "description": "Lift the wrapped target disc from the basket."
+  },
+  {
+   "t_start": 2.8,
+   "t_end": 4.6,
+   "action": "unwrap",
+   "description": "Hold the disc with one hand and peel away its loose protective sleeve with the other."
+  },
+  {
+   "t_start": 4.6,
+   "t_end": 10.1,
+   "action": "inspect",
+   "description": "Turn and inspect the bare disc; inspection is omitted from benchmark success."
+  },
+  {
+   "t_start": 10.1,
+   "t_end": 11.0,
+   "action": "place",
+   "description": "Place the bare disc flat beside the other discs on the green table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "metal_disc_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "plastic_bin_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "green_table_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "protective_wrapper_1",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "plastic_bin_1_liner",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "plastic_bin_1_newspaper",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "left_wrapper_01",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "left_wrapper_02",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "left_wrapper_03",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "bin_wrapper_01",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "bin_wrapper_02",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "bin_wrapper_03",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "bin_wrapper_04",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "bin_wrapper_05",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "far_wrapper_01",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "far_wrapper_02",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "far_wrapper_03",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "table_disc_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_08",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_09",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_10",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_11",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_12",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_13",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_14",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_15",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_16",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_17",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_18",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_19",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_20",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_21",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_22",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_23",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_24",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_25",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_26",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_27",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_28",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_29",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_30",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_31",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_32",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_33",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_34",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_35",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_36",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_37",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_38",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_39",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_40",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_41",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_42",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_43",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_44",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_45",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table_disc_46",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_1",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "metal_disc_1 is inside protective_wrapper_1 in plastic_bin_1",
+  "The target is below and in front of the green_table_1 surface",
+  "Unpacked metal discs occupy most of the green table"
+ ],
+ "final_state": [
+  "metal_disc_1 lies flat on green_table_1",
+  "protective_wrapper_1 is separated from the metal disc"
+ ],
+ "success": {
+  "description": "The bare target is above the green table within its usable surface and separated from its sleeve, lying flat and at rest.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "metal_disc_1",
+     "b": {
+      "ranges": [
+       -0.8,
+       0.015,
+       0.8,
+       0.53
+      ],
+      "z_range": [
+       0.748,
+       0.79
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "metal_disc_1",
+     "b": "protective_wrapper_1"
+    },
+    "op": ">",
+    "value": 0.1,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "metal_disc_1",
+      "phone_1",
+      "table_disc_01",
+      "table_disc_02",
+      "table_disc_03",
+      "table_disc_04",
+      "table_disc_05",
+      "table_disc_06",
+      "table_disc_07",
+      "table_disc_08",
+      "table_disc_09",
+      "table_disc_10",
+      "table_disc_11",
+      "table_disc_12",
+      "table_disc_13",
+      "table_disc_14",
+      "table_disc_15",
+      "table_disc_16",
+      "table_disc_17",
+      "table_disc_18",
+      "table_disc_19",
+      "table_disc_20",
+      "table_disc_21",
+      "table_disc_22",
+      "table_disc_23",
+      "table_disc_24",
+      "table_disc_25",
+      "table_disc_26",
+      "table_disc_27",
+      "table_disc_28",
+      "table_disc_29",
+      "table_disc_30",
+      "table_disc_31",
+      "table_disc_32",
+      "table_disc_33",
+      "table_disc_34",
+      "table_disc_35",
+      "table_disc_36",
+      "table_disc_37",
+      "table_disc_38",
+      "table_disc_39",
+      "table_disc_40",
+      "table_disc_41",
+      "table_disc_42",
+      "table_disc_43",
+      "table_disc_44",
+      "table_disc_45",
+      "table_disc_46"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The sleeve is loose, with no adhesive or seal; no mechanism state is appropriate. All 11 specifically required soft entities remain dynamic bag/cloth/paper meshes. The metal disc is a free rigid compound body with integral brass spindle. Dimensions and count are inferred from video. Work coordinates equal world coordinates (void cell). The containment region is the green tabletop above z=0.748 m. Upright means the cosine of the disc local +z angle to world +z. No robot routine or visual-inspection action is required. See REPORT.md for measured gate limitations; do not assume this scene passed.",
+ "detail_checks": [
+  {
+   "measure": "speed",
+   "args": {
+    "a": "metal_disc_1"
+   },
+   "op": "<",
+   "value": 0.02,
+   "units": "m/s",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "metal_disc_1"
+   },
+   "op": ">=",
+   "value": 0.97,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wrap"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

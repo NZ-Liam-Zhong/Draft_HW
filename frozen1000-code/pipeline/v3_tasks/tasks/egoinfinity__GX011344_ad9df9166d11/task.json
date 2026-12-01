@@ -1,0 +1,277 @@
+{
+  "scene_id": "egoinfinity__GX011344_ad9df9166d11",
+  "clip_id": "egoinfinity:GX011344_ad9df9166d11",
+  "instruction": "Transfer the five nested stacks of stainless steel colanders from the holding rack into the open green woven sack.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.5,
+      "action": "grasp",
+      "description": "Hold the sack mouth open with the left hand and grasp the first nested stack with the right."
+    },
+    {
+      "t_start": 1.5,
+      "t_end": 3.4,
+      "action": "place",
+      "description": "Lower the first stack into the sack."
+    },
+    {
+      "t_start": 3.4,
+      "t_end": 6.8,
+      "action": "transfer",
+      "description": "Take and pack the second stack while keeping the sack open."
+    },
+    {
+      "t_start": 6.8,
+      "t_end": 9.7,
+      "action": "transfer",
+      "description": "Take and pack the third stack."
+    },
+    {
+      "t_start": 9.7,
+      "t_end": 13.2,
+      "action": "transfer",
+      "description": "Take and pack the fourth stack."
+    },
+    {
+      "t_start": 13.2,
+      "t_end": 17.7,
+      "action": "transfer",
+      "description": "Take and pack the fifth stack."
+    },
+    {
+      "t_start": 17.7,
+      "t_end": 19.2,
+      "action": "arrange",
+      "description": "Press the nested stacks down and adjust the mouth of the sack."
+    }
+  ],
+  "objects": [
+    {
+      "name": "colander_stack_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "colander_stack_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "colander_stack_3",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "colander_stack_4",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "colander_stack_5",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "green_sack",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "prepacked_colanders",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "rack_shelf",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "holding_rail_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "holding_rail_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "concrete_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "floor_colanders",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "packing_record",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "packing_cardboard",
+      "role": "support",
+      "material": "paper"
+    },
+    {
+      "name": "green_floor_hose",
+      "role": "fixture",
+      "material": "rope"
+    },
+    {
+      "name": "blue_lattice_crate",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wooden_stool_top",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_stack_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_stack_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_stack_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "reserve_stack_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "floor_rag",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "checked_scrap",
+      "role": "fixture",
+      "material": "cloth"
+    }
+  ],
+  "initial_state": [
+    "Five free nested stacks are on the holding rack, outside the sack.",
+    "The woven sack is open with one previously packed nested set visible inside."
+  ],
+  "final_state": [
+    "All five target nested stacks are packed inside the green sack footprint.",
+    "Pre-existing contents remain in the sack; its mouth remains accessible."
+  ],
+  "success": {
+    "description": "The centers of all five target stacks are within the sack interior for one second.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "sack_interior"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "colander_stack_1",
+            "colander_stack_2",
+            "colander_stack_3",
+            "colander_stack_4",
+            "colander_stack_5"
+          ]
+        },
+        "op": ">=",
+        "value": 5,
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Twelve graduated bowls per nested set and four residual rack sets are estimated from the clip; each set is one free compound rigid body. The sack is a custom geometry variant of the shipped rss.bag on SuperDex. No task motion is requested. The named sack_interior is a fixed work-surface region approximating the initial sack interior; containment uses rigid-body centers, not a watertight fabric-volume calculation, so evaluate only while the sack stays at its initial location. All five containment checks are geometrically false at the start; live numerical confirmation: all five containment values are 0.0 (run/initial_goal_check.json). The clip shows no latch, zipper, lid or door despite its dataset family label.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "colander_stack_1",
+        "b": "sack_interior"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "colander_stack_2",
+        "b": "sack_interior"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "colander_stack_3",
+        "b": "sack_interior"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "colander_stack_4",
+        "b": "sack_interior"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "colander_stack_5",
+        "b": "sack_interior"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

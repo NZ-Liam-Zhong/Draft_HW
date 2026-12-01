@@ -1,0 +1,365 @@
+{
+ "scene_id": "reka__3e9e20dd-a053-4cd4-bef6-4650f7122d44",
+ "clip_id": "reka:3e9e20dd-a053-4cd4-bef6-4650f7122d44",
+ "instruction": "Transfer the circuit board into the blue phone assembly, refit the upper shield and white inner housing, and set the phone in the tray with its rear cover left aside.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "grasp",
+   "description": "Grasp and lift phone_chassis while the blue phone_core remains on the left of the tray."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 11.0,
+   "action": "pry",
+   "description": "Hold phone_chassis in the left hand and use white_spudger to loosen its internal board and connectors."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 18.0,
+   "action": "remove",
+   "description": "Lift motherboard out of the black phone_chassis and inspect the exposed contacts."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 27.0,
+   "action": "transfer",
+   "description": "Align motherboard with the blue phone_core and press its board and connector areas into place."
+  },
+  {
+   "t_start": 27.0,
+   "t_end": 40.0,
+   "action": "prepare_tool",
+   "description": "Handle small_block and the precision screwdriver to prepare or adjust the driver tip."
+  },
+  {
+   "t_start": 40.0,
+   "t_end": 58.0,
+   "action": "adjust",
+   "description": "Support phone_core in the left hand and use screwdriver to work on its small fasteners or contact areas."
+  },
+  {
+   "t_start": 58.0,
+   "t_end": 65.0,
+   "action": "fit_shield",
+   "description": "Take upper_shield from the white housing stack and press it over the upper board and camera area."
+  },
+  {
+   "t_start": 65.0,
+   "t_end": 79.0,
+   "action": "fit_housing",
+   "description": "Align assembly_frame with phone_core and press around the white inner housing to seat it."
+  },
+  {
+   "t_start": 79.0,
+   "t_end": 87.0,
+   "action": "press",
+   "description": "Use a small tool and fingertip pressure to finish seating edge components and the inner housing."
+  },
+  {
+   "t_start": 87.0,
+   "t_end": 91.1,
+   "action": "place",
+   "description": "Lower the rear-open phone into the left side of the tray and press it down; leave back_cover and spare midframe on the right."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_core",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_chassis",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "motherboard",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "assembly_frame",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_shield",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "midframe",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "back_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "white_spudger",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tweezers",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_spudger",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pry",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "small_block",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_connector",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "silver_clip",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_rim_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_rim_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_rim_front",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_right_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_right_front",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_right_slot_bottom",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_right_slot_top",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cardboard_liner",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "paper_scrap",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "sticky_note",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tissue",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "red_package",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "desk_mat",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "opening_pick_case",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_storage_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "mouse",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "phone_core is a loose blue replacement assembly on the left of the cardboard-lined tray.",
+  "motherboard rests on the separate black phone_chassis beside phone_core.",
+  "assembly_frame and upper_shield are loose on the white housing stack to the right.",
+  "midframe is the spare white housing beneath the assembly parts.",
+  "back_cover lies exterior-up at the right of the tray, separate from the phone.",
+  "Precision tools and two small rigid loose parts lie in the tray; the YAM arms are parked without holding them."
+ ],
+ "final_state": [
+  "motherboard is seated against phone_core and no longer carried by phone_chassis.",
+  "upper_shield covers the upper board/camera area of phone_core.",
+  "assembly_frame is aligned and seated over phone_core, leaving the battery bay open.",
+  "The rear-open phone is supported in the left of the tray.",
+  "back_cover and spare midframe remain separate on the right; the outer rear cover is not installed."
+ ],
+ "success": {
+  "description": "The circuit board, upper shield and white inner housing are aligned on the blue phone assembly, which rests rear-open in the tray with the rear cover still aside.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "motherboard",
+     "b": "phone_core"
+    },
+    "op": "<=",
+    "value": 0.01,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "assembly_frame",
+     "b": "phone_core"
+    },
+    "op": "<=",
+    "value": 0.012,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "upper_shield",
+     "b": "phone_core"
+    },
+    "op": "<=",
+    "value": 0.06,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "donor_board_snap"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "core_board_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "upper_shield_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "inner_housing_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "apart",
+    "args": {
+     "a": "back_cover",
+     "b": "phone_core"
+    },
+    "op": ">",
+    "value": 0.002,
+    "note": "rear cover left aside"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "phone_core",
+     "b": "NEEDS_NAME:tray region"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "note": "phone set in tray"
+   }
+  ]
+ },
+ "notes": "The video shows smartphone servicing/reassembly, not the sanding operation in the supplied dataset notes. Component identities and the interpretation as transfer into a replacement screen assembly are inferred from the contact sequence; exact repair purpose and electrical function are unknown. The clip contains a person; this scene substitutes yam_bimanual and includes no routine or take. The original distance checks measure rigid body origins; mechanism_state checks additionally require donor_board_snap to be separate and core_board_snap, upper_shield_snap and inner_housing_snap to be snapped. Starting distances measured at sim time 0 are 0.075201 m for motherboard, 0.229705 m for assembly_frame, and 0.235176 m for upper_shield. The shield threshold allows its approximately 51 mm offset toward the top of the phone. These are coarse placement checks: independently judge orientation, tray placement and the demonstrated sequence. Snap retention is simulated with inferred break forces and mated poses documented in REPORT.md. There are no simulated screw threads, electrical connections or material removal; do not interpret these checks as proof of a functional electrical repair. The fixed cardboard and paper fixtures use the paper material with all vertices pinned; a rigid tray supports the phone parts. See REPORT.md and run/initial_measurements.json for assumptions and measurements. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "board transferred, shield and housing snapped; donor board separate; phone in tray; cover aside",
+ "v3_attention": "NEEDS_NAME: tray region",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

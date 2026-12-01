@@ -1,0 +1,338 @@
+{
+ "scene_id": "egoinfinity__a7e5fe5e97d7438ea8dd6a551b93a975",
+ "clip_id": "egoinfinity:a7e5fe5e97d7438ea8dd6a551b93a975",
+ "instruction": "Use the hand broom to sweep the crumpled white paper scrap on the tabletop into the white dustpan.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "hold",
+   "description": "Left hand reaches in and holds dustpan_1 flat on table_1 by its handle, lip facing paper_scrap_1."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 5.0,
+   "action": "grasp",
+   "description": "Right hand brings hand_broom_1 in and sets its bristles on table_1 behind paper_scrap_1."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 6.6,
+   "action": "sweep",
+   "description": "Bristles push paper_scrap_1 across table_1 over the lip into the dustpan tray."
+  },
+  {
+   "t_start": 6.6,
+   "t_end": 8.5,
+   "action": "release",
+   "description": "Broom withdrawn clear of the dustpan; hands leave; the scrap lies in the tray of the dustpan flat on the table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "paper_scrap_1",
+   "role": "manipulated",
+   "material": "paper",
+   "note": "crumpled two-lobed VBD rss.paper shell, ~0.2 g, 5 x 8.5 x 3.2 cm"
+  },
+  {
+   "name": "hand_broom_1",
+   "role": "tool",
+   "material": "rigid",
+   "note": "rigid head + handle; soft bristles = 15 rss.rod tufts hand_broom_1_bristles_00..14 attached at their roots"
+  },
+  {
+   "name": "hand_broom_1_bristles_00",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_01",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_02",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_03",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_04",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_05",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_06",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_07",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_08",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_09",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_10",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_11",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_12",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_13",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "hand_broom_1_bristles_14",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "dustpan_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "floor_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_left_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "chair_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "chair_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_right_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_back_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_left_1",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "paper_scrap_1 on table_1 about 4 cm in front of the dustpan lip, outside the dustpan",
+  "dustpan_1 flat on table_1, open lip facing the scrap",
+  "hand_broom_1 lying flat on the near end of table_1, bristles toward the scrap",
+  "grippers empty"
+ ],
+ "final_state": [
+  "paper_scrap_1 inside the tray of dustpan_1",
+  "dustpan_1 upright and flat on table_1",
+  "hand_broom_1 clear of dustpan_1 and paper_scrap_1, released, on the table",
+  "grippers clear"
+ ],
+ "success": {
+  "description": "The crumpled paper scrap rests completely inside the dustpan's tray; the dustpan rests upright and flat on the table; the hand broom is clear of the dustpan and the scrap and released; nothing knocked off the table; held 1.5 s.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paper_scrap_1",
+     "b": "dustpan_1_tray"
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.5,
+    "holds_at_start": false,
+    "note": "S1: share of the scrap's paper nodes inside the dustpan's receptacle tray (region in dustpan_1's frame, above the tray floor): rests completely inside the tray"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Failures not stated by an end-state check: the scrap pushed UNDER the dustpan fails containment (the tray region starts at the tray floor, z>=0 in dustpan_1's frame, so nodes under the pan are outside it; the region's z also excludes below-table); grasping the scrap directly instead of sweeping must be judged from the rollout's gripper-scrap contacts (no end-state measure states it). A dustpan tipped so the scrap spills fails upright and containment. Soft positions are paper-node centroids. The dustpan_1_tray region is in dustpan_1's frame (x -0.083..0.095 toward the lip, y +-0.085, z 0..0.07). Heights are relative to table_1's top. The broom's soft bristles are 15 rss.rod tufts attached to hand_broom_1.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "paper_scrap_1",
+    "b": "table_1"
+   },
+   "op": ">=",
+   "value": -0.02,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "F: scrap not knocked off the table (node centroid above the top)"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan_1",
+    "b": "table_1"
+   },
+   "op": "<=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "S2: dustpan rests on the table top"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan_1",
+    "b": "table_1"
+   },
+   "op": ">=",
+   "value": -0.01,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "S2/F: dustpan not knocked off the table"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "dustpan_1"
+   },
+   "op": "<=",
+   "value": 0.2,
+   "units": "rad",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "S2/F: dustpan upright and flat, not tipped"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "hand_broom_1",
+    "b": "dustpan_1"
+   },
+   "op": ">=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "S3: broom clear of the dustpan (closest-surface distance; bristle rods ride with the head)"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "hand_broom_1",
+    "b": "paper_scrap_1"
+   },
+   "op": ">=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "S3: broom clear of the paper scrap"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "hand_broom_1",
+    "b": "table_1"
+   },
+   "op": ">=",
+   "value": -0.01,
+   "units": "m",
+   "hold_s": 1.5,
+   "holds_at_start": true,
+   "note": "F: broom not knocked off the table"
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "hand_broom_1"
+   }
+  },
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "paper_scrap_1"
+   }
+  },
+  {
+   "measure": "speed",
+   "args": {
+    "a": "dustpan_1"
+   }
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "Single paper scrap; no broom-placement clause in instruction.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

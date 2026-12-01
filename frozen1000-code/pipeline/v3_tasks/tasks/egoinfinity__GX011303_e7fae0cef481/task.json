@@ -1,0 +1,227 @@
+{
+ "scene_id": "egoinfinity__GX011303_e7fae0cef481",
+ "clip_id": "egoinfinity:GX011303_e7fae0cef481",
+ "instruction": "Pick up the strapped cardboard box from the source stack by its white straps and place it stably on the metal workbench.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.7,
+   "action": "grasp",
+   "description": "Both hands take the two white packing straps."
+  },
+  {
+   "t_start": 0.7,
+   "t_end": 1.8,
+   "action": "lift",
+   "description": "Lift the rigid carton clear of the source row using its straps."
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 3.6,
+   "action": "transfer",
+   "description": "Turn right and carry the carton over the metal workbench."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 5.4,
+   "action": "place",
+   "description": "Lower the carton onto the workbench and let the straps relax."
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 6.27,
+   "action": "release",
+   "description": "Withdraw both hands, leaving the carton stable on the bench."
+  }
+ ],
+ "objects": [
+  {
+   "name": "cardboard_box_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "target_strap_0",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "target_strap_1",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "box_stack_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "box_stack_2",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "box_stack_3",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "floor_platform",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "source_strap_0_0",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "source_strap_0_1",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "source_strap_1_0",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "source_strap_1_1",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "source_strap_2_0",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "source_strap_2_1",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "printed_card_panel",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "work_glove_0",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "work_glove_1",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "packing_card_0",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "packing_card_1",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "packing_card_2",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "packing_card_3",
+   "role": "fixture",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "The rigid target carton rests across the middle and right cartons of the floor source row.",
+  "Two flexible white straps encircle the target carton.",
+  "The metal workbench has no target carton on it."
+ ],
+ "final_state": [
+  "The rigid target carton rests upright on the metal workbench.",
+  "The white straps remain around the carton and both hands are clear."
+ ],
+ "success": {
+  "description": "The target carton is fully over the tabletop, upright and stationary for one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "cardboard_box_1",
+     "b": {
+      "ranges": [
+       0.95,
+       -0.33,
+       1.51,
+       0.63
+      ],
+      "z_range": [
+       0.91,
+       0.93
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "cardboard_box_1"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Corrected brief governs: cardboard_box_1 is one free rigid body, never cloth or foam. Its flat flexible PP packing straps are separate closed membrane ribbons. No robot routine is requested. The scene uses the floor/world frame. Dimensions and mass are visual estimates. The placement region is inset by 0.27 m and limits carton centre height to 0.91–0.93 m to require support on the 0.82 m tabletop. Rest and speed checks may already hold at the start; the combined destination condition is false. Background card and gloves are deformable.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "cardboard_box_1"
+   },
+   "op": ">=",
+   "value": 0.91,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

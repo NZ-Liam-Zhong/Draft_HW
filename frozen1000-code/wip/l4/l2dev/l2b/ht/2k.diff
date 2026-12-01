@@ -1,0 +1,9 @@
+398a399,406
+>     # 2k. height without a reference body (above the work surface): spots were only searched within 0.6 m of the
+>     #     object, all on the support it already stands on, so "height < 0.35" for a carton on a 0.75 m bench (put it
+>     #     on the floor) or ">= 1.22" (onto a higher shelf) had no candidate on another support (7 groups: GX011111 g0,
+>     #     GX011113 g2, Video_47a9 g4, 6bb379f0 g2 ...). Farther rings come after the old ones (nearest first, so a spot
+>     #     found before is still the one found); each still rests on the support found under it and is voxel-checked.
+>     ("""        for r, n in ((0.0, 1), (0.12, 8), (0.25, 12), (0.4, 16), (0.6, 20)):""",
+>      """        for r, n in ((0.0, 1), (0.12, 8), (0.25, 12), (0.4, 16), (0.6, 20),
+>                      (0.85, 24), (1.1, 28), (1.4, 32), (1.7, 36)):   # level2gap 2k: other supports farther out"""),

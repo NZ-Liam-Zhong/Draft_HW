@@ -1,0 +1,199 @@
+{
+ "scene_id": "openaoe__raw_019fd698-bdf7-4fcd-85e1-df3fc2f4b7bf_seg_1__t0000",
+ "clip_id": "openaoe:raw_019fd698-bdf7-4fcd-85e1-df3fc2f4b7bf_seg_1",
+ "instruction": "Place the small black component in the upper-left seating area of the open phone frame, then collect a loose screw with the screwdriver tip and bring it to the phone's fastening area.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "grasp",
+   "description": "The left thumb and index finger pick up the small black component from the counter and carry it toward the open phone frame."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 12.0,
+   "action": "place",
+   "description": "The left hand places and adjusts the component in the upper-left part of the frame while the right hand holds the precision screwdriver."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 18.0,
+   "action": "grasp",
+   "description": "The left fingertips collect and present a tiny loose screw; the right hand positions the screwdriver to receive it."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 20.0,
+   "action": "transfer",
+   "description": "The screwdriver's magnetic tip takes the screw from the left fingertips."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 22.0,
+   "action": "align",
+   "description": "The screwdriver is brought down to the phone's fastening area while the left hand steadies the chassis; complete thread tightening is not established by this segment."
+  }
+ ],
+ "objects": [
+  {
+   "name": "small_component",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tiny_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_frame",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tweezers",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "removed_display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "green_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "dark_display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_cup",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "power_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "repair_counter",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The rose-gold phone chassis lies open-side up on the counter with its battery and display absent and its installed electronics exposed.",
+  "The small black component is loose at the pickup location in front of the phone's top edge; the omitted human fingertips have not been replaced by a holding constraint.",
+  "The target screw and other tiny fasteners are loose on the counter.",
+  "The precision screwdriver rests on clear counter space to the right of the phone, replacing its unsupported human-held initial pose.",
+  "Removed displays, a spare phone, the bit organizer and a clear cup surround the work area."
+ ],
+ "final_state": [
+  "The small black component is seated in the phone frame's upper-left component_seat region.",
+  "The target screw has been collected and delivered to the phone frame's fastener_seat region.",
+  "The screwdriver tip is at the delivered screw. Complete tightening torque and magnetic retention are not represented by these checks."
+ ],
+ "success": {
+  "description": "Seat the component and deliver the screw to the indicated phone fastening area with the driver tip at the screw; do not interpret proximity as proof of thread engagement or tightening.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "small_component",
+     "b": "component_seat"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "tiny_screw",
+     "b": "fastener_seat"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is only the 0-22 s segment, not the complete battery-replacement task described for the longer recording. The human is omitted and no robot routine or take is included, as requested. component_seat and fastener_seat are named RegionSpec regions attached to the free phone_frame; their ranges are in its local frame and follow chassis movement. The screwdriver body's origin is its physical tip, so the distance check measures tip-to-screw-head proximity. Seat bounds and a 6 mm proximity tolerance are evaluation assumptions because fingertips obscure exact placement. The screw is a rigid body with visible thread ridges, threaded into the frame by the rss.screw tiny_screw_joint; the driver's magnetic tip is the re-forming snap screwdriver_magnet (screw clings coaxially on the tip within 3 mm, released past 0.2 N). All props are modeled in 3-D; final counter and wall use constant material colors after an RTX texture fault; no reference pixels are used. The background supply lead uses the shipped rod/cable material and is clamped at its wall-plug end and at its off-screen continuation. The stainless tweezers are a rigid closed-pose approximation of the flexible metal tool and start on the counter instead of in the omitted left hand. The unhandled background devices, displays, tray and cup are static rigid fixtures in this segment. The background power cable retains 5.80 mm initial relaxation in the default 60-step rest check; all manipulated objects drift less than 0.4 mm. Starting goal predicates were checked through the live page: both containment checks are false and screw-to-driver-tip distance is 0.0745556 m, so the 0.006 m check is false.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tiny_screw",
+    "b": "screwdriver"
+   },
+   "op": "<=",
+   "value": 0.006,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "tiny_screw_joint"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "screw delivery: seat region only; screwdriver tip contact + seated joint DETAIL/PROCESS",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

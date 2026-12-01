@@ -1,0 +1,132 @@
+--- twin/task.json	2026-11-14 09:08:50.747989161 +0000
++++ twin_fix/task.json	2026-11-14 09:18:58.111740576 +0000
+@@ -79,7 +79,7 @@
+               -0.058
+             ],
+             "z_range": [
+-              0.746,
++              0.726,
+               0.835
+             ]
+           }
+@@ -102,7 +102,7 @@
+               -0.058
+             ],
+             "z_range": [
+-              0.746,
++              0.726,
+               0.835
+             ]
+           }
+@@ -115,5 +115,109 @@
+       }
+     ]
+   },
+-  "notes": "The benchmark adapts in-hand counting to sequential stacking. The 90-second excerpt ends during collation, so complete placement of batch 2 is the supplied task goal, not an observed final video state. Each group is a disconnected triangulated cloth mesh: sheets remain mechanically independent, without rigid fallback, pins, glue or scripted motion. Dimensions and count are estimated. The void cell uses world coordinates, with table top z=0.720 m. Initial region checks are false by authored horizontal separation; live measurement is pending."
++  "notes": "The benchmark adapts in-hand counting to sequential stacking. The 90-second excerpt ends during collation, so complete placement of batch 2 is the supplied task goal, not an observed final video state. Each group is a disconnected triangulated cloth mesh: sheets remain mechanically independent, without rigid fallback, pins, glue or scripted motion. Dimensions and count are estimated. The void cell uses world coordinates, with table top z=0.720 m. Initial region checks are false by authored horizontal separation; live measurement is pending.",
++  "check_edits_tri2": [
++    {
++      "op": "edit_args",
++      "original_index": 0,
++      "old": {
++        "measure": "containment",
++        "args": {
++          "a": "tag_batch_1",
++          "b": {
++            "ranges": [
++              0.255,
++              -0.17,
++              0.318,
++              -0.058
++            ],
++            "z_range": [
++              0.746,
++              0.835
++            ]
++          }
++        },
++        "op": ">=",
++        "value": 0.95,
++        "units": "fraction",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      "new": {
++        "measure": "containment",
++        "args": {
++          "a": "tag_batch_1",
++          "b": {
++            "ranges": [
++              0.255,
++              -0.17,
++              0.318,
++              -0.058
++            ],
++            "z_range": [
++              0.726,
++              0.835
++            ]
++          }
++        },
++        "op": ">=",
++        "value": 0.95,
++        "units": "fraction",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      "why": "minor region tweak to the as-built stack (keeps intent 'both batches aligned over the sorted stack'): the box floor was set 9 mm below the AUTHORED sorted-stack top (0.755); the exported cloth tags settle at ~1.05 mm/tag (restOffset 0.5 mm) so the Isaac stack top is 0.735 (L1 agent: settled points 0.7203-0.7350). Floor moved to the same 9 mm below the as-built top: 0.746 -> 0.726. xy and top unchanged; the box xy is the stack footprint (+5-8 mm), so a batch can only be in it by lying on the stack."
++    },
++    {
++      "op": "edit_args",
++      "original_index": 1,
++      "old": {
++        "measure": "containment",
++        "args": {
++          "a": "tag_batch_2",
++          "b": {
++            "ranges": [
++              0.255,
++              -0.17,
++              0.318,
++              -0.058
++            ],
++            "z_range": [
++              0.746,
++              0.835
++            ]
++          }
++        },
++        "op": ">=",
++        "value": 0.95,
++        "units": "fraction",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      "new": {
++        "measure": "containment",
++        "args": {
++          "a": "tag_batch_2",
++          "b": {
++            "ranges": [
++              0.255,
++              -0.17,
++              0.318,
++              -0.058
++            ],
++            "z_range": [
++              0.726,
++              0.835
++            ]
++          }
++        },
++        "op": ">=",
++        "value": 0.95,
++        "units": "fraction",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      "why": "same region tweak as check 0 (0.746 -> 0.726)."
++    }
++  ]
+ }
+\ No newline at end of file

@@ -1,0 +1,45 @@
+# egoinfinity__raw_3696cdb0f993
+
+## What still differs from the reference
+
+**Delivery status: incomplete and unvalidated.** The first RTX still has occupied the live process since about 14:18:59 CST. At 15:02 CST, `status` reported generation 2, `pending_save: true`, and over 2546 s rendering. The full saved scene has not yet rebuilt. Update at 15:13 CST: the first still finally completed around 15:09–15:10, after roughly 50 minutes. The automatic rebuild then started, but was still inside robot-fingertip CoACD decomposition near the deadline. The validation helper was stopped before the deadline; the page itself was left running. Do not treat the current files as a twin that passed the rest or native-material diagnostics. The page remains up at `http://localhost:8112`; it was never restarted.
+
+The first clear tag is supported on the table instead of held by the absent person. The robot is the required YAM pair, mounted at the near edge; it does not execute a routine. Five rear piles contain five representative sheets each, rather than the full observed count. White cords and offcuts are reduced in count and arranged with clearance instead of the reference's dense tangle. Clear tag slots, clipped corners, fine die-cut edges and the tiny cord fasteners are not resolved. The cardboard surround is simplified to panels, folded feet and embossed crease lines.
+
+The delivered scene explicitly selects the tiled renderer after the process's first RTX initialization exceeded 30 minutes. Tiled stills do not show the authored label/surface textures or translucent finishes. Those finish assets remain in the scene, and a path-traced renderer can use them. This materially limits appearance matching, especially the clear tags and printed text.
+
+The camera is a fixed approximation to the first frame; the real head camera moves and rolls. The initial frame is strongly underexposed compared with later frames. Neutral overhead/dome illumination cannot reproduce the warm directional sunlight, head/hand shadows, or the moving bright patch on the cardboard. No human body is modeled. Motion and final task achievement are not demonstrated, as this batch explicitly requests no routine or take.
+
+## Shortcuts and departures from the reference
+
+- Three stiff clear PET substrates are 116 × 52 × 1.4 mm free rigid boxes; their flexible protective layers are native `rss.tape` adhesive membranes (108 × 46 mm). This preserves a real peelable interface rather than a rigid film substitute. No oversized grasp tabs, prop motors, scripted prop motion, gripper latches or world welds hold any manipulated piece.
+- Printed hangtags, front cards, the small strip bundle and offcuts use `rss.paper` with the cardboard material and yielding bending hinges. Piles are separate free sheets, not glued or welded bundles. Five sheets stand in for each rear pile and four for each front pile.
+- Thin white strings use `rss.rod` capsule-chain rope, with open oval rest shapes and all grasp latches disabled. Their radius is enlarged to 0.7 mm for numerical resolution. They are not tied through the paper. Knots and tiny string fasteners remain a known limitation; no artificial fastening to the world is substituted.
+- Film adhesion uses the tape material's particle-to-body bonds, which can release row by row. There are no `rss.snap` or rigid `rss.join` mechanisms: the observed operation is peeling and stacking, despite the dataset's snap-fit family label. A membrane has no free rigid body on which to place a rigid join. Tape-specific native bond readings supplement the allowed distance-based task checks.
+- The cardboard panels, their feet, worktop and robot support are static fixtures. Handled things remain dynamic. The required robot stands on its own near-side mount, replacing the person's working position.
+- All surface maps are procedural: `assets/hangtag_print_landscape.png` contains approximate printed artwork; `assets/kraft.png` is kraft grain; `assets/worktop_diamonds.png` is the black worktop pattern. No texture is cropped from a reference still, and no frame is projected onto geometry.
+- The robot/soft-material arrangement is the tape example's native VBD arrangement with proxy coupling. It supports the unattended rest test, but contact-only paper grasp and peel execution are not established in this delivery.
+
+## Readings judged
+
+Reference: `ref/contact.jpg` covers the full 40.93 s clip. Phase anchors are recorded in `ref/timeline.json` at 0, 1, 8, 14, 22, 25, 28, 33, 38 and 40.89 s. Contact close-ups: `ref/contact_peel.jpg` and `ref/contact_stack.jpg`.
+
+An initial native build rejected one-way coupling because tape particle-body attachments require both endpoints integrated by VBD. This was corrected to the shipped tape proxy arrangement, and the early material-group build then landed successfully.
+
+The early group gate detected overlapping clear tags: `protective_film_2` moved 73.85 mm in 100 steps. The native VBD log also reported a per-body particle contact buffer overflow (427 contacts versus 256 capacity). The build was changed to separate tag footprints and provide an 8192-row particle contact buffer and a 1 mm soft-contact query margin appropriate to these thin layers. This early failed reading is retained in `run/log.jsonl`; it is not a passing delivery result.
+
+Final full-scene gate and native-material diagnostic did not run: the render consumed almost the entire window, and the subsequent rebuild had not completed by the deadline. The early group gate was: builds PASS, finite PASS, camera PASS (1920 × 1080; 62°), objects PASS, penetration PASS (0.00 mm), rest FAIL (73.85 mm / 100 steps), finite_after PASS. The revised tag spacing and buffer settings have not been live-verified. This FAIL is not accepted as a valid finished twin.
+
+Dedicated diagnostic source: `run/native_diagnostic.py`. It resets the existing live sim, steps 100 control steps (1.667 s), samples finiteness and drift, measures all named free objects through their actual particle/body arrays, checks minimum particle height over the support, and reads all native tape bond counts. It avoids asking a rigid-only contact probe to diagnose soft state. **It has not completed; no `run/native_diagnostic.json` result is claimed.** Thus the earlier pipeline's native soft/particle diagnostic failure category is still unverified in the final saved scene, not assumed solved.
+
+`run/validate_when_ready.py` is a retained recovery script (its waiting process was stopped before delivery). It waits for the full scene to land, then pauses/resets it, checks every free object, runs that dedicated diagnostic, measures the task start state, and requests the pair/look sheet plus a side view. Check for actual result files before relying on this sequence. `run/blocked_status.json` and `run/validation_driver.log` record the blocking condition.
+
+`run/snap_001.png` and `run/snap_001_vs_ref.png` were produced by the old preliminary generation and both were opened and judged. They show only five single cards, the earlier tag positions and the robot, without the later cardboard surround, inventory or camera correction; they do not validate the saved scene. No final `cmp_*_look.png` has been produced or judged. `run/calibration_overlay.png` was judged only as an analytic camera-projection overlay; it is not a scene render. No strip exists because the batch explicitly forbids a routine/take. Every `holds_at_start` flag in `task.json` remains a geometric expectation unless `run/task_start_measurements.json` is actually present; the notes say so.
+
+## Assumptions
+
+All dimensions are inferred from image proportions relative to the hands; the clip supplies no scale calibration. Printed cards are 140 × 75 mm, clear tags 116 × 52 mm, small white strips 85 × 12 mm, and representative offcuts 63 × 12 mm. The worktop is 800 × 1040 mm at a 750 mm bench height plus 10 mm top offset. Cardboard panels are 3–6 mm thick and about 640 mm high. These are working estimates, not measured ground truth.
+
+PET substrates are treated as rigid at this size; only the protective layer is very flexible. Film areal density is 55 g/m², contact radius 0.5 mm and nominal thickness 60 µm. Cardstock is 300 g/m² with a 0.6 mm contact radius and 1.3 mm initial interlayer spacing. The tape uses the shipped opening-adhesion law with a 1 mm release opening; peel strength is not calibrated from video. Cord density is 650 kg/m³, with a 0.7 mm radius. Material numbers are plausible model assumptions, not an identification from the clip.
+
+The two consolidated piles are represented by rear piles 2 and 3 and their individual layers, with pile 1 as destination. Film removal is evaluated by particle-centroid separation from its substrate; this proxy does not prove every bond has broken. The small strip bundle is represented by three separate strips and is moved beside `paper_offcut_01`. Phase boundaries are estimated from sampled frames. `task.json` describes the intended final state, while `scene.py` builds the initial state.

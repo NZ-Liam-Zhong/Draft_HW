@@ -1,0 +1,139 @@
+{
+  "scene_id": "egoinfinity__GX011151_98f66b98c340",
+  "clip_id": "egoinfinity:GX011151_98f66b98c340",
+  "instruction": "Seat the breathing trainer in the clear plastic tray, insert the tray and folded pink tube into the cardboard box, and tuck its end flaps closed.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 2.8,
+      "action": "grasp",
+      "description": "Pick up the tray and upright breathing trainer."
+    },
+    {
+      "t_start": 2.8,
+      "t_end": 8.4,
+      "action": "insert",
+      "description": "Seat the trainer lengthwise in the molded tray."
+    },
+    {
+      "t_start": 8.4,
+      "t_end": 14.0,
+      "action": "open",
+      "description": "Lift the cardboard box and spread its end flaps."
+    },
+    {
+      "t_start": 14.0,
+      "t_end": 18.2,
+      "action": "insert",
+      "description": "Slide the loaded tray into the open carton."
+    },
+    {
+      "t_start": 18.2,
+      "t_end": 22.4,
+      "action": "fold",
+      "description": "Fold the flexible pink tube into a U and place it inside the box."
+    },
+    {
+      "t_start": 22.4,
+      "t_end": 34.77,
+      "action": "close",
+      "description": "Fold the side flaps and tuck the large end flap closed."
+    }
+  ],
+  "objects": [
+    {
+      "name": "breathing_trainer",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "pink_tube",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "plastic_tray",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "cardboard_box",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "paper_scrap",
+      "role": "fixture",
+      "material": "paper"
+    }
+  ],
+  "initial_state": [
+    "Trainer stands upright outside the tray.",
+    "Empty clear tray lies on the floor to the trainer's left.",
+    "Pink tube is extended alongside the tray.",
+    "Empty cardboard box lies to the right with its end flaps open."
+  ],
+  "final_state": [
+    "Trainer is seated lengthwise in the tray.",
+    "Loaded tray and folded pink tube are fully inside the cardboard box.",
+    "The carton end flaps are closed."
+  ],
+  "success": {
+    "description": "The trainer is seated in the tray, both tray and tube are contained by the carton, and its end flaps are tucked closed.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "breathing_trainer",
+          "b": "tray_cavity"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "plastic_tray",
+          "b": "box_interior"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "pink_tube",
+          "b": "box_interior"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "No routine is requested. The pink tube is a fully free hollow volumetric silicone FEM body, verified simulated and unpinned in Isaac; the molded plastic tray stays rigid. Carton crease hinges and its tuck tongue are passive, with no position motor. Closure checks use coordinates relative to the authored open flap poses; the tuck-tab and bottom-flap checks are required as well as the three containment checks. Dimensions and material values are inferred from the clip. All containment and closure checks are false at the initial state. The typed region names are declared in scene.py and ride their containers. Renderer translucency limitations are documented in REPORT.md. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+  "detail_checks": [],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "flap_tuck_fold"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

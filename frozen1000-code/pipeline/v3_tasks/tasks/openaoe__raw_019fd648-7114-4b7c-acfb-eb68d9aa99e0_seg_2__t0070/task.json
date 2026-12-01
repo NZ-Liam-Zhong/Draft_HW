@@ -1,0 +1,218 @@
+{
+ "scene_id": "openaoe__raw_019fd648-7114-4b7c-acfb-eb68d9aa99e0_seg_2__t0070",
+ "clip_id": "openaoe:raw_019fd648-7114-4b7c-acfb-eb68d9aa99e0_seg_2",
+ "instruction": "Flip the folded white desk lamp, use the yellow screwdriver to remove a rear screw, and place the screw in the green bowl.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "place",
+   "description": "The left hand sets the yellow screwdriver on the table while the right hand steadies the white lamp."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 3.0,
+   "action": "flip",
+   "description": "Both hands turn over the folded lamp so its long support arm and rear fasteners face upward."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 5.5,
+   "action": "position",
+   "description": "Both hands position the circular lamp head and base flat on the table."
+  },
+  {
+   "t_start": 5.5,
+   "t_end": 6.8,
+   "action": "grasp",
+   "description": "The left hand picks up the yellow screwdriver and places its tip on a screw near the right end of the support arm."
+  },
+  {
+   "t_start": 6.8,
+   "t_end": 23.8,
+   "action": "unscrew",
+   "description": "The left hand repeatedly turns the screwdriver while the right hand braces the circular base and support arm."
+  },
+  {
+   "t_start": 23.8,
+   "t_end": 24.6,
+   "action": "place",
+   "description": "The left hand carries a loosened screw to the green bowl and releases it; the tiny screw is visible in the bowl afterward."
+  },
+  {
+   "t_start": 24.6,
+   "t_end": 26.0,
+   "action": "unscrew",
+   "description": "The left hand returns the screwdriver to the lamp and begins working on another fastener while the right hand continues to brace it."
+  }
+ ],
+ "objects": [
+  {
+   "name": "device_back",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "rear_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "green_bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "voltage_tester",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tweezers",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cotton_swab_1",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cotton_swab_2",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "swab_bundle",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "swab_pouch",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "wipe",
+   "role": "tool",
+   "material": "paper"
+  },
+  {
+   "name": "tablecloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_stand",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "fixture",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "The folded white lamp has its circular rear plate upward, with the circular head to the left and the long arm below the discs.",
+  "The rear screw is at a rear-plate fastener location, outside the green bowl.",
+  "The green bowl is behind the lamp; the voltage tester, tweezers, bag of swabs and paper wipe lie to its right.",
+  "The screwdriver is initially resting on the table because the human hand holding it at clip time zero is omitted."
+ ],
+ "final_state": [
+  "The lamp has been flipped to expose the support arm and its fasteners.",
+  "At least one removed screw rests inside the green bowl.",
+  "The screwdriver has returned to the lamp to begin loosening another fastener; complete disassembly is not shown."
+ ],
+ "success": {
+  "description": "A screw that began at the lamp has been transferred to the interior of the green bowl and remains there, separated from the lamp.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "rear_screw",
+     "b": "green_bowl"
+    },
+    "op": "<=",
+    "value": 0.035,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Lamp",
+      "cotton_swab_1",
+      "cotton_swab_2",
+      "green_bowl",
+      "rear_screw",
+      "screwdriver",
+      "swab_bundle",
+      "tweezers",
+      "voltage_tester"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The lamp entity device_back includes base, arm and head with two passive hinges. Screw threads and the Phillips slot are visual approximations: rear_screw is free and no helical thread constraint resists its removal. Distance checks verify a central bowl placement, not screwdriver torque, screw rotation, lamp flipping or the exact contact sequence. The bowl has a real concave compound collider. Initial distances from the last finite live status at generation 5, step 1: screw-to-bowl 0.238737 m and screw-to-lamp 0.058244 m; both success checks are false. ctl eval and the final gate were unavailable after the live server exited and the NVIDIA driver stopped responding; this is not a final-state simulation measurement. The camera file supplies intrinsics only; scale and pose are estimated. The final seconds begin the next screw, rather than finishing the entire disassembly.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "rear_screw",
+    "b": "device_back"
+   },
+   "op": ">=",
+   "value": 0.15,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "rear_screw_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "flip lamp = PROCESS; screw loose state + distance from lamp DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

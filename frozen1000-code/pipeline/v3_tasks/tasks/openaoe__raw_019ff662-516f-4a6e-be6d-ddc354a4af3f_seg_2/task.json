@@ -1,0 +1,427 @@
+{
+ "scene_id": "openaoe__raw_019ff662-516f-4a6e-be6d-ddc354a4af3f_seg_2",
+ "clip_id": "openaoe:raw_019ff662-516f-4a6e-be6d-ddc354a4af3f_seg_2",
+ "instruction": "Fasten the telephone base, connect and seat its battery, close the battery cover, connect the handset cord, turn the phone upright, and dock the handset.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3.7,
+   "action": "fasten",
+   "description": "Steady the inverted telephone base with the left hand and turn the screwdriver in the underside fastener."
+  },
+  {
+   "t_start": 3.7,
+   "t_end": 7.2,
+   "action": "align",
+   "description": "Pick up a loose screw and align it with the screwdriver tip."
+  },
+  {
+   "t_start": 7.2,
+   "t_end": 18.9,
+   "action": "fasten",
+   "description": "Hold the housing and drive the next underside screw."
+  },
+  {
+   "t_start": 18.9,
+   "t_end": 24.0,
+   "action": "align",
+   "description": "Pick another screw, rotate the housing for access, and locate its screw well."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 35.9,
+   "action": "fasten",
+   "description": "Drive the next case screw while the other hand steadies the shell."
+  },
+  {
+   "t_start": 35.9,
+   "t_end": 40.2,
+   "action": "align",
+   "description": "Prepare the remaining screw and bring the driver to its well."
+  },
+  {
+   "t_start": 40.2,
+   "t_end": 59.8,
+   "action": "fasten",
+   "description": "Tighten the remaining underside fasteners, turning the base to reach them, then put down the screwdriver."
+  },
+  {
+   "t_start": 59.8,
+   "t_end": 64.7,
+   "action": "connect",
+   "description": "Pick up the green battery pack and join its small electrical plug to the socket in the open battery bay."
+  },
+  {
+   "t_start": 64.7,
+   "t_end": 67.3,
+   "action": "insert",
+   "description": "Seat the battery pack in the rectangular underside recess and arrange its short leads."
+  },
+  {
+   "t_start": 67.3,
+   "t_end": 71.5,
+   "action": "close",
+   "description": "Place the loose grey battery cover over the recess and press it closed."
+  },
+  {
+   "t_start": 71.5,
+   "t_end": 81.2,
+   "action": "connect",
+   "description": "Pick up the coiled handset cord plug and insert it into the telephone housing socket."
+  },
+  {
+   "t_start": 81.2,
+   "t_end": 84.8,
+   "action": "turn_over",
+   "description": "Turn the telephone right side up while managing the handset cord."
+  },
+  {
+   "t_start": 84.8,
+   "t_end": 90.8,
+   "action": "place",
+   "description": "Dock the handset on the left cradle and press several keypad buttons."
+  },
+  {
+   "t_start": 90.8,
+   "t_end": 93.84,
+   "action": "release",
+   "description": "Leave the assembled telephone upright with its handset docked and withdraw both hands."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "battery",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "handset",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "handset_cord",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "handset_plug",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_red_lead",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "battery_black_lead",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "battery_connector",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_case",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "telephone_line",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "line_plug",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cable_grommet",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue_1",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tissue_2",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tissue_3",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "key_hash",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The telephone housing is already assembled and lies underside up near the front center of the white desk.",
+  "The battery bay is open and empty; the green rechargeable battery and loose grey cover are on the left.",
+  "The handset lies separately above the battery, with its coiled flexible cord spread to the left and its base-end plug disconnected.",
+  "Three loose screws lie between the handset and telephone base.",
+  "The screwdriver lies on the desk to the right of the base in this human-free reconstruction; the real operator already holds it at t=0.",
+  "The blue-grey hinged tool case is closed on the right; tissues, the rear cable, glass dividers, and chair surround the work area."
+ ],
+ "final_state": [
+  "The telephone casing is fastened.",
+  "The battery is electrically connected and seated inside the underside bay.",
+  "The battery cover is fitted flush over the battery recess.",
+  "The handset cord plug is connected to the housing.",
+  "The telephone is right side up, with the handset resting lengthwise on its left cradle.",
+  "The screwdriver rests beside the phone and both hands have withdrawn."
+ ],
+ "success": {
+  "description": "The assembled telephone is upright, the battery and cover are seated, the handset cord is connected, and the handset is docked; all parts remain settled for at least one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "seated"
+     },
+     "items": [
+      "screw_1_fastener",
+      "screw_2_fastener",
+      "screw_3_fastener"
+     ]
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "battery",
+     "b": "phone_base"
+    },
+    "op": "<=",
+    "value": 0.045,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "battery_cover",
+     "b": "phone_base"
+    },
+    "op": "<=",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "battery_connector_plug"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "battery_bay_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "battery_cover_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "battery_cover",
+     "b": "phone_base"
+    },
+    "op": "<=",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "battery_cover_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "handset_cord_plug"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "phone_base",
+     "local_axis": [
+      0,
+      0,
+      -1
+     ]
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "handset",
+     "b": "phone_base"
+    },
+    "op": "<=",
+    "value": 0.085,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "handset_plug",
+     "b": "phone_base"
+    },
+    "op": "<=",
+    "value": 0.135,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This segment visibly concerns screw fastening, battery insertion/cover closure, and handset connection; no separate ring or keyboard membrane is visible, despite the broader dataset summary. Times are approximate phase boundaries from the 28 fps, 93.84 s reference. Distances mean Euclidean separation of body origins and are coarse assembly checks, not electrical or thread verification. The upright check means the dot product between world +Z and phone_base local_axis [0,0,-1]; that local axis is the keypad/front-face normal because the delivered initial model is authored underside up. An evaluator must honor local_axis; default local +Z would reverse this test. A docked handset should also be aligned lengthwise along the phone cradle, checked visually or with an additional pose predicate. Shell halves and unoperated numeric keys remain one rigid phone body. Screw, plug, snap and operated # key states have dedicated mechanism checks. Cord/plug/pack endpoints remain mechanically unbonded; electrical continuity and a history of button presses are not evaluated. No robot routine or end-state animation is provided. The scene is the initial state; end-state statements describe the observed clip. Assembly success checks are false initially; the momentary button release check is true initially. Current mechanism states are recorded in run/retrofit_mechanisms.json; the original geometric measurements were recorded in run/initial_measures.json. Moving-phone retrofit (2026-11-06): key_hash is a separate free cap with key_hash_button on the dynamic phone_base. Its momentary button is released after both hands withdraw, so this new end-state check also holds initially; it does not prove that a press occurred earlier. The visible # contact at 90 s motivates the cap. Other touched function controls missing from the original geometry are not added under the preserve-look constraint. Existing screw, plug and snap mechanism_state checks supersede the earlier statement that these mechanisms are absent. Cable endpoints remain unbonded.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "phone_base",
+    "local_axis": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "key_hash_button"
+   },
+   "op": "==",
+   "value": "released",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "base screws, battery plugged/snapped, cover closed, handset cord plugged, phone upright (25 deg), handset docked; handset_plug distance DETAIL; button H0 DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

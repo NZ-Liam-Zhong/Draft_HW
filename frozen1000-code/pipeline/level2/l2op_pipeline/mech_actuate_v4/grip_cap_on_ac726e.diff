@@ -1,0 +1,115 @@
+--- /tmp/l2op_s532/routine.ac726e.py	2026-11-20 06:04:37.000507785 +0000
++++ mech_actuate_routine.py	2026-11-20 06:04:50.689875931 +0000
+@@ -6,6 +6,12 @@
+ # v4 (f7c diag 2026-11-18T22:08Z): screws turn at hand speed (MACT_HAND_REV_S, default 2 rev/s; 0 = old free torque) with the
+ #   bolt's true axial inertia; direction rule + about the manifest axis loosens (crack/unthread +1 first, seat -1 first);
+ #   seals: the close/hold servo drives the tab with a drag mass so the force reaches its cap at the pre-pose distance.
++# v4.9 (s532, coordinator GO 2026-11-20T06:02Z): unthread overspeed/stall (drv49 c795c9 leg_thread_1: 6.3 rev in 60 s, spike 86
++#   rev/s, still threaded; leg_thread_2 wall timeouts). (a) twist cap counts the exporter's thread drive damping at hand speed:
++#   cap = max(1.5 tf, 0.3 tc, 1.5 (tf + c_turn * w_hand)) with c_turn = params.isaac.turn_damping_nm_s_per_deg (= tf per rev/s;
++#   at 2 rev/s the thread alone resists 2 tf + tf); (b) the hand grips the bolt: during a drive phase the bolt's
++#   physxRigidBody:maxAngularVelocity = MACT_GRIP_W_X (2) x hand speed, restored after (0 = off); (c) phase trace every 0.5 s
++#   (t, w rev/s, turn rev, cap, axial/tilt) + overspeed_steps (> 2x hand speed) so the next read does not guess.
+ # v4.8 (s506): HandDrive targetVelocity sign: drv47 showed every drive phase turning the bolt AGAINST the commanded sign (turn_rev
+ #   opposite to sign 9/9; 019fe5ee/019fe636 seat -1 unthreaded+ejected the screw in 1-4 s). MACT_DRIVE_SIGN (default -1) flips it;
+ #   phases log turn_dir_ok.
+@@ -37,6 +43,8 @@
+ SWEEP = os.environ.get("MACT_SEAL_SWEEP", "1") == "1"   # v4.5: zipper-sweep close for multi-unit seals
+ ROT_RATE = float(os.environ.get("MACT_ROT_RATE", "1.5"))   # v4.6: sweep-close orientation target ramps from the unit's pose at this rate (rad/s); 0 = off
+ HAND_REV_S = float(os.environ.get("MACT_HAND_REV_S", "2"))
++GRIP_W_X = float(os.environ.get("MACT_GRIP_W_X", "2"))   # v4.9: bolt max angular velocity during a drive phase, x hand speed; 0 = off
++CAP_DAMP = os.environ.get("MACT_TWIST_CAP_DAMP", "1") == "1"   # v4.9: twist cap includes the exported thread damping at hand speed
+ DRIVE_SIGN = float(os.environ.get("MACT_DRIVE_SIGN", "-1"))   # v4.8: PhysX D6 drive targetVelocity is body0 relative to body1 -> -1 maps the routine sign onto the bolt
+ TWIST_DRIVE = os.environ.get("MACT_TWIST_DRIVE", "1") == "1"   # v4.7: implicit velocity drive for twist phases   # v4: hand-speed limit on free-running threads (rev/s); 0 = off
+ HOLD = HOLD * TX
+@@ -169,16 +177,30 @@
+         self.j = j; self.drv = UsdPhysics.DriveAPI.Apply(p, "rotX")
+         self.drv.CreateTypeAttr().Set("force"); self.drv.CreateStiffnessAttr().Set(0.0)
+         self.drv.CreateDampingAttr().Set(0.0); self.drv.CreateTargetVelocityAttr().Set(0.0); self.drv.CreateMaxForceAttr().Set(0.0)
+-        self._mf = 0.0
++        self._mf = 0.0; self.mv = mv; self._wclamp = None
++    def grip(self, on):
++        """v4.9: the gripping hand does not let the bolt spin past GRIP_W_X x hand speed (PhysX body max angular velocity)."""
++        if GRIP_W_X <= 0:
++            return
++        from pxr import PhysxSchema
++        pr = ST.GetPrimAtPath(self.mv); api = PhysxSchema.PhysxRigidBodyAPI.Apply(pr); at = api.GetMaxAngularVelocityAttr()
++        if on:
++            self._wclamp = (at.Get() if at and at.HasAuthoredValue() else None)
++            api.CreateMaxAngularVelocityAttr().Set(float(GRIP_W_X * HAND_REV_S * 360.0))   # deg/s
++        else:
++            if self._wclamp is None:
++                at.Clear() if at else None
++            else:
++                at.Set(self._wclamp)
+     def on(self, sign, cap):
+         w_deg = HAND_REV_S * 360.0
+         self.drv.GetDampingAttr().Set(float(cap / (0.1 * w_deg))); self.drv.GetTargetVelocityAttr().Set(float(DRIVE_SIGN * sign * w_deg))   # v4.8 (s506 drv47: 9/9 drive phases turned against sign)
+-        self.drv.GetMaxForceAttr().Set(0.0); self._mf = 0.0; self.j.GetJointEnabledAttr().Set(True)
++        self.drv.GetMaxForceAttr().Set(0.0); self._mf = 0.0; self.j.GetJointEnabledAttr().Set(True); self.grip(True)
+     def cap(self, c):
+         if abs(c - self._mf) > 0.02 * max(abs(c), 1e-12):   # write only on a >2 % change (USD write per step is slow)
+             self.drv.GetMaxForceAttr().Set(float(c)); self._mf = c
+     def off(self):
+-        self.j.GetJointEnabledAttr().Set(False); self.drv.GetMaxForceAttr().Set(0.0); self.drv.GetTargetVelocityAttr().Set(0.0)
++        self.j.GetJointEnabledAttr().Set(False); self.drv.GetMaxForceAttr().Set(0.0); self.drv.GetTargetVelocityAttr().Set(0.0); self.grip(False)
+ def state(name):
+     try:
+         return world.mechanism_state(name)
+@@ -642,6 +664,16 @@
+         r["why"] = "opened below 0.5x its break force"
+     return r
+ 
++def twist_cap(tf, tc, pr):
++    """v4.9: hand torque for unthread/reseat/seat. The exporter models thread friction as a damping drive on threaded_turn
++    (c_turn N m s/deg, = tf per rev/s), so at hand speed the thread resists tf + c_turn * w_hand; cap = 1.5x that, at least
++    the v4 cap max(1.5 tf, 0.3 tc)."""
++    base = max(1.5 * tf, 0.3 * tc)
++    c = float(((pr or {}).get("isaac") or {}).get("turn_damping_nm_s_per_deg") or 0.0)
++    if not CAP_DAMP or HAND_REV_S <= 0:
++        return base
++    return max(base, 1.5 * (tf + c * HAND_REV_S * 360.0))
++
+ def screw(d):
+     name = d["name"]; a, b = d["bodies"]; pr = d.get("params") or {}; tr = d.get("triggers") or {}
+     mv, an = pick_mov(a, b)
+@@ -677,6 +709,12 @@
+                 w = 2 * math.atan2(dot(dq[:3], ax_l), dq[3]) / DT
+             prev["q"] = q; prev["wmax"] = max(prev["wmax"], abs(w))
+             prev["turn"] = prev.get("turn", 0.0) + w * DT   # v4.7: net turn of the phase (rev in the result)
++            if W_HAND > 0 and abs(w) > 2 * W_HAND:
++                prev["os"] = prev.get("os", 0) + 1; prev.setdefault("os_t", round(t, 3))   # v4.9 overspeed steps
++            if use_drv and t >= prev.get("tn", 0.0):   # v4.9 trace every 0.5 s
++                prev["tn"] = t + 0.5; rr = rep(name)
++                prev.setdefault("trace", []).append([round(t, 2), round(w / (2 * math.pi), 2), round(prev["turn"] / (2 * math.pi), 2),
++                    round(abs(tq), 4), rr.get("axial_m"), rr.get("tilt_deg"), rr.get("state")])
+             if use_drv:   # v4.7: the solver turns it (implicit); only the cap ramps (same ramp as the explicit torque)
+                 hd["d"].cap(abs(tq)); return False
+             if W_HAND > 0 and label != "crack":
+@@ -702,6 +740,7 @@
+         r["phases"].append({"phase": label, "sign": sign, "action": (f"implicit velocity drive {HAND_REV_S:g} rev/s, cap ramp ->{tmax:.3f} N m" if use_drv else
+                             f"torque ramp ->{tmax:.3f} N m" + (f", hand speed <= {HAND_REV_S:g} rev/s" if W_HAND > 0 and label != "crack" else "")),
+                             "end": st, "ok": st in want, "at_nm": rnd(hit.get("t", 0), 4), "wmax_rev_s": rnd(prev["wmax"] / (2 * math.pi), 2), "held_nm": rnd(prev.get("iimax", 0.0), 5), "turn_rev": rnd(prev.get("turn", 0.0) / (2 * math.pi), 2), "turn_dir_ok": (None if not use_drv or abs(prev.get("turn", 0.0)) < 0.2 else bool(sign * prev.get("turn", 0.0) > 0)),
++                            "overspeed_steps": prev.get("os", 0), "overspeed_t0": prev.get("os_t"), "grip_w_rev_s": (GRIP_W_X * HAND_REV_S if use_drv and GRIP_W_X > 0 else None), "trace": prev.get("trace", [])[:240],
+                             "runtime": rep(name)})
+         return st in want
+     if r["start"] == "seated":
+@@ -715,7 +754,8 @@
+             r["weak"] = True
+         if sign != 1:
+             r["sign_against_rule"] = True
+-        tl = max(1.5 * tf, 0.3 * tc) * FX
++        tl = twist_cap(tf, tc, pr) * FX
++        r["twist_cap_nm"] = rnd(tl, 4)
+         twist(sign, tl, ("loose",), 60.0, "unthread")
+         ok, s, t = hold(name, state(name), HOLD)
+         r["phases"].append({"phase": "hold_open", "end": state(name), "ok": ok, **({"lost_to": s} if not ok else {})})
+@@ -729,7 +769,7 @@
+     elif r["start"] == "threaded":
+         ok = False
+         for s in (-1, 1):   # v4 rule: - about the manifest (out-of-hole) axis tightens
+-            if twist(s, max(1.5 * tf, 0.3 * tc) * FX, ("seated",), 60.0 * TX, "seat"):
++            if twist(s, twist_cap(tf, tc, pr) * FX, ("seated",), 60.0 * TX, "seat"):
+                 ok = True; s != -1 and r.__setitem__("sign_against_rule", True); break
+         r["verdict"] = "WORKS" if ok else "NO_CHANGE"
+     else:

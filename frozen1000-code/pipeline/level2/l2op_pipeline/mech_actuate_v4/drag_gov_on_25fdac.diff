@@ -1,0 +1,52 @@
+199a200,204
+> BLOWUP_M = 0.5   # v4.2: a servoed part > 0.5 m from where the servo started = numerical blow-up, not a result
+> DRAG_VMAX = float(os.environ.get("MACT_DRAG_VMAX", "0.05"))   # v4.2: drag servo speed governor (m/s); hand-like 5 cm/s
+> DRAG_WMAX = 6.0   # rad/s
+> DRAG_SLEW = float(os.environ.get("MACT_DRAG_SLEW", "20.0"))   # v4.2: N/s drive build-up
+> BLOWUPS = []
+203a209
+>     p0 = pose(mov)[0]
+206a213,215
+>         if norm(sub(pose(mov)[0], p0)) > BLOWUP_M:   # v4.2: the part (and what it drags) flew off: stop driving, report
+>             BLOWUPS.append({"body": mov.rsplit("/", 1)[-1], "t": rnd(t, 3), "moved_m": rnd(norm(sub(pose(mov)[0], p0)), 3)})
+>             blew.append(1); return True
+208c217,218
+<     return run(seconds, each) is not None
+---
+>     blew = []
+>     return run(seconds, each) is not None and not blew
+226a237,248
+>         if m_drag:
+>             # v4.2 drag force ramp + speed governor (hand peeling a strip): the drive force builds up at DRAG_SLEW N/s
+>             # until the tab moves, halves whenever the tab is faster than hand speed (then brake only). Before: the drag
+>             # gain (me >> own mass) put the full cap on a 2 g tab in one step -> strips + film flung 100-700 m
+>             # (45867f bag_seal_3, de811901 seal_1; residual 10-12 mm / 28-124 deg)
+>             vf = prev.get("vf", (0, 0, 0)); vf = add(vf, mul(sub(v, vf), min(1.0, DT / 0.05))); prev["vf"] = vf   # 50 ms low-pass: tab jitter must not trip it
+>             if norm(vf) > DRAG_VMAX:
+>                 prev["fm"] = 0.8 * prev.get("fm", 0.0); f = mul(v, -cd)
+>             else:
+>                 prev["fm"] = min(f_cap, prev.get("fm", 0.0) + DRAG_SLEW * DT)
+>                 if norm(f) > prev["fm"]:
+>                     f = mul(f, prev["fm"] / norm(f))
+233a256,257
+>         if m_drag and norm(w) > DRAG_WMAX:
+>             tv = mul(w, -I * KD)
+365c389
+<         ok = True; r_before = resid(); rt_before = rep(name); pre_gap = []; pre_cap2 = []
+---
+>         ok = True; r_before = resid(); rt_before = rep(name); pre_gap = []; pre_cap2 = []; BLOWUPS.clear()
+388c412,413
+<                             "pre_pose_gap_mm": pre_gap, "pre_firm_retry": pre_cap2, "stuck_diag": diag, "residual": res, "runtime": rep(name)})
+---
+>                             "pre_pose_gap_mm": pre_gap, "pre_firm_retry": pre_cap2, "stuck_diag": diag, "residual": res, "runtime": rep(name),
+>                             "blowups": list(BLOWUPS)})
+419c444,450
+<         if rb and max(rb) < 1000 * rl and arm and not any(arm):
+---
+>         if ph.get("blowups"):
+>             w.append("TOOL: servo blow-up (" + ", ".join(f"{b['body']} {b['moved_m']} m" for b in ph["blowups"]) + "), not a scene result")
+>         arm2 = (ph.get("runtime") or {}).get("units_armed") or []
+>         if arm2 and all(arm2) and ph.get("end") != ph.get("want", "closed"):
+>             rs = [e["dp_mm"] for e in ph.get("residual") or []]
+>             w.append(f"pulled out + re-armed (all units), but not driven home (residual {min(rs):.1f}-{max(rs):.1f} mm)" if rs else "re-armed, not driven home")
+>         elif rb and max(rb) < 1000 * rl and arm and not any(arm):

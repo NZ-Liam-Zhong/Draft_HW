@@ -1,0 +1,389 @@
+{
+ "scene_id": "caryx__EM1-0796",
+ "clip_id": "caryx:EM1-0796",
+ "instruction": "Hold the glass mug, remove its wooden lid and place the lid on the table, then replace the lid and set the closed mug back down.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.8,
+   "action": "approach",
+   "description": "Both hands approach the closed glass mug."
+  },
+  {
+   "t_start": 0.8,
+   "t_end": 1.4,
+   "action": "grasp",
+   "description": "The left hand supports the mug body and handle while the right hand grasps the wooden lid."
+  },
+  {
+   "t_start": 1.4,
+   "t_end": 2.7,
+   "action": "stabilize",
+   "description": "The mug is steadied and slightly lifted or tilted while the right hand loosens the lid."
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 3.35,
+   "action": "open",
+   "description": "The right hand lifts the removable lid away from the mouth."
+  },
+  {
+   "t_start": 3.35,
+   "t_end": 3.9,
+   "action": "place",
+   "description": "The right hand places the lid flat on the tabletop beside the mug."
+  },
+  {
+   "t_start": 3.9,
+   "t_end": 4.95,
+   "action": "pause",
+   "description": "The open mug and separate lid are visible on the table."
+  },
+  {
+   "t_start": 4.95,
+   "t_end": 5.6,
+   "action": "grasp",
+   "description": "The left hand steadies the mug again and the right hand picks up the lid."
+  },
+  {
+   "t_start": 5.6,
+   "t_end": 6.15,
+   "action": "replace",
+   "description": "The right hand aligns the lid with the glass mouth and lowers it onto the rim."
+  },
+  {
+   "t_start": 6.15,
+   "t_end": 7.95,
+   "action": "close",
+   "description": "The right hand presses and turns the lid slightly until it is seated."
+  },
+  {
+   "t_start": 7.95,
+   "t_end": 8.8,
+   "action": "release",
+   "description": "The closed mug rests upright on the table and both hands withdraw."
+  }
+ ],
+ "objects": [
+  {
+   "name": "glass_mug",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "wooden_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_tabletop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_clip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_brass_tab",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The empty glass mug stands upright on wood_tabletop.",
+  "The removable wooden lid is centred and seated on the mug rim.",
+  "The mug handle points diagonally toward the back of the table."
+ ],
+ "final_state": [
+  "The wooden lid has been removed and placed on the tabletop at least once.",
+  "The lid is again centred and seated on the mug rim.",
+  "The empty mug rests upright on the tabletop close to its original position."
+ ],
+ "success": {
+  "description": "Observe a sustained lid opening, then a separate lid placement on the table, followed by the closed upright mug resting on the table; a stationary closed mug is not success.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "glass_mug",
+      "wooden_lid"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Times use the supplied 132-frame, 15 fps, 8.8 s video. Camera metadata describes a 17.5018 s source capture; do not mix those clocks. The lid is held by mug_lid_snap, a removable and reseatable 12 N snap fit, with no hinge, thread or motor. Lift height and any sealing torque cannot be established reliably, so they are not numeric success requirements. The calibrated end displacement is only about 4 mm, below reconstruction uncertainty: initial and final static predicates are essentially identical. Therefore time_scope and require_open_then_place explicitly request history-aware evaluation, implemented by TaskProgress in task_progress.py; these are proposed evaluator semantics, not claimed built-in ctl measures. The first two checks latch only after their raw conditions persist for hold_s; terminal checks remain ineligible until both events occur, then must hold at the final state. The original five pose-history checks are false at reset even though the raw closed-lid and tabletop predicates are already true. The added mechanism checks require a past separate interval and a terminal snapped state; the snapped predicate is true at reset, as verified by sim.mechanisms['mug_lid_snap'].state. TaskProgress remains the original five-check pose-history helper; mechanism_state is read from the live mechanism, and its history requires the same proposed time_scope semantics. Points are local to each rigid body; all distances are metres. The blue-and-brass accessory is only partly visible and its identity is assumed. No robot execution or successful physical rollout is delivered.",
+ "level2_checks_fixer2": [
+  {
+   "predicate": "lid_removed_and_placed_on_table",
+   "clause": "The wooden lid has been removed and placed on the tabletop at least once.",
+   "checks": [
+    {
+     "measure": "distance",
+     "args": {
+      "a": "wooden_lid",
+      "b": "glass_mug",
+      "point_a": [
+       0.0,
+       0.0,
+       -0.006
+      ],
+      "point_b": [
+       0.0,
+       0.0,
+       0.127
+      ],
+      "time_scope": "any_past_interval"
+     },
+     "op": ">=",
+     "value": 0.06,
+     "units": "m",
+     "hold_s": 0.2,
+     "holds_at_start": false
+    },
+    {
+     "measure": "height",
+     "args": {
+      "a": "wooden_lid",
+      "b": "wood_tabletop",
+      "point_a": [
+       0.0,
+       0.0,
+       -0.012
+      ],
+      "absolute": true,
+      "time_scope": "any_past_interval_after_open",
+      "point_b": [
+       0.0,
+       0.0,
+       0.01
+      ]
+     },
+     "op": "<=",
+     "value": 0.018,
+     "units": "m",
+     "hold_s": 0.2,
+     "holds_at_start": false,
+     "converted_fixer6b": "surface_offset_b 0.01 -> point_b [0,0,0.01] in wood_tabletop's frame (its top; slab half z 0.010), absolute kept"
+    },
+    {
+     "measure": "mechanism_state",
+     "args": {
+      "a": "mug_lid_snap",
+      "time_scope": "any_past_interval"
+     },
+     "op": "==",
+     "value": "separate",
+     "hold_s": 0.2,
+     "holds_at_start": false
+    }
+   ],
+   "note": "c0/c1/c5 time_scope any_past_interval(_after_open): the lid off the rim, on the tabletop, the snap separate at some past interval (history; Release K refuses at L1; ADVICE LEVEL 2). c1's surface_offset_b converted exactly to point_b [0,0,0.01] as at L1; certified at Level 2, never dropped or weakened; fixer6b 2026-11-14"
+  },
+  {
+   "predicate": "lid_reseated_after_open_and_place",
+   "clause": "The lid is again centred and seated on the mug rim.",
+   "checks": [
+    {
+     "measure": "distance",
+     "args": {
+      "a": "wooden_lid",
+      "b": "glass_mug",
+      "point_a": [
+       0.0,
+       0.0,
+       -0.006
+      ],
+      "point_b": [
+       0.0,
+       0.0,
+       0.127
+      ],
+      "time_scope": "terminal",
+      "require_open_then_place": true
+     },
+     "op": "<=",
+     "value": 0.006,
+     "units": "m",
+     "hold_s": 0.5,
+     "holds_at_start": false
+    },
+    {
+     "measure": "height",
+     "args": {
+      "a": "glass_mug",
+      "b": "wood_tabletop",
+      "point_a": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "absolute": true,
+      "time_scope": "terminal",
+      "require_open_then_place": true,
+      "point_b": [
+       0.0,
+       0.0,
+       0.01
+      ]
+     },
+     "op": "<=",
+     "value": 0.005,
+     "units": "m",
+     "hold_s": 0.5,
+     "holds_at_start": false,
+     "converted_fixer6b": "surface_offset_b 0.01 -> point_b [0,0,0.01] in wood_tabletop's frame (its top; slab half z 0.010), absolute kept"
+    },
+    {
+     "measure": "upright",
+     "args": {
+      "a": "glass_mug",
+      "b": "wood_tabletop",
+      "axis_a": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "time_scope": "terminal",
+      "require_open_then_place": true
+     },
+     "op": "<=",
+     "value": 0.12,
+     "units": "rad",
+     "hold_s": 0.5,
+     "holds_at_start": false
+    }
+   ],
+   "note": "c2-c4 require_open_then_place / time_scope terminal (event order); their terminal states also stay at L1; certified at Level 2, never dropped or weakened; fixer6b 2026-11-14"
+  }
+ ],
+ "native_coverage_fixer2": {
+  "The wooden lid has been removed and placed on the tabletop at least once.": "Level 2: level2_checks_fixer2[lid_removed_and_placed_on_table]",
+  "The lid is again centred and seated on the mug rim.": "Level 2: level2_checks_fixer2[lid_reseated_after_open_and_place]"
+ },
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "wooden_lid",
+    "b": "glass_mug",
+    "point_a": [
+     0.0,
+     0.0,
+     -0.006
+    ],
+    "point_b": [
+     0.0,
+     0.0,
+     0.127
+    ]
+   },
+   "op": "<=",
+   "value": 0.006,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": true,
+   "l1_static_fixer6b": "terminal state stays at L1; require_open_then_place (event order) moved unchanged to level2_checks_fixer2[lid_reseated_after_open_and_place]; holds_at_start true: the lid starts seated on the upright mug on the tabletop (measured at start)"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_MEASURE:lid_placed_on_table",
+   "args": {
+    "a": "wooden_lid"
+   },
+   "op": "==",
+   "value": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "mug_lid_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 0.5,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "glass_mug",
+    "b": "wood_tabletop",
+    "point_a": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "absolute": true,
+    "point_b": [
+     0.0,
+     0.0,
+     0.01
+    ]
+   },
+   "op": "<=",
+   "value": 0.005,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": true,
+   "l1_static_fixer6b": "terminal state stays at L1; require_open_then_place moved unchanged to Level 2. CONVERT (evaluator ADVICE): surface_offset_b 0.01 = wood_tabletop's top (slab half z 0.010, origin at its centre) -> point_b [0,0,0.01] in the tabletop frame, absolute kept: the same |z(mug point_a) - z(tabletop top)| <= 0.005; holds_at_start true: the lid starts seated on the upright mug on the tabletop (measured at start)"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "glass_mug",
+    "b": "wood_tabletop",
+    "axis_a": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "op": "<=",
+   "value": 0.12,
+   "units": "rad",
+   "hold_s": 0.5,
+   "holds_at_start": true,
+   "l1_static_fixer6b": "terminal state stays at L1; require_open_then_place moved unchanged to Level 2; holds_at_start true: the lid starts seated on the upright mug on the tabletop (measured at start)"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "mug_lid_snap",
+    "sequence": [
+     "separate",
+     "snapped"
+    ]
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

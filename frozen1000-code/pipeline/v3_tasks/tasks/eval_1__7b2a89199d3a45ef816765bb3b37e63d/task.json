@@ -1,0 +1,326 @@
+{
+ "task": "Pick seven black plastic components one at a time from the cardboard box and place the first four upright into the first compartment of the yellow bin tray (filling it to six items alongside two initial items) and the next three upright into the second compartment.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0000/authored/base_link",
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link",
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "frame": "/World/asset_0010/authored/base_link",
+        "xy_ranges": [
+         -0.2182,
+         -0.0297,
+         -0.1399,
+         0.0746
+        ],
+        "z_range": [
+         -0.0353,
+         0.0481
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 4
+   },
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0000/authored/base_link",
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link",
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "measure": "upright",
+      "args": {
+       "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.4226
+     }
+    },
+    "op": ">=",
+    "value": 4,
+    "note": "fix4: upright for these flat discs/hubs/components = standing on edge (as b646/7ef6, FIX3): thin axis (local +z) within 25 deg of horizontal, |cos| <= 0.4226 (rubric 'upright <= 25 deg'); the old '<= 25 deg' meant lying flat, and every goal in this family stands the parts on edge"
+   },
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0000/authored/base_link",
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link",
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "frame": "/World/asset_0010/authored/base_link",
+        "xy_ranges": [
+         -0.1283,
+         -0.0417,
+         -0.0499,
+         0.0626
+        ],
+        "z_range": [
+         -0.0353,
+         0.0483
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0000/authored/base_link",
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link",
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "measure": "upright",
+      "args": {
+       "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.4226
+     }
+    },
+    "op": ">=",
+    "value": 3,
+    "note": "fix4: upright for these flat discs/hubs/components = standing on edge (as b646/7ef6, FIX3): thin axis (local +z) within 25 deg of horizontal, |cos| <= 0.4226 (rubric 'upright <= 25 deg'); the old '<= 25 deg' meant lying flat, and every goal in this family stands the parts on edge"
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "native_coverage_fixer2": {
+  "Inside(part_1,yellow_bin_tray)": "1 check(s): containment(hold 1.0s)[compartment inside_first_compartment_upright]",
+  "Upright(part_1)": "1 check(s): upright(hold 1.0s)[compartment inside_first_compartment_upright]",
+  "Inside(part_2,yellow_bin_tray)": "1 check(s): containment(hold 1.0s)[compartment inside_first_compartment_upright]",
+  "Upright(part_2)": "1 check(s): upright(hold 1.0s)[compartment inside_first_compartment_upright]",
+  "Inside(part_3,yellow_bin_tray)": "1 check(s): containment(hold 1.0s)[compartment inside_first_compartment_upright]",
+  "Upright(part_3)": "1 check(s): upright(hold 1.0s)[compartment inside_first_compartment_upright]",
+  "Inside(part_4,yellow_bin_tray)": "1 check(s): containment(hold 1.0s)[compartment inside_first_compartment_upright]",
+  "Upright(part_4)": "1 check(s): upright(hold 1.0s)[compartment inside_first_compartment_upright]",
+  "Inside(part_5,yellow_bin_tray)": "1 check(s): containment(hold 1.0s)[compartment inside_second_compartment_upright]",
+  "Upright(part_5)": "1 check(s): upright(hold 1.0s)[compartment inside_second_compartment_upright]",
+  "Inside(part_6,yellow_bin_tray)": "1 check(s): containment(hold 1.0s)[compartment inside_second_compartment_upright]",
+  "Upright(part_6)": "1 check(s): upright(hold 1.0s)[compartment inside_second_compartment_upright]",
+  "Inside(part_7,yellow_bin_tray)": "1 check(s): containment(hold 1.0s)[compartment inside_second_compartment_upright]",
+  "Upright(part_7)": "1 check(s): upright(hold 1.0s)[compartment inside_second_compartment_upright]",
+  "clause: The first (leftmost) compartment of yellow_bin_tray contains initial_parts, part_1, part_2, part_3, and part_4 (six parts total) seated upright and aligned in a single row.": "restates native predicates; checked by containment(hold 1.0s)(part_1,yellow_bin_tray); containment(hold 1.0s)(part_2,yellow_bin_tray); containment(hold 1.0s)(part_3,yellow_bin_tray); containment(hold 1.0s)(part_4,yellow_bin_tray); containment(hold 1.0s)(part_5,yellow_bin_tray); containment(hold 1.0s)(part_6,yellow_bin_tray); containment(hold 1.0s)(part_7,yellow_bin_tray); upright(hold 1.0s)(part_1); upright(hold 1.0s)(part_2); upright(hold 1.0s)(part_3); upright(hold 1.0s)(part_4)",
+  "clause: The second compartment from the left of yellow_bin_tray contains part_5, part_6, and part_7 (three parts total) seated upright and aligned in a single row.": "restates native predicates; checked by containment(hold 1.0s)(part_1,yellow_bin_tray); containment(hold 1.0s)(part_2,yellow_bin_tray); containment(hold 1.0s)(part_3,yellow_bin_tray); containment(hold 1.0s)(part_4,yellow_bin_tray); containment(hold 1.0s)(part_5,yellow_bin_tray); containment(hold 1.0s)(part_6,yellow_bin_tray); containment(hold 1.0s)(part_7,yellow_bin_tray); upright(hold 1.0s)(part_5); upright(hold 1.0s)(part_6); upright(hold 1.0s)(part_7)",
+  "clause: All other compartments of yellow_bin_tray remain empty, and no target parts are dropped outside yellow_bin_tray.": "restates native predicates; checked by containment(hold 1.0s)(part_1,yellow_bin_tray); containment(hold 1.0s)(part_2,yellow_bin_tray); containment(hold 1.0s)(part_3,yellow_bin_tray); containment(hold 1.0s)(part_4,yellow_bin_tray); containment(hold 1.0s)(part_5,yellow_bin_tray); containment(hold 1.0s)(part_6,yellow_bin_tray); containment(hold 1.0s)(part_7,yellow_bin_tray)"
+ },
+ "replaced_by_compartment_fixer2": [
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "part_1",
+    "yellow_bin_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0010/authored/base_link",
+    "xy_ranges": [
+     -0.008,
+     -0.022,
+     0.008,
+     0.022
+    ],
+    "z_range": [
+     -0.027,
+     -0.012
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "part_2",
+    "yellow_bin_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0010/authored/base_link",
+    "xy_ranges": [
+     -0.0081,
+     -0.0221,
+     0.0081,
+     0.0221
+    ],
+    "z_range": [
+     -0.027,
+     -0.012
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "part_3",
+    "yellow_bin_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0010/authored/base_link",
+    "xy_ranges": [
+     -0.0082,
+     -0.0222,
+     0.0082,
+     0.0222
+    ],
+    "z_range": [
+     -0.027,
+     -0.012
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "part_4",
+    "yellow_bin_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0010/authored/base_link",
+    "xy_ranges": [
+     -0.0081,
+     -0.0221,
+     0.0081,
+     0.0221
+    ],
+    "z_range": [
+     -0.027,
+     -0.012
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "part_5",
+    "yellow_bin_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0010/authored/base_link",
+    "xy_ranges": [
+     -0.008,
+     -0.022,
+     0.008,
+     0.022
+    ],
+    "z_range": [
+     -0.027,
+     -0.012
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "part_6",
+    "yellow_bin_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0010/authored/base_link",
+    "xy_ranges": [
+     -0.008,
+     -0.022,
+     0.008,
+     0.022
+    ],
+    "z_range": [
+     -0.027,
+     -0.012
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  },
+  {
+   "predicate": "Inside",
+   "pred_args": [
+    "part_7",
+    "yellow_bin_tray"
+   ],
+   "old_region": {
+    "frame": "/World/asset_0010/authored/base_link",
+    "xy_ranges": [
+     -0.0081,
+     -0.0221,
+     0.0081,
+     0.0221
+    ],
+    "z_range": [
+     -0.027,
+     -0.012
+    ],
+    "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+   }
+  }
+ ],
+ "instruction": "Pick seven black plastic components one at a time from the cardboard box and place the first four upright into the first compartment of the yellow bin tray (filling it to six items alongside two initial items) and the next three upright into the second compartment.",
+ "scene_id": "eval_1__7b2a89199d3a45ef816765bb3b37e63d",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "respell2_notes": [
+  "compartment ordinal from detail check region",
+  "compartment ordinal from detail check region"
+ ],
+ "fix4": [
+  "fix4: upright for these flat discs/hubs/components = standing on edge (as b646/7ef6, FIX3): thin axis (local +z) within 25 deg of horizontal, |cos| <= 0.4226 (rubric 'upright <= 25 deg'); the old '<= 25 deg' meant lying flat, and every goal in this family stands the parts on edge"
+ ]
+}

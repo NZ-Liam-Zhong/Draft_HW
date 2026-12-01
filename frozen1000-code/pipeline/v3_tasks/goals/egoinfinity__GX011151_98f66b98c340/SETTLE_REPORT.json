@@ -1,0 +1,71 @@
+{
+ "sid": "egoinfinity__GX011151_98f66b98c340",
+ "cls": "PHYSICS",
+ "attempt": 1,
+ "job": "a1g1_00",
+ "owner": "v3g",
+ "change": "breathing_trainer moved +12 mm along the tray (y -0.155 -> -0.143, centred between the end ribs: its base disk overlapped rib_0_*, which yawed the 118 mm tray in the 120 mm carton and ejected it); pink_tube U shifted -8 mm y / +1 mm z for margin; rest unchanged",
+ "presettle_goal_md5": "94ae91e530cc057ad71128f1562963cc",
+ "settled_goal_md5": "262019d88d6dc67588aebb6c993f8549",
+ "core_hold_on_rested": true,
+ "L1_core": "3/3",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": null,
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "plastic_tray": {
+    "body": "/root/Objects/tray",
+    "moved_m": 0.00331,
+    "turned_deg": 0.631
+   },
+   "breathing_trainer": {
+    "body": "/root/Objects/device",
+    "moved_m": 0.00467,
+    "turned_deg": 1.264
+   }
+  },
+  "deformable_points": {
+   "pink_tube": {
+    "n": 1040,
+    "file": "pink_tube_goal_points.npy",
+    "p95_moved_from_written_m": 0.00906
+   }
+  },
+  "joints": {
+   "left_flap_hinge": {
+    "goal": -1.186,
+    "rested": -1.185951
+   },
+   "right_flap_hinge": {
+    "goal": 1.186,
+    "rested": 1.186108
+   },
+   "bottom_flap_hinge": {
+    "goal": 1.56,
+    "rested": 1.559995
+   },
+   "top_flap_hinge": {
+    "goal": -2.3,
+    "rested": -2.303097
+   },
+   "tuck_tab_hinge": {
+    "goal": -1.56,
+    "rested": -1.580682
+   }
+  },
+  "copied": [],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

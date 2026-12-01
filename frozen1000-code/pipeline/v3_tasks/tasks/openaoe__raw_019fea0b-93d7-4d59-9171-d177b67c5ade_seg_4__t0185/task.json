@@ -1,0 +1,309 @@
+{
+ "scene_id": "openaoe__raw_019fea0b-93d7-4d59-9171-d177b67c5ade_seg_4__t0185",
+ "clip_id": "openaoe:raw_019fea0b-93d7-4d59-9171-d177b67c5ade_seg_4",
+ "instruction": "Seat the remaining rubber dome in the keyboard and fit the long white stabilizer into the left-side mounts.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.2,
+   "action": "press",
+   "description": "Finish seating a rubber dome at the right side while the other hand steadies the keyboard."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 6.0,
+   "action": "grasp",
+   "description": "Pick up the remaining pink rubber dome from the detached rear cover."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 12.5,
+   "action": "insert",
+   "description": "Align the dome with the remaining right-side socket and press it into place."
+  },
+  {
+   "t_start": 12.5,
+   "t_end": 16.8,
+   "action": "reposition",
+   "description": "Slide and straighten the keyboard base on the desk with both hands."
+  },
+  {
+   "t_start": 16.8,
+   "t_end": 19.0,
+   "action": "grasp",
+   "description": "Lift the long white stabilizer from the detached rear cover."
+  },
+  {
+   "t_start": 19.0,
+   "t_end": 23.2,
+   "action": "align",
+   "description": "Inspect and orient the stabilizer between both hands above the keyboard."
+  },
+  {
+   "t_start": 23.2,
+   "t_end": 38.0,
+   "action": "insert",
+   "description": "Align the stabilizer across the left-side mounts and press its ends into position."
+  }
+ ],
+ "objects": [
+  {
+   "name": "keyboard_base",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_cover",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_rubber_domes",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "rubber_dome_first",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "rubber_dome_last",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "white_stabilizer",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "last_dome_socket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stabilizer_socket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_bit_tray",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "tape_roll",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_cup",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_00",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_08",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Keyboard base lies open, with approximately one hundred pink rubber domes already in their seats.",
+  "The dome handled at the first instant is represented resting in its seat, with no human hand modeled.",
+  "The remaining rubber dome and the white stabilizer rest separately inside the detached rear cover behind the keyboard.",
+  "The screwdriver-bit tray and loose screws lie left of the keyboard."
+ ],
+ "final_state": [
+  "The remaining rubber dome occupies its right-side socket.",
+  "The keyboard has been straightened on the desk.",
+  "The white stabilizer spans the left-side mounts; hands are still pressing or adjusting it at the end of the clip."
+ ],
+ "success": {
+  "description": "The remaining dome and stabilizer are centered on and substantially contained in their respective keyboard-mounted goal regions for at least one second.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "last_dome_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "rubber_dome_last",
+     "b": "last_dome_socket"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "stabilizer_mounts"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "white_stabilizer",
+     "b": "stabilizer_socket"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.04
+     },
+     "statistic": "fraction",
+     "items": [
+      "driver_bit_tray",
+      "keyboard_base",
+      "loose_screw_00",
+      "loose_screw_01",
+      "loose_screw_02",
+      "loose_screw_03",
+      "loose_screw_04",
+      "loose_screw_05",
+      "loose_screw_06",
+      "loose_screw_07",
+      "loose_screw_08",
+      "phone",
+      "rear_cover",
+      "rubber_dome_first_rim",
+      "rubber_dome_last_rim",
+      "tape_roll",
+      "white_stabilizer"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.04 m = floor z 0.01 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Distances use the deformable dome particle centroid and stabilizer body center against the centers of the named keyboard-attached regions. These are geometric placement proxies: internal PCB traces, latch teeth, dome inversion force and audible snap engagement are not calibrated. The video ends during stabilizer pressing, so complete latch engagement cannot be confirmed. The first dome starts supported in its visible seat because the human hand is omitted. No robot execution or take is part of this batch. Camera intrinsics are calibrated; camera pose and absolute scale are estimated from an assumed 445 mm keyboard width. Containment is the fraction of dome particles or stabilizer geometry lying in the corresponding goal volume, so the long bar must also align with the narrow target. Keyboard repositioning is not separately scored because the head camera moves. The identified roll is a rigid packaged-content proxy; no unwound tape is visible.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "rubber_dome_last",
+    "b": "last_dome_socket"
+   },
+   "op": "<=",
+   "value": 0.009,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "white_stabilizer",
+    "b": "stabilizer_socket"
+   },
+   "op": "<=",
+   "value": 0.009,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "first_dome_seat"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

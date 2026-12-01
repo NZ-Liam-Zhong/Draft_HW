@@ -1,0 +1,64 @@
+--- base/run_gap.py	2026-11-15 19:37:00.778647058 +0000
++++ work/run_gap.py	2026-11-15 19:37:17.250348929 +0000
+@@ -269,6 +269,26 @@
+                                  f"({len(gs_now)} groups now, {len(facts['strict_groups'])} authored); re-author")
+         k_start = hit[0]
+         res["op_start_group"] = k_start
++    # holds_at_start invariants (coordinator 2026-11-15 19:26Z, decision A): a group whose checks ALL hold at the
++    # start ("stays as it is", 019fe71c seg3 g1/g2) is no operation of its own. Its checks are judged at the end of
++    # every operative group of the scene (all must pass there too); the group itself reports 'invariant'.
++    # No check is dropped. A scene without any operative group keeps its groups as they are (start_trivial).
++    invariants = []
++    if mcur is None:
++        task_all = json.loads((Path(twin) / "task.json").read_text())["success"]["checks"]
++        gl = gs_now if gs_now is not None else facts["strict_groups"]
++
++        def _inv(g):
++            return bool(g) and all(i < len(task_all) and task_all[i].get("holds_at_start") is True for i in g)
++        inv_groups = [j for j, g in enumerate(gl) if _inv(g)]
++        op_groups = [j for j, g in enumerate(gl) if not _inv(g)]
++        if op_groups and k_start in inv_groups:
++            res.update(checks=sorted(gl[k_start]), invariant_of=op_groups)
++            return done("invariant", f"every check of group {k_start} holds at the start (holds_at_start): judged "
++                                     f"as an invariant at the end of operative group(s) {op_groups}, not run alone")
++        if inv_groups and k_start in op_groups:
++            invariants = sorted(i for j in inv_groups for i in gl[j])
++            res["invariants"] = invariants
+     if mcur is None:
+         r = sh([RSS_PY, RSS / "op_start.py", twin, bundle_run, k_start, goal_f, "--out", start_f]
+                + (["--l2a", l2a] if l2a else []) + ([] if a.no_settle_check else ["--settle-check"]))
+@@ -373,6 +393,13 @@
+                         "video": str(out / "take.mp4") if (out / "take.mp4").exists() else None})
+     res["nodes"] = [{x: n.get(x) for x in ("node", "tool", "ok", "label", "detail", "t0", "t1")} for n in nodes]
+     res["tries"] = sorted({str(n.get("node", "")).split(".")[0] for n in nodes if n.get("node")})
++    # holds_at_start invariants of the scene: each must pass at the end of this operation (a missing value fails)
++    inv_ok = all(i < len(chk_) and chk_[i].get("pass") is True for i in invariants)
++    if invariants:
++        res["invariant_values"] = {i: (chk_[i].get("value") if i < len(chk_) else None) for i in invariants}
++        res["runs"][-1]["invariants_hold"] = inv_ok
++    op_ok = bool(ok)
++    ok = bool(ok and inv_ok)
+     res["pass_strict"] = bool(ok and fin and vs)
+     res["pass_relaxed"] = bool(ok and fin and vr)
+     res["pass"] = res["pass_strict"]
+@@ -393,7 +420,10 @@
+                 str([r.get("unscored_keys") or r.get("detail") for r in mj["rows"] if r.get("pass") is None])[:500]
+         elif gn.get("label") == "start_trivial":
+             lab, det = "start_trivial", gn.get("detail")
+-        elif ok and not vs:
++        elif op_ok and vs and not inv_ok:
++            lab, det = "invariant_broken", ("the operation's checks pass but a holds_at_start invariant does not hold "
++                                            f"at the end: {res.get('invariant_values')}")
++        elif op_ok and not vs:
+             reasons = j.get("invalid_reasons_strict") or j.get("invalid_reasons")
+             lab, det = "guard", PL.guard_reason(reasons) + ": " + "; ".join((reasons or [])[:2])
+             ft = (j.get("palm_contacts") or {}).get("first_t")
+@@ -446,7 +476,7 @@
+             total["finished"] = r.get("finished")
+         # repeat only stochastic outcomes: planning failures (no grasp / no path) come out the same from the same
+         # start state, and doubling them halved fleet throughput (2026-11-13)
+-        if total.get("pass_strict") or r.get("failure_label") in ("graph", "start_refused", "start_trivial", "path",
++        if total.get("pass_strict") or r.get("failure_label") in ("graph", "start_refused", "start_trivial", "invariant", "path",
+                                                                   "grasp", "unscored"):
+             break
+     if total.get("pass_strict") or total.get("pass_relaxed"):

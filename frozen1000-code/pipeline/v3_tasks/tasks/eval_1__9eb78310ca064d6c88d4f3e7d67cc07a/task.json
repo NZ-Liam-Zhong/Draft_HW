@@ -1,0 +1,214 @@
+{
+ "task": "Pick up the hand broom from the dustpan, sweep the crumpled tissue from the countertop into the dustpan, and place the hand broom on the countertop.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "/World/asset_0000/authored/base_link",
+     "b": {
+      "frame": "/World/asset_0002/authored/base_link",
+      "xy_ranges": [
+       -0.09,
+       -0.054,
+       0.082,
+       0.0985
+      ],
+      "z_range": [
+       -0.0195,
+       0.028
+      ],
+      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+     }
+    },
+    "op": ">=",
+    "value": 0.9,
+    "hold_s": 1.0,
+    "source": "native Inside, deformable subject: its mesh points inside the cavity (fraction >= 0.9) [fixer4g 2026-11-13: a = deformable body base_link, not the render mesh softbody_mesh]",
+    "predicate": "Inside",
+    "pred_args": [
+     "crumpled_tissue",
+     "dustpan"
+    ],
+    "fix_fixer2": "CHECK DEFECT fix: the converted cavity box reached past the dustpan mouth onto the countertop in front of it (the start tissue, lying outside the pan at world y 0.054, read inside). Box now ends at world y 0.02, behind the lip (was [-0.09, -0.054, 0.082, 0.136])",
+    "holds_at_start": false,
+    "holds_at_start_note": "fixer6b 2026-11-14: annotated from measure_start on Release N (value 0.0 at start)",
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "/World/asset_0001/authored/base_link",
+     "b": {
+      "frame": "/World/asset_0003/authored/base_link",
+      "xy_ranges": [
+       -0.672,
+       -0.212,
+       0.672,
+       0.212
+      ],
+      "z_range": [
+       0.0255,
+       0.173
+      ],
+      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "hold_s": 1.0,
+    "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13 [fixer4g 2026-11-13 minor tweak: lower bound 0.9245 -> 0.908 world z (frame 0.8825 + 0.0255); 0.9245 came from the authored pose with the broom lying on the dustpan; a free rest on the countertop puts the origin at 0.910-0.912 (L1 probe, 5 orientations)]",
+    "predicate": "OnTop",
+    "pred_args": [
+     "hand_broom",
+     "countertop"
+    ],
+    "holds_at_start": true,
+    "holds_at_start_note": "fixer6b 2026-11-14: annotated from measure_start on Release N (value 1.0 at start)",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "native_coverage_fixer2": {
+  "Inside(crumpled_tissue,dustpan)": "1 check(s): containment(hold 1.0s)",
+  "OnTop(hand_broom,countertop)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(crumpled_tissue,countertop)": "1 check(s): containment(hold 1.0s)",
+  "Upright(dustpan)": "1 check(s): upright(hold 1.0s)",
+  "OnTop(dustpan,countertop)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "clause: crumpled_tissue rests inside dustpan on countertop.": "restates native predicates; checked by containment(hold 1.0s)(crumpled_tissue,countertop); containment(hold 1.0s)(crumpled_tissue,dustpan); containment(hold 1.0s)(dustpan,countertop); containment(hold 1.0s)(hand_broom,countertop); height(hold 1.0s)(dustpan,countertop); height(hold 1.0s)(hand_broom,countertop); upright(hold 1.0s)(dustpan)",
+  "clause: hand_broom rests on countertop outside dustpan.": "restates native predicates; checked by containment(hold 1.0s)(crumpled_tissue,countertop); containment(hold 1.0s)(crumpled_tissue,dustpan); containment(hold 1.0s)(dustpan,countertop); containment(hold 1.0s)(hand_broom,countertop); height(hold 1.0s)(dustpan,countertop); height(hold 1.0s)(hand_broom,countertop); upright(hold 1.0s)(dustpan)",
+  "clause: dustpan rests upright on countertop.": "restates native predicates; checked by containment(hold 1.0s)(crumpled_tissue,countertop); containment(hold 1.0s)(crumpled_tissue,dustpan); containment(hold 1.0s)(dustpan,countertop); containment(hold 1.0s)(hand_broom,countertop); height(hold 1.0s)(dustpan,countertop); height(hold 1.0s)(hand_broom,countertop); upright(hold 1.0s)(dustpan)",
+  "clause: The robot has released hand_broom and dustpan.": "excluded_actor_clause: robot/gripper contact or grasp state depends on the future embodiment; not scene geometry (Level 2 release)"
+ },
+ "instruction": "Pick up the hand broom from the dustpan, sweep the crumpled tissue from the countertop into the dustpan, and place the hand broom on the countertop.",
+ "scene_id": "eval_1__9eb78310ca064d6c88d4f3e7d67cc07a",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.908,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose) [fixer4g 2026-11-13 minor tweak: lower bound 0.9245 -> 0.908 world z (frame 0.8825 + 0.0255); 0.9245 came from the authored pose with the broom lying on the dustpan; a free rest on the countertop puts the origin at 0.910-0.912 (L1 probe, 5 orientations)]",
+   "predicate": "OnTop",
+   "pred_args": [
+    "hand_broom",
+    "countertop"
+   ],
+   "holds_at_start": true,
+   "holds_at_start_note": "fixer6b 2026-11-14: annotated from measure_start on Release N (value 0.938929 at start)",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0000/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0003/authored/base_link",
+     "xy_ranges": [
+      -0.77,
+      -0.31,
+      0.77,
+      0.31
+     ],
+     "z_range": [
+      0.0125,
+      0.0906
+     ],
+     "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "hold_s": 1.0,
+   "source": "native OnTop, deformable subject: its mesh points over the support, on its top surface (fraction >= 0.9) [fixer4g 2026-11-13: a = deformable body base_link, not the render mesh softbody_mesh]",
+   "predicate": "OnTop",
+   "pred_args": [
+    "crumpled_tissue",
+    "countertop"
+   ],
+   "holds_at_start": false,
+   "holds_at_start_note": "fixer6b 2026-11-14: annotated from measure_start on Release N (value 0.473106 at start)",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/asset_0002/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.99619,
+   "hold_s": 1.0,
+   "source": "native_goal_state.py:419 tilt<=5deg (config.py:42)",
+   "predicate": "Upright",
+   "pred_args": [
+    "dustpan"
+   ],
+   "holds_at_start": true,
+   "holds_at_start_note": "fixer6b 2026-11-14: annotated from measure_start on Release N (value 0.999999 at start)",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0002/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0003/authored/base_link",
+     "xy_ranges": [
+      -0.6443,
+      -0.1843,
+      0.6443,
+      0.1843
+     ],
+     "z_range": [
+      0.0254,
+      0.0554
+     ],
+     "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "hold_s": 1.0,
+   "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+   "predicate": "OnTop",
+   "pred_args": [
+    "dustpan",
+    "countertop"
+   ],
+   "holds_at_start": true,
+   "holds_at_start_note": "fixer6b 2026-11-14: annotated from measure_start on Release N (value 1.0 at start)",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0002/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.9079,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "dustpan",
+    "countertop"
+   ],
+   "holds_at_start": true,
+   "holds_at_start_note": "fixer6b 2026-11-14: annotated from measure_start on Release N (value 0.919515 at start)",
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

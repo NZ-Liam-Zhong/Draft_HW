@@ -1,0 +1,140 @@
+{
+ "sid": "eval_1__d0f2729536564397b44cf4f5f9d7b982",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/eval_1__d0f2729536564397b44cf4f5f9d7b982",
+ "task_md5": "889a47f161d40724fcd4abee81c951a9",
+ "n_scored": 3,
+ "kind": "to_gcp",
+ "usda": "2121423d13156eb28d981518d3dc4101",
+ "verified": true,
+ "cand_md5": "d0b765a3f660a8c477e3be82d83b6000",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "rubber_band_1",
+   0.00622,
+   3.111
+  ],
+  [
+   "tag_stack_1_00",
+   0.00482,
+   5.952
+  ],
+  [
+   "tag_stack_1_01",
+   0.00475,
+   5.952
+  ],
+  [
+   "tag_stack_1_02",
+   0.00469,
+   5.955
+  ],
+  [
+   "tag_stack_1_03",
+   0.00462,
+   5.972
+  ],
+  [
+   "tag_stack_1_04",
+   0.00457,
+   5.963
+  ]
+ ],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "encircles",
+   "args": {
+    "a": "rubber_band_1",
+    "b": "gathered_stack",
+    "axis": "auto"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 0.9,
+   "value": 1.0,
+   "margin": 0.1,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "count",
+   "args": {
+    "items": [
+     "tag_stack_1_00",
+     "tag_stack_1_01",
+     "tag_stack_1_02",
+     "tag_stack_1_03",
+     "tag_stack_1_04",
+     "tag_stack_1_05",
+     "tag_stack_1_06",
+     "tag_stack_1_07",
+     "tag_stack_1_08",
+     "tag_stack_1_09",
+     "tag_stack_1_10",
+     "tag_stack_1_11"
+    ],
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": {
+       "ranges": [
+        -0.245,
+        -0.11,
+        -0.125,
+        -0.02
+       ],
+       "z_range": [
+        0.005,
+        0.06
+       ]
+      }
+     },
+     "op": ">=",
+     "value": 0.95
+    }
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 12,
+   "value": 12.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": 0.03
+    },
+    "statistic": "fraction",
+    "match": "*"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

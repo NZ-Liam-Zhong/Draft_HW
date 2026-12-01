@@ -1,0 +1,302 @@
+{
+  "scene_id": "egoinfinity__GX011117_5d61ef07dc02",
+  "clip_id": "egoinfinity:GX011117_5d61ef07dc02",
+  "instruction": "Pack one round coaster into each of the two small white cartons, close their flaps, and stack the packed cartons on the floor to the left of the large bin.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 2.5,
+      "action": "grasp",
+      "description": "Pick up the first empty white carton from the supply on the right."
+    },
+    {
+      "t_start": 2.5,
+      "t_end": 5.8,
+      "action": "grasp",
+      "description": "Select the first round coaster from the large stock bin."
+    },
+    {
+      "t_start": 5.8,
+      "t_end": 8.2,
+      "action": "insert",
+      "description": "Slide the first coaster into the carton through its open edge."
+    },
+    {
+      "t_start": 8.2,
+      "t_end": 15.5,
+      "action": "close",
+      "description": "Fold in the first carton edge flap and tuck the tongue closed."
+    },
+    {
+      "t_start": 15.5,
+      "t_end": 18.8,
+      "action": "place",
+      "description": "Set the first packed carton on the floor to the left of the bin."
+    },
+    {
+      "t_start": 18.8,
+      "t_end": 21.8,
+      "action": "grasp",
+      "description": "Pick up the second empty white carton."
+    },
+    {
+      "t_start": 21.8,
+      "t_end": 25.3,
+      "action": "insert",
+      "description": "Select and insert the second coaster into the second carton."
+    },
+    {
+      "t_start": 25.3,
+      "t_end": 30.8,
+      "action": "close",
+      "description": "Fold and tuck the second carton closed."
+    },
+    {
+      "t_start": 30.8,
+      "t_end": 34,
+      "action": "stack",
+      "description": "Set the second packed carton on top of the first on the left."
+    }
+  ],
+  "objects": [
+    {
+      "name": "coaster_01",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "coaster_02",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "box_01",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "box_02",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "large_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "concrete_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "left_stack_region",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "Both target coasters are in the large bin.",
+    "Both white cartons are empty, with their edge flaps and tuck tongues open, on the right.",
+    "The target stack region to the left is empty."
+  ],
+  "final_state": [
+    "coaster_01 is inside closed box_01.",
+    "coaster_02 is inside closed box_02.",
+    "Both boxes are in left_stack_region, box_02 resting upright on box_01."
+  ],
+  "success": {
+    "description": "One coaster per closed carton, with both cartons stacked on the floor to the left; the second carton is above the first.",
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "coaster_01",
+            "coaster_02"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": [
+                "box_01",
+                "box_02"
+              ]
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 2
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "left_stack_region"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "box_01",
+            "box_02"
+          ]
+        },
+        "op": ">=",
+        "value": 2,
+        "hold_s": 1.0,
+        "tier": "CORE"
+      },
+      {
+        "measure": "height",
+        "args": {
+          "a": "box_02",
+          "b": "box_01"
+        },
+        "op": ">",
+        "value": 0.02,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "No robot routine is supplied. The cartons are free rigid shells with passive crease joints, approximating stiff cardboard rather than crumpling it. For containment use the carton base-local interior x,y in [-0.075,0.075] m and z in [0.003,0.0235] m; exclude flap geometry from the cavity. joint_position is measured in radians, open=0 and closed=pi/2 for both joints. height with b means signed world-Z difference of the two base origins. left_stack_region is an explicit RegionSpec in the work-surface/floor frame. The top carton must be above, close to, and supported by the lower carton; the distance and height checks together distinguish a stack from side-by-side boxes. Source pile layout and exact hidden stock count are approximated. Success states are not executed in this batch. All ten holds_at_start flags were verified false by live ctl eval at sim time 0; see run/initial_task_measurements.json. The final scene passes the all-free-object 100-step gate (0.48 mm penetration; 1.30 mm maximum drift). Visual alignment remains approximate, especially the squat carton profile and its offset; no packing motion was executed. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "coaster_01",
+        "b": "box_01"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_01",
+        "joint": "lid_hinge"
+      },
+      "op": ">=",
+      "value": 1.45,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_01",
+        "joint": "tuck_hinge"
+      },
+      "op": ">=",
+      "value": 1.4,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "box_01",
+        "b": "left_stack_region"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "coaster_02",
+        "b": "box_02"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_02",
+        "joint": "lid_hinge"
+      },
+      "op": ">=",
+      "value": 1.45,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "box_02",
+        "joint": "tuck_hinge"
+      },
+      "op": ">=",
+      "value": 1.4,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "box_02",
+        "b": "left_stack_region"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "box_01",
+        "b": "box_02"
+      },
+      "op": "<",
+      "value": 0.04,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "carton_flap_close_tuck"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "one_per_carton dropped (any assignment)"
+  ]
+}

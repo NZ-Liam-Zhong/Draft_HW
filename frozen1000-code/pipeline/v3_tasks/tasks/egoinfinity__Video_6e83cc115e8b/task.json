@@ -1,0 +1,321 @@
+{
+ "scene_id": "egoinfinity__Video_6e83cc115e8b",
+ "clip_id": "egoinfinity:Video_6e83cc115e8b",
+ "instruction": "Wake the printer, return it to sleep, load the paper stack into the first tray, and replace the installed black toner cartridge with the spare from the ledge.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 4,
+   "action": "press",
+   "description": "Press the console sleep button to wake the printer."
+  },
+  {
+   "t_start": 4,
+   "t_end": 11,
+   "action": "inspect",
+   "description": "View the awake printer display while following the instructions."
+  },
+  {
+   "t_start": 11,
+   "t_end": 16,
+   "action": "press",
+   "description": "Press the sleep button again and leave the display dark."
+  },
+  {
+   "t_start": 19,
+   "t_end": 24,
+   "action": "open",
+   "description": "Pull out the uppermost paper tray by its front handle."
+  },
+  {
+   "t_start": 24,
+   "t_end": 31,
+   "action": "grasp",
+   "description": "Lift the aligned paper stack from the right ledge with both hands."
+  },
+  {
+   "t_start": 31,
+   "t_end": 49,
+   "action": "place",
+   "description": "Align the stack in the first tray and adjust the paper guides."
+  },
+  {
+   "t_start": 49,
+   "t_end": 54,
+   "action": "close",
+   "description": "Push the first tray back into the printer."
+  },
+  {
+   "t_start": 60,
+   "t_end": 67,
+   "action": "open",
+   "description": "Release the front cover at its right edge and hinge it downward."
+  },
+  {
+   "t_start": 67,
+   "t_end": 75,
+   "action": "remove",
+   "description": "Pull the leftmost black toner cartridge forward out of its channel."
+  },
+  {
+   "t_start": 75,
+   "t_end": 81,
+   "action": "swap",
+   "description": "Place the used cartridge on the ledge and pick up the replacement black cartridge."
+  },
+  {
+   "t_start": 81,
+   "t_end": 88,
+   "action": "insert",
+   "description": "Slide the replacement black cartridge into the leftmost toner channel."
+  },
+  {
+   "t_start": 88,
+   "t_end": 90.03,
+   "action": "close",
+   "description": "Begin raising the toner cover; the clip ends during this movement."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "sleep_button",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_cyan_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_magenta_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_yellow_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_cyan_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_yellow_toner",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_stack",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "packing_tissue",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "instruction_sheet",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "black_toner_seat",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "ledge",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_carton",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_carton_upper",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "magenta_carton",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_cabinet",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "ledge_side_panel",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "heating_pipe",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Printer display is dark and the console sleep plunger is released.",
+  "All four paper trays, the scanner lid, and the toner cover are closed.",
+  "The first tray is empty; the paper stack rests on the right ledge.",
+  "The used black toner is seated in the leftmost channel; the replacement black toner rests on the right ledge."
+ ],
+ "final_state": [
+  "The printer has been awakened and returned to sleep.",
+  "The paper stack is inside the first tray and the tray is closed.",
+  "The replacement black toner is seated in the leftmost channel.",
+  "The used black toner is on the right ledge.",
+  "The front toner cover is being raised at the cut; a completely latched closure is not confirmed."
+ ],
+ "success": {
+  "description": "Paper is loaded in the closed first tray, the replacement occupies the black-toner seat, and the used black toner is on the ledge; waking and returning to sleep also require a sequence-aware evaluator.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_black_toner_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paper_stack",
+     "b": "paper_tray_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "Carton",
+      "Carton_2",
+      "Carton_3",
+      "cartridge",
+      "cartridge_2",
+      "cartridge_3",
+      "cartridge_4",
+      "cartridge_5",
+      "cartridge_6",
+      "cartridge_7",
+      "sleep_button"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Times are relative to this 90.03 s clip, which starts at second 4 of the source video. No robot routine is supplied. The printer has passive tray slides (negative Y opens; travel 0 to -0.44 m), a downward toner-cover hinge, a rear scanner hinge, and a 3 mm console plunger. There is no electrical or screen-state simulation: the wake/sleep sequence is recorded in phases and requires event-aware evaluation; endpoint geometry cannot distinguish it from the initial sleeping state. The aligned stack is represented by one 6 mm thick paper-material laminate with mass equivalent to approximately 50 A4 sheets. The tray region is in the closed-tray location, so loading an open tray alone does not pass. The black seat is a physical cradle whose origin is 44 mm below the seated cartridge origin. Cartridge identity matters: the original and replacement have distinct names. The used-toner region covers the ledge top in the floor/work-surface frame. Carton text and service markings are approximate generated artwork. The final cover latch is not scored because it is not confirmed before the clip ends. For containment, use the share of paper particles inside paper_tray_region; rigid-cartridge containment in used_toner_region is a 0/1 test of its body origin, avoiding contact-surface penetration sensitivity. Paper uses one-way contact coupling with the rigid scene; reaction forces from the paper into rigid objects and contact lifting have not been validated. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "replacement_black_toner",
+    "b": "black_toner_seat"
+   },
+   "op": "<=",
+   "value": 0.065,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "installed_black_toner",
+    "b": "used_toner_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "installed_black_toner_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "sleep_button_control",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

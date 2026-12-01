@@ -1,0 +1,177 @@
+{
+ "scene_id": "openaoe__raw_019fda41-f89e-4750-ba87-3a523551ade6_seg_1__t0109",
+ "clip_id": "openaoe:raw_019fda41-f89e-4750-ba87-3a523551ade6_seg_1",
+ "instruction": "Insert the two loose blue panels into the remaining slots of the central file rack and press them securely into place.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.2,
+   "action": "grasp",
+   "description": "Lift the upper loose perforated panel from the stack at the left."
+  },
+  {
+   "t_start": 2.2,
+   "t_end": 8.0,
+   "action": "insert",
+   "description": "Align the first panel with the next empty base channel while the other hand steadies the base."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 13.2,
+   "action": "press",
+   "description": "Press the vertical divider into its channel until secure."
+  },
+  {
+   "t_start": 13.2,
+   "t_end": 16.5,
+   "action": "grasp",
+   "description": "Lift and align the remaining side panel."
+  },
+  {
+   "t_start": 16.5,
+   "t_end": 23.0,
+   "action": "insert",
+   "description": "Seat and press the final outer side panel into the last channel."
+  },
+  {
+   "t_start": 23.0,
+   "t_end": 26.0,
+   "action": "adjust",
+   "description": "Turn and square the assembled four-bay rack to check its panels."
+  }
+ ],
+ "objects": [
+  {
+   "name": "rack_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "vertical_divider",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "final_side_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "front_label_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "completed_rack",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "countertop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The central rack has a slotted base and three upright panels.",
+  "Two loose perforated panels lie flat in a stack to its left.",
+  "Both panel snaps are separate.",
+  "The completed neighbouring rack stands to the right."
+ ],
+ "final_state": [
+  "The central rack has five upright panels forming four bays.",
+  "Both added panels are snapped into the base."
+ ],
+ "success": {
+  "description": "Both initially loose panels are securely seated in the central rack.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "divider_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "side_panel_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "rack_base",
+     "b": "vertical_divider"
+    },
+    "op": "<=",
+    "value": 0.0954,
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "units": "m"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "rack_base",
+     "b": "final_side_panel"
+    },
+    "op": "<=",
+    "value": 0.1802,
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "units": "m"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "completed_rack",
+      "final_side_panel",
+      "front_label_strip",
+      "rack_base",
+      "rear_panel",
+      "vertical_divider"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is supplied. The clip contains two panel insertions, more than its sparse dataset annotations describe. Rigid polypropylene is assumed. Existing permanently assembled portions are single compound rigid bodies. Dimensions and camera pose are inferred; K is from camera.json. Two 15 N snaps model the base catches, initially separate with explicit mated poses. No manipulated object is fixed to the world.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

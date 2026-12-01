@@ -1,0 +1,265 @@
+{
+ "scene_id": "openaoe__raw_019fd7e5-a153-4587-a750-a9101473ce15_seg_1__t0227",
+ "clip_id": "openaoe:raw_019fd7e5-a153-4587-a750-a9101473ce15_seg_1",
+ "instruction": "Insert the battery into the phone, fit the lower back cover, press its edges flush, and place the assembled phone on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.5,
+   "action": "insert",
+   "description": "The left hand supports the open phone while the right hand seats the battery in its lower compartment; the battery is already held at the first frame."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 4.9,
+   "action": "grasp",
+   "description": "The right hand picks up the detached lower back cover while the left hand keeps the phone raised."
+  },
+  {
+   "t_start": 4.9,
+   "t_end": 6.5,
+   "action": "align",
+   "description": "The right hand aligns the cover over the battery compartment and presses it toward the chassis."
+  },
+  {
+   "t_start": 6.5,
+   "t_end": 24.0,
+   "action": "press",
+   "description": "Both hands rotate the phone and press along the lower cover's perimeter to close and align the seam."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 26.7,
+   "action": "inspect",
+   "description": "The person turns the assembled phone and checks its edges and back surface."
+  },
+  {
+   "t_start": 26.7,
+   "t_end": 28.3,
+   "action": "place",
+   "description": "The right hand places the assembled phone on the tabletop toward the far-right side of the working area."
+  },
+  {
+   "t_start": 28.3,
+   "t_end": 30.0,
+   "action": "release",
+   "description": "The hands leave the assembled phone resting on the table and return toward the tools and lap."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_body",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "battery",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "back_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_kit",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "packing_bag",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "small_insert",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "small_clip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_phone_a",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_phone_b",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_keypad_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "orange_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_stool_seat",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The phone's lower battery compartment is open; its upper speaker panel remains part of the chassis.",
+  "The battery and lower back cover are separate free rigid bodies beside the phone on the workbench.",
+  "The screwdriver lies on the workbench and the open precision-bit holder is on the right.",
+  "The tissue is deformable paper and the transparent packing bag is a two-layer deformable bag.",
+  "For a stable unattended start, the phone and battery rest on the table rather than in the human hands seen in the reference."
+ ],
+ "final_state": [
+  "The battery is seated completely inside the phone's battery_well region.",
+  "The lower back cover closes the battery compartment with its inner face toward the phone and its perimeter seated flush.",
+  "The assembled phone rests on the workbench and has been released."
+ ],
+ "success": {
+  "description": "The battery is seated in the lower compartment, the removable cover closes that compartment with a flush seam, and the released assembled phone remains on the tabletop.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "battery",
+     "b": "battery_well"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "back_cover",
+     "b": "cover_seat"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.032
+     },
+     "statistic": "fraction",
+     "items": [
+      "back_cover",
+      "battery",
+      "orange_phone",
+      "phone_body",
+      "screwdriver",
+      "small_clip",
+      "small_insert",
+      "spare_keypad_phone",
+      "spare_phone_a",
+      "spare_phone_b"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.032 m = floor z 0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This 30-second segment is reassembly despite the source recording's disassembly family label. Visual anchors put cover pickup near 4.8 s and alignment near 6 s; the supplied annotations place these later. No robot routine or take is included, as required by the batch. battery_well and cover_seat are named RegionSpecs attached to phone_body; containment means the entire collision geometry lies inside that body-local region. Start containment fractions are both 0, measured through ctl eval; start distances are 0.10965857 m and 0.09677293 m. Ideal geometric mating poses, in the phone frame, are battery origin (-0.024, 0, 0.0028) m with matching orientation and cover origin (-0.024, 0, 0.013) m rotated 180 degrees about the phone's long x axis. These are evaluator target descriptions, not scripted object poses. The rigid cover has no elastic snap clips or latch; seam closure and electrical operation require visual or additional evaluation. The region checks test seating; exact tabletop placement and hands-clear behavior remain part of the plain-language success condition. Metric scale and initial camera pose are inferred because camera.json provides intrinsics only. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "battery",
+    "b": "phone_body"
+   },
+   "op": "<=",
+   "value": 0.035,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "back_cover",
+    "b": "phone_body"
+   },
+   "op": "<=",
+   "value": 0.033,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "battery_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "back_cover_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "on",
+   "args": {
+    "a": "phone_body",
+    "b": "workbench"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "snap/distance DETAIL; flush edges DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

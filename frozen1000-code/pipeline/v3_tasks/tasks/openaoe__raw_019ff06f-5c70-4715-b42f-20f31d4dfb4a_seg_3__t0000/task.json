@@ -1,0 +1,251 @@
+{
+ "scene_id": "openaoe__raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_3__t0000",
+ "clip_id": "openaoe:raw_019ff06f-5c70-4715-b42f-20f31d4dfb4a_seg_3",
+ "instruction": "Remove the main circuit board from the optical drive chassis and unplug the wide ribbon cable from the laser pickup.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "press",
+   "description": "Both hands press and release the circuit-board ribbon connector."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 4.0,
+   "action": "lift",
+   "description": "Lift the board slightly and pick up the loose laser pickup behind the drive."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 8.0,
+   "action": "inspect",
+   "description": "Hold and turn the laser pickup while handling its wide flexible ribbon."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 12.0,
+   "action": "remove",
+   "description": "Lift the main board clear of its front mounting supports and hold it toward the rear of the chassis."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 16.0,
+   "action": "disconnect",
+   "description": "Support the pickup and work the wide ribbon out of its connector."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 20.07,
+   "action": "withdraw",
+   "description": "Withdraw the blue-ended ribbon, leave the pickup over the mechanism, and keep the main board lifted."
+  }
+ ],
+ "objects": [
+  {
+   "name": "drive_chassis",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "main_board",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "laser_pickup",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pickup_ribbon",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "board_ribbon",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "drive_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_bracket",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wooden_desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "black_case",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "pale_case",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cover_support_tray",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The uncovered drive chassis rests on the desk.",
+  "The main board rests on four supports in the front half of the drive.",
+  "The loose laser pickup lies on the desk behind and to the right of the chassis.",
+  "Two flexible ribbon membranes run near their respective connectors.",
+  "The removed cover rests on stacked cases to the left, with a loose black bracket on top.",
+  "The screwdriver and six removed screws lie to the right."
+ ],
+ "final_state": [
+  "The main board is lifted from its front supports and held above the rear of the chassis.",
+  "The laser pickup is over the central drive mechanism.",
+  "The wide blue-ended ribbon is withdrawn from the laser pickup connector.",
+  "The removed cover, bracket, screwdriver and screws remain on the desk."
+ ],
+ "success": {
+  "description": "The board is clear of its supports, the pickup is back over the chassis, and its wide ribbon is spatially separated from the pickup.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "pickup_ribbon_plug"
+    },
+    "op": "==",
+    "value": "unplugged"
+   },
+   {
+    "measure": "apart",
+    "args": {
+     "a": "main_board",
+     "b": "drive_chassis"
+    },
+    "op": ">",
+    "value": 0.002
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "drive_chassis",
+      "drive_cover",
+      "laser_pickup",
+      "loose_bracket",
+      "main_board",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screw_5",
+      "screw_6",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Static first-frame reconstruction only; no robot routine or recorded take. The two cables use robosimstudio_materials cloth membranes to preserve their flat width. Connector slots are visual detail: cables have no pins, welds or detachable constraint, so geometric separation is a proxy for unplugging, not an electrical-continuity test. Distance uses body origins and the ribbon particle centroid; height means board origin above the wooden desk top. Thresholds approximate the visible end state because hands obscure the sockets and the head-mounted camera moves. The camera metadata includes intrinsics but explicitly has no per-frame poses. Absolute sizes assume a 146 by 170 mm chassis footprint. Measured start values are recorded in run/start_measures.json and REPORT.md. All three success checks are false at the start. The delivered scene builds, but its final 100-step stability gate fails on the two free membrane ribbons; see REPORT.md and run/check.json. Rigid parts remain within 1.87 mm.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "main_board",
+    "b": "wooden_desk"
+   },
+   "op": ">",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "laser_pickup",
+    "b": "drive_chassis"
+   },
+   "op": "<",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "pickup_ribbon",
+    "b": "laser_pickup"
+   },
+   "op": ">",
+   "value": 0.08,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

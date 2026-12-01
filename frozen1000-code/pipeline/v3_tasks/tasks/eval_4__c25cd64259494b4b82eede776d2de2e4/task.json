@@ -1,0 +1,66 @@
+{
+ "scene_id": "eval_4__c25cd64259494b4b82eede776d2de2e4",
+ "instruction": "Pick up the green gum bottle from the table and place it upright inside the white bowl.",
+ "source": "task_definition.json (native package; no measure checks stored)",
+ "success": {
+  "description": "Pick up the green gum bottle from the table and place it upright inside the white bowl.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "gum_bottle",
+     "b": "bowl"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "note": "rigid: whole object inside the cavity; grader tests origin only unless vertex mode"
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "gum_bottle"
+    },
+    "op": ">=",
+    "value": 0.906,
+    "note": "tilt <= 25 deg (cos 25)"
+   }
+  ]
+ },
+ "detail_checks": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "bowl",
+    "b": "table"
+   },
+   "op": ">=",
+   "value": 0.5
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "bowl"
+   },
+   "op": ">=",
+   "value": 0.906,
+   "note": "preservation: container stays upright"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "gum_bottle"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "note": "released/clear: generic settle rule"
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "native predicates rewritten; measure names from released vocabulary; NEEDS_MEASURE:on = support/footprint overlap",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

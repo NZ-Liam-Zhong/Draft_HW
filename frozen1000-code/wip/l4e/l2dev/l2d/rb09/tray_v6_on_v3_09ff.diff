@@ -1,0 +1,84 @@
+--- v3on09.py	2026-11-15 07:56:21.082108838 +0000
++++ v6on09.py	2026-11-15 07:59:17.729611998 +0000
+@@ -688,9 +688,51 @@
+     return float(_np.linalg.norm(_np.asarray(p) - exp_p))
+ 
+ 
+-def pick_two_pair(cands, same_variant=None):
++def _com_pair(cands, com, same_variant=None):
++    """l2d: two grasps of one orientation whose pad-to-pad segment passes within 3 cm over the centre of mass
++    (0.2 <= t <= 0.8). Both pads fix a hinge line; a part held on a line far from its COM tips about it and does
++    not come up level (a tray held at two points of one rim). None if no such pair."""
++    by = {}
++    for c in cands:
++        by.setdefault(tuple(round(x, 3) for x in c["q"]), []).append(c)
++    best = None
++    for cs in by.values():
++        for i, a0 in enumerate(cs):
++            for b0 in cs[i + 1:]:
++                a, b = a0, b0
++                dx, dy = b["tcp"][0] - a["tcp"][0], b["tcp"][1] - a["tcp"][1]
++                L2 = dx * dx + dy * dy
++                if L2 < 0.01:
++                    continue
++                t = ((com[0] - a["tcp"][0]) * dx + (com[1] - a["tcp"][1]) * dy) / L2
++                perp = abs((com[0] - a["tcp"][0]) * dy - (com[1] - a["tcp"][1]) * dx) / math.sqrt(L2)
++                if not (0.2 <= t <= 0.8) or perp > 0.03:
++                    continue
++                if a.get("var") != b.get("var"):
++                    lo_, hi_ = (a, b) if a.get("var", 0) <= b.get("var", 0) else (b, a)
++                    if same_variant is None or not same_variant(hi_, lo_):
++                        continue
++                    keep = {k_: lo_.get(k_) for k_ in ("exact", "flip", "drop", "var")}
++                    if hi_ is b:
++                        b = dict(b, **keep)
++                    else:
++                        a = dict(a, **keep)
++                L = math.sqrt(L2)
++                s = -min(t, 1.0 - t) * L + 0.5 * abs(1.0 - 2.0 * t) * L + 3.0 * perp + a["score"] + b["score"] + \
++                    0.05 * (a.get("var") or 0)
++                if best is None or s < best[0]:
++                    best = (s, a, b)
++    return [best[1], best[2]] if best else None
++
++
++def pick_two_pair(cands, same_variant=None, com=None):
+     """Two grasps with the same gripper orientation on opposite sides of the centre of mass, valid for the same goal
+-    variant (same_variant(a, b) re-checks b under a's variant when they differ). Best: wide, balanced."""
++    variant (same_variant(a, b) re-checks b under a's variant when they differ). Best: wide, balanced.
++    l2d: with com given, pairs whose segment passes over the COM come first (_com_pair)."""
++    if com is not None:
++        pr = _com_pair(cands, com, same_variant)
++        if pr:
++            return pr
+     by = {}
+     for c in cands:
+         by.setdefault(tuple(round(x, 3) for x in c["q"]), []).append(c)
+@@ -1131,6 +1173,7 @@
+         if yo[3] >= 5.0:
+             gvar += [(False, fl, 0.0, goal_object_pose(name, q0, goal, exact=False, flip=fl)) for fl in (False, True)]
+         cands = grasp_candidates(name)
++        _com_now = world_points(name).mean(0)
+         if not cands:
+             status(object=name, status="no_grasp", detail=f"no parallel-jaw slice fits the 85 mm stroke: {_GDBG.get(name)}")
+             return False
+@@ -1156,7 +1199,9 @@
+                 valid.append(c)
+             nchk = nchk + 1
+             # enough: 40 valid grasps of which one reaches the exact goal orientation (or 600 checked)
+-            if (len(valid) >= 40 and any(v.get("exact") for v in valid)) or nchk >= 600:
++            # l2d: a two-gripper part also needs a pair over its COM among them (else keep checking, cap 600)
++            if (len(valid) >= 40 and any(v.get("exact") for v in valid) and
++                    (not need_two or _com_pair(valid, _com_now) is not None)) or nchk >= 600:
+                 break
+             else:
+                 why[r] = why.get(r, 0) + 1
+@@ -1180,7 +1225,7 @@
+                     gv_ = gvar[ref.get("var", 0)][3]
+                     _memo[key_] = grasp_ok(c_, ign, (gv_[0], gv_[1]), name)[0]
+                 return _memo[key_]
+-            pair = pick_two_pair(valid, _same)
++            pair = pick_two_pair(valid, _same, com=world_points(name).mean(0))
+             if pair and len(grippers) < 2:
+                 status(object=name, status="need_two", detail=f"span {nhor:.3f} m, mass {m:.2f} kg")
+                 return False

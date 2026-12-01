@@ -1,0 +1,578 @@
+{
+ "scene_id": "reka__40e69391-6795-4a70-a3e3-3055bec9d400__t0785",
+ "clip_id": "reka:40e69391-6795-4a70-a3e3-3055bec9d400",
+ "instruction": "Separate the five breaker groups and press three DIN-rail clips into the rear mounting slots of each group.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 9.0,
+   "action": "separate",
+   "description": "Separate the adjacent breaker bank into five three-pole groups, supporting each group with the left hand."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 11.0,
+   "action": "retrieve",
+   "description": "Retrieve loose DIN-rail clips from the upper parts tray with the right hand."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 18.0,
+   "action": "insert",
+   "description": "Brace the first group, align clips with its rear guides, and press the clips into place."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 31.0,
+   "action": "insert",
+   "description": "Fit and press the clips into the second group while the left hand supports the housing."
+  },
+  {
+   "t_start": 31.0,
+   "t_end": 41.0,
+   "action": "insert",
+   "description": "Align and press the clips into the third group, then set the completed group toward the back of the bench."
+  },
+  {
+   "t_start": 41.0,
+   "t_end": 50.0,
+   "action": "insert",
+   "description": "Fit the clips into the fourth group and return the completed group beside the others."
+  },
+  {
+   "t_start": 50.0,
+   "t_end": 59.0,
+   "action": "insert",
+   "description": "Retrieve further clips and fit them into the fifth group, which remains supported in the hands at the end."
+  }
+ ],
+ "objects": [
+  {
+   "name": "breaker_1",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_2",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_3",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_4",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_5",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "din_clip_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "din_clip_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_tray_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "perforated_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_spacer",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "white_rag",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "drink_bottle",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_breaker_1",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "spare_breaker_2",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "spare_breaker_3",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "rear_shelf",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bin_floor",
+   "role": "container",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Five independent three-pole breaker groups lie front-face upward in one close row on the white bench.",
+  "Fifteen loose DIN-rail clips are in the elevated red tray; the rear mounting guides of the five task groups are empty.",
+  "The cloth, drink bottle, perforated strip, spacer, screwdriver, and neighboring spare assemblies occupy the surrounding bench.",
+  "The YAM bimanual robot is parked on the operator side and does not touch any workpiece."
+ ],
+ "final_state": [
+  "Each of the five breaker groups has three clips seated in its rear mounting guides.",
+  "The previously finished groups are parked together toward the back/left work area.",
+  "The fifth group may remain supported by the grippers, matching the clip ending during the final pressing operation."
+ ],
+ "success": {
+  "description": "All fifteen clips are seated flush in the rear guides of their assigned breaker groups and remain seated for one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "din_clip_01",
+      "din_clip_02",
+      "din_clip_03"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "breaker_1"
+      },
+      "op": "<=",
+      "value": 0.036
+     }
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "din_clip_04",
+      "din_clip_05",
+      "din_clip_06"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "breaker_2"
+      },
+      "op": "<=",
+      "value": 0.036
+     }
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "din_clip_07",
+      "din_clip_08",
+      "din_clip_09"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "breaker_3"
+      },
+      "op": "<=",
+      "value": 0.036
+     }
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "din_clip_10",
+      "din_clip_11",
+      "din_clip_12"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "breaker_4"
+      },
+      "op": "<=",
+      "value": 0.036
+     }
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "din_clip_13",
+      "din_clip_14",
+      "din_clip_15"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "breaker_5"
+      },
+      "op": "<=",
+      "value": 0.036
+     }
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "breaker_1_articulation",
+      "breaker_2_articulation",
+      "breaker_3_articulation",
+      "breaker_4_articulation",
+      "breaker_5_articulation",
+      "din_clip_01",
+      "din_clip_02",
+      "din_clip_03",
+      "din_clip_04",
+      "din_clip_05",
+      "din_clip_06",
+      "din_clip_07",
+      "din_clip_08",
+      "din_clip_09",
+      "din_clip_10",
+      "din_clip_11",
+      "din_clip_12",
+      "din_clip_13",
+      "din_clip_14",
+      "din_clip_15",
+      "drink_bottle",
+      "screwdriver",
+      "spare_breaker_1_articulation",
+      "spare_breaker_2_articulation",
+      "spare_breaker_3_articulation",
+      "white_spacer"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is an initial-state scene with no robot routine. Three clips per three-pole group and the fifteen-piece tray inventory are inferred from the repeated insertions and visible rear guides. The breaker housings and clips are rigid; each breaker has a passive limited switch hinge. The fifteen din_clip_snap_01 through din_clip_snap_15 mechanisms model clip retention at the rear guides with 15 N break forces and begin separate. Elastic spring deformation is not modeled. The existing distance checks are body-origin assembly-proximity proxies; the added mechanism_state checks require every assigned clip to be snapped into its rear guide for one second. Electrical function and calibrated elastic insertion forces are not modeled. The three clips assigned to a group are interchangeable. Body positions are world-frame reads; distances are frame invariant. Timeline boundaries follow dataset annotations and are approximate. No human bodies are present. Clip IDs in the checks are a canonical assignment; the clips are physically interchangeable across all groups, so an evaluator should find an unordered three-per-group matching before applying the checks; this scene uses fixed canonical clip-to-slot snap assignments.",
+ "detail_checks": [
+  {
+   "measure": "count",
+   "args": {
+    "items": [
+     "din_clip_snap_01",
+     "din_clip_snap_02",
+     "din_clip_snap_03"
+    ],
+    "check": {
+     "measure": "mechanism_state",
+     "args": {},
+     "op": "==",
+     "value": "snapped"
+    }
+   },
+   "op": ">=",
+   "value": 3
+  },
+  {
+   "measure": "count",
+   "args": {
+    "items": [
+     "din_clip_snap_04",
+     "din_clip_snap_05",
+     "din_clip_snap_06"
+    ],
+    "check": {
+     "measure": "mechanism_state",
+     "args": {},
+     "op": "==",
+     "value": "snapped"
+    }
+   },
+   "op": ">=",
+   "value": 3
+  },
+  {
+   "measure": "count",
+   "args": {
+    "items": [
+     "din_clip_snap_07",
+     "din_clip_snap_08",
+     "din_clip_snap_09"
+    ],
+    "check": {
+     "measure": "mechanism_state",
+     "args": {},
+     "op": "==",
+     "value": "snapped"
+    }
+   },
+   "op": ">=",
+   "value": 3
+  },
+  {
+   "measure": "count",
+   "args": {
+    "items": [
+     "din_clip_snap_10",
+     "din_clip_snap_11",
+     "din_clip_snap_12"
+    ],
+    "check": {
+     "measure": "mechanism_state",
+     "args": {},
+     "op": "==",
+     "value": "snapped"
+    }
+   },
+   "op": ">=",
+   "value": 3
+  },
+  {
+   "measure": "count",
+   "args": {
+    "items": [
+     "din_clip_snap_13",
+     "din_clip_snap_14",
+     "din_clip_snap_15"
+    ],
+    "check": {
+     "measure": "mechanism_state",
+     "args": {},
+     "op": "==",
+     "value": "snapped"
+    }
+   },
+   "op": ">=",
+   "value": 3
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "breaker_1",
+    "b": "breaker_2"
+   },
+   "op": ">",
+   "value": 0.002
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "breaker_1",
+    "b": "breaker_3"
+   },
+   "op": ">",
+   "value": 0.002
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "breaker_1",
+    "b": "breaker_4"
+   },
+   "op": ">",
+   "value": 0.002
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "breaker_1",
+    "b": "breaker_5"
+   },
+   "op": ">",
+   "value": 0.002
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "breaker_2",
+    "b": "breaker_3"
+   },
+   "op": ">",
+   "value": 0.002
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "breaker_2",
+    "b": "breaker_4"
+   },
+   "op": ">",
+   "value": 0.002
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "breaker_2",
+    "b": "breaker_5"
+   },
+   "op": ">",
+   "value": 0.002
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "breaker_3",
+    "b": "breaker_4"
+   },
+   "op": ">",
+   "value": 0.002
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "breaker_3",
+    "b": "breaker_5"
+   },
+   "op": ">",
+   "value": 0.002
+  },
+  {
+   "measure": "apart",
+   "args": {
+    "a": "breaker_4",
+    "b": "breaker_5"
+   },
+   "op": ">",
+   "value": 0.002
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "5 breakers separated; 3 clips per breaker counted (per-breaker group)",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

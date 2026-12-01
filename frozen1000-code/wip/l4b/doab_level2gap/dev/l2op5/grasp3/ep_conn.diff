@@ -1,0 +1,67 @@
+--- gap_connector.py.bak_edgepush	2026-11-13 16:45:18.031208762 -0500
++++ gap_connector.py	2026-11-13 16:45:21.855042348 -0500
+@@ -549,6 +549,14 @@
+         return self._prim(MP.slide_to_edge(self._g(g), self.world, self._name(object), float(overhang), float(force)),
+                           f"slide_to_edge {object}")
+ 
++    def edge_push(self, ctx, object: str, g: int = 0, overhang: float = 0.03) -> PrimResult:
++        """Rigid flat part (plate, panel, fragment >= 4 mm thick) on a grippy support that no grasp fits: push it
++        horizontally by its side face with the closed fingertips until it overhangs the support's nearest edge by
++        `overhang` m (at most 40 % of its length); then pick_place / edge_pinch can get a pad under it."""
++        import mech_prims as MP
++        return self._prim(MP.edge_push(self._g(g), self.world, self._name(object), float(overhang)),
++                          f"edge_push {object}")
++
+     def release(self, ctx, g: int = 0) -> GripperState:
+         """Open gripper g, back out 5 cm along its approach axis and rise 12 cm."""
+         gr = self._g(g)
+@@ -579,9 +587,16 @@
+         n = self._name(object)
+         if self._flat_on_support(n, err.detail):
+             import mech_prims as MP
+-            r = MP.slide_to_edge(self._g(0), self.world, n, 0.04, 8.0)
+-            self.ns["log"](f"grasp fallback: slide_to_edge {n}: {r.get('status')} {r.get('reason')}")
+-            notes["slid_to_edge"] = r.get("reason")
++            r = {}
++            if "/Deformables/" not in self.world.paths.get(n, n):
++                # rigid plate / panel on a grippy support: shove it by its side face over the edge (contact only)
++                r = MP.edge_push(self._g(0), self.world, n, 0.03)
++                self.ns["log"](f"grasp fallback: edge_push {n}: {r.get('status')} {r.get('reason')}")
++                notes["edge_push"] = r.get("reason")
++            if not r.get("ok") and self._thick(n) <= 0.02:
++                r = MP.slide_to_edge(self._g(0), self.world, n, 0.04, 8.0)
++                self.ns["log"](f"grasp fallback: slide_to_edge {n}: {r.get('status')} {r.get('reason')}")
++                notes["slid_to_edge"] = r.get("reason")
+             if r.get("ok"):
+                 try:
+                     res = self._pick_place(*args)
+@@ -613,12 +628,18 @@
+         r["detail"] = json.dumps({**notes, "moved_aside": moved, **json.loads(r.get("detail") or "{}")})
+         return r
+ 
++    def _thick(self, n):
++        try:
++            pts = self.ns["world_points"](n)
++            return float(pts[:, 2].max() - pts[:, 2].min())
++        except Exception:  # noqa: BLE001
++            return 1.0
++
+     def _flat_on_support(self, n, detail):
+-        """Thin (<= 2 cm) part whose grasp rejects are led by a static body (the support under it)."""
++        """Flat part (<= 4 cm tall: sheet, plate, panel) whose grasp rejects are led by a static body (its support)."""
+         import re
+         try:
+-            pts = self.ns["world_points"](n)
+-            if float(pts[:, 2].max() - pts[:, 2].min()) > 0.02:
++            if self._thick(n) > 0.04:
+                 return False
+         except Exception:  # noqa: BLE001
+             return False
+@@ -1175,6 +1196,7 @@
+     ("grasp.select", "select"), ("grasp.pick", "pick"), ("grasp.edge_pinch", "edge_pinch"), ("grasp.release", "release"),
+     ("place.pick_place", "pick_place"), ("place.to_thread_start", "to_thread_start"),
+     ("place.slide_to_edge", "slide_to_edge"),
++    ("place.edge_push", "edge_push"),
+     ("mech.screw_in", "screw_in"), ("mech.screw_out", "screw_out"), ("mech.snap", "snap"), ("mech.hinge", "hinge"),
+     ("mech.slide", "slide"), ("mech.press", "press"), ("mech.run_check", "run_check"),
+     ("mech.bag_open_insert", "bag_open_insert"), ("mech.seal_press", "seal_press"),

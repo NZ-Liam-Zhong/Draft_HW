@@ -1,0 +1,344 @@
+--- live/level1.py	2026-11-20 20:43:14.655085776 -0500
++++ dev/level1.py	2026-11-20 20:59:58.966472368 -0500
+@@ -11,6 +11,21 @@
+ nothing holding anything. Every check (task.json success.checks, doab_eval definitions) is sampled every
+ --sample-dt and judged over its last hold_s window. Also: nothing non-finite, no body moves > 20 mm after the
+ first 0.5 s. With --snapshot, one PNG from the ego camera (else the first camera). Writes <out>/level1_result.json.
++
++GRADER v3 (rubric v3, 2026-11-21) -- OPT-IN: a task.json with none of these keys runs and reports exactly as before.
++* task "settle_s": S -- the generic settle: motion is measured from S (not 0.5 s) and the run lasts at least
++  S + max(POST_SETTLE_S, every check's hold_s), so every hold window lies after the settle (v3 tasks: 4.0).
++* task "detail_checks": [...] -- measured and judged like success.checks (same hold windows), reported as
++  result["detail_checks"] and result["detail_score"] {passed, total, unmeasurable, score}; never part of pass.
++* task "level2_checks_v3": [...] -- not measured by Level 1: result["level2_checks_v3"] {n, status: pending}.
++* --negative-control (no --goal): the START state (nothing applied), same settle and hold windows; writes
++  <out>/negative_control.json with result["negative_control"]: which CORE checks already pass, each one's fail
++  margin vs the rubric's clear margin (> 25% of the threshold, or > 2 cm for metre measures); pass = no CORE check
++  passes at the start.
++* --settle-out DIR (goal_settle.py): apply the goal, simulate --seconds, write the RESTED state as a goal file
++  DIR/goal.json in the same format (poses from the final PhysX poses, joint values re-measured, deformables' points
++  as DIR/<name>_goal_points.npy), DIR/goal_settle_report.json, and <out>/goal_settle_result.json (whether the CORE
++  checks hold on the rested state = the checks of this run).
+ """
+ 
+ from __future__ import annotations
+@@ -30,6 +45,56 @@
+ MOVE_TOL_M = 0.02
+ ROPE_MOVE_TOL_M = 0.05
+ DEFORM_DRIFT_TOL_M = 0.02  # a goal-shaped deformable: 95th-percentile vertex drift after the settle (cloth tolerance)
++# grader v3 (opt-in task keys; absent = behaviour unchanged)
++V3_TASK_KEYS = ("settle_s", "detail_checks", "level2_checks_v3")
++POST_SETTLE_S = 1.5  # with task settle_s: the run lasts at least settle_s + this (the default run's 2.0 - 0.5)
++NEGCTL_REL = 0.25  # rubric v3 #5: a CORE change-clause fails at the start by > 25% of its threshold...
++NEGCTL_ABS_M = 0.02  # ...or by > 2 cm (metre measures)
++METRE_MEASURES = {"distance", "height", "apart", "side_of", "hands_clear"}
++RESULT_FILES = {"level1": "level1_result.json", "negative_control": "negative_control.json",
++                "goal_settle": "goal_settle_result.json"}
++
++
++def v3_options(task: dict) -> dict:
++    """the task's grader v3 opt-in keys ({} for a task without any: every default path unchanged)"""
++    opts = {k: task[k] for k in V3_TASK_KEYS if k in task}
++    if "settle_s" in opts:
++        s = opts["settle_s"]
++        if isinstance(s, bool) or not isinstance(s, (int, float)) or not 0.0 < float(s) <= 30.0:
++            raise ValueError(f"task settle_s {s!r}: a number of seconds in (0, 30]")
++    for k in ("detail_checks", "level2_checks_v3"):
++        if k in opts and not (isinstance(opts[k], list) and all(isinstance(c, dict) for c in opts[k])):
++            raise ValueError(f"task {k}: a list of checks")
++    return opts
++
++
++def negative_control_report(rec) -> dict:
++    """rubric v3 #5 on the start state: which CORE checks already pass, and whether each failing one fails by a clear
++    margin (> NEGCTL_REL of its threshold, or > NEGCTL_ABS_M for a metre measure)"""
++    rows = []
++    for i, r in enumerate(rec):
++        c = r["check"]
++        v, tgt, op = r.get("value"), c.get("value"), c.get("op")
++        margin = clear = None
++        if isinstance(v, (int, float)) and not isinstance(v, bool) and isinstance(tgt, (int, float)) \
++                and not isinstance(tgt, bool) and op in (">=", ">", "<=", "<"):
++            margin = round(float(tgt - v) if op in (">=", ">") else float(v - tgt), 6)  # > 0: fails by this much
++            clear = bool(margin > NEGCTL_REL * abs(float(tgt)) or (c.get("measure") in METRE_MEASURES
++                                                                   and margin > NEGCTL_ABS_M))
++        a = (c.get("args") or {}).get("a")
++        rows.append({"i": i, "measure": c.get("measure"), "a": a if isinstance(a, str) else None,
++                     "b": (c.get("args") or {}).get("b") if isinstance((c.get("args") or {}).get("b"), str) else None,
++                     "op": op, "target": tgt, "value": v, "pass_at_start": r.get("pass"), "fail_margin": margin,
++                     "clear_margin": clear})
++    passing = [x["i"] for x in rows if x["pass_at_start"] is True]
++    unjudged = [x["i"] for x in rows if x["pass_at_start"] is None]
++    near = [x["i"] for x in rows if x["pass_at_start"] is False and x["clear_margin"] is False]
++    conj = all(r.get("pass") is True for r in rec) if rec else None
++    return {"checks": rows, "core_already_passing": passing, "core_unjudged": unjudged,
++            "core_failing_without_clear_margin": near, "core_conjunction_passes_at_start": conj,
++            "ok": bool(rec) and not passing and conj is False,
++            "note": "ok = no CORE check passes on the start state after the settle; a passing check is allowed only "
++                    "as a qualifier tied to a failing change-check on the same object (rubric #5): judged by a person"}
+ 
+ 
+ def start_app(gpu=None):
+@@ -531,6 +596,7 @@
+                 set_world_pose(stage, b, pp, qq)
+                 posed.add(b)
+             log["poses"][name] = f"{len(links)} links moved rigidly with {links[0]}"
++            sc.__dict__.setdefault("_goal_pose_body", {})[name] = links[0]  # grader v3 goal_settle: whose pose v is
+             continue
+         body = sc.body_of(name) or sc.prim_of(name)
+         deform = sc.deformable_of(name)
+@@ -538,6 +604,7 @@
+         set_world_pose(stage, body, v[:3], v[3:7])
+         posed.add(body)
+         log["poses"][name] = body
++        sc.__dict__.setdefault("_goal_pose_body", {})[name] = body  # grader v3 goal_settle: whose pose v is
+         if deform is not None:
+             # the seal strips attached to this deformable's lips move with it (else they drag the lips back)
+             delta = pose_mul((np.asarray(v[:3], float), np.asarray(v[3:7], float)), pose_inv(*old))
+@@ -757,8 +824,86 @@
+         return {"skipped": f"{type(exc).__name__}: {exc}", "seconds": round(time.time() - t0, 1)}
+ 
+ 
++def write_settled_goal(scene, pre, goal: dict, physx, settle_out: Path) -> dict:
++    """grader v3 GOAL-SETTLE: the rested state as a goal file in goal.json's own format. poses: each goal pose's
++    body (the one apply_goal posed: a chain's first link, else the thing's body) at its final PhysX pose; a static /
++    non-simulated one keeps its value. A deformable named in poses or deformable_points: its final points as
++    <name>_goal_points.npy (world frame; its pose entry kept, as the points are written after it). joints: re-measured
++    coordinates. mechanisms / grain_points / other keys: copied (reported)."""
++    import numpy as np
++
++    settle_out = Path(settle_out)
++    settle_out.mkdir(parents=True, exist_ok=True)
++    new = {k: v for k, v in goal.items() if not str(k).startswith("_")}
++    rep = {"poses": {}, "deformable_points": {}, "joints": {}, "copied": [], "errors": []}
++    pose_body = getattr(pre, "_goal_pose_body", {}) or {}
++    poses = {}
++    for name, v in (goal.get("poses") or {}).items():
++        body = pose_body.get(name)
++        if scene.deformable_of(name) is not None:
++            poses[name] = v
++            rep["poses"][name] = "deformable: pose kept, rested points written"
++            continue
++        got = physx.get_rigidbody_transformation(body) if body and body in scene.rigid else None
++        if not got or not got.get("ret_val"):
++            poses[name] = v
++            rep["poses"][name] = f"kept (not a simulated body: {body})"
++            continue
++        p, q = [float(x) for x in got["position"]], [float(x) for x in got["rotation"]]
++        if not all(math.isfinite(x) for x in p + q):
++            rep["errors"].append(f"pose {name}: non-finite")
++            poses[name] = v
++            continue
++        poses[name] = [round(x, 6) for x in p + q]
++        dp = float(np.linalg.norm(np.asarray(p) - np.asarray(v[:3], float)))
++        da = None
++        if len(v) >= 7:
++            dot = abs(float(np.dot(np.asarray(q), np.asarray(v[3:7], float) / (np.linalg.norm(v[3:7]) or 1.0))))
++            da = round(math.degrees(2 * math.acos(min(1.0, dot))), 3)
++        rep["poses"][name] = {"body": body, "moved_m": round(dp, 5), "turned_deg": da}
++    if goal.get("poses") is not None:
++        new["poses"] = poses
++    dnames = list(goal.get("deformable_points") or {}) + [n for n in (goal.get("poses") or {})
++                                                          if scene.deformable_of(n) is not None]
++    dps = dict(goal.get("deformable_points") or {})
++    for name in dict.fromkeys(dnames):
++        try:
++            P = np.asarray(scene.deform_points(scene.deformable_of(name)), float)
++            if not np.all(np.isfinite(P)):
++                raise ValueError("non-finite points")
++            fn = f"{name}_goal_points.npy"
++            np.save(str(settle_out / fn), P)
++            old = dps.get(name) or {}
++            dps[name] = {"file": fn, "frame": "world", "n": int(len(P)),
++                         "source": f"goal_settle (rested from {old.get('file') or old.get('source') or 'pose'})"}
++            W = (getattr(pre, "goal_shape_written", {}) or {}).get(name)
++            rep["deformable_points"][name] = {"n": int(len(P)), "file": fn, **(
++                {"p95_moved_from_written_m": round(float(np.quantile(np.linalg.norm(P - np.asarray(W), axis=1), 0.95)), 5)}
++                if W is not None and len(W) == len(P) else {})}
++        except Exception as exc:  # noqa: BLE001
++            rep["errors"].append(f"deformable_points {name}: {type(exc).__name__}: {exc}")
++    if dps:
++        new["deformable_points"] = dps
++    if goal.get("joints"):
++        js = {}
++        for jn, val in goal["joints"].items():
++            try:
++                q, _ = scene.joint_position(None, jn)
++                js[jn] = round(float(q), 6)
++                rep["joints"][jn] = {"goal": val, "rested": js[jn]}
++            except Exception as exc:  # noqa: BLE001
++                js[jn] = val
++                rep["errors"].append(f"joint {jn}: kept ({type(exc).__name__}: {exc})")
++        new["joints"] = js
++    rep["copied"] = sorted(k for k in new if k not in ("poses", "deformable_points", "joints"))
++    if goal.get("grain_points"):
++        rep["errors"].append("grain_points copied unchanged (Newton grains are not simulated by PhysX here)")
++    (settle_out / "goal.json").write_text(json.dumps(new, indent=2))
++    return rep
++
++
+ def run(bundle: Path, twin: Path, out: Path, seconds: float, goal: dict | None, render: bool, sample_dt: float,
+-        gpu=None, mode="level1", eval_spec: dict | None = None, app=None) -> dict:
++        gpu=None, mode="level1", eval_spec: dict | None = None, app=None, settle_out=None) -> dict:
+     import numpy as np
+ 
+     own_app = app is None  # a warm worker (warm_worker.py) passes its long-lived SimulationApp
+@@ -779,7 +924,20 @@
+             task = json.loads((twin / "task.json").read_text())
+             checks = (task.get("success") or {}).get("checks") or []
+             info = de.load_twin_info(twin, bundle=bundle)
++        # grader v3 opt-in keys ({} for every task written before: nothing below changes for it)
++        v3 = v3_options(json.loads(Path(eval_spec["task"]).read_text()) if eval_spec else task)
++        settle_s = float(v3.get("settle_s", SETTLE_S))
++        detail_checks = list(v3.get("detail_checks") or [])
++        if "settle_s" in v3:
++            hold_max = max([float(c.get("hold_s") or 0.0) for c in checks + detail_checks] + [0.0])
++            seconds = max(seconds, settle_s + (hold_max if mode == "start" else max(POST_SETTLE_S, hold_max)))
++        if v3 or mode in ("negative_control", "goal_settle"):
++            result["grader_v3"] = {"options": sorted(v3), "settle_s": settle_s, "seconds_run": seconds,
++                                   "n_detail_checks": len(detail_checks),
++                                   "n_level2_checks_v3": len(v3.get("level2_checks_v3") or [])}
+         used = {str((c.get("args") or {}).get(k)) for c in checks for k in ("a", "b")}
++        if any(c.get("measure") in getattr(de, "V3_MEASURES", ()) for c in checks):
++            used |= {str(n) for c in checks for n in de.v3_check_names(c, info)}  # counted items: same name guards
+         result["name_map_issues"] = {n: v for n, v in (info.get("pose_map_issues") or {}).items() if n in used}
+         if info.get("pose_map_error"):
+             result["name_map_error"] = info["pose_map_error"]
+@@ -899,6 +1057,7 @@
+         every = max(1, int(round(sample_dt * hz)))
+         bodies = sorted(scene.rigid)
+         tracker = de.HoldTracker(checks)
++        dtracker = de.HoldTracker(detail_checks) if detail_checks else None  # grader v3: scored, never gates
+         settle_pos, max_move, finite = None, {}, True
+         shaped = list((result.get("goal_applied") or {}).get("deformable_goal_shape") or [])
+         shaped_prims = {nm: scene.deformable_of(nm) for nm in shaped}
+@@ -913,6 +1072,8 @@
+             if i % every == 0 or i == n:
+                 scene.sample(t)
+                 tracker.add(t, scene.measure_all(checks))
++                if dtracker is not None:
++                    dtracker.add(t, scene.measure_all(detail_checks))
+                 pos = {}
+                 for b in bodies:
+                     got = physx.get_rigidbody_transformation(b)
+@@ -920,7 +1081,7 @@
+                         pos[b] = np.array(got["position"], float)
+                 if not all(np.all(np.isfinite(v)) for v in pos.values()):
+                     finite = False
+-                if settle_pos is None and t >= SETTLE_S - 1e-9:
++                if settle_pos is None and t >= settle_s - 1e-9:
+                     settle_pos = pos
+                 if settle_pos is not None and shaped:
+                     cur = {nm: scene.deform_points(pp) for nm, pp in shaped_prims.items()}
+@@ -941,10 +1102,10 @@
+             # a speed check at the start is judged after the same settle the goal test gets: the first steps' contact
+             # settling transient (0.02-0.06 m/s in GX011216's bands, final 1e-3) is not the start state moving
+             # (fixer 4c 2026-11-13)
+-            rs = tracker.verdict(window_from=SETTLE_S)
++            rs = tracker.verdict(window_from=settle_s)
+             for k, c in enumerate(checks):
+                 if c.get("measure") == "speed" and rs[k].get("n_samples"):
+-                    rec[k] = {**rs[k], "start_window_from_s": SETTLE_S}
++                    rec[k] = {**rs[k], "start_window_from_s": settle_s}
+             t0 = [{"value": s[0][1]["value"], "pass": s[0][1]["pass"]} for s in tracker.samples]
+             for r, z in zip(rec, t0):
+                 r["t0"] = z
+@@ -1044,6 +1205,8 @@
+             # alias) may be the wrong thing -- the verdict is not a verification (2026-11-13; ~170 scenes)
+             used = sorted({str((c.get("args") or {}).get(k)) for c in checks for k in ("a", "b")
+                            if isinstance((c.get("args") or {}).get(k), str)})
++            if any(c.get("measure") in getattr(de, "V3_MEASURES", ()) for c in checks):  # grader v3: counted items too
++                used = sorted(set(used) | {str(n) for c in checks for n in de.v3_check_names(c, info)})
+             fb = {n: scene._kind.get(n) for n in used
+                   if scene._kind.get(n) in ("articulation_by_at", "articulation_by_order", "alias")}
+             result["pose_map_error"] = info["pose_map_error"]
+@@ -1075,6 +1238,28 @@
+         if (result.get("goal_applied") or {}).get("errors"):
+             result["goal_errors"] = result["goal_applied"]["errors"]
+             result["pass"] = False  # a goal that could not be applied as written is no verdict
++        # ---- grader v3 reports (only for a task / mode that opts in)
++        if dtracker is not None:
++            drec = dtracker.verdict(window_from=0.0) if mode == "start" else dtracker.verdict()
++            npass = sum(1 for r in drec if r["pass"] is True)
++            result["detail_checks"] = drec
++            result["detail_score"] = {"passed": npass, "total": len(drec),
++                                      "unmeasurable": sum(1 for r in drec if r["pass"] is None),
++                                      "score": round(npass / len(drec), 4), "note": "scored, never part of pass"}
++        if "level2_checks_v3" in v3:
++            result["level2_checks_v3"] = {"n": len(v3["level2_checks_v3"]),
++                                          "status": "pending (Level 2: not measured by Level 1)"}
++        if mode == "negative_control":
++            result["negative_control"] = negative_control_report(rec)
++            result["start_state_checks_pass"] = result.get("checks_pass")
++            result["pass"] = result["negative_control"]["ok"]  # here: the START state fails every CORE check
++        if mode == "goal_settle":
++            gs = write_settled_goal(scene, pre, goal or {}, physx, Path(settle_out))
++            gs.update(core_hold_on_rested=result.get("checks_pass"), stable=result.get("stable"),
++                      seconds=seconds, failing=[(i, r["check"].get("measure"), (r["check"].get("args") or {}).get("a"),
++                                                 r.get("value")) for i, r in enumerate(rec) if r["pass"] is not True])
++            result["goal_settle"] = gs
++            (Path(settle_out) / "goal_settle_report.json").write_text(json.dumps(gs, indent=2, default=str))
+         if sub is not None:
+             sub.unsubscribe()
+         if render:
+@@ -1094,7 +1279,7 @@
+ 
+         result.update(error=f"{type(exc).__name__}: {exc}", traceback=traceback.format_exc()[-3000:], **{"pass": False})
+     out.mkdir(parents=True, exist_ok=True)
+-    fn = out / ("level1_result.json" if mode == "level1" else "measure_start.json")
++    fn = out / RESULT_FILES.get(mode, "measure_start.json")
+     fn.write_text(json.dumps(result, indent=2, default=str))
+     summary = {k: result.get(k) for k in ("pass", "checks_pass", "stable", "finite", "error", "sim_wall_s")}
+     summary["checks"] = [(r["check"].get("measure"), (r["check"].get("args") or {}).get("a"), r["value"], r["pass"])
+@@ -1125,28 +1310,46 @@
+     ap.add_argument("--twin", help="RoboSimStudio twin folder (or use --task/--info for an Isaac-native package)")
+     ap.add_argument("--task", help="eval package mode: task_rss.json")
+     ap.add_argument("--info", help="eval package mode: doab_info.json")
+-    ap.add_argument("--goal", required=True)
++    ap.add_argument("--goal", help="goal.json (required except with --negative-control)")
+     ap.add_argument("--out", required=True)
+     ap.add_argument("--seconds", type=float, default=2.0)
+     ap.add_argument("--sample-dt", type=float, default=0.05)
+     ap.add_argument("--snapshot", action="store_true", help="render one PNG of the settled goal (slow: loads the renderer)")
+     ap.add_argument("--gpu", type=int, default=None)
++    ap.add_argument("--negative-control", action="store_true",
++                    help="grader v3: judge the CORE checks on the START state (no goal); writes negative_control.json")
++    ap.add_argument("--settle-out", default=None,
++                    help="grader v3 goal-settle: write the rested goal state into this dir (see goal_settle.py)")
+     a = ap.parse_args(argv)
+-    goal = json.loads(Path(a.goal).read_text())
+-    goal["_dir"] = str(Path(a.goal).resolve().parent)  # deformable_points files are relative to the goal
++    mode = "level1"
++    if a.negative_control:
++        if a.goal or a.settle_out:
++            ap.error("--negative-control takes no --goal / --settle-out (it judges the start state)")
++        goal, mode = None, "negative_control"
++    else:
++        if not a.goal:
++            ap.error("--goal is required")
++        goal = json.loads(Path(a.goal).read_text())
++        goal["_dir"] = str(Path(a.goal).resolve().parent)  # deformable_points files are relative to the goal
++        if a.settle_out:
++            mode = "goal_settle"
+     ev = {"task": Path(a.task).resolve(), "info": Path(a.info).resolve()} if a.task else None
+     if not ev and not a.twin:
+         ap.error("--twin, or --task and --info")
+     kw = dict(bundle=Path(a.bundle).resolve(), twin=Path(a.twin).resolve() if a.twin else None,
+               out=Path(a.out).resolve(), seconds=max(2.0, a.seconds), goal=goal, render=a.snapshot,
+-              sample_dt=a.sample_dt, gpu=a.gpu, mode="level1", eval_spec=ev)
++              sample_dt=a.sample_dt, gpu=a.gpu, mode=mode, eval_spec=ev)
++    if mode == "goal_settle":
++        kw["settle_out"] = Path(a.settle_out).resolve()
+     r = None
+-    if not a.snapshot and not _cold_run():
++    if not a.snapshot and not _cold_run() and mode == "level1":  # grader v3 modes always run cold (their own args)
+         import warm_client
+ 
+         r = warm_client.submit(kw)  # None when no warm worker is up (or it failed): run cold
+     if r is None:
+         if not _cold_run():
++            import warm_client  # noqa: F811  (a grader v3 mode skipped the submit above)
++
+             warm_client.cold_reexec_if_slotless()
+         r = run(**kw)
+     return 0 if r.get("pass") else 1

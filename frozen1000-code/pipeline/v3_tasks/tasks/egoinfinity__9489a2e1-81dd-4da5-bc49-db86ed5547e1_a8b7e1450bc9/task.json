@@ -1,0 +1,192 @@
+{
+ "scene_id": "egoinfinity__9489a2e1-81dd-4da5-bc49-db86ed5547e1_a8b7e1450bc9",
+ "clip_id": "egoinfinity:9489a2e1-81dd-4da5-bc49-db86ed5547e1_a8b7e1450bc9",
+ "instruction": "Pick up the unlaced motor stator and seat it securely over the coil lacing machine's central spindle.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.5,
+   "action": "align",
+   "description": "Hold the stator at its outer rim, turn its copper winding face upward, and align its central bore above the spindle."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 6.5,
+   "action": "insert",
+   "description": "Lower the stator around the spindle and press it onto its seating collar."
+  },
+  {
+   "t_start": 6.5,
+   "t_end": 9.0,
+   "action": "seat",
+   "description": "Stabilize the mounted stator and verify it is retained on the fixture."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 53.67,
+   "action": "lace",
+   "description": "The worker handles white lacing cord and machine controls; this later process is outside the loading benchmark."
+  }
+ ],
+ "objects": [
+  {
+   "name": "motor_stator_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lacing_machine_spindle",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_seat",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "fixture_turntable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stator_staging_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stator_staging_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "machine_head",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_cart_floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_stator_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_stator_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_stator_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_stator_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_stator_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_stator_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "green_cord_basket",
+   "role": "container",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "motor_stator_1 is loose on the inclined staging shelf, with its insulated underside facing the camera, to the right of the empty spindle; stator_spindle_snap is separate.",
+  "The support replaces the worker's hands so the unattended initial state is at rest.",
+  "Six other stators rest separately in the supply cart."
+ ],
+ "final_state": [
+  "motor_stator_1 is upright around lacing_machine_spindle, resting on spindle_seat.",
+  "stator_spindle_snap is snapped and retains the stator after release."
+ ],
+ "success": {
+  "description": "The specified stator is seated and retained by the spindle mounting mechanism for one second.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "stator_spindle_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "motor_stator_1",
+     "b": "lacing_machine_spindle"
+    },
+    "op": "<=",
+    "value": 0.036,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "cycle_reset_cap",
+      "cycle_start_cap",
+      "cycle_stop_cap",
+      "emergency_cap",
+      "mode_key_cap",
+      "motor_start_cap",
+      "motor_stator_1",
+      "motor_stop_cap",
+      "supply_stator_1",
+      "supply_stator_2",
+      "supply_stator_3",
+      "supply_stator_4",
+      "supply_stator_5",
+      "supply_stator_6"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Loading during approximately 0–9 s is the benchmark; later white-cord lacing and the machine control sequence are outside scope. No robot routine is delivered. The stator is one dynamic 1.25 kg rigid body with an open 104 mm bore and 24 convex collision sectors. Its initially separate snap has spindle-relative mate pose (0,0,-0.032,0,0,0,1), capture tolerances 2 mm / 0.05 rad, and assumed 80 N retention. A gravity-seating diagnostic verified separate -> snapped and retention without forcing mechanism state; reset restores separate. Start distance is 0.456460 m; seated distance is 0.032367 m, so both success checks are false initially. The physical inclined cradle replaces the already-held first-frame pose, with the stator centred at (0.22,-0.22,1.334) m in the floor frame. Dimensions, mass and retention force are inferred rather than measured. The real spindle clamp internals are not visible and are approximated by the snap. Supply stators remain loose. Robot joints are parked away from the workpiece; contact-based execution is left to the later platform.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "Snap + distance geometry.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

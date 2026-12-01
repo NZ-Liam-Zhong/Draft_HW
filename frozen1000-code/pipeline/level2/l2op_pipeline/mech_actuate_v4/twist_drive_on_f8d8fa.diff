@@ -1,0 +1,123 @@
+--- routines/mech_actuate_routine.f8d8fa3403a554171a98099788d03e04.py	2026-11-19 18:19:07.113279824 +0000
++++ mech_actuate_routine.py	2026-11-19 21:48:36.397201898 +0000
+@@ -6,6 +6,10 @@
+ # v4 (f7c diag 2026-11-18T22:08Z): screws turn at hand speed (MACT_HAND_REV_S, default 2 rev/s; 0 = old free torque) with the
+ #   bolt's true axial inertia; direction rule + about the manifest axis loosens (crack/unthread +1 first, seat -1 first);
+ #   seals: the close/hold servo drives the tab with a drag mass so the force reaches its cap at the pre-pose distance.
++# v4.7 (user DECISION A 2026-11-19T21:45Z): non-crack twist phases (unthread / reseat / seat) turn the bolt through an IMPLICIT
++#   PhysX velocity drive (D6 joint anchor->bolt, all 6 DOFs free, rotX drive target +-HAND_REV_S, maxForce = the same ramped
++#   torque cap, collisions between the pair kept) that exists only during the phase = a hand gripping and turning at hand speed.
++#   Replaces the v4.4 explicit governor (stick-slip one-step runaway at I 1e-9 kg m2). MACT_TWIST_DRIVE=0 = old governor.
+ # Env: MACT_ONLY=name1,name2 (subset), MACT_HOLD_S (2.0), per-MECHANISM budget MACT_MECH_SIM_S (240 sim s) and
+ # MACT_MECH_WALL_S (1200 wall s): a mechanism over budget gets verdict NOT_RUN timeout=true and the next one starts.
+ import json, math, os, sys, time
+@@ -29,7 +33,8 @@
+ PRE_M = float(os.environ.get("MACT_PREPOSE_M", "0.02"))
+ SWEEP = os.environ.get("MACT_SEAL_SWEEP", "1") == "1"   # v4.5: zipper-sweep close for multi-unit seals
+ ROT_RATE = float(os.environ.get("MACT_ROT_RATE", "1.5"))   # v4.6: sweep-close orientation target ramps from the unit's pose at this rate (rad/s); 0 = off
+-HAND_REV_S = float(os.environ.get("MACT_HAND_REV_S", "2"))   # v4: hand-speed limit on free-running threads (rev/s); 0 = off
++HAND_REV_S = float(os.environ.get("MACT_HAND_REV_S", "2"))
++TWIST_DRIVE = os.environ.get("MACT_TWIST_DRIVE", "1") == "1"   # v4.7: implicit velocity drive for twist phases   # v4: hand-speed limit on free-running threads (rev/s); 0 = off
+ HOLD = HOLD * TX
+ class MechBudget(Exception):
+     """this mechanism used up its own sim/wall budget (per mechanism, not per scene)"""
+@@ -121,6 +126,55 @@
+     c = pose(path)[0]; u = perp(axis); fdir = cross(axis, u); f = t / (2 * r)
+     force(path, mul(fdir, f), add(c, mul(u, r)))
+     force(path, mul(fdir, -f), sub(c, mul(u, r)))
++def _qfromto(u, v):
++    """shortest-arc quaternion (x,y,z,w) rotating unit u onto unit v"""
++    c = dot(u, v)
++    if c < -0.999999:
++        ax = unit(perp(u)); return (ax[0], ax[1], ax[2], 0.0)
++    x = cross(u, v); q = (x[0], x[1], x[2], 1.0 + c); n = norm(q)
++    return tuple(k / n for k in q)
++class HandDrive:
++    """v4.7: implicit PhysX velocity drive (hand at hand speed) between anchor `an` and bolt `mv` about the screw axis.
++    A generic UsdPhysics.Joint (no limits -> all 6 DOFs free, so the thread alone sets the bolt's path) with a rotX
++    (twist) DriveAPI: stiffness 0, damping = cap / (10 % of the target speed), targetVelocity = sign * HAND_REV_S
++    (deg/s), maxForce = the phase's ramped torque cap. collisionEnabled True (the pair keeps its contacts), excluded
++    from articulations, jointEnabled only while a twist phase runs (on() / off()). The solver applies the torque
++    implicitly, so a thread that slips cannot turn one step of held torque into a runaway (stick-slip)."""
++    n = 0
++    def __init__(self, an, mv, ax_w):
++        from pxr import Gf, UsdGeom, Usd
++        HandDrive.n += 1
++        self.path = f"/World/Doab/mact_hand_drive_{HandDrive.n}"
++        j = UsdPhysics.Joint.Define(ST, self.path); p = j.GetPrim()
++        pb, qb = pose(mv); qj = _qfromto((1.0, 0.0, 0.0), unit(ax_w))
++        def gq(q): return Gf.Quatf(float(q[3]), Gf.Vec3f(float(q[0]), float(q[1]), float(q[2])))
++        def l2w_inv(path): return UsdGeom.Xformable(ST.GetPrimAtPath(path)).ComputeLocalToWorldTransform(Usd.TimeCode.Default()).GetInverse()
++        self.body0 = an if (an and ST.GetPrimAtPath(an) and ST.GetPrimAtPath(an).HasAPI(UsdPhysics.RigidBodyAPI)) else None
++        if self.body0:
++            pa, qa = pose(self.body0)
++            j.CreateBody0Rel().SetTargets([self.body0])
++            j.CreateLocalPos0Attr().Set(Gf.Vec3f(l2w_inv(self.body0).Transform(Gf.Vec3d(*pb))))
++            j.CreateLocalRot0Attr().Set(gq(qmul(conj(qa), qj)))
++        else:   # anchor static / not a rigid body: world frame
++            j.CreateLocalPos0Attr().Set(Gf.Vec3f(*pb)); j.CreateLocalRot0Attr().Set(gq(qj))
++        j.CreateBody1Rel().SetTargets([mv])
++        j.CreateLocalPos1Attr().Set(Gf.Vec3f(l2w_inv(mv).Transform(Gf.Vec3d(*pb))))
++        j.CreateLocalRot1Attr().Set(gq(qmul(conj(qb), qj)))
++        j.CreateCollisionEnabledAttr().Set(True); j.CreateExcludeFromArticulationAttr().Set(True)
++        j.CreateJointEnabledAttr().Set(False)
++        self.j = j; self.drv = UsdPhysics.DriveAPI.Apply(p, "rotX")
++        self.drv.CreateTypeAttr().Set("force"); self.drv.CreateStiffnessAttr().Set(0.0)
++        self.drv.CreateDampingAttr().Set(0.0); self.drv.CreateTargetVelocityAttr().Set(0.0); self.drv.CreateMaxForceAttr().Set(0.0)
++        self._mf = 0.0
++    def on(self, sign, cap):
++        w_deg = HAND_REV_S * 360.0
++        self.drv.GetDampingAttr().Set(float(cap / (0.1 * w_deg))); self.drv.GetTargetVelocityAttr().Set(float(sign * w_deg))
++        self.drv.GetMaxForceAttr().Set(0.0); self._mf = 0.0; self.j.GetJointEnabledAttr().Set(True)
++    def cap(self, c):
++        if abs(c - self._mf) > 0.02 * max(abs(c), 1e-12):   # write only on a >2 % change (USD write per step is slow)
++            self.drv.GetMaxForceAttr().Set(float(c)); self._mf = c
++    def off(self):
++        self.j.GetJointEnabledAttr().Set(False); self.drv.GetMaxForceAttr().Set(0.0); self.drv.GetTargetVelocityAttr().Set(0.0)
+ def state(name):
+     try:
+         return world.mechanism_state(name)
+@@ -599,8 +653,15 @@
+     W_HAND = HAND_REV_S * 2 * math.pi
+     I_ax, I_src = axial_inertia(mv, axis())
+     r["hand_rev_s"] = HAND_REV_S; r["axial_inertia"] = {"kgm2": I_ax, "source": I_src}
++    hd = {}
+     def twist(sign, tmax, want, secs, label):
+         hit = {}; prev = {"wmax": 0.0}
++        use_drv = TWIST_DRIVE and W_HAND > 0 and label != "crack"
++        if use_drv:
++            if "d" not in hd:
++                hd["d"] = HandDrive(an if an != mv else None, mv, axis())
++                r["hand_drive"] = {"joint": hd["d"].path, "body0": hd["d"].body0 or "world", "drive": "rotX velocity, implicit"}
++            hd["d"].on(sign, tmax)
+         def each(i, t):
+             s = state(name)
+             if s in want:
+@@ -611,6 +672,9 @@
+                 dq = qmul(q, conj(prev["q"])); dq = dq if dq[3] >= 0 else mul(dq, -1)
+                 w = 2 * math.atan2(dot(dq[:3], ax_l), dq[3]) / DT
+             prev["q"] = q; prev["wmax"] = max(prev["wmax"], abs(w))
++            prev["turn"] = prev.get("turn", 0.0) + w * DT   # v4.7: net turn of the phase (rev in the result)
++            if use_drv:   # v4.7: the solver turns it (implicit); only the cap ramps (same ramp as the explicit torque)
++                hd["d"].cap(abs(tq)); return False
+             if W_HAND > 0 and label != "crack":
+                 # v4 (f7c): a hand turns a free-running thread at most W_HAND (an exported thread follows only up to ~18 deg
+                 # per physics step; the free torque spun bolts at ~155 rev/s and the gear ran backwards). Thread-friction
+@@ -626,10 +690,14 @@
+                 want_tq = sign * ii + 0.5 * I_ax / DT * (sign * W_HAND - w)
+                 tq = max(-abs(tq), min(abs(tq), want_tq))
+             torque(mv, axis(), tq); an and torque(an, axis(), -tq)
+-        run(secs, each)
++        try:
++            run(secs, each)
++        finally:
++            use_drv and hd["d"].off()
+         st = state(name)
+-        r["phases"].append({"phase": label, "sign": sign, "action": f"torque ramp ->{tmax:.3f} N m" + (f", hand speed <= {HAND_REV_S:g} rev/s" if W_HAND > 0 and label != "crack" else ""),
+-                            "end": st, "ok": st in want, "at_nm": rnd(hit.get("t", 0), 4), "wmax_rev_s": rnd(prev["wmax"] / (2 * math.pi), 2), "held_nm": rnd(prev.get("iimax", 0.0), 5),
++        r["phases"].append({"phase": label, "sign": sign, "action": (f"implicit velocity drive {HAND_REV_S:g} rev/s, cap ramp ->{tmax:.3f} N m" if use_drv else
++                            f"torque ramp ->{tmax:.3f} N m" + (f", hand speed <= {HAND_REV_S:g} rev/s" if W_HAND > 0 and label != "crack" else "")),
++                            "end": st, "ok": st in want, "at_nm": rnd(hit.get("t", 0), 4), "wmax_rev_s": rnd(prev["wmax"] / (2 * math.pi), 2), "held_nm": rnd(prev.get("iimax", 0.0), 5), "turn_rev": rnd(prev.get("turn", 0.0) / (2 * math.pi), 2),
+                             "runtime": rep(name)})
+         return st in want
+     if r["start"] == "seated":

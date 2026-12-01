@@ -1,0 +1,368 @@
+{
+ "scene_id": "openaoe__raw_019fd53a-5235-492d-8398-cc28b812f650_seg_1",
+ "clip_id": "openaoe:raw_019fd53a-5235-492d-8398-cc28b812f650_seg_1",
+ "instruction": "Remove the front label strip, rear panel, left side, and three dividers from the blue file rack and stack the removed parts on the worktop to the left of its base.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "grasp",
+   "description": "Both hands move from the divider bottoms to the front label strip."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 18.0,
+   "action": "pull",
+   "description": "Pull and lift the front label strip out of the rack."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 21.0,
+   "action": "place",
+   "description": "Lay the front label strip on the worktop to the left."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 26.0,
+   "action": "reorient",
+   "description": "Tip the remaining rack onto its rear panel to expose the connections."
+  },
+  {
+   "t_start": 26.0,
+   "t_end": 44.0,
+   "action": "pull",
+   "description": "Brace the rear panel with the left hand and pull the remaining frame away with the right hand until the rear panel releases."
+  },
+  {
+   "t_start": 44.0,
+   "t_end": 54.0,
+   "action": "place",
+   "description": "Set the rear panel beside the label strip and return the remaining frame upright."
+  },
+  {
+   "t_start": 54.0,
+   "t_end": 69.0,
+   "action": "pull",
+   "description": "Brace the base and pull the left outer side upward out of its slots."
+  },
+  {
+   "t_start": 69.0,
+   "t_end": 73.0,
+   "action": "place",
+   "description": "Lay the removed outer side on the panels to the left."
+  },
+  {
+   "t_start": 73.0,
+   "t_end": 79.0,
+   "action": "pull",
+   "description": "Brace the base and extract the first internal divider."
+  },
+  {
+   "t_start": 79.0,
+   "t_end": 81.0,
+   "action": "place",
+   "description": "Put the first divider onto the removed parts."
+  },
+  {
+   "t_start": 81.0,
+   "t_end": 86.0,
+   "action": "pull",
+   "description": "Extract the second internal divider while holding the base down."
+  },
+  {
+   "t_start": 86.0,
+   "t_end": 89.0,
+   "action": "place",
+   "description": "Put the second divider onto the removed parts."
+  },
+  {
+   "t_start": 89.0,
+   "t_end": 94.0,
+   "action": "pull",
+   "description": "Extract the third internal divider while holding the base down."
+  },
+  {
+   "t_start": 94.0,
+   "t_end": 96.0,
+   "action": "place",
+   "description": "Lay the third divider on the stack to the left."
+  },
+  {
+   "t_start": 96.0,
+   "t_end": 98.34,
+   "action": "grasp",
+   "description": "Hold the base with the left hand and grasp the remaining right side; the clip ends before this side is fully removed."
+  }
+ ],
+ "objects": [
+  {
+   "name": "front_label_strip",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_side",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "right_side",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_side",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The blue rack is assembled into four empty vertical compartments.",
+  "The front label strip and rear panel span the five upright side and divider panels.",
+  "The five upright panels are seated in the perforated rack base.",
+  "An unrelated loose perforated blue panel lies at the far left edge of the worktop."
+ ],
+ "final_state": [
+  "The front label strip and rear panel are detached and lie on the worktop to the left of the base.",
+  "The left outer side and all three internal dividers are detached and stacked flat over the removed panels.",
+  "The perforated base remains on the worktop with the final right side still upright and engaged at the end of the clip.",
+  "The unrelated spare panel remains outside the task."
+ ],
+ "success": {
+  "description": "The six specified parts are removed from the base and lie flat in the designated worktop area to its left for at least one second; the final right side need not be removed.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "front_label_strip",
+      "rear_panel",
+      "left_side",
+      "divider_1",
+      "divider_2",
+      "divider_3"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "removed_parts_area"
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 6
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "divider_1",
+      "divider_2",
+      "divider_3",
+      "front_label_strip",
+      "left_side",
+      "rack_base",
+      "rear_panel",
+      "right_side"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only twin: no robot routine or demonstrated disassembly take. All rack pieces are free rigid bodies retained by aggregate snap-fits; the original shallow contact sockets remain unchanged. Phase boundaries are estimates from the inspected clip frames. The reference ends during the final right-side grasp, so its removal is deliberately excluded. removed_parts_area is a named RegionSpec in scene.py, spanning world x [-0.60,-0.1715], y [-0.17,0.34], z [0.748,0.82] m. Containment uses the rigid body origin (0 or 1 fraction); upright is the absolute alignment of the part local z axis with world up, so a flat removed panel scores approximately zero. Pile order and precise overlap are not scored. The original twelve placement holds_at_start values were measured false after reset in the live scene; see run/task_initial.json. All six containment readings were 0 and all six upright readings were 1. Retrofit: seven aggregate snap-fits now retain the free rack parts at their original assembled poses; the original shallow contact sockets remain unchanged. The added mechanism_state checks require the six specified removed parts to be separate and right_side_snap to remain snapped, matching the existing final-state description; no right-side removal is required. Reset states are recorded in run/retrofit_initial.json.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "front_label_strip"
+   },
+   "op": "<=",
+   "value": 0.25,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "rear_panel"
+   },
+   "op": "<=",
+   "value": 0.25,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "left_side"
+   },
+   "op": "<=",
+   "value": 0.25,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "divider_1"
+   },
+   "op": "<=",
+   "value": 0.25,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "divider_2"
+   },
+   "op": "<=",
+   "value": 0.25,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "divider_3"
+   },
+   "op": "<=",
+   "value": 0.25,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "front_label_strip_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "rear_panel_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "left_side_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "divider_1_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "divider_2_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "divider_3_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "right_side_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "6 removed parts stacked in the area; snap separate / upright<=0.25 / right side still snapped DETAIL; \"left of base\" assumed encoded in removed_parts_area",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

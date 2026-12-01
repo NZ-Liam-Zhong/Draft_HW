@@ -1,0 +1,384 @@
+{
+ "scene_id": "openaoe__raw_019fe646-8f20-4b37-b52b-7835375a7e69_seg_1__t0103",
+ "clip_id": "openaoe:raw_019fe646-8f20-4b37-b52b-7835375a7e69_seg_1",
+ "instruction": "Unscrew and remove the lower-edge screw from the hard drive, then place the drive flat beside the other hard drive.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "reorient",
+   "description": "The left hand supports and flips the hard drive while the right hand holds the precision screwdriver."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 4.2,
+   "action": "align",
+   "description": "Align the screwdriver with an edge screw while supporting the drive in the left hand."
+  },
+  {
+   "t_start": 4.2,
+   "t_end": 20.8,
+   "action": "unscrew",
+   "description": "Turn and reposition the screwdriver repeatedly to loosen the edge fastener while holding and reorienting the drive."
+  },
+  {
+   "t_start": 20.8,
+   "t_end": 23.8,
+   "action": "remove",
+   "description": "Withdraw the driver and finish extracting the loosened fastener at the lower edge."
+  },
+  {
+   "t_start": 23.8,
+   "t_end": 26.7,
+   "action": "place",
+   "description": "Move the worked drive to the rear white bench and lay it underside up, left of the existing drive."
+  },
+  {
+   "t_start": 26.7,
+   "t_end": 29.25,
+   "action": "adjust",
+   "description": "Touch and slightly adjust the two drives with the left hand while retaining the screwdriver in the right hand."
+  }
+ ],
+ "objects": [
+  {
+   "name": "hard_drive",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_drive",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "edge_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "prior_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_2",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_3",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_4",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_5",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_6",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_7",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_panel_8",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "optical_drive_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "optical_drive_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "optical_drive_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_set",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_rail_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_rail_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "small_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cooling_fan",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "fan_plug",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_basket",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "red_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "fan_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "wall_plate_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_plate_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_plate_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_switch_1",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "wall_switch_3",
+   "role": "fixture",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "hard_drive is tilted above the central blue panels, with its cast underside facing the camera",
+  "edge_screw is seated in a side-edge clearance bore of hard_drive",
+  "spare_drive lies flat, underside up, on the rear white workbench",
+  "prior_screw is already loose in a front rectangular handle opening",
+  "screwdriver is suspended to the right of hard_drive in the observed hand-held pose"
+ ],
+ "final_state": [
+  "edge_screw is separated from hard_drive and left on the workbench or blue panels",
+  "hard_drive lies flat, underside up, on the rear white workbench, left of spare_drive",
+  "spare_drive remains on the bench after a small position adjustment",
+  "the right hand still holds screwdriver"
+ ],
+ "success": {
+  "description": "The selected edge screw is separate from the worked drive, and the drive rests flat beside the other drive on the rear bench.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "edge_screw_joint"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "hard_drive",
+     "b": "spare_drive"
+    },
+    "op": "<=",
+    "value": 0.14,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "Switch",
+      "Switch_2",
+      "edge_screw",
+      "fan_cable_edge_body_0",
+      "fan_cable_edge_body_1",
+      "fan_cable_edge_body_2",
+      "fan_cable_edge_body_3",
+      "fan_cable_edge_body_4",
+      "hard_drive",
+      "prior_screw",
+      "red_lead_edge_body_0",
+      "red_lead_edge_body_1",
+      "red_lead_edge_body_10",
+      "red_lead_edge_body_11",
+      "red_lead_edge_body_12",
+      "red_lead_edge_body_13",
+      "red_lead_edge_body_14",
+      "red_lead_edge_body_15",
+      "red_lead_edge_body_16",
+      "red_lead_edge_body_17",
+      "red_lead_edge_body_18",
+      "red_lead_edge_body_19",
+      "red_lead_edge_body_2",
+      "red_lead_edge_body_20",
+      "red_lead_edge_body_21",
+      "red_lead_edge_body_22",
+      "red_lead_edge_body_23",
+      "red_lead_edge_body_24",
+      "red_lead_edge_body_25",
+      "red_lead_edge_body_26",
+      "red_lead_edge_body_27",
+      "red_lead_edge_body_28",
+      "red_lead_edge_body_29",
+      "red_lead_edge_body_3",
+      "red_lead_edge_body_30",
+      "red_lead_edge_body_31",
+      "red_lead_edge_body_32",
+      "red_lead_edge_body_33",
+      "red_lead_edge_body_34",
+      "red_lead_edge_body_35",
+      "red_lead_edge_body_36",
+      "red_lead_edge_body_37",
+      "red_lead_edge_body_38",
+      "red_lead_edge_body_39",
+      "red_lead_edge_body_4",
+      "red_lead_edge_body_40",
+      "red_lead_edge_body_41",
+      "red_lead_edge_body_42",
+      "red_lead_edge_body_43",
+      "red_lead_edge_body_44",
+      "red_lead_edge_body_45",
+      "red_lead_edge_body_46",
+      "red_lead_edge_body_47",
+      "red_lead_edge_body_48",
+      "red_lead_edge_body_49",
+      "red_lead_edge_body_5",
+      "red_lead_edge_body_50",
+      "red_lead_edge_body_6",
+      "red_lead_edge_body_7",
+      "red_lead_edge_body_8",
+      "red_lead_edge_body_9",
+      "screwdriver",
+      "spare_drive"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only batch: no robot routine, take or motion replay is supplied. The human is omitted and the observed held drive and screwdriver are free bodies, so they fall when stepped without a grasp. edge_screw is joined to hard_drive via rss.screw ('edge_screw_joint', pitch=0.0006 m, thread_len=0.0038 m, crack_torque=0.25 N m), starting seated in the side-edge clearance bore and becoming loose when unscrewed past its 3.8 mm thread length. One removable screw represents the annotated operation; the precise number and identity of the partly occluded screws cannot be established. Other visible heads are rigid surface details. The initial upper-left side seat corresponds to a lower edge after the observed flip. prior_screw represents an already removed fastener. Distance uses body origins in metres. Height is WORLD z: the tabletop is at z=0.750 m. Upright is the dot product of hard_drive local +z and world +z, so 1 means its underside faces upward. All holds_at_start values are false at reset. Camera intrinsics come from ref/camera.json; that file contains no camera poses, so the first view is fitted and subsequent head motion is not reproduced. The expected final placement is approximately world (-0.165,0.240,0.764) m, to the left of spare_drive. Final success has not been demonstrated by a simulated action.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "edge_screw",
+    "b": "hard_drive"
+   },
+   "op": ">=",
+   "value": 0.13,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "hard_drive"
+   },
+   "op": "<=",
+   "value": 0.78,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "hard_drive"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

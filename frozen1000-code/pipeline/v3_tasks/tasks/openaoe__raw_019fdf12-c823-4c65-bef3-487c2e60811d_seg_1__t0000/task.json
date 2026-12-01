@@ -1,0 +1,270 @@
+{
+ "scene_id": "openaoe__raw_019fdf12-c823-4c65-bef3-487c2e60811d_seg_1__t0000",
+ "clip_id": "openaoe:raw_019fdf12-c823-4c65-bef3-487c2e60811d_seg_1",
+ "instruction": "Inspect the small screw, open the blue tool case, assemble the screwdriver by inserting a selected bit into its handle, and close the case while keeping the assembled screwdriver in hand.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.8,
+   "action": "inspect",
+   "description": "Both hands turn and inspect a small screw above the detached keyboard back shell."
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 4.5,
+   "action": "grasp",
+   "description": "Move both hands to the blue case, pick it up, reorient it, and work the lid edge."
+  },
+  {
+   "t_start": 4.5,
+   "t_end": 5.8,
+   "action": "open",
+   "description": "Raise the hinged lid to expose the handle and rows of bits."
+  },
+  {
+   "t_start": 5.8,
+   "t_end": 8.5,
+   "action": "grasp",
+   "description": "Remove the screwdriver handle with the right hand while the left hand steadies the case."
+  },
+  {
+   "t_start": 8.5,
+   "t_end": 11.7,
+   "action": "reposition",
+   "description": "Close and reposition the case during tool selection, then begin opening it again."
+  },
+  {
+   "t_start": 11.7,
+   "t_end": 14.0,
+   "action": "grasp",
+   "description": "Reopen the case and select a small driver bit from the exposed tray."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 18.8,
+   "action": "insert",
+   "description": "Align the bit with the handle socket and push it into the handle, inspecting the assembled screwdriver with both hands."
+  },
+  {
+   "t_start": 18.8,
+   "t_end": 21.0,
+   "action": "close",
+   "description": "Keep the assembled driver in the right hand and close and place the blue tool case with the left hand."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 22.0,
+   "action": "inspect",
+   "description": "Hold the assembled screwdriver above the work area beside the closed case."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tool_case",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "driver_handle",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_bit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "inspection_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_shell",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_assembly",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "controller_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_dome_sheet",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "keyboard_membrane_flap",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "metal_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_top",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The blue tool case rests closed at the right edge of the white desk; lid_hinge is 0 radians.",
+  "The driver handle and selected bit are separate and lie inside the case, with 28 additional individual spare bits.",
+  "The detached keyboard back shell lies nearest the operator and the exposed keyboard assembly lies farther back.",
+  "The inspection screw rests on the keyboard shell at the hands' working position; the clip instead begins with it held between human fingers.",
+  "The other screws, amber controller board, and narrow metal strip lie on the desk."
+ ],
+ "final_state": [
+  "The selected driver bit is inserted coaxially into the handle socket.",
+  "The assembled screwdriver is lifted out of the case and held above the desk.",
+  "The tool case is closed and rests on the desk to the operator's right.",
+  "The keyboard remains disassembled; no screw is tightened during this 22-second excerpt."
+ ],
+ "success": {
+  "description": "The selected bit is seated in the screwdriver handle, the assembled tool is lifted clear of the case, and the case has been opened and closed again without moving the keyboard assemblies.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "driver_bit",
+     "b": "driver_handle"
+    },
+    "op": "<=",
+    "value": 0.067,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.039
+     },
+     "statistic": "fraction",
+     "items": [
+      "Object",
+      "black_power_cable",
+      "driver_bit",
+      "driver_handle",
+      "inspection_screw",
+      "keyboard_cable",
+      "loose_black_lead",
+      "mouse_cable",
+      "phone_lead",
+      "power_panel_cable",
+      "spare_bit_0_0",
+      "spare_bit_0_1",
+      "spare_bit_0_2",
+      "spare_bit_0_3",
+      "spare_bit_0_4",
+      "spare_bit_0_5",
+      "spare_bit_0_6",
+      "spare_bit_1_0",
+      "spare_bit_1_1",
+      "spare_bit_1_2",
+      "spare_bit_1_3",
+      "spare_bit_1_4",
+      "spare_bit_1_5",
+      "spare_bit_1_6",
+      "spare_bit_2_0",
+      "spare_bit_2_1",
+      "spare_bit_2_2",
+      "spare_bit_2_3",
+      "spare_bit_2_4",
+      "spare_bit_2_5",
+      "spare_bit_2_6",
+      "spare_bit_3_0",
+      "spare_bit_3_1",
+      "spare_bit_3_2",
+      "spare_bit_3_3",
+      "spare_bit_3_4",
+      "spare_bit_3_5",
+      "spare_bit_3_6",
+      "white_charger_cable"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.039 m = floor z 0.009 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The instruction covers only the visible tool-preparation excerpt, not the later keyboard fastening described in the whole-recording notes. Phase boundaries are approximate visual anchors and include a close/reopen sequence visible in the clip. The camera file contains intrinsics only, despite the batch prompt's expectation of poses. The scene uses cell void, so height is metres above the floor; the desktop is z=0.75 m. holds_at_start values are computed from authored initial coordinates, not live ctl eval: bit/handle distance is approximately 0.0757 m, handle height 0.763 m, and handle/case distance approximately 0.0316 m. The page crashed and could not be restarted under the batch rules, so settled values and the full-scene build remain unverified. The distance check is a coarse proxy and does not establish coaxial insertion or magnetic retention; an evaluator should additionally inspect socket-axis alignment and insertion depth. The case starts and ends closed, so final closure and an intervening opening require observing lid_hinge history, rather than another start-false state check. The lid hinge travels from -3.0543 to 0 radians with no drive. Latch tabs are visual details, not locking catches. Background textile bags and their assumed internal supports are not part of the task. No routine or take is supplied, as required by the batch instructions.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bit_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "driver_handle"
+   },
+   "op": ">",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "driver_handle",
+    "b": "tool_case"
+   },
+   "op": ">",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "tool_case",
+    "joint": "lid_hinge"
+   },
+   "op": "<=",
+   "value": 0.1,
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "case closed = lid_hinge near 0 (value 0.1 rad assumed closed; verify sign); inspect/hold = PROCESS",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

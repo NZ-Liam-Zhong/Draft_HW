@@ -1,0 +1,362 @@
+{
+ "scene_id": "egoinfinity__GX011418_8c1a94c4f948",
+ "clip_id": "egoinfinity:GX011418_8c1a94c4f948",
+ "instruction": "Fit the protective cover over the exercise roller's central display, flip the roller over, fasten the cover with two screws from the blue bin using the power screwdriver, then turn the roller upright and place it on the green table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.6,
+   "action": "place",
+   "description": "Bring the roller onto the workbench with its central display facing up."
+  },
+  {
+   "t_start": 1.6,
+   "t_end": 4.3,
+   "action": "assemble",
+   "description": "Pick the protective cover and press it onto the central display housing."
+  },
+  {
+   "t_start": 4.3,
+   "t_end": 5.8,
+   "action": "flip",
+   "description": "Invert the roller to expose the two underside fastening holes."
+  },
+  {
+   "t_start": 5.8,
+   "t_end": 10.8,
+   "action": "screw",
+   "description": "Retrieve the first screw from the blue bin and drive it through the chassis into the cover."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 14.5,
+   "action": "screw",
+   "description": "Retrieve and drive the second screw into the other cover boss."
+  },
+  {
+   "t_start": 14.5,
+   "t_end": 16.9,
+   "action": "transfer",
+   "description": "Set down the screwdriver, turn the completed roller upright, and move it onto the green conveyor table."
+  },
+  {
+   "t_start": 16.9,
+   "t_end": 18.57,
+   "action": "next_cycle",
+   "description": "The worker brings in a new roller; this next unit is outside the evaluated assembly cycle."
+  }
+ ],
+ "objects": [
+  {
+   "name": "exercise_roller_1",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "protective_cover_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "power_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "utility_knife",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "green_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "bench_cloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "rag",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "phone_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "driver_cable",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The roller rests upright on the workbench, approximating the first stable pose at 1.6 seconds instead of the unsupported hand-held pose at 0 seconds.",
+  "The protective cover is separate, resting upside down on the right side of the workbench.",
+  "Both fastening screws stand separately on their flat heads in the blue bin, alongside reduced stock; all are dynamic.",
+  "The power screwdriver rests on the rear-right workbench."
+ ],
+ "final_state": [
+  "The protective cover is snapped onto the roller and both screws are seated in its underside bosses.",
+  "The completed roller is upright on the green conveyor table; the next assembly cycle is not evaluated."
+ ],
+ "success": {
+  "description": "The central cover is attached by its mating mechanism, both independent threaded fasteners are seated, and the roller has been moved to the green table.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "cover_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "protective_cover_1",
+     "b": "exercise_roller_1"
+    },
+    "op": "<=",
+    "value": 0.1,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "note": "mated geometry; calibrate",
+    "tier": "CORE"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "cover_screw_1",
+      "cover_screw_2"
+     ],
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "seated"
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "exercise_roller_1",
+     "b": "green_table"
+    },
+    "op": "<=",
+    "value": 0.27,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "Asset_2",
+      "Asset_3",
+      "bin",
+      "cover",
+      "cover_2",
+      "cover_3",
+      "cover_4",
+      "cover_5",
+      "cover_6",
+      "driver",
+      "driver_cable",
+      "phone",
+      "phone_cable",
+      "screw",
+      "screw_10",
+      "screw_11",
+      "screw_12",
+      "screw_13",
+      "screw_14",
+      "screw_15",
+      "screw_16",
+      "screw_17",
+      "screw_18",
+      "screw_19",
+      "screw_2",
+      "screw_20",
+      "screw_21",
+      "screw_22",
+      "screw_23",
+      "screw_24",
+      "screw_25",
+      "screw_26",
+      "screw_27",
+      "screw_28",
+      "screw_29",
+      "screw_3",
+      "screw_30",
+      "screw_31",
+      "screw_32",
+      "screw_33",
+      "screw_34",
+      "screw_35",
+      "screw_36",
+      "screw_37",
+      "screw_38",
+      "screw_39",
+      "screw_4",
+      "screw_40",
+      "screw_41",
+      "screw_42",
+      "screw_43",
+      "screw_44",
+      "screw_45",
+      "screw_46",
+      "screw_47",
+      "screw_48",
+      "screw_49",
+      "screw_5",
+      "screw_50",
+      "screw_51",
+      "screw_6",
+      "screw_7",
+      "screw_8",
+      "screw_9",
+      "utility_knife"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Validation is recorded in REPORT.md. Initial mechanism states were measured with live eval as separate, loose, loose; the roller-to-green-table distance exceeds 0.27 m. Three actual MuJoCo mechanisms replace the previously missing attachment: cover_snap, cover_screw_1, cover_screw_2. Screws start loose with explicit seated transforms relative to the cover, whose separate snap has an explicit mated transform relative to the free chassis. Wheel joints are passive. The screwdriver is a passive rigid tool: external control must supply driving torque, with no scripted motor or robot routine in the scene. The transfer distance is measured between body/support origins; its 0.27 m limit specifies the central conveyor landing area. No success condition is intended to hold at startup. Positive live diagnostics verified cover capture, inverted retention, and both loose-to-threaded-to-seated screw transitions. Unseated thread friction is reduced to 0.0001 N m; contact margin is 0.1 mm. Background cloth is dynamic but excludes rigid task-object contacts; see REPORT.md. No full robot execution is supplied. Final build selects CPU because the GPU solver intermittently exploded during rest gates. The repair replaces analytic wheel contacts with full-size convex tread contacts and reseats the main roller 1.7 mm upward. Strict Isaac Sim validation now passes for all 120 bodies, both deformables and the mechanism states; see REPORT.md and run/repair_final_export/isaac_check.json. Wheel joints remain passive with unchanged friction and damping.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "cover_screw_1"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "cover_screw_2"
+   },
+   "op": "==",
+   "value": "seated",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "exercise_roller_1"
+   },
+   "op": ">=",
+   "value": 0.906,
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "note": "upright qualifier of table placement"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "measure": "count",
+   "args": {
+    "items": [
+     "screw_1",
+     "screw_2"
+    ],
+    "check": {
+     "measure": "on",
+     "args": {
+      "b": "protective_cover_1"
+     },
+     "op": ">=",
+     "value": 0.5
+    }
+   },
+   "op": ">=",
+   "value": 2,
+   "note": "fix4: moved to DETAIL: 'on' (resting support) is the wrong measure for a seated screw, and the fastening is already CORE as cover_screw_1/2 seated (manifest: cover_screw_1 binds cover+screw, cover_screw_2 cover+screw_2); rubric (g)"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_MEASURE:tool_contact",
+   "args": {
+    "a": "power_screwdriver",
+    "b": "screw_1"
+   },
+   "op": ">=",
+   "value": 1,
+   "tier": "PROCESS"
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "fix4": [
+  "fix4: moved to DETAIL: 'on' (resting support) is the wrong measure for a seated screw, and the fastening is already CORE as cover_screw_1/2 seated (manifest: cover_screw_1 binds cover+screw, cover_screw_2 cover+screw_2); rubric (g)"
+ ]
+}

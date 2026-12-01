@@ -1,0 +1,53 @@
+--- /tmp/l2op_s545/reach.0179de.py	2026-11-20 09:09:17.174767315 +0000
++++ reach.py	2026-11-20 09:09:17.199769814 +0000
+@@ -24,6 +24,8 @@
+ MJCF = "/home/test/rss/robosimstudio/assets/embodiments/yam/yam_bimanual_arms.xml"
+ POS_TOL, ROT_TOL = 0.005, math.radians(5.0)
+ FINGER_GRAZE = 0.002     # m: finger/wrist capsules may graze non-target bodies by this much (table contact)
++TIP_CLEAR = 0.001        # m: v3 fingertip clearance above the object support (lowest object point)
++MIN_OVERLAP = 0.004      # m: v3 finger length that must still overlap the object after the lift
+ FINGER_REACH = 0.03      # m: deepest the grasp site goes below the object's top / beyond its near face
+ SEEDS = 6
+ DROPS = (0.01, 0.02, 0.03)  # m: release heights tried above a goal pose (top grasps)
+@@ -447,7 +449,8 @@
+                                  for dz in DROPS for c in cands if c[0].startswith("top")]
+             row["size_mm"] = [round(float(x) * 1000, 1) for x in (pts.max(0) - pts.min(0))]
+             row["shoulder_dist_mm"] = {sd: round(float(np.linalg.norm(pts.mean(0) - arm.shoulder_w)) * 1000) for sd, arm in arms.items()}
+-            n_ik = n_ok = n_wide = n_nb = 0; blockers = Counter(); robot_hits = Counter(); ok = []
++            zl, zh = float(pts[:, 2].min()), float(pts[:, 2].max())
++            n_ik = n_ok = n_wide = n_nb = n_lift = 0; blockers = Counter(); robot_hits = Counter(); ok = []
+             # side grasps closing along z put the lower finger under the object's support -> not a candidate
+             cands = [c for c in cands if not (c[0].startswith("side") and c[0].endswith("_cz"))]
+             pc = [c + (sd,) for sd, arm in arms.items() for c in pitched_candidates(pts, arm.shoulder_w, arm.tip_ext)]
+@@ -475,6 +478,22 @@
+                     n_ik += 1
+                     arm.set_q(best)
+                     hits = worlds[state].hits(arm.capsules_world(), robot_bodies[side], set(bodies))
++                    # v3: fingertips stop TIP_CLEAR above the object's support (its lowest point), keeping >= MIN_OVERLAP
++                    # of finger on the object; the site is raised by the shortfall and re-solved (thin parts on a table)
++                    if hits and cname.startswith("top"):
++                        zmin = min(min(c0[2], c1[2]) - r for c0, c1, r, rb, hand in arm.capsules_world() if hand)
++                        lift = (zl + TIP_CLEAR) - zmin
++                        if 0 < lift and (zh - (zmin + lift)) >= min(MIN_OVERLAP, 0.5 * (zh - zl)):
++                            p2_m = (arm.Ti @ np.r_[p + np.array([0, 0, lift]), 1])[:3]
++                            q2, pe, re = arm.ik(p2_m, R_m, best)
++                            if pe <= POS_TOL and re <= ROT_TOL:
++                                arm.set_q(q2)
++                                h2 = worlds[state].hits(arm.capsules_world(), robot_bodies[side], set(bodies))
++                                n_lift += 1
++                                if not h2:
++                                    best, hits = q2, h2; cname = f"{cname}_lift{round(lift * 1000, 1)}"
++                                else:
++                                    arm.set_q(best)
+                     if hits:
+                         for rb, sb, dp in hits:
+                             blockers[sb] += 1; robot_hits[rb] += 1
+@@ -483,7 +502,7 @@
+                         continue
+                     n_ok += 1; ok.append({"grasp": cname, "arm": side, "q": [round(float(x), 3) for x in best]})
+                     break  # one arm is enough per candidate
+-            row.update(n_cands=len(cands), n_too_wide=n_wide, n_ik=n_ik, n_ok=n_ok, n_ok_if_task_objects_moved=n_nb, ok=ok[:4],
++            row.update(n_cands=len(cands), n_too_wide=n_wide, n_ik=n_ik, n_lift_tried=n_lift, n_ok=n_ok, n_ok_if_task_objects_moved=n_nb, ok=ok[:4],
+                        blockers=dict(blockers.most_common(5)), robot_geoms_hit=dict(robot_hits.most_common(5)))
+             if n_ok:
+                 row["verdict"] = "REACHABLE"

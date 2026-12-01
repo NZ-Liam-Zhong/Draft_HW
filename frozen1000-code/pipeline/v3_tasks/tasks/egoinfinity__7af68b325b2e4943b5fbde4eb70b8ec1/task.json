@@ -1,0 +1,410 @@
+{
+  "scene_id": "egoinfinity__7af68b325b2e4943b5fbde4eb70b8ec1",
+  "clip_id": "egoinfinity:7af68b325b2e4943b5fbde4eb70b8ec1",
+  "instruction": "Open the cardboard box, retrieve the yellow four-compartment organizer from the right shelf, and sort twelve black circular parts into its first three compartments in groups of five, five, and two.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 3.8,
+      "action": "grasp",
+      "description": "Reach to the closed cardboard box on the floor and steady its sides."
+    },
+    {
+      "t_start": 3.8,
+      "t_end": 9.5,
+      "action": "open",
+      "description": "Separate and fold back the two outer top flaps."
+    },
+    {
+      "t_start": 9.5,
+      "t_end": 14.5,
+      "action": "open",
+      "description": "Fold out the inner end flaps to expose the circular parts."
+    },
+    {
+      "t_start": 14.5,
+      "t_end": 20.0,
+      "action": "retrieve",
+      "description": "Lift the yellow organizer from the right shelf and bring it across the working area; the robot uses the low support in place of a lap."
+    },
+    {
+      "t_start": 20.0,
+      "t_end": 90.0,
+      "action": "sort",
+      "description": "Pick circular parts by the rim and place them one at a time into the organizer; the dataset specifies five, five, and two in the first three compartments."
+    }
+  ],
+  "objects": [
+    {
+      "name": "cardboard_box",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "yellow_organizer",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "part_01",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_02",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_03",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_04",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_05",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_06",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_07",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_08",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_09",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_10",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_11",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "part_12",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_01",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_02",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_03",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_04",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_05",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_06",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_07",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_08",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_09",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_10",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_11",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_12",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_13",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_14",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_15",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_16",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_17",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_18",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_19",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_20",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_21",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_22",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_23",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_24",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "right_shelf",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "sorting_support",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "floor_tiles",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "robot_pedestal",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The carton is closed, with all four passive hinges at zero radians.",
+    "All twelve target parts and twenty-four surplus stock parts are inside the carton.",
+    "The empty yellow organizer rests on the right shelf.",
+    "The low sorting support is empty."
+  ],
+  "final_state": [
+    "All four carton flaps are folded away from its opening.",
+    "The yellow organizer rests upright on the low sorting support in front of the robot.",
+    "Five circular parts occupy compartment 1, five occupy compartment 2, and two occupy compartment 3; compartment 4 remains empty."
+  ],
+  "success": {
+    "description": "The carton is open, the organizer has been retrieved to the sorting support, and twelve parts remain contained in the first three organizer compartments in a 5/5/2 distribution for one second.",
+    "checks": [
+      {
+        "measure": "distance",
+        "args": {
+          "a": "yellow_organizer",
+          "b": "sorting_support"
+        },
+        "op": "<=",
+        "value": 0.13,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "organizer_compartment_1"
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "items": [
+            "part_01",
+            "part_02",
+            "part_03",
+            "part_04",
+            "part_05"
+          ]
+        },
+        "op": ">=",
+        "value": 5,
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "organizer_compartment_2"
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "items": [
+            "part_06",
+            "part_07",
+            "part_08",
+            "part_09",
+            "part_10"
+          ]
+        },
+        "op": ">=",
+        "value": 5,
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "organizer_compartment_3"
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "items": [
+            "part_11",
+            "part_12"
+          ]
+        },
+        "op": ">=",
+        "value": 2,
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "The person and chair are omitted. A low rigid stand replaces lap support. Dimensions are visual estimates, not calibrated measurements. Carton panels are rigid with passive limited crease hinges; amber tape markings are already split and do not seal the lid. Circular-part contact proxies fill their small center holes. Organizer regions move with its body, and compartments are ordered from negative to positive local x. Target identities part_01 through part_12 give a canonical 5/5/2 assignment; the black parts are visually interchangeable, so a count-based evaluator should allow equivalent permutations and selections from the surplus stock. The per-compartment completion times and exact counts cannot be verified from the occluded moving camera; the 5/5/2 distribution comes from the supplied dataset notes. No robot routine is supplied.",
+  "detail_checks": [
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "cardboard_box",
+        "joint": "flap_left_hinge"
+      },
+      "op": "<=",
+      "value": -1.8,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "cardboard_box",
+        "joint": "flap_right_hinge"
+      },
+      "op": ">=",
+      "value": 1.8,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "cardboard_box",
+        "joint": "flap_far_hinge"
+      },
+      "op": ">=",
+      "value": 1.8,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "cardboard_box",
+        "joint": "flap_near_hinge"
+      },
+      "op": "<=",
+      "value": -1.8,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "settle_rule_folded": [],
+  "not_modelled": [
+    "flap_fold"
+  ],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "Box opening (flap hinges) not modelled -> DETAIL; parts 5/5/2 per first 3 compartments.",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

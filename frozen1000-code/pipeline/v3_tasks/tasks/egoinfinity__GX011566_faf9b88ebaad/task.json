@@ -1,0 +1,199 @@
+{
+ "scene_id": "egoinfinity__GX011566_faf9b88ebaad",
+ "clip_id": "egoinfinity:GX011566_faf9b88ebaad",
+ "instruction": "Pick up the middle green cordless jigsaw, test its trigger while adjusting the red orbital lever to its final setting, and return the jigsaw to the bamboo workbench.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 0.7,
+   "action": "grasp",
+   "description": "Grasp the central jigsaw by its open upper handle."
+  },
+  {
+   "t_start": 0.7,
+   "t_end": 1.5,
+   "action": "lift",
+   "description": "Lift and tilt the tool to expose its silver side plate."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 9,
+   "action": "adjust",
+   "description": "Hold the handle, test the trigger and adjust the red orbital action lever."
+  },
+  {
+   "t_start": 9,
+   "t_end": 11.25,
+   "action": "place",
+   "description": "Return the jigsaw upright to the rag on the bamboo bench."
+  }
+ ],
+ "objects": [
+  {
+   "name": "cordless_jigsaw_1",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "red_trigger",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "red_orbital_lever",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bamboo_workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cloth_rags",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "cloth_rag_left",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "cloth_rag_right",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "cloth_rag_blue",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "cordless_jigsaw_left",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cordless_jigsaw_right",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "hand_float",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bamboo_offcut",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Middle jigsaw rests upright on the bamboo workbench among bunched cotton rags.",
+  "Trigger released; orbital lever at initial stop (off)."
+ ],
+ "final_state": [
+  "Orbital lever at the changed stop (on).",
+  "Trigger released; jigsaw rests stably on its shoe on the bamboo bench."
+ ],
+ "success": {
+  "description": "The orbital lever has changed setting and the released jigsaw rests back within its bench region.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "orbital_setting"
+    },
+    "op": "==",
+    "value": "on",
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "bamboo_offcut",
+      "cordless_jigsaw_1",
+      "cordless_jigsaw_left",
+      "cordless_jigsaw_right",
+      "hand_float",
+      "red_orbital_lever",
+      "red_trigger"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The actual multi-position orbital dial is approximated by a two-stop physical hinge. Its numerical final detent is not legible in the clip. The setting check is false initially; rest checks necessarily hold initially too. No robot routine is requested. Trigger-event history and powered blade reciprocation are not yet scored. Dimensions inferred from a roughly 28 cm handheld jigsaw.",
+ "detail_checks": [
+  {
+   "measure": "speed",
+   "args": {
+    "a": "cordless_jigsaw_1"
+   },
+   "op": "<=",
+   "value": 0.01,
+   "units": "m/s",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "trigger"
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "cordless_jigsaw_1",
+    "b": {
+     "ranges": [
+      -0.23,
+      -0.1,
+      0.04,
+      0.28
+     ],
+     "z_range": [
+      0.74,
+      1.02
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "jigsaw-on-bench is holds_at_start but explicitly named (return); lever change gates",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

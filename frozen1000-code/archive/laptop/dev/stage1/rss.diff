@@ -1,0 +1,1680 @@
+diff --git a/robosimstudio/__init__.py b/robosimstudio/__init__.py
+index e5e8398..6a96dc1 100644
+--- a/robosimstudio/__init__.py
++++ b/robosimstudio/__init__.py
+@@ -147,6 +147,10 @@ _EXPORTS: dict[str, str] = {
+     "sphere": "robosimstudio.domains.rigid",
+     "post": "robosimstudio.domains.static",
+     "slab": "robosimstudio.domains.static",
++    # Joining two parts: glue, snap-fits.
++    "MechanismSpec": "robosimstudio.specs.mechanism",
++    "join": "robosimstudio.specs.mechanism",
++    "snap": "robosimstudio.specs.mechanism",
+ }
+ """Flat name -> the module that defines it. A table rather than a wildcard.
+ 
+diff --git a/robosimstudio/core/mechanisms.py b/robosimstudio/core/mechanisms.py
+new file mode 100644
+index 0000000..76c3234
+--- /dev/null
++++ b/robosimstudio/core/mechanisms.py
+@@ -0,0 +1,431 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Joins between two parts, stepped: a weld that breaks when pulled too hard, and a snap that re-forms.
++
++The compiler builds one MuJoCo weld equality row per mechanism, between the two
++parts' bodies, with the relative pose they were built at (the *mated* pose) and
++switched on in the joined states (``robosimstudio.scene.mechanisms``). This
++module is what switches it afterwards, once per control step, host-side, the
++way :class:`~robosimstudio.core.suction.Suction` switches a cup's weld: write
++``model.mujoco.equality_constraint_enabled`` (and ``_relpose``), then
++:meth:`~newton.solvers.SolverMuJoCo.notify_model_changed` with
++``CONSTRAINT_PROPERTIES``, which copies them into arrays a captured graph
++already reads -- so a break and a re-snap cost no recapture.
++
++**What the weld carries is read off its stretch.** A MuJoCo equality is a soft
++constraint: under a steady load ``F`` it settles at a residual ``x`` with
++
++    F = m_eff * k * x * d^2 / (1 - d)
++
++where ``k = 1 / (dmax^2 tc^2 zeta^2)`` comes from the row's ``solref``
++``(tc, zeta)``, ``d`` is its impedance at ``x`` (``solimp``; MuJoCo's reference
++acceleration is ``-k d x``, and the regulariser is ``(1 - d) / d`` times the
++row's inverse weight), and ``m_eff`` is the two bodies' reduced mass, the
++inverse weight MuJoCo regularises the row with (its ``diagApprox``). The torque
++is the same with the reduced rotational inertia (the mean inverse principal
++moment) and the residual angle, times a quarter: the weld's rotational rows are
++the half-angle, on a Jacobian scaled by a half. Measured on MuJoCo's C library
++(``tests/test_mechanisms.py``): a 50 g and a 500 g part hung from the world by
++a weld under 0-20 N and 0.05 N m read within 1 % of the load. This is suction's wrench-tier idea (the pull
++a stiff seal would feel at its stretch), with the stiffness the weld actually
++has rather than a chosen one. It is quasi-static: a hard impact reads as its
++peak and can break a join, as a hard impact does.
++
++A **join** goes ``joined`` -> ``broken`` past ``break_force`` or
++``break_torque`` and stays broken. A **snap** goes ``snapped`` -> ``separate``
++the same way, and back to ``snapped`` -- the row re-anchored to the mated pose
++-- once the parts have first come apart past ``release_pos_tol`` (or twice
++``rot_tol``) and are then brought within ``pos_tol`` and ``rot_tol`` of it: the
++hysteresis that keeps a snap that just popped from re-forming on the spot.
++
++One world: rows and reads address world 0 (the compiler refuses to replicate a
++scene with mechanisms).
++"""
++
++from __future__ import annotations
++
++import math
++from collections.abc import Iterator, Sequence
++from dataclasses import dataclass, field
++from typing import Any
++
++import numpy as np
++
++from .math import mat_to_quat, quat_to_mat
++
++__all__ = ["ROTATION_SCALE", "Mechanism", "Mechanisms", "pose_error", "relative_pose", "weld_force", "weld_impedance"]
++
++_MIN_IMP, _MAX_IMP = 1e-4, 0.9999
++"""MuJoCo's clamp on a constraint's impedance (``mjMINIMP``, ``mjMAXIMP``)."""
++
++
++def weld_impedance(x: float, solimp: Sequence[float]) -> float:
++    """MuJoCo's impedance ``d`` at residual ``x`` for ``solimp = (d0, dwidth, width, midpoint, power)``."""
++    d0, dwidth, width, mid, power = (float(v) for v in solimp[:5])
++    x = abs(float(x))
++    if width <= 0.0 or x >= width:
++        d = dwidth
++    else:
++        y = x / width
++        if power == 1.0:
++            f = y
++        elif y <= mid:
++            f = y**power / mid ** (power - 1.0)
++        else:
++            f = 1.0 - (1.0 - y) ** power / (1.0 - mid) ** (power - 1.0)
++        d = d0 + f * (dwidth - d0)
++    return min(max(d, _MIN_IMP), _MAX_IMP)
++
++
++def weld_force(
++    x: float,
++    inertia: float,
++    solref: Sequence[float],
++    solimp: Sequence[float],
++    dt: float = 0.0,
++    residual: float | None = None,
++) -> float:
++    """The steady load a MuJoCo weld row carries at residual ``x``: ``inertia * k * x * d^2 / (1 - d)``.
++
++    Args:
++        x: The residual: a distance [m] for the force, an angle [rad] for the torque.
++        inertia: The reduced mass [kg] (or rotational inertia [kg m^2]) the row
++            is regularised with.
++        solref: ``(timeconst, dampratio)``; a negative pair is MuJoCo's direct
++            ``(-stiffness, -damping)``.
++        solimp: The row's impedance parameters.
++        dt: The solver's step, for MuJoCo's floor of two steps on ``timeconst``.
++        residual: What the impedance is read at: MuJoCo reads one for the
++            whole weld, at the norm of all six residuals (the position, and
++            the half-angle's sine); ``x`` when not given.
++    """
++    d = weld_impedance(x if residual is None else residual, solimp)
++    tc, zeta = float(solref[0]), float(solref[1])
++    if tc <= 0.0:
++        k = -tc
++    else:
++        tc = max(tc, 2.0 * float(dt))
++        dmax = float(solimp[1])
++        k = 1.0 / max(dmax * dmax * tc * tc * zeta * zeta, 1e-12)
++    return float(inertia) * k * abs(float(x)) * d * d / (1.0 - d)
++
++
++ROTATION_SCALE = 0.25
++"""A weld's rotational rows are the half-angle on a half-scaled Jacobian: the torque is a quarter of
++:func:`weld_force` read on the whole angle with the rotational inertia."""
++
++
++def _pose_inv(a: np.ndarray) -> np.ndarray:
++    ra = quat_to_mat(a[3:7])
++    return np.concatenate([-(ra.T @ a[:3]), mat_to_quat(ra.T)])
++
++
++def _pose_mul(a: np.ndarray, b: np.ndarray) -> np.ndarray:
++    ra, rb = quat_to_mat(a[3:7]), quat_to_mat(b[3:7])
++    return np.concatenate([a[:3] + ra @ b[:3], mat_to_quat(ra @ rb)])
++
++
++def relative_pose(pose_a: Any, pose_b: Any) -> np.ndarray:
++    """``b`` in ``a``'s frame, ``(x, y, z, qx, qy, qz, qw)``; ``None`` for either is the world frame."""
++    ident = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
++    a = ident if pose_a is None else np.asarray(pose_a, dtype=np.float64).reshape(7)
++    b = ident if pose_b is None else np.asarray(pose_b, dtype=np.float64).reshape(7)
++    return _pose_mul(_pose_inv(a), b)
++
++
++def pose_error(rel: np.ndarray, mated: np.ndarray) -> tuple[float, float]:
++    """How far ``rel`` is from ``mated``: ``(distance [m], angle [rad])``."""
++    dp = float(np.linalg.norm(np.asarray(rel[:3]) - np.asarray(mated[:3])))
++    dot = abs(float(np.dot(np.asarray(rel[3:7]), np.asarray(mated[3:7]))))
++    return dp, 2.0 * math.acos(min(1.0, dot))
++
++
++@dataclass
++class Mechanism:
++    """One built mechanism: its spec, its weld row, and the state it is in.
++
++    ``spec`` is the :class:`~robosimstudio.specs.mechanism.MechanismSpec`,
++    read by attribute (this layer names nothing above it).
++    """
++
++    spec: Any
++    body_a: int
++    """Body ``a``'s model index; -1 is the world (a static part)."""
++    body_b: int
++    row: int
++    """The weld row in ``model.mujoco.equality_constraint_*``."""
++    rel_pose: np.ndarray
++    """The mated pose: ``b`` in ``a``'s frame as built, ``(x, y, z, qx, qy, qz, qw)``."""
++    state: str = ""
++    armed: bool = True
++    """A snap in its free state may re-form: it has come apart past the release tolerance since it broke."""
++    breaks: int = 0
++    """How many times it broke since the last reset."""
++    snaps: int = 0
++    """How many times a snap re-formed since the last reset."""
++    force: float = 0.0
++    """The pull [N] its weld carried at the last step, 0 while off."""
++    torque: float = 0.0
++    """The twist [N m] its weld carried at the last step, 0 while off."""
++    peak_force: float = 0.0
++    """The largest :attr:`force` since the last reset."""
++    peak_torque: float = 0.0
++    gap: float = 0.0
++    """How far [m] from the mated pose the parts were at the last step."""
++    angle: float = 0.0
++    """How far [rad] in rotation."""
++    mass: float = 0.0
++    """The reduced mass [kg] the stretch is read against."""
++    inertia: float = 0.0
++    """The reduced rotational inertia [kg m^2]."""
++    events: list[tuple[float, str, str]] = field(default_factory=list)
++    """``(sim time, from state, to state)`` for every switch since the last reset."""
++
++    @property
++    def name(self) -> str:
++        return self.spec.name
++
++    @property
++    def joined(self) -> bool:
++        """Whether its weld is on."""
++        return self.state == self.spec.joined_state
++
++    def report(self) -> dict[str, Any]:
++        """What it is doing, JSON-ready."""
++        return {
++            "name": self.name,
++            "type": self.spec.type,
++            "state": self.state,
++            "joined": self.joined,
++            "breaks": self.breaks,
++            "snaps": self.snaps,
++            "force_n": round(self.force, 6),
++            "torque_nm": round(self.torque, 6),
++            "peak_force_n": round(self.peak_force, 6),
++            "peak_torque_nm": round(self.peak_torque, 6),
++            "gap_m": round(self.gap, 6),
++            "angle_rad": round(self.angle, 6),
++            "break_force_n": self.spec.break_force,
++            "break_torque_nm": self.spec.break_torque,
++            "events": [list(e) for e in self.events],
++        }
++
++
++class Mechanisms:
++    """Every mechanism of one scene, stepped once per control step.
++
++    Built by the compiler when a scene declares any, reached as
++    ``sim.mechanisms`` (and ``sim.scene.mechanisms``), and stepped from the
++    pipeline's ``after`` phase -- the scene's own, so a scene with no robot
++    steps them too.
++
++    Args:
++        model: The finalized model.
++        mechanisms: One per spec, as the build resolved them.
++    """
++
++    def __init__(self, model: Any, mechanisms: Sequence[Mechanism]) -> None:
++        self.model = model
++        self.items: dict[str, Mechanism] = {m.name: m for m in mechanisms}
++        self.solver: Any = None
++        """The MuJoCo solver every mechanism's weld is a row of."""
++        self.dt = 0.0
++        self.pipeline: Any = None
++        self._solref = np.tile(np.array([0.02, 1.0]), (len(self.items), 1))
++        self._solimp = np.tile(np.array([0.9, 0.95, 0.001, 0.5, 2.0]), (len(self.items), 1))
++        self._read_masses()
++        mujoco = getattr(model, "mujoco", None)
++        for i, m in enumerate(self.items.values()):
++            if mujoco is not None and getattr(mujoco, "eq_solref", None) is not None:
++                self._solref[i] = mujoco.eq_solref.numpy()[m.row]
++            if mujoco is not None and getattr(mujoco, "eq_solimp", None) is not None:
++                self._solimp[i] = mujoco.eq_solimp.numpy()[m.row]
++            m.state = m.spec.initial_state
++            m.armed = m.joined
++
++    # ------------------------------------------------------------- container
++    def __getitem__(self, name: str) -> Mechanism:
++        try:
++            return self.items[name]
++        except KeyError:
++            raise KeyError(f"no mechanism {name!r}; the scene has {sorted(self.items)}") from None
++
++    def __iter__(self) -> Iterator[Mechanism]:
++        return iter(self.items.values())
++
++    def __len__(self) -> int:
++        return len(self.items)
++
++    def __contains__(self, name: str) -> bool:
++        return name in self.items
++
++    def states(self) -> dict[str, str]:
++        """Name -> the state it is in now."""
++        return {name: m.state for name, m in self.items.items()}
++
++    def report(self) -> dict[str, dict[str, Any]]:
++        return {name: m.report() for name, m in self.items.items()}
++
++    def __repr__(self) -> str:
++        return f"Mechanisms({self.states()})"
++
++    # ---------------------------------------------------------------- wiring
++    def _read_masses(self) -> None:
++        mass = self.model.body_mass.numpy()
++        inertia = self.model.body_inertia.numpy()
++
++        def inv(b: int, rot: bool) -> float:
++            if b < 0:
++                return 0.0
++            if rot:
++                moments = np.linalg.eigvalsh(np.asarray(inertia[b], dtype=np.float64).reshape(3, 3))
++                return float(np.mean(1.0 / moments)) if (moments > 0.0).all() else 0.0
++            return 1.0 / float(mass[b]) if float(mass[b]) > 0.0 else 0.0
++
++        for m in self.items.values():
++            lin = inv(m.body_a, False) + inv(m.body_b, False)
++            rot = inv(m.body_a, True) + inv(m.body_b, True)
++            m.mass = 1.0 / lin if lin > 0.0 else 0.0
++            m.inertia = 1.0 / rot if rot > 0.0 else 0.0
++
++    def bind(self, program: Any, *, sim_dt: float = 0.0) -> None:
++        """Find the MuJoCo solver stepping both parts of every mechanism, or refuse the scene.
++
++        A weld row is a constraint inside one solver, so both bodies must be
++        stepped by the same MuJoCo island; a part on VBD (``GENERIC`` puts free
++        bodies there) would be welded to a mirror that does not move it.
++        """
++        self.dt = float(sim_dt)
++        islands = list(getattr(program, "islands", []) or [])
++        found: Any = None
++        for m in self.items.values():
++            names = []
++            for body in (m.body_a, m.body_b):
++                if body < 0:
++                    continue
++                island = next((i for i in islands if body in set(np.asarray(i.bodies).tolist())), None)
++                if island is None or island.backend.solver != "mujoco":
++                    on = "no solver" if island is None else f"{island.backend.solver!r} (island {island.name!r})"
++                    raise RuntimeError(
++                        f"mechanism {m.name!r}: body {body} ({self._label(body)}) is stepped by {on}; a mechanism's "
++                        "weld needs both parts on MuJoCo -- build the scene with physics=rss.MUJOCO_500HZ"
++                    )
++                names.append(island.name)
++            if len(set(names)) > 1:
++                raise RuntimeError(
++                    f"mechanism {m.name!r}: its parts are on two MuJoCo islands {names}; a weld needs one"
++                )
++            solver = program.solver_of_island(names[0])
++            if found is not None and solver is not found:
++                raise RuntimeError("mechanisms on two different MuJoCo solvers are not supported yet")
++            found = solver
++        if found is None or getattr(getattr(found, "model", None), "mujoco", None) is None:
++            raise RuntimeError("the scene's mechanisms found no MuJoCo solver to weld on")
++        self.solver = found
++
++    def _label(self, body: int) -> str:
++        labels = list(getattr(self.model, "body_label", []) or [])
++        return labels[body] if 0 <= body < len(labels) else "world"
++
++    def contribute_hooks(self, hooks: Any) -> None:
++        """Step every mechanism once per control step, after the substeps."""
++        hooks.after.append(self.after)
++
++    def attach(self, pipeline: Any) -> None:
++        self.pipeline = pipeline
++
++    # ---------------------------------------------------------------- switch
++    def _write(self, changes: Sequence[tuple[Mechanism, bool]]) -> None:
++        """Switch the rows of ``changes`` on (re-anchored to the mated pose) or off, then tell the solver."""
++        if not changes:
++            return
++        rows = self.solver.model.mujoco if self.solver is not None else self.model.mujoco
++        enabled = rows.equality_constraint_enabled.numpy()
++        poses = rows.equality_constraint_relpose.numpy()
++        for m, on in changes:
++            enabled[m.row] = bool(on)
++            if on:
++                poses[m.row] = m.rel_pose.astype(poses.dtype)
++        rows.equality_constraint_relpose.assign(poses)
++        rows.equality_constraint_enabled.assign(enabled)
++        if self.solver is not None:
++            import newton
++
++            self.solver.notify_model_changed(int(newton.ModelFlags.CONSTRAINT_PROPERTIES))
++
++    def _switch(self, m: Mechanism, state: str, time: float) -> bool:
++        """Move ``m`` to ``state``; returns whether its weld flips."""
++        if state == m.state:
++            return False
++        before, was = m.state, m.joined
++        m.state = state
++        m.events.append((round(float(time), 6), before, state))
++        if not m.joined:
++            m.force = m.torque = 0.0
++        return was != m.joined
++
++    def set_state(self, name: str, state: str) -> None:
++        """Put one mechanism in ``state`` now: a snap or join re-forms at its mated pose, or lets go.
++
++        What a controller (or a test) calls; the parts are not moved, so a
++        snap re-formed far from its mated pose pulls them together.
++        """
++        m = self[name]
++        if state not in m.spec.states:
++            raise ValueError(f"mechanism {name!r} is {' or '.join(m.spec.states)}, not {state!r}")
++        time = float(getattr(self.pipeline, "sim_time", 0.0) or 0.0)
++        if self._switch(m, state, time):
++            self._write([(m, m.joined)])
++        m.armed = m.joined
++
++    def reset(self) -> None:
++        """Every mechanism back to its initial state, its counters cleared."""
++        changes = []
++        self._read_masses()
++        for m in self.items.values():
++            m.state = m.spec.initial_state
++            m.armed = m.joined
++            m.breaks = m.snaps = 0
++            m.force = m.torque = m.peak_force = m.peak_torque = 0.0
++            m.events.clear()
++            changes.append((m, m.joined))
++        self._write(changes)
++
++    # ------------------------------------------------------------------ step
++    def after(self, state: Any, dt: float) -> None:
++        """Break what is pulled too hard and re-form what is pushed home. An ``after``-phase hook."""
++        if not self.items:
++            return
++        body_q = state.body_q.numpy()
++        time = float(getattr(self.pipeline, "sim_time", 0.0) or 0.0) + float(dt)
++        changes = []
++        for i, m in enumerate(self.items.values()):
++            pa = body_q[m.body_a] if m.body_a >= 0 else None
++            pb = body_q[m.body_b] if m.body_b >= 0 else None
++            if (pa is not None and not np.isfinite(pa).all()) or (pb is not None and not np.isfinite(pb).all()):
++                continue
++            gap, angle = pose_error(relative_pose(pa, pb), m.rel_pose)
++            m.gap, m.angle = gap, angle
++            spec = m.spec
++            if m.joined:
++                residual = math.hypot(gap, math.sin(0.5 * angle))
++                m.force = weld_force(gap, m.mass, self._solref[i], self._solimp[i], self.dt, residual)
++                m.torque = ROTATION_SCALE * weld_force(
++                    angle, m.inertia, self._solref[i], self._solimp[i], self.dt, residual
++                )
++                m.peak_force = max(m.peak_force, m.force)
++                m.peak_torque = max(m.peak_torque, m.torque)
++                over_f = spec.break_force is not None and m.force > float(spec.break_force)
++                over_t = spec.break_torque is not None and m.torque > float(spec.break_torque)
++                if over_f or over_t:
++                    m.breaks += 1
++                    m.armed = False
++                    if self._switch(m, spec.free_state, time):
++                        changes.append((m, False))
++            elif spec.type == "snap":
++                if not m.armed and (gap > float(spec.release_tol) or angle > 2.0 * float(spec.rot_tol)):
++                    m.armed = True
++                elif m.armed and gap <= float(spec.pos_tol) and angle <= float(spec.rot_tol):
++                    m.snaps += 1
++                    if self._switch(m, spec.joined_state, time):
++                        changes.append((m, True))
++        self._write(changes)
+diff --git a/robosimstudio/engines/superdex/bridge.py b/robosimstudio/engines/superdex/bridge.py
+index b77fac2..4ce1a3b 100644
+--- a/robosimstudio/engines/superdex/bridge.py
++++ b/robosimstudio/engines/superdex/bridge.py
+@@ -32,6 +32,7 @@ keeps a wave's physics the serial physics -- see :class:`SuperdexBridge`.
+ from __future__ import annotations
+ 
+ import logging
++import os
+ import warnings
+ from concurrent.futures import ThreadPoolExecutor
+ from itertools import repeat
+@@ -98,6 +99,11 @@ def ensure_initialized(threads: int = -1):
+             "cloth, bag, rope and soft body (pip install 'robosimstudio[cpu]'). It ships for Python 3.12 only."
+         ) from error
+     if not physics.is_initialized():
++        # -1 is every core: right for one process, but several on one host (a batch of pages) then each start a
++        # full pool and oversubscribe the CPU. ROBOSIMSTUDIO_SUPERDEX_THREADS caps the default for this process.
++        env_threads = os.environ.get("ROBOSIMSTUDIO_SUPERDEX_THREADS", "").strip()
++        if int(threads) == -1 and env_threads.lstrip("-").isdigit():
++            threads = int(env_threads)
+         physics.initialize(num_worker_threads=int(threads))
+         _ENGINE["threads"] = int(threads)
+ 
+diff --git a/robosimstudio/scene/compiler.py b/robosimstudio/scene/compiler.py
+index 4f7593a..66bffba 100644
+--- a/robosimstudio/scene/compiler.py
++++ b/robosimstudio/scene/compiler.py
+@@ -43,6 +43,7 @@ import numpy as np
+ import warp as wp
+ 
+ from robosimstudio.core.lifecycle import TaskSchedule, steps_of
++from robosimstudio.core.mechanisms import Mechanism, Mechanisms
+ from robosimstudio.core.pipeline import ScenePipeline
+ from robosimstudio.core.render.finish import Finish
+ from robosimstudio.core.render.palette import FLOOR
+@@ -60,6 +61,7 @@ from .build.imports import clear_texture_tints
+ from .entity import Entity
+ from .frames import in_surface, surface_frame
+ from .handles import ArmHandle, RegionHandle, SceneHandles
++from .mechanisms import add_mechanism_rows
+ from .physics import PhysicsProgram, register_custom_attributes
+ from .physics import compose as _compose
+ from .registry import get_cell
+@@ -128,6 +130,8 @@ class CompiledScene:
+     worlds: WorldMap | None = None
+     program: PhysicsProgram | None = None
+     """What the composer built: islands, channels, routing, the manifest."""
++    mechanisms: Mechanisms | None = None
++    """The joins between parts (glue, snap-fits) and the states they are in, or ``None`` for a scene with none."""
+     platform: Platform | None = None
+     """Where it runs and what it renders with, and what the build adapted to that.
+ 
+@@ -537,6 +541,10 @@ class _BaseBuild:
+     scene_spec: CellSpec | None
+     work_arm: str
+     support_arm: str
++    mechanisms: list[Mechanism] = field(default_factory=list)
++    """One per mechanism the request declares, its weld row added (step 4b)."""
++    stepper: Mechanisms | None = None
++    """What steps them, made with the physics in :func:`_assemble`."""
+ 
+ 
+ def _embodiment_spec(request: SceneRequest, binding: Binding) -> EmbodimentSpec:
+@@ -816,6 +824,11 @@ def _build_base(
+     if callable(after_scene_built):
+         after_scene_built(builder, entities)
+ 
++    # --- 4b. the joins between parts --------------------------------------
++    # The same window and for the same reason: a mechanism is a weld row between
++    # two bodies that may build in any order, and both must exist before it.
++    mechanisms = add_mechanism_rows(builder, entities, getattr(request, "mechanisms", ()) if dynamics else ())
++
+     # --- 5. finalize ------------------------------------------------------
+     # Scene-wide, and after every entity has built: a texture bound by one
+     # import must not be tinted by a colour another import happened to leave on
+@@ -841,6 +854,7 @@ def _build_base(
+         scene_spec=scene_spec,
+         work_arm=work_arm,
+         support_arm=support_arm,
++        mechanisms=mechanisms,
+     )
+ 
+ 
+@@ -899,7 +913,13 @@ def _assemble(
+     for step in _lifecycle(entities).steps("kernels"):
+         step.fn(program.hooks)
+ 
+-    return pipeline_cls(
++    if base.mechanisms:
++        # The scene's own per-step hook, not the robot's: a scene with no robot steps its joins too.
++        base.stepper = Mechanisms(model, base.mechanisms)
++        base.stepper.bind(program, sim_dt=1.0 / (float(arrangement.control_hz) * int(arrangement.substeps)))
++        base.stepper.contribute_hooks(program.hooks)
++
++    pipeline = pipeline_cls(
+         model,
+         program=program,
+         control_hz=arrangement.control_hz,
+@@ -907,6 +927,9 @@ def _assemble(
+         use_cuda_graph=arrangement.use_cuda_graph if use_cuda_graph is None else use_cuda_graph,
+         worlds=worlds,
+     )
++    if base.stepper is not None:
++        base.stepper.attach(pipeline)
++    return pipeline
+ 
+ 
+ def _start_pose(
+@@ -1021,6 +1044,7 @@ def _finish(
+         template_model=template_model,
+         worlds=worlds,
+         program=pipeline.program,
++        mechanisms=base.stepper,
+     )
+     if verbose:
+         fleet = f" x {num_worlds} worlds" if num_worlds > 1 else ""
+@@ -1149,6 +1173,8 @@ def _replication_refusal(base: _BaseBuild, request: SceneRequest) -> str:
+     per-world particle probe -- which is the fleet's to refuse for a task whose
+     goal asks, not the compiler's to refuse for every task that has cloth.
+     """
++    if base.mechanisms:
++        return f"its mechanisms ({', '.join(m.name for m in base.mechanisms)}) switch world 0's weld rows only"
+     contributors = sorted(
+         entity.name
+         for entity in base.entities
+diff --git a/robosimstudio/scene/mechanisms.py b/robosimstudio/scene/mechanisms.py
+new file mode 100644
+index 0000000..4524249
+--- /dev/null
++++ b/robosimstudio/scene/mechanisms.py
+@@ -0,0 +1,138 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Building a scene's mechanisms: one MuJoCo weld row per join, between the two parts' bodies.
++
++Called by the compiler once every entity has built and before the model is
++finalized -- the one window in which both ends of a weld exist and rows can
++still be added (the window a robot's vacuum cups use, ``after_scene_built``).
++Each :class:`~robosimstudio.specs.mechanism.MechanismSpec` becomes one row of
++Newton's ``mujoco:equality_constraint`` table: type WELD, body 1 the part ``a``
++and body 2 the part ``b`` (-1, the world, for a static part), ``relpose`` the
++two bodies' relative pose as built (``b`` in ``a``'s frame: the mated pose),
++enabled iff the initial state is the joined one.
++:class:`~robosimstudio.core.mechanisms.Mechanisms` switches it from there.
++"""
++
++from __future__ import annotations
++
++from collections.abc import Sequence
++from typing import Any
++
++import newton
++import numpy as np
++
++from robosimstudio.core.mechanisms import Mechanism, relative_pose
++
++__all__ = ["add_mechanism_rows", "resolve_part"]
++
++
++def resolve_part(builder: newton.ModelBuilder, entities: Sequence[Any], part: str, mechanism: str) -> int:
++    """The body a mechanism names: ``"entity"`` or ``"entity/body"``. -1 is a static entity's world.
++
++    An entity with one body is that body; one with several is its first (its
++    root) unless the part names a body, matched by the last segment of its label
++    or by the whole label. An entity that owns no body (a ``slab``: shapes on the
++    world) is the world.
++    """
++    entity_name, _, body_name = str(part).partition("/")
++    entity = next((e for e in entities if getattr(e, "name", None) == entity_name), None)
++    if entity is None:
++        names = sorted(str(getattr(e, "name", "")) for e in entities)
++        raise KeyError(f"mechanism {mechanism!r}: no part called {entity_name!r} in the scene; it has {names}")
++    owned = [int(b) for b in np.asarray(entity.owned_bodies()).reshape(-1)]
++    if body_name:
++        labels = builder.body_label
++        hits = [b for b in owned if labels[b] == body_name or labels[b].split("/")[-1] == body_name]
++        if len(hits) != 1:
++            raise KeyError(
++                f"mechanism {mechanism!r}: {entity_name!r} has {len(hits)} bodies called {body_name!r}; "
++                f"its bodies are {[labels[b] for b in owned]}"
++            )
++        return hits[0]
++    return owned[0] if owned else -1
++
++
++def _is_static(builder: newton.ModelBuilder, body: int) -> bool:
++    """Whether nothing moves ``body``: the world, a kinematic or massless body, or one welded to the world."""
++    if body < 0:
++        return True
++    if int(builder.body_flags[body]) & int(newton.BodyFlags.KINEMATIC) or float(builder.body_mass[body]) <= 0.0:
++        return True
++    fixed = int(newton.JointType.FIXED)
++    parent_of = {
++        int(c): (int(p), int(t))
++        for c, p, t in zip(builder.joint_child, builder.joint_parent, builder.joint_type, strict=True)
++    }
++    seen = set()
++    while body >= 0 and body not in seen:
++        seen.add(body)
++        if body not in parent_of:
++            return False  # a body with no joint is free
++        parent, kind = parent_of[body]
++        if kind != fixed:
++            return False
++        body = parent
++    return True
++
++
++def _body_pose(builder: newton.ModelBuilder, body: int) -> np.ndarray | None:
++    if body < 0:
++        return None
++    return np.asarray(builder.body_q[body], dtype=np.float64).reshape(7)
++
++
++def add_mechanism_rows(builder: newton.ModelBuilder, entities: Sequence[Any], specs: Sequence[Any]) -> list[Mechanism]:
++    """Add one weld row per mechanism and return what was built.
++
++    Raises:
++        KeyError: A part names nothing in the scene.
++        ValueError: Both parts are static (nothing for the join to hold), two
++            mechanisms share a name, or the builder has no MuJoCo equality table
++            (the arrangement registers no MuJoCo backend).
++    """
++    if not specs:
++        return []
++    names = [s.name for s in specs]
++    if len(set(names)) != len(names):
++        raise ValueError(f"two mechanisms share a name: {sorted(n for n in set(names) if names.count(n) > 1)}")
++    if "mujoco:equality_constraint_type" not in builder.custom_attributes:
++        raise ValueError(
++            f"mechanisms {names} need MuJoCo weld rows, and this arrangement registers no MuJoCo backend; "
++            "build the scene with physics=rss.MUJOCO_500HZ"
++        )
++    from newton.solvers import SolverMuJoCo
++
++    defaults = {
++        key: attr.default
++        for key, attr in builder.custom_attributes.items()
++        if getattr(attr, "frequency", None) == "mujoco:equality_constraint"
++    }
++    built: list[Mechanism] = []
++    for spec in specs:
++        a = resolve_part(builder, entities, spec.a, spec.name)
++        b = resolve_part(builder, entities, spec.b, spec.name)
++        if a == b:
++            raise ValueError(f"mechanism {spec.name!r}: {spec.a!r} and {spec.b!r} are the same body")
++        if _is_static(builder, a) and _is_static(builder, b):
++            raise ValueError(
++                f"mechanism {spec.name!r}: both {spec.a!r} and {spec.b!r} are static, so there is nothing for "
++                "it to hold; make at least one of them a free part"
++            )
++        rel = relative_pose(_body_pose(builder, a), _body_pose(builder, b))
++        values = {
++            **defaults,
++            "mujoco:equality_constraint_type": int(SolverMuJoCo.EqType.WELD),
++            "mujoco:equality_constraint_objtype": 1,  # mjOBJ_BODY
++            "mujoco:equality_constraint_body1": int(a),
++            "mujoco:equality_constraint_body2": int(b),
++            "mujoco:equality_constraint_anchor": (0.0, 0.0, 0.0),
++            "mujoco:equality_constraint_relpose": tuple(float(v) for v in rel),
++            "mujoco:equality_constraint_torquescale": 1.0,
++            "mujoco:equality_constraint_label": f"rss:mechanism/{spec.name}",
++            "mujoco:equality_constraint_enabled": spec.initial_state == spec.joined_state,
++            "mujoco:equality_constraint_world": builder.current_world,
++        }
++        values = {k: v for k, v in values.items() if k in builder.custom_attributes}
++        indices = builder.add_custom_values(**values)
++        row = int(indices["mujoco:equality_constraint_type"])
++        built.append(Mechanism(spec=spec, body_a=int(a), body_b=int(b), row=row, rel_pose=rel))
++    return built
+diff --git a/robosimstudio/scene/physics/routing.py b/robosimstudio/scene/physics/routing.py
+index b9b6520..d7d7125 100644
+--- a/robosimstudio/scene/physics/routing.py
++++ b/robosimstudio/scene/physics/routing.py
+@@ -67,13 +67,53 @@ def _island_of(islands: list[Island], name: str) -> Island | None:
+ 
+ def _rows_between(pairs: np.ndarray, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+     """Rows of ``pairs`` with one shape in ``a`` and the other in ``b``."""
+-    if pairs.size == 0 or a.size == 0 or b.size == 0:
+-        return np.zeros((0, 2), dtype=np.int32)
+-    in_a0 = np.isin(pairs[:, 0], a)
+-    in_b1 = np.isin(pairs[:, 1], b)
+-    in_a1 = np.isin(pairs[:, 1], a)
+-    in_b0 = np.isin(pairs[:, 0], b)
+-    return pairs[(in_a0 & in_b1) | (in_a1 & in_b0)]
++    return _PairIndex(pairs).between(a, b)
++
++
++class _PairIndex:
++    """The pair table indexed by shape, so cutting it costs the rows the shapes touch, not the whole table.
++
++    :func:`route` cuts the table once per interaction edge, and edges grow with the square of the entities: a bench
++    of ~280 loose nuts (12 convex pieces each) had millions of pairs and tens of thousands of edges, and a full scan
++    per edge took the build past 40 minutes. :meth:`between` returns exactly the rows, in table order, that the scan
++    ``(p0 in a & p1 in b) | (p1 in a & p0 in b)`` returns.
++    """
++
++    def __init__(self, pairs: np.ndarray) -> None:
++        self.pairs = pairs
++        n_rows = len(pairs)
++        if not n_rows:
++            self.n = 0
++            return
++        ends = np.concatenate([pairs[:, 0], pairs[:, 1]]).astype(np.int64)
++        self.n = int(ends.max()) + 1
++        order = np.argsort(ends, kind="stable")
++        self.rows = np.concatenate([np.arange(n_rows), np.arange(n_rows)])[order]
++        counts = np.bincount(ends, minlength=self.n)
++        self.start = np.concatenate([[0], np.cumsum(counts)[:-1]])
++        self.count = counts
++
++    def _touching(self, shapes: np.ndarray) -> np.ndarray:
++        """Sorted unique row indices with either end in ``shapes``."""
++        s = np.unique(np.asarray(shapes, np.int64))
++        s = s[(s >= 0) & (s < self.n)]
++        if not s.size:
++            return np.zeros(0, np.int64)
++        lens = self.count[s]
++        total = int(lens.sum())
++        if not total:
++            return np.zeros(0, np.int64)
++        # concatenated ranges [start, start+len) for every shape, without a Python loop
++        offs = np.repeat(self.start[s] - np.concatenate([[0], np.cumsum(lens)[:-1]]), lens)
++        return np.unique(self.rows[np.arange(total) + offs])
++
++    def between(self, a: np.ndarray, b: np.ndarray) -> np.ndarray:
++        if self.pairs.size == 0 or np.size(a) == 0 or np.size(b) == 0:
++            return np.zeros((0, 2), dtype=np.int32)
++        cand = self._touching(a if np.size(a) <= np.size(b) else b)
++        sub = self.pairs[cand]
++        keep = (np.isin(sub[:, 0], a) & np.isin(sub[:, 1], b)) | (np.isin(sub[:, 1], a) & np.isin(sub[:, 0], b))
++        return self.pairs[cand[keep]]
+ 
+ 
+ def _rows_within(pairs: np.ndarray, shapes: np.ndarray) -> np.ndarray:
+@@ -127,6 +167,12 @@ def route(
+         else np.zeros((0, 2), np.int32)
+     )
+     routing = Routing()
++    index = _PairIndex(pairs)
++
++    def _rows_between(_pairs, a, b):
++        """The same cut, through the index built once for this table."""
++        return index.between(a, b)
++
+     destinations = {c.destination for c in channels}
+     replicated = worlds is not None and worlds.num_worlds > 1
+ 
+diff --git a/robosimstudio/scene/request.py b/robosimstudio/scene/request.py
+index 17171bf..4c35126 100644
+--- a/robosimstudio/scene/request.py
++++ b/robosimstudio/scene/request.py
+@@ -41,6 +41,7 @@ from robosimstudio.specs import (
+     Binding,
+     CameraSpec,
+     EmbodimentSpec,
++    MechanismSpec,
+     RegionSpec,
+     RenderSpec,
+     Xform,
+@@ -116,6 +117,9 @@ class BuildRequest:
+             whatever builds an observation over the compiled scene -- but it
+             belongs to the request rather than to the runner, because a rig is a
+             property of the scene it looks at.
++        mechanisms: Joins between two of the parts (glue, snap-fits). Read by
++            the compiler through ``getattr`` with an empty default, so a request
++            without the field -- a ``TaskSpec`` -- builds none.
+         binding: An explicit pairing, for a caller that has one. ``None``
+             synthesises it from :attr:`cell` and :attr:`embodiment`, which is
+             what a scene assembled by hand wants.
+@@ -127,6 +131,7 @@ class BuildRequest:
+     entities: tuple[Any, ...] = ()
+     regions: tuple[RegionSpec, ...] = ()
+     cameras: tuple[CameraSpec, ...] = ()
++    mechanisms: tuple[MechanismSpec, ...] = ()
+     embodiment: str | EmbodimentSpec = ""
+     embodiment_pose: Xform = IDENTITY
+     arm_actuation: ActuationSpec | None = None
+diff --git a/robosimstudio/sim/scene.py b/robosimstudio/sim/scene.py
+index 7997e76..612ba1a 100644
+--- a/robosimstudio/sim/scene.py
++++ b/robosimstudio/sim/scene.py
+@@ -48,6 +48,7 @@ from robosimstudio.specs import (
+     Binding,
+     CameraSpec,
+     EmbodimentSpec,
++    MechanismSpec,
+     RegionSpec,
+     RenderSpec,
+     Xform,
+@@ -199,6 +200,7 @@ class Scene:
+         self._robot: Robot | None = None
+         self.regions: list[RegionSpec] = []
+         self.cameras: list[CameraSpec] = []
++        self.mechanisms: list[MechanismSpec] = []
+ 
+     # ------------------------------------------------------------------ adding
+     def add(self, spec: Any) -> Ref:
+@@ -251,6 +253,12 @@ class Scene:
+             ref._spec = spec
+             self.cameras.append(spec)
+             return ref
++        if isinstance(spec, MechanismSpec):
++            # Its parts may be added after it: they are looked up when the scene builds.
++            ref = self._claim(spec.name, _MechanismRef)
++            ref._spec = spec
++            self.mechanisms.append(spec)
++            return ref
+ 
+         name = getattr(spec, "name", "")
+         if not name:
+@@ -284,6 +292,7 @@ class Scene:
+         self._specs = [s for s in self._specs if getattr(s, "name", "") != name]
+         self.regions = [r for r in self.regions if r.name != name]
+         self.cameras = [c for c in self.cameras if c.name != name]
++        self.mechanisms = [m for m in self.mechanisms if m.name != name]
+         del self._refs[name]
+ 
+     def __contains__(self, name: str) -> bool:
+@@ -313,6 +322,7 @@ class Scene:
+             entities=tuple(self._specs),
+             regions=tuple(self.regions),
+             cameras=tuple(self.cameras),
++            mechanisms=tuple(self.mechanisms),
+             embodiment=self._robot.name if self._robot else "",
+             arm_actuation=self._robot.arm_actuation if self._robot else None,
+             gripper_actuation=self._robot.gripper_actuation if self._robot else None,
+@@ -464,6 +474,44 @@ class _CameraRef(Ref):
+         )
+ 
+ 
++class _MechanismRef(Ref):
++    """A join :meth:`Scene.add` declared (:func:`~robosimstudio.specs.mechanism.join`,
++    :func:`~robosimstudio.specs.mechanism.snap`). It owns no body; it reads the
++    mechanism's state off the built scene's
++    :class:`~robosimstudio.core.mechanisms.Mechanisms`."""
++
++    __slots__ = ("_spec",)
++
++    @property
++    def spec(self) -> MechanismSpec:
++        return self._spec
++
++    @property
++    def mechanism(self) -> Any:
++        """The built mechanism (:class:`~robosimstudio.core.mechanisms.Mechanism`)."""
++        return self._scene.mechanisms[self.name]
++
++    @property
++    def state(self) -> str:
++        """The state it is in now: ``joined``/``broken`` for a join, ``snapped``/``separate`` for a snap."""
++        return self.mechanism.state
++
++    @property
++    def joined(self) -> bool:
++        """Whether its weld is on."""
++        return self.mechanism.joined
++
++    def set_state(self, state: str) -> None:
++        """Put it in ``state`` now (a snap re-forms at its mated pose)."""
++        self._scene.mechanisms.set_state(self.name, state)
++
++    @property
++    def pose(self):
++        raise ValueError(
++            f"{self.name!r} is a mechanism and owns no body; its parts are {self._spec.a!r} and {self._spec.b!r}"
++        )
++
++
+ def _ref_class(spec: Any) -> type[Ref]:
+     """The ``Ref`` subclass the spec's entity declares, or the base.
+ 
+diff --git a/robosimstudio/sim/sim.py b/robosimstudio/sim/sim.py
+index 31e4456..afaea6d 100644
+--- a/robosimstudio/sim/sim.py
++++ b/robosimstudio/sim/sim.py
+@@ -685,6 +685,9 @@ class Sim(EnvBase):
+         # buffers -- warm starts, contact anchors -- and the state is not final
+         # at this point either way: the kinematics below still have to run.
+         self.pipeline.reset_solvers(flags=0)
++        # Every join back to its initial state: a snap the last episode popped is snapped again.
++        if getattr(self.scene, "mechanisms", None) is not None:
++            self.scene.mechanisms.reset()
+         for entity in self.scene.entities:
+             entity.reset(self.pipeline, self.episode)
+         state = self.pipeline.state_0
+@@ -1032,6 +1035,18 @@ class Sim(EnvBase):
+             raise KeyError(f"no suction hand on arm {name!r}; the cups are on {sorted(suctions)}")
+         return suctions[name] if name else next(iter(suctions.values()))
+ 
++    @property
++    def mechanisms(self):
++        """The scene's joins (:class:`~robosimstudio.core.mechanisms.Mechanisms`): ``sim.mechanisms["lid_snap"].state``.
++
++        Raises:
++            RuntimeError: The scene declares none (``rss.join``, ``rss.snap``).
++        """
++        mechanisms = getattr(self.scene, "mechanisms", None)
++        if mechanisms is None:
++            raise RuntimeError(f"scene {self.request.full_name!r} has no mechanisms (rss.join, rss.snap)")
++        return mechanisms
++
+     def __getitem__(self, name: str) -> Ref:
+         """The ref for one thing, by name.
+ 
+diff --git a/robosimstudio/specs/__init__.py b/robosimstudio/specs/__init__.py
+index 47280f3..fc8eb5e 100644
+--- a/robosimstudio/specs/__init__.py
++++ b/robosimstudio/specs/__init__.py
+@@ -83,6 +83,7 @@ from .asset import (
+ )
+ from .base import IDENTITY, Quat, Vec3, Xform
+ from .cell import CellSpec
++from .mechanism import MECHANISM_SCHEMA, MECHANISM_STATES, MechanismSpec, join, snap
+ from .params import (
+     LIVE,
+     REBUILD,
+@@ -164,6 +165,8 @@ __all__ = [
+     "GENERIC",
+     "IDENTITY",
+     "LIVE",
++    "MECHANISM_SCHEMA",
++    "MECHANISM_STATES",
+     "MUJOCO_500HZ",
+     "PARK_HEIGHT",
+     "PARK_PITCH",
+@@ -202,6 +205,7 @@ __all__ = [
+     "JobSpec",
+     "JointDriveSpec",
+     "JointSpec",
++    "MechanismSpec",
+     "ObjectSpec",
+     "ParamRule",
+     "ParamSchema",
+@@ -231,6 +235,7 @@ __all__ = [
+     "get_domain",
+     "iter_params",
+     "jaw_gap_from",
++    "join",
+     "list_domains",
+     "param_ui",
+     "park_lattice",
+@@ -242,6 +247,7 @@ __all__ = [
+     "restage",
+     "rule",
+     "sim_to_dict",
++    "snap",
+     "ui",
+     "undescribed",
+ ]
+diff --git a/robosimstudio/specs/mechanism.py b/robosimstudio/specs/mechanism.py
+new file mode 100644
+index 0000000..3605dbb
+--- /dev/null
++++ b/robosimstudio/specs/mechanism.py
+@@ -0,0 +1,265 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Mechanisms: two separate parts joined, and the states the join can be in.
++
++A twin's parts are separate bodies, and some of them are held together in the
++real thing: a lid snapped onto a case, two blocks glued, a part screwed down.
++Without a way to say so a twin fakes it -- the lid welded to the world, or left
++loose -- and neither is what a robot meets. A :class:`MechanismSpec` names the
++two parts and the states the join can be in; the compiler builds one MuJoCo
++weld equality row between their bodies (the mated pose is their relative pose
++as built), enables it in the joined states, and
++:class:`~robosimstudio.core.mechanisms.Mechanisms` switches it while the scene
++steps: a join or snap that is pulled harder than it holds breaks, and a snap
++pushed back into place re-forms.
++
++Stage 1 of the ``rss-mechanism/1`` descriptor, which RoboSimStudio, the Isaac
++exporter and the runtime controller share (:meth:`MechanismSpec.descriptor`):
++
++* :func:`join` -- glue or a weld. ``joined`` -> ``broken`` when the pull passes
++  ``break_force`` or the twist ``break_torque``; never re-forms.
++* :func:`snap` -- a snap-fit. ``snapped`` -> ``separate`` past ``break_force``,
++  and ``separate`` -> ``snapped`` again when the parts are brought back within
++  ``pos_tol`` and ``rot_tol`` of the mated pose (after having first come apart
++  by ``release_pos_tol``, so a snap that just broke does not re-form on the
++  spot).
++
++Screws and seals come later on the same descriptor (``type`` and ``params``).
++
++Usage::
++
++    scene.add(rss.box(name="case", half=(0.05, 0.04, 0.03), at=(0, 0, 0.03)))
++    scene.add(rss.box(name="lid", half=(0.05, 0.04, 0.004), at=(0, 0, 0.064), mass=0.03))
++    scene.add(rss.snap("lid_snap", "lid", "case", break_force=2.0))
++"""
++
++from __future__ import annotations
++
++import math
++from dataclasses import dataclass
++from typing import Any
++
++__all__ = ["MECHANISM_SCHEMA", "MECHANISM_STATES", "MechanismSpec", "join", "snap"]
++
++MECHANISM_SCHEMA = "rss-mechanism/1"
++"""The descriptor's schema tag."""
++
++MECHANISM_STATES: dict[str, tuple[str, str]] = {
++    "join": ("joined", "broken"),
++    "snap": ("snapped", "separate"),
++}
++"""Type -> ``(joined state, free state)``. The weld is enabled in the first and off in the second."""
++
++
++@dataclass(frozen=True, kw_only=True)
++class MechanismSpec:
++    """A join between two parts of a scene, and its states.
++
++    Attributes:
++        name: The mechanism's name; also its name in the scene, so it cannot
++            share one with a part.
++        type: ``"join"`` or ``"snap"``.
++        a: The first part: an entity's name, or ``"entity/body"`` for one body
++            of a multi-body entity (an articulated thing's link). Body ``a`` of
++            the descriptor: the mated pose is ``b`` in ``a``'s frame.
++        b: The second part, the same way.
++        initial_state: The state at build and after a reset.
++        break_force: The pull [N] the join lets go at, or ``None`` for one that
++            does not break on force.
++        break_torque: The twist [N m] it lets go at, or ``None``.
++        pos_tol: A snap: how close [m] to the mated pose the parts must come
++            back for it to re-form.
++        rot_tol: A snap: how close [rad] in rotation.
++        release_pos_tol: A snap: how far [m] the parts must first come apart
++            after a break before it can re-form. ``None`` is twice ``pos_tol``.
++    """
++
++    name: str
++    type: str
++    a: str
++    b: str
++    initial_state: str
++    break_force: float | None = None
++    break_torque: float | None = None
++    pos_tol: float | None = None
++    rot_tol: float | None = None
++    release_pos_tol: float | None = None
++
++    def __post_init__(self) -> None:
++        if not self.name:
++            raise ValueError("a mechanism needs a name")
++        if self.type not in MECHANISM_STATES:
++            raise ValueError(
++                f"mechanism {self.name!r}: type must be one of {sorted(MECHANISM_STATES)}, not {self.type!r}"
++            )
++        if not self.a or not self.b:
++            raise ValueError(f"mechanism {self.name!r}: name both parts (a={self.a!r}, b={self.b!r})")
++        if self.a == self.b:
++            raise ValueError(f"mechanism {self.name!r}: joins {self.a!r} to itself; name two different parts")
++        if self.initial_state not in self.states:
++            raise ValueError(
++                f"mechanism {self.name!r}: a {self.type} is {' or '.join(self.states)}, not {self.initial_state!r}"
++            )
++        for field_name in ("break_force", "break_torque", "pos_tol", "rot_tol", "release_pos_tol"):
++            value = getattr(self, field_name)
++            if value is not None and not (math.isfinite(float(value)) and float(value) > 0.0):
++                raise ValueError(
++                    f"mechanism {self.name!r}: {field_name} must be a positive number or None, not {value!r}"
++                )
++        if self.type == "snap" and (self.pos_tol is None or self.rot_tol is None):
++            raise ValueError(f"snap {self.name!r} needs pos_tol and rot_tol: how close re-forms it")
++        if self.release_pos_tol is not None and self.pos_tol is not None and self.release_pos_tol <= self.pos_tol:
++            raise ValueError(
++                f"snap {self.name!r}: release_pos_tol ({self.release_pos_tol}) must be wider than pos_tol "
++                f"({self.pos_tol}), or a snap that just broke re-forms on the spot"
++            )
++
++    # ------------------------------------------------------------------ states
++    @property
++    def states(self) -> tuple[str, str]:
++        """``(joined state, free state)``: the weld is on in the first, off in the second."""
++        return MECHANISM_STATES[self.type]
++
++    @property
++    def joined_state(self) -> str:
++        return self.states[0]
++
++    @property
++    def free_state(self) -> str:
++        return self.states[1]
++
++    @property
++    def release_tol(self) -> float | None:
++        """How far apart [m] a broken snap must come before it can re-form: :attr:`release_pos_tol`, else 2x ``pos_tol``."""
++        if self.pos_tol is None:
++            return None
++        return float(self.release_pos_tol) if self.release_pos_tol is not None else 2.0 * float(self.pos_tol)
++
++    @property
++    def parts(self) -> tuple[tuple[str, str], tuple[str, str]]:
++        """``((entity, body), (entity, body))``; ``body`` is ``""`` where the part names a whole entity."""
++        return _split(self.a), _split(self.b)
++
++    def descriptor(
++        self,
++        *,
++        bodies: tuple[str, str] | None = None,
++        joints: dict[str, list[str]] | None = None,
++        rel_pose: Any = None,
++    ) -> dict[str, Any]:
++        """The ``rss-mechanism/1`` descriptor as a JSON-ready dict.
++
++        Args:
++            bodies: The two bodies as the reader names them (USD prim paths in
++                an export); the part names when not given.
++            joints: State -> the joints enabled in it (an export's
++                ``FixedJoint`` prims); none when not given.
++            rel_pose: The mated pose, ``b`` in ``a``'s frame,
++                ``(x, y, z, qx, qy, qz, qw)``, written as ``params.rel_pose``.
++        """
++        joined, free = self.states
++        joints = joints or {}
++        params: dict[str, Any] = {}
++        if rel_pose is not None:
++            pose = [float(v) for v in rel_pose]
++            params["rel_pose"] = {"p": pose[:3], "q": pose[3:7]}
++        triggers: dict[str, Any] = {}
++        if self.type == "snap":
++            triggers["snap"] = {
++                "from_state": free,
++                "to_state": joined,
++                "pos_tol_m": float(self.pos_tol),
++                "rot_tol_rad": float(self.rot_tol),
++                "release_pos_tol_m": float(self.release_tol),
++            }
++        return {
++            "schema": MECHANISM_SCHEMA,
++            "name": self.name,
++            "type": self.type,
++            "bodies": list(bodies) if bodies is not None else [self.a, self.b],
++            "initial_state": self.initial_state,
++            "states": {state: {"joints": list(joints.get(state, []))} for state in self.states},
++            "break": {
++                "force": None if self.break_force is None else float(self.break_force),
++                "torque": None if self.break_torque is None else float(self.break_torque),
++                "from_state": joined,
++                "to_state": free,
++            },
++            "triggers": triggers,
++            "params": params,
++        }
++
++
++def _split(part: str) -> tuple[str, str]:
++    entity, _, body = str(part).partition("/")
++    return entity, body
++
++
++def join(
++    name: str,
++    a: str,
++    b: str,
++    *,
++    break_force: float | None = None,
++    break_torque: float | None = None,
++    state: str = "joined",
++) -> MechanismSpec:
++    """Glue or weld part ``b`` to part ``a`` where they stand as built.
++
++    Args:
++        name: The join's name in the scene.
++        a: A part: an entity's name, or ``"entity/body"`` for one body of a
++            multi-body entity.
++        b: The other part.
++        break_force: The pull [N] it lets go at; ``None`` never breaks on force.
++            Give it a margin over what rests on it: the lighter side's weight
++            alone loads it at rest.
++        break_torque: The twist [N m] it lets go at; ``None`` never breaks on torque.
++        state: ``"joined"`` (the default) or ``"broken"``.
++    """
++    return MechanismSpec(
++        name=name, type="join", a=a, b=b, initial_state=state, break_force=break_force, break_torque=break_torque
++    )
++
++
++def snap(
++    name: str,
++    a: str,
++    b: str,
++    *,
++    break_force: float | None,
++    break_torque: float | None = None,
++    state: str = "snapped",
++    pos_tol: float = 0.002,
++    rot_tol: float = 0.05,
++    release_pos_tol: float | None = None,
++) -> MechanismSpec:
++    """A snap-fit: ``b`` held on ``a`` where it stands as built, pulled off past ``break_force``, re-formed when pushed back.
++
++    Args:
++        name: The snap's name in the scene.
++        a: A part: an entity's name, or ``"entity/body"``.
++        b: The other part.
++        break_force: The pull [N] that pops it, required: a snap that cannot
++            come apart is a :func:`join`. ``None`` says so explicitly.
++        break_torque: The twist [N m] that pops it, or ``None``.
++        state: ``"snapped"`` (the default) or ``"separate"``. Either way the
++            mated pose is the two parts' relative pose as built, so build a
++            separate snap with the parts mated and move one away, or accept
++            that it re-forms where they stand.
++        pos_tol: How close [m] to the mated pose re-forms it.
++        rot_tol: How close [rad] in rotation re-forms it.
++        release_pos_tol: How far [m] apart the parts must come after a break
++            before it can re-form; ``None`` is twice ``pos_tol``.
++    """
++    return MechanismSpec(
++        name=name,
++        type="snap",
++        a=a,
++        b=b,
++        initial_state=state,
++        break_force=break_force,
++        break_torque=break_torque,
++        pos_tol=pos_tol,
++        rot_tol=rot_tol,
++        release_pos_tol=release_pos_tol,
++    )
+diff --git a/tests/test_mechanism_cpu.py b/tests/test_mechanism_cpu.py
+new file mode 100644
+index 0000000..28df5ee
+--- /dev/null
++++ b/tests/test_mechanism_cpu.py
+@@ -0,0 +1,126 @@
++# SPDX-License-Identifier: Apache-2.0
++"""A lid snapped onto a case and two blocks glued, built and stepped on MuJoCo's C library.
++
++The claims of :mod:`robosimstudio.core.mechanisms` that need a solver: at rest
++for two seconds nothing drifts and the welds stay on; the stretch reads the
++load a weld carries (a part hung from the world under a known pull); a pull
++whose weld load is 0.9x the break force holds and 1.1x breaks; a popped snap
++lifted clear and let fall re-forms; a reset snaps it again; and a scene with
++no robot steps its mechanisms all the same.
++"""
++
++from __future__ import annotations
++
++import unittest
++
++import numpy as np
++
++TIER = "cpu"
++"""Four small scenes, a few seconds of scene time each, on Warp's CPU device."""
++
++
++def _scene():
++    import robosimstudio as rss
++
++    scene = rss.Scene(cell="void", physics=rss.MUJOCO_500HZ)
++    scene.add(rss.slab(name="table", at=(0.0, 0.0, -0.02), half=(0.35, 0.3, 0.02)))
++    scene.add(rss.box(name="case", half=(0.05, 0.04, 0.03), at=(0.0, 0.0, 0.03), mass=0.4))
++    scene.add(rss.box(name="lid", half=(0.05, 0.04, 0.004), at=(0.0, 0.0, 0.064), mass=0.05))
++    lid = scene.add(rss.snap("lid_snap", "case", "lid", break_force=2.0))
++    scene.add(rss.box(name="base_block", half=(0.03, 0.03, 0.02), at=(0.18, 0.0, 0.02), mass=0.3))
++    scene.add(rss.box(name="top_block", half=(0.02, 0.02, 0.015), at=(0.18, 0.0, 0.055), mass=0.1))
++    scene.add(rss.join("glue", "base_block", "top_block", break_force=10.0))
++    return scene, lid
++
++
++def _pull(sim, body: int, force_z: float, steps: int, until=None) -> None:
++    """Hold an upward force on ``body`` (a ``rigid_force`` hook) for ``steps`` control steps or until ``until()``."""
++    import warp as wp
++
++    @wp.kernel
++    def push(b: int, wrench: wp.array[wp.spatial_vector], body_f: wp.array[wp.spatial_vector]):
++        wp.atomic_add(body_f, b, wrench[0])
++
++    wrench = wp.array([[0.0, 0.0, force_z, 0.0, 0.0, 0.0]], dtype=wp.spatial_vector, device=sim.model.device)
++
++    def hook(state, dt):
++        wp.launch(push, 1, inputs=[body, wrench], outputs=[state.body_f], device=sim.model.device)
++
++    sim.pipeline.hooks.rigid_force.append(hook)
++    sim.pipeline.invalidate_graph()
++    try:
++        for _ in range(steps):
++            sim.run(1)
++            if until is not None and until():
++                break
++    finally:
++        sim.pipeline.hooks.rigid_force.remove(hook)
++        sim.pipeline.invalidate_graph()
++
++
++class TestMechanismsStep(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls) -> None:
++        scene, cls.ref = _scene()
++        cls.sim = scene.build(device="cpu")
++        cls.lid = list(cls.sim.model.body_label).index("lid")
++        cls.hz = int(cls.sim.pipeline.control_hz)
++
++    def test_at_rest_nothing_drifts_and_the_welds_stay_on(self) -> None:
++        sim = self.sim
++        sim.reset()
++        q0 = sim.pipeline.state_0.body_q.numpy().copy()
++        sim.run(2 * self.hz)
++        q1 = sim.pipeline.state_0.body_q.numpy()
++        self.assertLess(float(np.linalg.norm(q1[:, :3] - q0[:, :3], axis=1).max()), 0.002)
++        self.assertEqual(sim.mechanisms.states(), {"lid_snap": "snapped", "glue": "joined"})
++        self.assertTrue(sim.model.mujoco.equality_constraint_enabled.numpy().all())
++        self.assertEqual(self.ref.state, "snapped")
++
++    def test_a_pull_past_the_break_force_pops_it_and_below_does_not(self) -> None:
++        sim, lid = self.sim, self.lid
++        weight = 0.05 * 9.81
++        sim.reset()
++        _pull(sim, lid, 0.9 * 2.0 + weight, self.hz)
++        self.assertEqual(sim.mechanisms["lid_snap"].breaks, 0)
++        self.assertGreater(sim.mechanisms["lid_snap"].peak_force, 1.6)
++        sim.reset()
++        _pull(sim, lid, 1.1 * 2.0 + weight, self.hz)
++        self.assertGreaterEqual(sim.mechanisms["lid_snap"].breaks, 1)
++        self.assertEqual(self.ref.state, "separate")
++        self.assertFalse(bool(sim.model.mujoco.equality_constraint_enabled.numpy()[0]))
++        sim.reset()
++        self.assertEqual(self.ref.state, "snapped")
++        self.assertTrue(bool(sim.model.mujoco.equality_constraint_enabled.numpy()[0]))
++
++    def test_a_popped_snap_lifted_clear_and_dropped_reforms(self) -> None:
++        sim, lid = self.sim, self.lid
++        m = sim.mechanisms["lid_snap"]
++        sim.reset()
++        _pull(sim, lid, 4.0, self.hz, until=lambda: m.breaks > 0)
++        _pull(sim, lid, 0.75, self.hz, until=lambda: m.gap > 0.01)
++        self.assertEqual(m.state, "separate")
++        sim.run(self.hz)
++        self.assertEqual((m.state, m.snaps), ("snapped", 1))
++        self.assertEqual(sim.mechanisms["glue"].state, "joined")
++
++
++class TestTheStretchReadsTheLoad(unittest.TestCase):
++    def test_a_part_hung_from_the_world(self) -> None:
++        import robosimstudio as rss
++
++        scene = rss.Scene(cell="void", physics=rss.MUJOCO_500HZ)
++        scene.add(rss.slab(name="beam", at=(0, 0, 0.5), half=(0.1, 0.1, 0.01)))
++        scene.add(rss.box(name="part", half=(0.05, 0.05, 0.005), at=(0, 0, 0.3), mass=0.05))
++        scene.add(rss.join("hook", "beam", "part"))
++        sim = scene.build(device="cpu")
++        m = sim.mechanisms["hook"]
++        sim.run(100)
++        self.assertAlmostEqual(m.force, 0.05 * 9.81, delta=0.01)
++        _pull(sim, 0, 20.0, 100)
++        self.assertAlmostEqual(m.force, 20.0 - 0.05 * 9.81, delta=0.2)
++        self.assertEqual(m.state, "joined")
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_mechanism_spec.py b/tests/test_mechanism_spec.py
+new file mode 100644
+index 0000000..1ad7a04
+--- /dev/null
++++ b/tests/test_mechanism_spec.py
+@@ -0,0 +1,269 @@
++# SPDX-License-Identifier: Apache-2.0
++"""``rss.join`` and ``rss.snap``: the spec, its descriptor, the scene keeping it, the weld row the build adds.
++
++What :mod:`robosimstudio.specs.mechanism`, :mod:`robosimstudio.scene.mechanisms`
++and :mod:`robosimstudio.core.mechanisms` promise without a solver: a spec
++refuses what cannot be built, writes the ``rss-mechanism/1`` descriptor the
++Isaac exporter and the runtime controller read, ``Scene.add`` keeps it out of
++the entities and in the request, the build adds one WELD row between the two
++bodies with their as-built relative pose (refusing two static parts), and the
++stepper breaks a stretched weld and re-forms a snap brought home, with the
++hysteresis between.
++"""
++
++from __future__ import annotations
++
++import math
++import unittest
++
++import numpy as np
++
++TIER = "fast"
++
++
++class TestTheSpec(unittest.TestCase):
++    def test_join_and_snap_are_flat_names(self) -> None:
++        import robosimstudio as rss
++        from robosimstudio.specs import MechanismSpec
++
++        j = rss.join("glue", "a", "b", break_force=5.0)
++        s = rss.snap("lid", "case", "lid_part", break_force=2.0)
++        self.assertIsInstance(j, MechanismSpec)
++        self.assertIs(rss.MechanismSpec, MechanismSpec)
++        self.assertEqual((j.type, j.initial_state, j.states), ("join", "joined", ("joined", "broken")))
++        self.assertEqual((s.type, s.initial_state, s.states), ("snap", "snapped", ("snapped", "separate")))
++        self.assertEqual((s.pos_tol, s.rot_tol, s.release_tol), (0.002, 0.05, 0.004))
++        self.assertEqual(hash(j), hash(rss.join("glue", "a", "b", break_force=5.0)))
++
++    def test_it_refuses_what_cannot_be_built(self) -> None:
++        import robosimstudio as rss
++
++        with self.assertRaises(ValueError):
++            rss.join("x", "a", "a")
++        with self.assertRaises(ValueError):
++            rss.join("x", "a", "b", state="snapped")
++        with self.assertRaises(ValueError):
++            rss.join("x", "a", "b", break_force=-1.0)
++        with self.assertRaises(ValueError):
++            rss.snap("x", "a", "b", break_force=1.0, pos_tol=0.004, release_pos_tol=0.003)
++        with self.assertRaises(TypeError):
++            rss.snap("x", "a", "b")  # a snap says what pops it
++
++    def test_the_descriptor_is_rss_mechanism_1(self) -> None:
++        import robosimstudio as rss
++
++        d = rss.snap("lid_snap", "case", "lid", break_force=25.0).descriptor(
++            bodies=("/root/Objects/case", "/root/Objects/lid"),
++            joints={"snapped": ["/root/Mechanisms/lid_snap/snapped_0"]},
++            rel_pose=(0.0, 0.0, 0.034, 0.0, 0.0, 0.0, 1.0),
++        )
++        self.assertEqual(d["schema"], "rss-mechanism/1")
++        self.assertEqual(d["bodies"], ["/root/Objects/case", "/root/Objects/lid"])
++        self.assertEqual(d["initial_state"], "snapped")
++        self.assertEqual(
++            d["states"], {"snapped": {"joints": ["/root/Mechanisms/lid_snap/snapped_0"]}, "separate": {"joints": []}}
++        )
++        self.assertEqual(d["break"], {"force": 25.0, "torque": None, "from_state": "snapped", "to_state": "separate"})
++        self.assertEqual(
++            d["triggers"],
++            {
++                "snap": {
++                    "from_state": "separate",
++                    "to_state": "snapped",
++                    "pos_tol_m": 0.002,
++                    "rot_tol_rad": 0.05,
++                    "release_pos_tol_m": 0.004,
++                }
++            },
++        )
++        self.assertEqual(d["params"], {"rel_pose": {"p": [0.0, 0.0, 0.034], "q": [0.0, 0.0, 0.0, 1.0]}})
++        self.assertEqual(rss.join("g", "a", "b").descriptor()["triggers"], {})
++
++
++class TestTheSceneKeepsIt(unittest.TestCase):
++    def test_add_routes_a_mechanism_to_the_request(self) -> None:
++        import robosimstudio as rss
++
++        scene = rss.Scene(cell="void", physics=rss.MUJOCO_500HZ)
++        scene.add(rss.box(name="a", at=(0, 0, 0.025)))
++        ref = scene.add(rss.join("glue", "a", "b"))  # its parts may come after it
++        scene.add(rss.box(name="b", at=(0, 0, 0.075)))
++        request = scene.request
++        self.assertEqual([m.name for m in request.mechanisms], ["glue"])
++        self.assertEqual([e.name for e in request.entities], ["a", "b"])
++        self.assertIs(ref.spec, request.mechanisms[0])
++        with self.assertRaises(ValueError):
++            scene.add(rss.join("a", "a", "b"))  # a name is the scene's
++        scene.remove("glue")
++        self.assertEqual(scene.request.mechanisms, ())
++
++
++def _builder():
++    """A builder with MuJoCo's equality table, two free boxes, a static (world-welded) one."""
++    import newton
++    import warp as wp
++    from newton.solvers import SolverMuJoCo
++
++    builder = newton.ModelBuilder()
++    SolverMuJoCo.register_custom_attributes(builder)
++    a = builder.add_body(xform=wp.transform((0.1, 0.0, 0.03), wp.quat_identity()), label="case")
++    builder.add_shape_box(a, hx=0.05, hy=0.04, hz=0.03)
++    q = wp.quat_from_axis_angle(wp.vec3(0.0, 0.0, 1.0), 0.3)
++    b = builder.add_body(xform=wp.transform((0.1, 0.01, 0.065), q), label="lid")
++    builder.add_shape_box(b, hx=0.05, hy=0.04, hz=0.004)
++    c = builder.add_link(xform=wp.transform((0.4, 0.0, 0.03), wp.quat_identity()), label="post")
++    builder.add_shape_box(c, hx=0.02, hy=0.02, hz=0.03)
++    builder.add_joint_fixed(-1, c, parent_xform=wp.transform((0.4, 0.0, 0.03), wp.quat_identity()))
++    return builder, a, b, c
++
++
++class _Part:
++    def __init__(self, name: str, bodies) -> None:
++        self.name = name
++        self._bodies = np.asarray(bodies, dtype=np.int32)
++
++    def owned_bodies(self) -> np.ndarray:
++        return self._bodies
++
++
++class TestTheWeldRow(unittest.TestCase):
++    def test_one_weld_row_at_the_as_built_relative_pose(self) -> None:
++        from newton.solvers import SolverMuJoCo
++
++        import robosimstudio as rss
++        from robosimstudio.core.mechanisms import relative_pose
++        from robosimstudio.scene.mechanisms import add_mechanism_rows
++
++        builder, a, b, c = _builder()
++        parts = [_Part("case", [a]), _Part("lid", [b]), _Part("post", [c]), _Part("table", [])]
++        built = add_mechanism_rows(
++            builder,
++            parts,
++            [
++                rss.snap("lid_snap", "case", "lid", break_force=2.0),
++                rss.join("glue", "table", "lid", state="broken"),
++                rss.join("pin", "post", "case/case"),
++            ],
++        )
++        self.assertEqual([m.row for m in built], [0, 1, 2])
++        self.assertEqual([(m.body_a, m.body_b) for m in built], [(a, b), (-1, b), (c, a)])
++        model = builder.finalize(device="cpu")
++        eq = model.mujoco
++        self.assertEqual(eq.equality_constraint_type.numpy().tolist(), [int(SolverMuJoCo.EqType.WELD)] * 3)
++        self.assertEqual(eq.equality_constraint_body1.numpy().tolist(), [a, -1, c])
++        self.assertEqual(eq.equality_constraint_body2.numpy().tolist(), [b, b, a])
++        self.assertEqual(eq.equality_constraint_enabled.numpy().tolist(), [True, False, True])
++        body_q = model.body_q.numpy()
++        want = relative_pose(body_q[a], body_q[b])
++        np.testing.assert_allclose(eq.equality_constraint_relpose.numpy()[0], want, atol=1e-6)
++        np.testing.assert_allclose(built[0].rel_pose, want, atol=1e-6)
++        np.testing.assert_allclose(eq.equality_constraint_relpose.numpy()[1], body_q[b], atol=1e-6)
++
++    def test_it_refuses_two_static_parts_and_unknown_names(self) -> None:
++        import robosimstudio as rss
++        from robosimstudio.scene.mechanisms import add_mechanism_rows
++
++        builder, a, _b, c = _builder()
++        parts = [_Part("case", [a]), _Part("post", [c]), _Part("table", [])]
++        with self.assertRaisesRegex(ValueError, "static"):
++            add_mechanism_rows(builder, parts, [rss.join("x", "post", "table")])
++        with self.assertRaisesRegex(KeyError, "no part called"):
++            add_mechanism_rows(builder, parts, [rss.join("x", "case", "nothing")])
++        with self.assertRaisesRegex(KeyError, "bodies called"):
++            add_mechanism_rows(builder, parts, [rss.join("x", "case/lid", "post")])
++
++
++class TestTheStretchReadsTheLoad(unittest.TestCase):
++    def test_weld_force_against_the_measured_rows(self) -> None:
++        """The numbers ``tests/test_mechanism_cpu.py`` measures on MuJoCo's C library: a 50 g part hung
++        from the world by a weld (solref 0.02/1, solimp 0.9/0.95/1 mm/0.5/2, 500 Hz) settles 7.804 mm
++        down under a 19.51 N pull and 0.367 mm under its own weight."""
++        from robosimstudio.core.mechanisms import weld_force
++
++        solref, solimp = (0.02, 1.0), (0.9, 0.95, 0.001, 0.5, 2.0)
++        self.assertAlmostEqual(weld_force(7.804e-3, 0.05, solref, solimp, 0.002), 19.509, delta=0.05)
++        self.assertAlmostEqual(weld_force(0.367e-3, 0.05, solref, solimp, 0.002), 0.4905, delta=0.005)
++        self.assertEqual(weld_force(0.0, 0.05, solref, solimp), 0.0)
++
++
++class _Rows:
++    def __init__(self, enabled, relpose) -> None:
++        import warp as wp
++
++        self.equality_constraint_enabled = wp.array(np.asarray(enabled, dtype=bool), dtype=wp.bool, device="cpu")
++        self.equality_constraint_relpose = wp.array(np.asarray(relpose, np.float32), dtype=wp.transform, device="cpu")
++
++
++class _Model:
++    def __init__(self, n_rows: int) -> None:
++        import warp as wp
++
++        self.body_mass = wp.array([0.4, 0.05], dtype=float, device="cpu")
++        inertia = np.stack([np.eye(3) * 1e-4, np.eye(3) * 1e-5]).astype(np.float32)
++        self.body_inertia = wp.array(inertia, dtype=wp.mat33, device="cpu")
++        self.mujoco = _Rows([True] * n_rows, [[0, 0, 0, 0, 0, 0, 1]] * n_rows)
++
++
++class _State:
++    def __init__(self, body_q) -> None:
++        import warp as wp
++
++        self.body_q = wp.array(np.asarray(body_q, np.float32), dtype=wp.transform, device="cpu")
++
++
++class TestTheStepper(unittest.TestCase):
++    def test_a_snap_breaks_waits_to_come_apart_then_reforms(self) -> None:
++        import robosimstudio as rss
++        from robosimstudio.core.mechanisms import Mechanism, Mechanisms
++
++        spec = rss.snap("lid_snap", "case", "lid", break_force=2.0)
++        mated = np.array([0, 0, 0.034, 0, 0, 0, 1.0])
++        model = _Model(1)
++        mechanisms = Mechanisms(model, [Mechanism(spec=spec, body_a=0, body_b=1, row=0, rel_pose=mated)])
++        mechanisms.dt = 0.002
++        m = mechanisms["lid_snap"]
++
++        def at(dz: float, angle: float = 0.0) -> _State:
++            q = [0.0, 0.0, math.sin(angle / 2), math.cos(angle / 2)]
++            return _State([[0, 0, 0.03, 0, 0, 0, 1], [0, 0, 0.064 + dz, *q]])
++
++        mechanisms.after(at(0.0002), 0.02)  # its weight: ~0.5 N
++        self.assertEqual((m.state, m.breaks), ("snapped", 0))
++        self.assertLess(m.force, 2.0)
++        mechanisms.after(at(0.0012), 0.02)  # ~3 N of stretch
++        self.assertEqual((m.state, m.breaks), ("separate", 1))
++        self.assertFalse(bool(model.mujoco.equality_constraint_enabled.numpy()[0]))
++        mechanisms.after(at(0.001), 0.02)  # still inside pos_tol, but it has not come apart yet
++        self.assertEqual(m.state, "separate")
++        mechanisms.after(at(0.01), 0.02)  # 10 mm off: armed
++        mechanisms.after(at(0.0015, angle=0.1), 0.02)  # home, but twisted past rot_tol
++        self.assertEqual(m.state, "separate")
++        mechanisms.after(at(0.0015), 0.02)
++        self.assertEqual((m.state, m.snaps), ("snapped", 1))
++        self.assertTrue(bool(model.mujoco.equality_constraint_enabled.numpy()[0]))
++        np.testing.assert_allclose(model.mujoco.equality_constraint_relpose.numpy()[0], mated, atol=1e-6)
++        mechanisms.reset()
++        self.assertEqual((m.state, m.breaks, m.snaps, m.events), ("snapped", 0, 0, []))
++
++    def test_a_join_stays_broken_and_set_state_switches(self) -> None:
++        import robosimstudio as rss
++        from robosimstudio.core.mechanisms import Mechanism, Mechanisms
++
++        spec = rss.join("glue", "case", "lid", break_torque=1e-3)
++        mated = np.array([0, 0, 0.034, 0, 0, 0, 1.0])
++        model = _Model(1)
++        mechanisms = Mechanisms(model, [Mechanism(spec=spec, body_a=0, body_b=1, row=0, rel_pose=mated)])
++        twisted = _State([[0, 0, 0.03, 0, 0, 0, 1], [0, 0, 0.064, 0, 0, math.sin(0.1), math.cos(0.1)]])
++        mechanisms.after(twisted, 0.02)
++        self.assertEqual(mechanisms.states(), {"glue": "broken"})
++        home = _State([[0, 0, 0.03, 0, 0, 0, 1], [0, 0, 0.064, 0, 0, 0, 1]])
++        mechanisms.after(home, 0.02)
++        self.assertEqual(mechanisms.states(), {"glue": "broken"})
++        mechanisms.set_state("glue", "joined")
++        self.assertEqual(mechanisms.states(), {"glue": "joined"})
++        with self.assertRaises(ValueError):
++            mechanisms.set_state("glue", "snapped")
++
++
++if __name__ == "__main__":
++    unittest.main()

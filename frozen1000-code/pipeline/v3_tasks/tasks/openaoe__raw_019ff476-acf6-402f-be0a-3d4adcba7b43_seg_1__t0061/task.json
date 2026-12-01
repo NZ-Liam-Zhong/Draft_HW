@@ -1,0 +1,274 @@
+{
+ "scene_id": "openaoe__raw_019ff476-acf6-402f-be0a-3d4adcba7b43_seg_1__t0061",
+ "clip_id": "openaoe:raw_019ff476-acf6-402f-be0a-3d4adcba7b43_seg_1",
+ "instruction": "Hand-start and drill-tighten the loose screw in the chassis side panel, then turn the unit over to inspect its underside.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.4,
+   "action": "place_tool",
+   "description": "The right hand sets the power drill on the table while the left supports the chassis."
+  },
+  {
+   "t_start": 1.4,
+   "t_end": 3.8,
+   "action": "pick_screw",
+   "description": "The left hand picks up a loose panel screw and the right steadies the chassis."
+  },
+  {
+   "t_start": 3.8,
+   "t_end": 11.5,
+   "action": "hand_start",
+   "description": "The left thumb and forefinger align and hand-turn the second screw in the short vented side panel."
+  },
+  {
+   "t_start": 11.5,
+   "t_end": 12.8,
+   "action": "pick_tool",
+   "description": "The right hand picks up the cordless drill while the left hand supports the chassis."
+  },
+  {
+   "t_start": 12.8,
+   "t_end": 17.6,
+   "action": "drill_tighten",
+   "description": "The drill bit engages the second screw head and tightens it into the side panel."
+  },
+  {
+   "t_start": 17.6,
+   "t_end": 19.1,
+   "action": "place_tool",
+   "description": "The right hand sets the drill down beside the chassis."
+  },
+  {
+   "t_start": 19.1,
+   "t_end": 35.2,
+   "action": "inspect",
+   "description": "Both hands turn the unit to inspect its front controls, rear connectors and underside."
+  },
+  {
+   "t_start": 35.2,
+   "t_end": 37.7,
+   "action": "reposition",
+   "description": "The unit is placed with its broad cover upward and adjusted on the table."
+  },
+  {
+   "t_start": 37.7,
+   "t_end": 40.8,
+   "action": "pick_screw",
+   "description": "The left hand handles another small fastener in preparation for further work."
+  },
+  {
+   "t_start": 40.8,
+   "t_end": 44.0,
+   "action": "reposition",
+   "description": "The chassis is turned underside-up and the right hand lifts the drill toward it before the clip ends."
+  }
+ ],
+ "objects": [
+  {
+   "name": "chassis",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "power_drill",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "red_washer",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_set",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_extension",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case_lid",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "drink_cup",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "carrier_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "green_curtain",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "grey_curtain",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "The chassis cover is upward, with one side-panel screw already present and the second side-panel hole empty.",
+  "screw_02 is loose on the table left of the chassis, among the other panel fasteners.",
+  "The power drill lies on its side to the right; the bit set, lid and extension lie to the left.",
+  "The drink cup and plastic carrier bag are at the right of the table.",
+  "For physical stability the twin starts with the chassis resting on its feet, instead of supported in the person's hand as in the first video frame."
+ ],
+ "final_state": [
+  "The second screw is seated in the vented side panel with its head against the panel.",
+  "The chassis has been turned over for inspection, with the underside facing the camera at the end.",
+  "The drill is lifted again at the right of the unit in preparation for another fastener; that next fastening is not completed in this clip.",
+  "The bit set, lid, extension, cup and carrier bag remain on the worktable."
+ ],
+ "success": {
+  "description": "The second screw remains seated at the designated side-panel hole after tightening, and the unit has been turned over for inspection.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "screw_02",
+     "b": {
+      "frame": "chassis",
+      "ranges": [
+       -0.08,
+       -0.228,
+       -0.072,
+       -0.212
+      ],
+      "z_range": [
+       -0.004,
+       0.004
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "screw_02_fastener"
+    },
+    "op": "==",
+    "value": "seated",
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.031
+     },
+     "statistic": "fraction",
+     "items": [
+      "Chassis",
+      "bit_case_lid",
+      "bit_extension",
+      "bit_set",
+      "drink_cup",
+      "power_drill",
+      "red_washer",
+      "screw_02",
+      "screw_03",
+      "screw_04",
+      "screw_05",
+      "screw_06",
+      "screw_07",
+      "screw_08",
+      "screw_09",
+      "screw_10"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.031 m = floor z 0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The containment region is in the chassis base body's local metric frame: transform the screw centre by the inverse live chassis pose, including rotation, before applying these bounds. It identifies the empty near-side hole centred at (-0.076,-0.220,0.0). The screw centre is outside this region initially; the final placement is not pre-satisfied. The shell has shaft openings, but no helical thread constraint, powered screw joint or tightening torque model. The numerical check verifies seating position only; tightening and underside inspection also require contact/motion or visual review. The chassis has a passive power-switch hinge; its cover, installed screw and connectors form the rigid base. Individual bits are represented with their rack as one rigid tool, and the cup and spoon/straw form one rigid assembly. No robot routine or take is included, as required for this scene-only batch. Phase times are estimated from the sampled clip and the final preparation is distinguished from the completed second-screw fastening.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "screw_02 seated in hole (region + state); turn-over/inspect not checked",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

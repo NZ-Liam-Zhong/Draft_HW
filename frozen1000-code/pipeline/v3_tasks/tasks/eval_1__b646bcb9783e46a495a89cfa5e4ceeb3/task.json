@@ -1,0 +1,568 @@
+{
+  "task": "Pick six black plastic parts one at a time from the cardboard box and arrange them upright in a row inside the leftmost compartment of the yellow organizer tray.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0000/authored/base_link",
+            "/World/asset_0001/authored/base_link",
+            "/World/asset_0002/authored/base_link",
+            "/World/asset_0003/authored/base_link",
+            "/World/asset_0004/authored/base_link",
+            "/World/asset_0005/authored/base_link"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "frame": "/World/asset_0007/authored/base_link",
+                "xy_ranges": [
+                  -0.1921,
+                  -0.0795,
+                  -0.13,
+                  0.0327
+                ],
+                "z_range": [
+                  -0.0345,
+                  0.0513
+                ]
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 6
+      },
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0000/authored/base_link",
+            "/World/asset_0001/authored/base_link",
+            "/World/asset_0002/authored/base_link",
+            "/World/asset_0003/authored/base_link",
+            "/World/asset_0004/authored/base_link",
+            "/World/asset_0005/authored/base_link"
+          ],
+          "check": {
+            "measure": "upright",
+            "args": {
+              "unsigned": true
+            },
+            "op": "<=",
+            "value": 0.2588
+          }
+        },
+        "op": ">=",
+        "value": 6,
+        "note": "on edge: thin axis (local +z) within 15 deg of horizontal, |cos|<=0.2588 (the old <=25 deg meant lying flat)"
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "native_coverage_fixer2": {
+    "Inside(part_1,yellow_tray)": "1 check(s): containment(hold 1.0s)[inside_leftmost_compartment_of]",
+    "Inside(part_2,yellow_tray)": "1 check(s): containment(hold 1.0s)[inside_leftmost_compartment_of]",
+    "Inside(part_3,yellow_tray)": "1 check(s): containment(hold 1.0s)[inside_leftmost_compartment_of]",
+    "Inside(part_4,yellow_tray)": "1 check(s): containment(hold 1.0s)[inside_leftmost_compartment_of]",
+    "Inside(part_5,yellow_tray)": "1 check(s): containment(hold 1.0s)[inside_leftmost_compartment_of]",
+    "Inside(part_6,yellow_tray)": "1 check(s): containment(hold 1.0s)[inside_leftmost_compartment_of]",
+    "Upright(part_1)": "2 check(s): upright(hold 1.0s)[aligned_upright_in_row_with], upright(hold 1.0s)[aligned_upright_in_row_with]",
+    "clause: part_1, part_2, part_3, part_4, part_5, and part_6 have all been removed from cardboard_box.": "restates native predicates; checked by containment(hold 1.0s)(part_1,yellow_tray); containment(hold 1.0s)(part_2,yellow_tray); containment(hold 1.0s)(part_3,yellow_tray); containment(hold 1.0s)(part_4,yellow_tray); containment(hold 1.0s)(part_5,yellow_tray); containment(hold 1.0s)(part_6,yellow_tray); upright(hold 1.0s)(part_1); upright(hold 1.0s)(part_2); upright(hold 1.0s)(part_3); upright(hold 1.0s)(part_4); upright(hold 1.0s)(part_5); upright(hold 1.0s)(part_6)",
+    "clause: All six parts (part_1, part_2, part_3, part_4, part_5, and part_6) are inside the leftmost compartment of yellow_tray.": "restates native predicates; checked by containment(hold 1.0s)(part_1,yellow_tray); containment(hold 1.0s)(part_2,yellow_tray); containment(hold 1.0s)(part_3,yellow_tray); containment(hold 1.0s)(part_4,yellow_tray); containment(hold 1.0s)(part_5,yellow_tray); containment(hold 1.0s)(part_6,yellow_tray); upright(hold 1.0s)(part_1); upright(hold 1.0s)(part_2); upright(hold 1.0s)(part_3); upright(hold 1.0s)(part_4); upright(hold 1.0s)(part_5); upright(hold 1.0s)(part_6)",
+    "clause: part_1 through part_6 are standing upright and arranged in a single aligned row inside the leftmost compartment of yellow_tray, with no parts misplaced in the other four compartments.": "restates native predicates; checked by containment(hold 1.0s)(part_1,yellow_tray); containment(hold 1.0s)(part_2,yellow_tray); containment(hold 1.0s)(part_3,yellow_tray); containment(hold 1.0s)(part_4,yellow_tray); containment(hold 1.0s)(part_5,yellow_tray); containment(hold 1.0s)(part_6,yellow_tray); upright(hold 1.0s)(part_1); upright(hold 1.0s)(part_6)"
+  },
+  "replaced_by_compartment_fixer2": [
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "part_1",
+        "yellow_tray"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0007/authored/base_link",
+        "xy_ranges": [
+          -0.0038,
+          -0.0338,
+          0.0018,
+          0.0338
+        ],
+        "z_range": [
+          -0.0236,
+          -0.0086
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "part_2",
+        "yellow_tray"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0007/authored/base_link",
+        "xy_ranges": [
+          -0.0084,
+          -0.0384,
+          0.0064,
+          0.0384
+        ],
+        "z_range": [
+          -0.0236,
+          0.0129
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "part_3",
+        "yellow_tray"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0007/authored/base_link",
+        "xy_ranges": [
+          -0.0032,
+          -0.0332,
+          0.0012,
+          0.0332
+        ],
+        "z_range": [
+          -0.0244,
+          0.0128
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "part_4",
+        "yellow_tray"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0007/authored/base_link",
+        "xy_ranges": [
+          -0.0032,
+          -0.0332,
+          0.0012,
+          0.0332
+        ],
+        "z_range": [
+          -0.0238,
+          0.0128
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "part_5",
+        "yellow_tray"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0007/authored/base_link",
+        "xy_ranges": [
+          -0.0177,
+          -0.0477,
+          0.0157,
+          0.0477
+        ],
+        "z_range": [
+          -0.0237,
+          0.013
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "part_6",
+        "yellow_tray"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0007/authored/base_link",
+        "xy_ranges": [
+          -0.0031,
+          -0.0331,
+          0.0011,
+          0.0331
+        ],
+        "z_range": [
+          -0.0238,
+          0.0129
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    }
+  ],
+  "replaced_by_row_fixer2b": [
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.99619,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:419 tilt<=5deg (config.py:42)",
+      "predicate": "Upright",
+      "pred_args": [
+        "part_1"
+      ]
+    }
+  ],
+  "instruction": "Pick six black plastic parts one at a time from the cardboard box and arrange them upright in a row inside the leftmost compartment of the yellow organizer tray.",
+  "scene_id": "eval_1__b646bcb9783e46a495a89cfa5e4ceeb3",
+  "detail_checks": [
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0001/authored/base_link",
+        "local_axis": [
+          0.0359,
+          -0.05043,
+          0.99808
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ],
+        "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.2588,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_2"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: on edge (PCA thin axis within 15 deg of horizontal)",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0001/authored/base_link",
+        "local_axis": [
+          0.0359,
+          -0.05043,
+          0.99808
+        ],
+        "world_axis": [
+          0.00863,
+          0.99996,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_2"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: faces stacked along the compartment row (container body axis 1 at start, world [0.009, 1.0, 0.0])",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link",
+        "local_axis": [
+          0.00376,
+          0.03519,
+          0.99937
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ],
+        "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.2588,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_1"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: on edge (PCA thin axis within 15 deg of horizontal)",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link",
+        "local_axis": [
+          0.00376,
+          0.03519,
+          0.99937
+        ],
+        "world_axis": [
+          0.00863,
+          0.99996,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_1"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: faces stacked along the compartment row (container body axis 1 at start, world [0.009, 1.0, 0.0])",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0002/authored/base_link",
+        "local_axis": [
+          -0.02203,
+          -0.06169,
+          0.99785
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ],
+        "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.2588,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_3"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: on edge (PCA thin axis within 15 deg of horizontal)",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0002/authored/base_link",
+        "local_axis": [
+          -0.02203,
+          -0.06169,
+          0.99785
+        ],
+        "world_axis": [
+          0.00863,
+          0.99996,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_3"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: faces stacked along the compartment row (container body axis 1 at start, world [0.009, 1.0, 0.0])",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0003/authored/base_link",
+        "local_axis": [
+          0.05181,
+          0.00437,
+          0.99865
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ],
+        "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.2588,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_4"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: on edge (PCA thin axis within 15 deg of horizontal)",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0003/authored/base_link",
+        "local_axis": [
+          0.05181,
+          0.00437,
+          0.99865
+        ],
+        "world_axis": [
+          0.00863,
+          0.99996,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_4"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: faces stacked along the compartment row (container body axis 1 at start, world [0.009, 1.0, 0.0])",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link",
+        "local_axis": [
+          -0.04735,
+          0.02467,
+          0.99857
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ],
+        "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.2588,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_5"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: on edge (PCA thin axis within 15 deg of horizontal)",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link",
+        "local_axis": [
+          -0.04735,
+          0.02467,
+          0.99857
+        ],
+        "world_axis": [
+          0.00863,
+          0.99996,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_5"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: faces stacked along the compartment row (container body axis 1 at start, world [0.009, 1.0, 0.0])",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0005/authored/base_link",
+        "local_axis": [
+          0.05704,
+          0.01744,
+          0.99822
+        ],
+        "world_axis": [
+          0,
+          0,
+          1
+        ],
+        "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.2588,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_6"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: on edge (PCA thin axis within 15 deg of horizontal)",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0005/authored/base_link",
+        "local_axis": [
+          0.05704,
+          0.01744,
+          0.99822
+        ],
+        "world_axis": [
+          0.00863,
+          0.99996,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2b": true,
+      "predicate": "aligned_upright_in_row_with",
+      "pred_args": [
+        "part_6"
+      ],
+      "source": "fixer2b row conversion of aligned_upright_in_row_with: faces stacked along the compartment row (container body axis 1 at start, world [0.009, 1.0, 0.0])",
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "compartment ordinal from detail check region"
+  ]
+}

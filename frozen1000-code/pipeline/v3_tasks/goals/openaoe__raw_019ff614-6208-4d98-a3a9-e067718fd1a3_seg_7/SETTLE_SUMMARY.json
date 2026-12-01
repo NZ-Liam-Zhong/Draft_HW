@@ -1,0 +1,95 @@
+{
+ "sid": "openaoe__raw_019ff614-6208-4d98-a3a9-e067718fd1a3_seg_7",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/openaoe__raw_019ff614-6208-4d98-a3a9-e067718fd1a3_seg_7",
+ "drv": "v2",
+ "task_md5": "a045310e6770ba579e61fccb09d37d99",
+ "n_scored": 3,
+ "kind": "to_gcp",
+ "usda": "896f47b854fb6e85a8f24e449ab76a04",
+ "verified": true,
+ "cand_md5": "4cdcbca12d18853c48b650d464494e0c",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "settle_goal_errors": [],
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "/root/Mechanisms/collar_screw/carrier",
+   0.00651,
+   15.547
+  ],
+  [
+   "completed_union",
+   0.00446,
+   14.789
+  ],
+  [
+   "connector_body",
+   0.00367,
+   15.547
+  ]
+ ],
+ "l1_goal_errors": [],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "mechanism_state",
+   "args": {
+    "a": "collar_screw"
+   },
+   "tier": null,
+   "op": "==",
+   "threshold": "seated",
+   "value": "seated",
+   "margin": null,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "distance",
+   "args": {
+    "a": "connector_body",
+    "b": "completed_union"
+   },
+   "tier": null,
+   "op": "<=",
+   "threshold": 0.09,
+   "value": 0.07549,
+   "margin": 0.01451,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": -0.712
+    },
+    "statistic": "fraction",
+    "match": "*"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

@@ -1,0 +1,226 @@
+{
+ "scene_id": "egoinfinity__Video_19ca7eaac0d2",
+ "clip_id": "egoinfinity:Video_19ca7eaac0d2",
+ "instruction": "Wake the printer and put it back to sleep, load paper from the side cabinet into its paper tray, and replace the black toner cartridge behind the front cover.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 5.4,
+   "action": "press",
+   "description": "Inspect the console and press the blue wake key."
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 18,
+   "action": "wait",
+   "description": "Printer wakes; inspect the illuminated touchscreen."
+  },
+  {
+   "t_start": 18,
+   "t_end": 23.4,
+   "action": "press",
+   "description": "Press the sleep key; the touchscreen goes dark."
+  },
+  {
+   "t_start": 23.4,
+   "t_end": 27.3,
+   "action": "open",
+   "description": "Pull out the upper paper cassette by its front handle."
+  },
+  {
+   "t_start": 27.3,
+   "t_end": 31.4,
+   "action": "grasp",
+   "description": "Take an A4 paper bundle from the side cabinet."
+  },
+  {
+   "t_start": 31.4,
+   "t_end": 39.8,
+   "action": "place",
+   "description": "Lower paper into the cassette and align it with the guides."
+  },
+  {
+   "t_start": 39.8,
+   "t_end": 44.03,
+   "action": "close",
+   "description": "Push the loaded paper cassette shut."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "printer_sleep",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "loading_paper",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_loaded_region",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_socket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "old_toner_cartridge",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "new_toner_cartridge",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "old_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "new_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "side_cabinet",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "office_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "Printer asleep; no wake/sleep transitions have occurred.",
+  "Upper paper cassette and front toner cover closed.",
+  "A representative A4 paper sheet rests on the side cabinet.",
+  "Old toner seated in the bay; replacement toner loose on the cabinet."
+ ],
+ "final_state": [
+  "Printer has transitioned asleep to awake to asleep.",
+  "Paper is contained in the upper cassette, which is closed.",
+  "Old toner is detached and replacement toner is snapped into the bay."
+ ],
+ "success": {
+  "description": "Require a completed wake/sleep cycle, paper inside the closed cassette, removal of the old toner and physical seating of the replacement.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "new_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "loading_paper",
+     "b": "paper_loaded_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "cartridge",
+      "cartridge_2",
+      "sleep_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The provided 44-second excerpt visibly contains wake/sleep and paper loading, but no toner replacement. A spare cartridge is visible on the cabinet. Toner replacement is included from the supplied dataset instruction; its bay, old cartridge and mating pose are inferred. No fabricated toner timestamps are included. Paper bundle is represented by one physical rss.paper A4 sheet. The printer_sleep electronic latch is driven by the momentary printer_sleep_key button. Its native mechanism_state reading requires sequence [awake, asleep] and min_presses 2 since reset, as well as final state asleep; it reads pending before that cycle. The printer display preserves its authored dark colour asleep and becomes pale blue-white awake. No hand-written electronic-state predicate is used. The fixed paper_loaded_region is inside the closed cassette; an open tray cannot satisfy it. Passive joints are printer/paper_slide ([-0.37,0] m) and printer/cover_hinge ([-1.658,0] rad). No robot routine is supplied, per batch instruction. Verified with force-only diagnostics: a 5 N press toggles asleep->awake, a second press toggles awake->asleep, and reset clears the event history. Old toner released at 27.255 N. New and old mated poses agree within 1e-6 m. All success predicates measured false after reset; paper containment 0.0. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_sleep",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

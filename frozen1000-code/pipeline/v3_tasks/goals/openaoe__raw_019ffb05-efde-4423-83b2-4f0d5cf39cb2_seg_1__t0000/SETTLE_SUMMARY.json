@@ -1,0 +1,148 @@
+{
+ "sid": "openaoe__raw_019ffb05-efde-4423-83b2-4f0d5cf39cb2_seg_1__t0000",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/openaoe__raw_019ffb05-efde-4423-83b2-4f0d5cf39cb2_seg_1__t0000",
+ "drv": "v2",
+ "task_md5": "25f77d1a77ffc4d3caf597184880aeff",
+ "n_scored": 2,
+ "kind": "kit_release",
+ "usda": "89f9c78328b13bd026d1c05c2ff79fb9",
+ "verified": true,
+ "cand_md5": "00debc07b005121cc24f43ec94cbdfe3",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "settle_goal_errors": [],
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "pin_13",
+   0.01925,
+   6.305
+  ],
+  [
+   "pin_11",
+   0.0192,
+   6.631
+  ],
+  [
+   "pin_12",
+   0.0192,
+   7.063
+  ],
+  [
+   "pin_09",
+   0.01917,
+   2.747
+  ],
+  [
+   "pin_00",
+   0.01916,
+   2.137
+  ],
+  [
+   "pin_03",
+   0.01915,
+   2.357
+  ]
+ ],
+ "l1_goal_errors": [],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "distance",
+   "args": {
+    "a": "pin_bag",
+    "b": "ring_05"
+   },
+   "tier": "CORE",
+   "op": "<=",
+   "threshold": 0.2,
+   "value": 0.16549,
+   "margin": 0.03451,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": -0.716
+    },
+    "statistic": "fraction",
+    "items": [
+     "pin_00",
+     "pin_01",
+     "pin_02",
+     "pin_03",
+     "pin_04",
+     "pin_05",
+     "pin_06",
+     "pin_07",
+     "pin_08",
+     "pin_09",
+     "pin_10",
+     "pin_11",
+     "pin_12",
+     "pin_13",
+     "reserve_ring_00",
+     "reserve_ring_01",
+     "reserve_ring_02",
+     "reserve_ring_03",
+     "reserve_ring_04",
+     "reserve_ring_05",
+     "reserve_ring_06",
+     "reserve_ring_07",
+     "reserve_ring_08",
+     "reserve_ring_09",
+     "reserve_ring_10",
+     "reserve_ring_11",
+     "ring_00",
+     "ring_01",
+     "ring_02",
+     "ring_03",
+     "ring_04",
+     "ring_05",
+     "ring_06",
+     "ring_07",
+     "ring_08",
+     "ring_09",
+     "ring_10",
+     "ring_11",
+     "ring_top_00",
+     "ring_top_01",
+     "ring_top_02",
+     "ring_top_03",
+     "ring_top_04",
+     "ring_top_05",
+     "stock_ring_00",
+     "stock_ring_01",
+     "stock_ring_02",
+     "stock_ring_03",
+     "stock_ring_04",
+     "stock_ring_05"
+    ]
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

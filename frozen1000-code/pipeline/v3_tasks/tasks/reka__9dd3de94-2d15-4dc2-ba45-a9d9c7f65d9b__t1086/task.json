@@ -1,0 +1,181 @@
+{
+  "scene_id": "reka__9dd3de94-2d15-4dc2-ba45-a9d9c7f65d9b__t1086",
+  "clip_id": "reka:9dd3de94-2d15-4dc2-ba45-a9d9c7f65d9b",
+  "instruction": "Advance the metal carrier strip, load and stamp black plastic inserts using both yellow controls, and drop the finished inserts into the blue bin.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 5.0,
+      "action": "advance",
+      "description": "Advance the metal carrier strip through the rear die guide."
+    },
+    {
+      "t_start": 5.0,
+      "t_end": 7.0,
+      "action": "insert",
+      "description": "Pick a black plastic insert and seat it in the stamping die."
+    },
+    {
+      "t_start": 7.0,
+      "t_end": 13.0,
+      "action": "press",
+      "description": "Press both yellow controls and wait for the stamping cycle."
+    },
+    {
+      "t_start": 13.0,
+      "t_end": 14.0,
+      "action": "place",
+      "description": "Remove the processed insert and drop it into the blue bin."
+    },
+    {
+      "t_start": 14.0,
+      "t_end": 18.0,
+      "action": "advance",
+      "description": "Advance the carrier strip for the next part."
+    },
+    {
+      "t_start": 18.0,
+      "t_end": 22.0,
+      "action": "insert",
+      "description": "Pick and insert another black plastic part into the die."
+    },
+    {
+      "t_start": 22.0,
+      "t_end": 32.0,
+      "action": "press",
+      "description": "Press both yellow controls and wait through the next cycle."
+    },
+    {
+      "t_start": 32.0,
+      "t_end": 35.0,
+      "action": "place",
+      "description": "Remove the processed part and drop it into the blue bin."
+    },
+    {
+      "t_start": 35.0,
+      "t_end": 42.0,
+      "action": "advance_insert",
+      "description": "Advance the carrier strip and load the next black insert."
+    },
+    {
+      "t_start": 42.0,
+      "t_end": 66.0,
+      "action": "repeat",
+      "description": "Press both controls and continue the repeated feed, load, cycle, and unload sequence."
+    }
+  ],
+  "objects": [
+    {
+      "name": "carrier_strip",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "workpiece",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "spare_insert",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "press_die",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "left_control",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "right_control",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "left_estop",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "right_estop",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "output_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "machine_table",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "machined_patch",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "phone",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "scissors",
+      "role": "tool",
+      "material": "jointed"
+    }
+  ],
+  "initial_state": [
+    "press_die is raised, with the carrier_strip resting flat in its rear guide",
+    "workpiece and spare_insert are separate loose black inserts staged on the front die plate",
+    "output_bin already contains 28 other loose inserts; neither named new insert is inside it",
+    "both yellow controls and both emergency stops are unpressed",
+    "phone rests on machined_patch and scissors rest beside it across the die-to-table height step"
+  ],
+  "final_state": [
+    "newly processed workpiece and spare_insert are inside output_bin",
+    "carrier_strip has been advanced along the die feed direction",
+    "phone and scissors remain at the workstation"
+  ],
+  "success": {
+    "description": "The two named new inserts have been stamped and deposited fully inside the blue bin; pre-existing bin contents do not count.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "output_bin"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "workpiece",
+            "spare_insert"
+          ]
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ]
+  },
+  "notes": "The clip-specific stamping annotations take precedence over the generic whole-recording phone summary. Two named inserts stand in for the repeated cycles; the 28 bin_insert_* bodies are pre-existing contents. Timings after 42 s are grouped because the moving head camera repeatedly turns toward the floor. Endpoint checks verify deposition only: the evaluator must separately verify carrier feed, simultaneous control presses, and press-cycle history. There is no automatic button-to-ram controller, powered cycle, or stamping deformation. The bin cavity relative to its root is x +/-0.15 m, y +/-0.205 m, z 0.012 to 0.24 m. Initial containment was measured as 0.0 for both new inserts with an eight-corner cavity test.",
+  "detail_checks": [],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "press stamping effect"
+  ],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "2 inserts counted in bin; stamping not modelled",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

@@ -1,0 +1,415 @@
+{
+ "scene_id": "openaoe__raw_019ff656-5aed-41a2-b4d4-014d600d8f57_seg_2",
+ "clip_id": "openaoe:raw_019ff656-5aed-41a2-b4d4-014d600d8f57_seg_2",
+ "instruction": "Secure the telephone base, install its battery pack and cover, connect and dock the handset, and stow the precision driver in the closed tool case.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.8,
+   "action": "tighten",
+   "description": "Left hand steadies the upside-down telephone base while the right hand turns the plain screwdriver at the first housing fastener."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 19.8,
+   "action": "tighten",
+   "description": "Reposition and steady the housing, then tighten another corner fastener with the screwdriver."
+  },
+  {
+   "t_start": 19.8,
+   "t_end": 22.3,
+   "action": "grasp",
+   "description": "Set the screwdriver down and pick up the loose green wrapped battery pack with both hands."
+  },
+  {
+   "t_start": 22.3,
+   "t_end": 27.6,
+   "action": "insert",
+   "description": "Align the battery leads and connector, place the pack in the central underside recess, and press it down."
+  },
+  {
+   "t_start": 27.6,
+   "t_end": 34.7,
+   "action": "press",
+   "description": "Pick up the loose gray battery cover, align its tabs with the recess, and press the cover closed."
+  },
+  {
+   "t_start": 34.7,
+   "t_end": 40.6,
+   "action": "connect",
+   "description": "Steady the telephone and insert the coiled handset cord connector into the underside socket."
+  },
+  {
+   "t_start": 40.6,
+   "t_end": 43.3,
+   "action": "turn",
+   "description": "Lift the telephone and turn it over so the cream keypad face points upward."
+  },
+  {
+   "t_start": 43.3,
+   "t_end": 50.3,
+   "action": "dock",
+   "description": "Lift the handset, finish the cord connection at the receiver, and seat the handset in the left cradle."
+  },
+  {
+   "t_start": 50.3,
+   "t_end": 54.8,
+   "action": "gather",
+   "description": "Gather the loose tools and bring the precision driver to the blue tool case."
+  },
+  {
+   "t_start": 54.8,
+   "t_end": 56.5,
+   "action": "open",
+   "description": "Steady the tool case and lift its clear hinged lid."
+  },
+  {
+   "t_start": 56.5,
+   "t_end": 59.8,
+   "action": "stow",
+   "description": "Place the precision driver back into the molded tool-case tray."
+  },
+  {
+   "t_start": 59.8,
+   "t_end": 61.4,
+   "action": "close",
+   "description": "Lower the clear lid and press the tool case closed."
+  },
+  {
+   "t_start": 61.4,
+   "t_end": 62.34,
+   "action": "release",
+   "description": "Withdraw both hands, leaving the assembled telephone and closed tool case on the desk."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_pack",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "handset",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "handset_cord",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "handset_plug",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_lead_red",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "battery_lead_black",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "base_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "precision_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_case",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "black_return",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "gray_cabinet",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "pink_smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_ornament",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The telephone base is upside down near the front of the white desk; its battery recess is open and empty.",
+  "The green battery pack and gray cover lie separately to the left of the base.",
+  "The handset lies farther left with its gray underside facing up; the white coiled cord lies loose beside it.",
+  "The cord and battery leads are deformable but their endpoints are not mechanically attached to the rigid parts.",
+  "Four free housing screws rest in the corner positions; they have no simulated screw threads.",
+  "Two screwdrivers rest to the right of the base; the plain screwdriver that is held by the person in the first frame has been laid on the desk.",
+  "The blue tool case starts closed with its clear hinged lid at zero radians; the precision driver is outside it."
+ ],
+ "final_state": [
+  "The telephone is face up with its cream keypad and green display visible.",
+  "The green battery pack is seated inside the underside battery recess and the gray cover closes the recess.",
+  "The coiled cord is connected between the telephone base and handset, and the handset is seated in the left cradle.",
+  "The housing fasteners are tightened.",
+  "The precision driver is inside the blue tool case, whose clear lid is closed; the plain screwdriver remains beside the telephone.",
+  "Both hands have withdrawn from the assembled telephone and tool case."
+ ],
+ "success": {
+  "description": "Leave the telephone face up with its battery contained in the underside recess, its cover seated, its cord plug at the handset socket and its receiver upright in the cradle; return the precision driver to the closed tool case.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "seated"
+     },
+     "items": [
+      "base_screw_4_screw",
+      "base_screw_2_screw"
+     ]
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "battery_pack",
+     "b": "battery_recess"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "battery_pack_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "units": "state",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "battery_cover",
+     "b": "phone_base"
+    },
+    "op": "<=",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "battery_cover_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "units": "state",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "handset_plug",
+     "b": "handset_socket"
+    },
+    "op": "<=",
+    "value": 0.012,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "handset_cord_plug"
+    },
+    "op": "==",
+    "value": "plugged",
+    "units": "state",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "handset",
+     "b": "phone_base"
+    },
+    "op": "<=",
+    "value": 0.105,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "precision_driver",
+     "b": "tool_case"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "tool_case",
+     "joint": "lid_hinge"
+    },
+    "op": ">=",
+    "value": -0.17,
+    "note": "case closed (sign assumed)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Cabinet",
+      "ToolCase",
+      "base_screw_1",
+      "base_screw_2",
+      "base_screw_3",
+      "base_screw_4",
+      "battery_cover",
+      "battery_lead_black",
+      "battery_lead_red",
+      "battery_pack",
+      "handset",
+      "handset_cord",
+      "handset_plug",
+      "phone_base",
+      "precision_driver",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The visible green wired insert is interpreted as a rechargeable battery pack; a separate rubber keypad membrane is not installed during this segment, despite the broad dataset notes. The model represents the clip start and has no robot routine or demonstrated assembly rollout. battery_recess and handset_socket are named RegionSpec regions attached to phone_base, not extra physical objects. Containment is the fraction of battery volume inside battery_recess. Distance uses body-frame origins; distance to handset_socket uses the region center. Upright is the cosine between each body local +z axis and the worktop upward normal; both phone_base and handset start at approximately -1. Initial values measured with ctl eval are: battery containment 0; cover-to-base 0.38066 m; phone upright -1; plug-to-socket 0.42395 m; handset-to-base 0.48050 m; handset upright -1; precision-driver-to-case 0.23554 m. All checks are false initially. These geometric checks do not establish screw torque, electrical continuity, snap engagement or cable endpoint retention. Screws are threadless free rigid bodies, the cover latch is rigid, the receiver cradle and socket have simplified collision geometry, and the cable/plug endpoints have no joints or attachments. Closing the tool-case lid and fastening the screws remain qualitative requirements: a closed lid and seated screws are also present at the start, so they are omitted from the required false-at-start checks. The case has a passive real hinge with 0..120 degree travel. Phase boundaries are approximate because the moving head camera and hands occlude contact. Absolute scale, material parameters and unreadable label values are assumptions documented in REPORT.md. With no snap retention or endpoint attachments, the cover/battery can fall out when the phone turns over and connected parts can separate; a later physical evaluation must supply or validate those mechanisms before treating this as a mechanically solvable assembly benchmark. fixer3c 2026-11-13 (coordinator decision): containment(precision_driver, tool_case) >= 0.95 added so the check matches the task clause that the precision driver is stowed inside the closed tool case; the distance check is kept.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "phone_base",
+    "b": "worktop"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "handset",
+    "b": "worktop"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "precision_driver",
+    "b": "tool_case"
+   },
+   "op": "<=",
+   "value": 0.075,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "base screws, battery pack + cover, handset plug + dock, driver in closed case; upright/duplicate distances DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

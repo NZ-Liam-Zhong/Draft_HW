@@ -1,0 +1,624 @@
+{
+ "scene_id": "egoinfinity__705bcec19338431896d11305420affa1",
+ "clip_id": "egoinfinity:705bcec19338431896d11305420affa1",
+ "instruction": "Insert the populated bobby-pin card into its clear sleeve and place it on the right finished stack, then clip ten black bobby pins onto the blank backing card, insert it into the second sleeve, and place it on the same stack.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.4,
+   "action": "open",
+   "description": "Separate the clear sleeve mouth while the first populated card waits on the table."
+  },
+  {
+   "t_start": 3.4,
+   "t_end": 6.8,
+   "action": "insert",
+   "description": "Slide the already populated card into the first sleeve and smooth the film."
+  },
+  {
+   "t_start": 6.8,
+   "t_end": 10.0,
+   "action": "place",
+   "description": "Place the first packaged card to the right of the sleeve bin."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 13.5,
+   "action": "pick",
+   "description": "Take a blank backing card from the stack left of the pin bin."
+  },
+  {
+   "t_start": 13.5,
+   "t_end": 80.83,
+   "action": "clip",
+   "description": "Hold the card and fit black bobby pins individually over the central strip, making ten parallel rows; the supplied clip ends during the final row."
+  }
+ ],
+ "objects": [
+  {
+   "name": "backing_card_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "backing_card_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "sleeve_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "sleeve_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "pin_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "sleeve_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "blank_card_stack",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_stack",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "right_finished_stack",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "bobby_pin_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bobby_pin_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bobby_pin_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bobby_pin_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bobby_pin_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bobby_pin_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bobby_pin_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bobby_pin_8",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bobby_pin_9",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bobby_pin_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "card_print_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "card_print_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "bulk_pin_stock",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "backing_card_1 is populated but outside sleeve_1",
+  "backing_card_2 is blank and rests on the blank stock stack",
+  "bobby_pin_1 through bobby_pin_10 are free in pin_bin; pin_clip_1 through pin_clip_10 are separate",
+  "sleeve_1 and sleeve_2 are open and empty",
+  "right_finished_stack is the destination for newly packaged cards"
+ ],
+ "final_state": [
+  "Both cards are inside their respective sleeves at right_finished_stack",
+  "All ten pin_clip mechanisms are snapped to backing_card_2"
+ ],
+ "success": {
+  "description": "Both cards are sleeved at the right destination and all ten pins remain mechanically clipped to the second card for one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     },
+     "items": [
+      "pin_clip_1",
+      "pin_clip_2",
+      "pin_clip_3",
+      "pin_clip_4",
+      "pin_clip_5",
+      "pin_clip_6",
+      "pin_clip_7",
+      "pin_clip_8",
+      "pin_clip_9",
+      "pin_clip_10"
+     ]
+    },
+    "op": ">=",
+    "value": 10,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "backing_card_1",
+      "backing_card_2"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "sleeve_1",
+        "sleeve_2"
+       ]
+      },
+      "op": ">=",
+      "value": 0.9
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "right_finished_stack"
+      },
+      "op": "<=",
+      "value": 0.11
+     },
+     "items": [
+      "backing_card_1",
+      "backing_card_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bobby_pin_1",
+     "b": "/root/Objects/backing_card_2",
+     "b_offset": [
+      0.0,
+      0.029,
+      0.0047
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of pin_clip_1: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bobby_pin_10",
+     "b": "/root/Objects/backing_card_2",
+     "b_offset": [
+      0.0,
+      -0.0277,
+      0.0047
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of pin_clip_10: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bobby_pin_2",
+     "b": "/root/Objects/backing_card_2",
+     "b_offset": [
+      0.0,
+      0.0227,
+      0.0047
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of pin_clip_2: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bobby_pin_3",
+     "b": "/root/Objects/backing_card_2",
+     "b_offset": [
+      0.0,
+      0.0164,
+      0.0047
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of pin_clip_3: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bobby_pin_4",
+     "b": "/root/Objects/backing_card_2",
+     "b_offset": [
+      0.0,
+      0.0101,
+      0.0047
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of pin_clip_4: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bobby_pin_5",
+     "b": "/root/Objects/backing_card_2",
+     "b_offset": [
+      0.0,
+      0.0038,
+      0.0047
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of pin_clip_5: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bobby_pin_6",
+     "b": "/root/Objects/backing_card_2",
+     "b_offset": [
+      0.0,
+      -0.0025,
+      0.0047
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of pin_clip_6: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bobby_pin_7",
+     "b": "/root/Objects/backing_card_2",
+     "b_offset": [
+      0.0,
+      -0.0088,
+      0.0047
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of pin_clip_7: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bobby_pin_8",
+     "b": "/root/Objects/backing_card_2",
+     "b_offset": [
+      0.0,
+      -0.0151,
+      0.0047
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of pin_clip_8: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/bobby_pin_9",
+     "b": "/root/Objects/backing_card_2",
+     "b_offset": [
+      0.0,
+      -0.0214,
+      0.0047
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of pin_clip_9: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "backing_card_1",
+      "backing_card_2",
+      "blank_card_stack",
+      "bobby_pin_1",
+      "bobby_pin_10",
+      "bobby_pin_2",
+      "bobby_pin_3",
+      "bobby_pin_4",
+      "bobby_pin_5",
+      "bobby_pin_6",
+      "bobby_pin_7",
+      "bobby_pin_8",
+      "bobby_pin_9",
+      "bulk_pin_stock",
+      "finished_stack",
+      "right_finished_stack",
+      "spare_pin_1",
+      "spare_pin_2",
+      "spare_pin_3",
+      "spare_pin_4",
+      "spare_pin_5",
+      "spare_pin_6",
+      "spare_pin_7"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The supplied 80.83 s segment ends during fitting the tenth pin. Second sleeving and stacking are continuation goals from the dataset notes, not visible phases. Both left finished inventory and the smaller right destination are represented. The manipulated cards use rigid substrates and raised bridges with real initially separate pin_clip_1 through pin_clip_10 snap mechanisms, 2 N break force and explicit mating transforms. Thin printed paper header/footer facings use SuperDex sheets laminated to the substrate; card flex and steel-wire spring bending are approximated. Working sleeves are open SuperDex bags without seals. Hand-held starting film is laid flat for rest stability. Untouched stacks and bulk pins are aggregate rigid bodies; there is no robot routine. Evaluate containment between the sleeve layers rather than treating mere planar overlap as packaging. All ten attachment goals and both sleeve/destination goals are false in the delivered initial state. See REPORT.md for final independent measurements and mechanism diagnostics. Final validation: all 14 success checks measured false initially; all ten snaps auto-engage and hold for two seconds (0.113 mm worst pin drift), assembled-fixture penetration/rest pass, delivered-state local rest/penetration pass, and independent strict Isaac rest plus USD validation pass. Evidence is in run/final_initial_checks.json, run/snap_diagnostic.json, run/assembled_check.json, run/final_check.json and run/final_isaac_check.json. Clear sleeves are 140 x 112 mm (width widened from 102 mm per the source: at t=1 s and t=7.5 s a sleeve is about 1.4-1.5 widths of the 80 mm card; capacity precedent, fixer1o 2026-11-13).",
+ "detail_checks": [
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bobby_pin_1",
+    "b": "/root/Objects/backing_card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of pin_clip_1 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bobby_pin_10",
+    "b": "/root/Objects/backing_card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of pin_clip_10 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bobby_pin_2",
+    "b": "/root/Objects/backing_card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of pin_clip_2 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bobby_pin_3",
+    "b": "/root/Objects/backing_card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of pin_clip_3 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bobby_pin_4",
+    "b": "/root/Objects/backing_card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of pin_clip_4 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bobby_pin_5",
+    "b": "/root/Objects/backing_card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of pin_clip_5 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bobby_pin_6",
+    "b": "/root/Objects/backing_card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of pin_clip_6 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bobby_pin_7",
+    "b": "/root/Objects/backing_card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of pin_clip_7 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bobby_pin_8",
+    "b": "/root/Objects/backing_card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of pin_clip_8 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/bobby_pin_9",
+    "b": "/root/Objects/backing_card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of pin_clip_9 (z axes aligned)"
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "ten pins clipped; both cards in sleeves on the right finished stack (distance proxy).",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

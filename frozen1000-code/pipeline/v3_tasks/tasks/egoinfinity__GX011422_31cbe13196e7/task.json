@@ -1,0 +1,245 @@
+{
+ "scene_id": "egoinfinity__GX011422_31cbe13196e7",
+ "clip_id": "egoinfinity:GX011422_31cbe13196e7",
+ "instruction": "Place the black device in the clear plastic bag, pack it and the white USB cable into the product box, and close the box flap.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.6,
+   "action": "prepare",
+   "description": "Open the protective bag and reach for the device."
+  },
+  {
+   "t_start": 1.6,
+   "t_end": 6.4,
+   "action": "insert",
+   "description": "Lift the black device and slide it into the clear bag."
+  },
+  {
+   "t_start": 6.4,
+   "t_end": 10.4,
+   "action": "pack",
+   "description": "Hold the open end of the product box and insert the bagged device."
+  },
+  {
+   "t_start": 10.4,
+   "t_end": 12.0,
+   "action": "pack",
+   "description": "Pick up the bundled white USB cable and put it inside the box."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 18.25,
+   "action": "close",
+   "description": "Fold the dust tabs and tuck the end flap shut."
+  }
+ ],
+ "objects": [
+  {
+   "name": "black_device",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "plastic_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "usb_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "product_box",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "wooden_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The black device rests on the plywood, outside the bag and box.",
+  "The clear bag is empty and unsealed, resting above the device.",
+  "The bundled cable and its connectors rest between box and device.",
+  "The product box is empty, its end closure and dust tabs open."
+ ],
+ "final_state": [
+  "The black device is enclosed by the clear protective bag.",
+  "The bagged device and complete charging cable are inside the product box.",
+  "The box end closure is folded shut."
+ ],
+ "success": {
+  "description": "Device bagged, device and complete cable inside the carton, end flap closed.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "black_device",
+     "b": "plastic_bag"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "black_device",
+     "b": "product_box"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "usb_cable",
+     "b": "product_box"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "device",
+      "package",
+      "stack",
+      "usb_cable_edge_body_0",
+      "usb_cable_edge_body_1",
+      "usb_cable_edge_body_10",
+      "usb_cable_edge_body_11",
+      "usb_cable_edge_body_12",
+      "usb_cable_edge_body_13",
+      "usb_cable_edge_body_14",
+      "usb_cable_edge_body_15",
+      "usb_cable_edge_body_16",
+      "usb_cable_edge_body_17",
+      "usb_cable_edge_body_18",
+      "usb_cable_edge_body_19",
+      "usb_cable_edge_body_2",
+      "usb_cable_edge_body_20",
+      "usb_cable_edge_body_21",
+      "usb_cable_edge_body_22",
+      "usb_cable_edge_body_23",
+      "usb_cable_edge_body_24",
+      "usb_cable_edge_body_25",
+      "usb_cable_edge_body_26",
+      "usb_cable_edge_body_27",
+      "usb_cable_edge_body_28",
+      "usb_cable_edge_body_29",
+      "usb_cable_edge_body_3",
+      "usb_cable_edge_body_30",
+      "usb_cable_edge_body_31",
+      "usb_cable_edge_body_32",
+      "usb_cable_edge_body_33",
+      "usb_cable_edge_body_34",
+      "usb_cable_edge_body_35",
+      "usb_cable_edge_body_36",
+      "usb_cable_edge_body_37",
+      "usb_cable_edge_body_38",
+      "usb_cable_edge_body_39",
+      "usb_cable_edge_body_4",
+      "usb_cable_edge_body_40",
+      "usb_cable_edge_body_41",
+      "usb_cable_edge_body_42",
+      "usb_cable_edge_body_43",
+      "usb_cable_edge_body_44",
+      "usb_cable_edge_body_45",
+      "usb_cable_edge_body_46",
+      "usb_cable_edge_body_47",
+      "usb_cable_edge_body_48",
+      "usb_cable_edge_body_49",
+      "usb_cable_edge_body_5",
+      "usb_cable_edge_body_50",
+      "usb_cable_edge_body_51",
+      "usb_cable_edge_body_6",
+      "usb_cable_edge_body_7",
+      "usb_cable_edge_body_8",
+      "usb_cable_edge_body_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "First-frame reconstruction, with no routine by batch instruction. The product box is a rigid hollow sleeve with passive end-flap, tuck and dust-tab hinges. The box interior is x +/-0.093, y +/-0.123, z 0.002..0.048 in its root frame. Bag containment must use its deforming pocket, not only its AABB. The usb_cable entity includes the flexible rss.rod capsule chain AND both rigid connector shapes, integrated into its end bodies; no separate loose plugs and no world anchors. Camera scale is inferred from a typical USB-A connector; no measured calibration supplied. All packing and closure checks must be false initially. Final caveats: protective bag rests freely on the table rather than being held in the first frame; RTX displays the correctly declared clear film grey. Background prints and device maker lettering are simplified. Readings at reset confirm all success checks are false: closure about +0.008 rad versus a -1.45 rad threshold, device and cable outside box, device below and outside the bag footprint.",
+ "level2_checks_fixer2": [
+  {
+   "predicate": "bagged_in_box",
+   "clause": "The black device is placed in the clear plastic bag, and the bagged device is packed in the product box.",
+   "check": {
+    "measure": "containment",
+    "args": {
+     "a": "black_device",
+     "b": "plastic_bag"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "also": "device in bag AND bag in box together (the bag folded around the device inside the snug carton)"
+  }
+ ],
+ "native_coverage_fixer2": {
+  "The black device is placed in the clear plastic bag, and the bagged device is packed in the product box.": "Level 2: level2_checks_fixer2[bagged_in_box] (containment black_device in plastic_bag >= 0.9, hold 1 s, unchanged). user decision 2026-11-14: film folds are Level 2; bagged-in-box needs film folds (fixer1ag analysis: source t000/t006/t012 -- the bag is ~1.35x the device and goes with it into a carton that fits the device snugly (twin interior 186x246 mm vs device 181x241 mm, 2.5 mm/side), so the bag must fold around the device inside the box). Level 1 keeps the rigid part: device and cable in the box, box closure; the bag is left unpacked."
+ },
+ "detail_checks": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "product_box",
+    "joint": "closure"
+   },
+   "op": "<=",
+   "value": -1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "flap_fold",
+  "bag_seal"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

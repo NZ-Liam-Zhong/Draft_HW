@@ -1,0 +1,225 @@
+{
+ "scene_id": "openaoe__raw_019ff200-9d7a-46e8-a561-9bfdc9c5be62_seg_3__t0000",
+ "clip_id": "openaoe:raw_019ff200-9d7a-46e8-a561-9bfdc9c5be62_seg_3",
+ "instruction": "Press each loose white ring onto its matching spool shaft and place the six assembled spools in the white box.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "place",
+   "description": "Position the empty white collection tray on the blue cloth."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 5.0,
+   "action": "assemble",
+   "description": "Support a spool with one hand and press its end fitting with the other, then place it in the tray."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 90.0,
+   "action": "repeat",
+   "description": "Repeat picking, aligning, pressing and collecting the small white plastic spool parts."
+  }
+ ],
+ "objects": [
+  {
+   "name": "white_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_cloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "red_worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "shaft_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shaft_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shaft_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shaft_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shaft_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shaft_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_5",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "White collection box empty and resting on the blue cloth.",
+  "Two heaps of white spool parts flank the box.",
+  "Six task shafts and rings are separate; flange_snap_0 through flange_snap_5 are separate."
+ ],
+ "final_state": [
+  "Six rings are snapped to their shafts.",
+  "All six completed task spools lie inside the white box."
+ ],
+ "success": {
+  "description": "All six designated spool/ring pairs are snapped and collected inside the white box.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "flange_snap_0"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "flange_snap_1"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "flange_snap_2"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "flange_snap_3"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "flange_snap_4"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "flange_snap_5"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "white_box"
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "shaft_0",
+      "shaft_1",
+      "shaft_2",
+      "shaft_3",
+      "shaft_4",
+      "shaft_5"
+     ]
+    },
+    "op": ">=",
+    "value": 6,
+    "units": "count",
+    "why": "six assembled spools in white box"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "First delivery, under refinement. The close contact views and whole-recording Chinese note support assembly; repetitive English action annotations instead say separation. Six operable pairs represent a longer batch. The first frame holds the box in the hands: in this stationary scene it is lowered to the worktop. Camera intrinsics are supplied, but camera.json explicitly has no per-frame poses. Other heap spools are whole rigid moulded objects; only the six operated joints are mechanisms.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

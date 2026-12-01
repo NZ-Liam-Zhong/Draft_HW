@@ -1,0 +1,256 @@
+{
+ "scene_id": "openaoe__raw_019fd53a-7188-42a5-b58d-d98a5f08594b_seg_1__t0201",
+ "clip_id": "openaoe:raw_019fd53a-7188-42a5-b58d-d98a5f08594b_seg_1",
+ "instruction": "Wipe the open device housing, lift and reseat the purple battery, and clean around the battery compartment.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.5,
+   "action": "wipe",
+   "description": "The left hand steadies the open circular housing while the right hand wipes its interior with the white wipe."
+  },
+  {
+   "t_start": 4.5,
+   "t_end": 6.0,
+   "action": "reorient",
+   "description": "The operator turns the device over and returns the open housing to face upward."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 8.9,
+   "action": "remove",
+   "description": "The left hand lifts the purple battery from its cradle while the other hand supports the device and holds the wipe."
+  },
+  {
+   "t_start": 8.9,
+   "t_end": 11.5,
+   "action": "insert",
+   "description": "The operator returns the purple battery to its cradle and presses it into place."
+  },
+  {
+   "t_start": 11.5,
+   "t_end": 21.52,
+   "action": "wipe",
+   "description": "The right hand wipes the cradle ends, housing rim, and area around the copper pad, then holds the wipe clear while pointing at the pad."
+  }
+ ],
+ "objects": [
+  {
+   "name": "housing",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "battery",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "back_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wipe",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "black_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "white_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "screw_bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_phillips",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_flat",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_small",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_swab",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cotton_swabs",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "swab_pouch",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "wipes_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "wipe_stack",
+   "role": "tool",
+   "material": "soft"
+  },
+  {
+   "name": "packet_lid",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "tablecloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The circular device is open, with the detached back cover lying inner-face up on its left.",
+  "The purple battery rests lengthwise in the cradle, beside an exposed circuit board.",
+  "The white wipe is supported on the right interior floor of the housing; the reference instead holds it in the right hand.",
+  "Four loose screws are in the green bowl; three yellow screwdrivers and cotton swabs lie to the upper right."
+ ],
+ "final_state": [
+  "The battery has been lifted and reseated in its cradle.",
+  "The back cover remains detached, and the device housing remains open.",
+  "The housing and battery compartment have been wiped; the circuit board and copper pad remain in place.",
+  "The wipe is held to the right of the housing, clear of the battery."
+ ],
+ "success": {
+  "description": "Complete the wiping and temporary battery-removal phases, leave the battery reseated and the cover detached, and finish with the wipe clear of the battery.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "back_cover",
+      "battery",
+      "black_lead",
+      "cotton_swabs",
+      "driver_flat",
+      "driver_phillips",
+      "driver_small",
+      "housing_articulation",
+      "loose_swab",
+      "packet_lid_articulation",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screw_bowl",
+      "white_lead"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The visible battery is back in its cradle by the end, despite the dataset annotation describing removal. Phase times are estimated to about 0.5 s. The distance check uses the wipe particle centroid and the battery body origin; it is only an end-clearance proxy. The full success condition also requires temporal verification of wiping and lifting/reseating: cleanliness and action history are not represented by the allowed geometric measures, and no dirt state is modeled. The reference has a moving head-mounted camera; only intrinsics were supplied. The person is omitted and no robot routine or take is provided. The internal leads have free ends, and the stand linkage and sealed packaging are approximations. Live ctl eval measured the initial wipe-centroid / battery-origin distance as 0.04763938 m; the >0.07 m check is false at the start. All task object names were verified present. The delivered scene builds, but its final 100-step standstill gate fails: packet_lid moves 1.08315 m, and the wipe, tablecloth, and wipes wrapper exceed the strict rest limit. This instability must be fixed before export or task scoring; it is documented in REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "wipe",
+    "b": "battery"
+   },
+   "op": ">",
+   "value": 0.07,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "battery_cradle_plug"
+   },
+   "op": "==",
+   "value": "plugged",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "battery_cradle_plug",
+    "sequence": [
+     "unplugged",
+     "plugged"
+    ]
+   },
+   "op": "==",
+   "value": "plugged",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "wipe/clean"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "NO_CORE: wipe/clean not modelled; battery reseat ends where it began; wipe-vs-battery distance DETAIL",
+ "v3_attention": "NO_CORE",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

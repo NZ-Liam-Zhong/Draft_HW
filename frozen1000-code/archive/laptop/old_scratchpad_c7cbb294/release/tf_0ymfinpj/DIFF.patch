@@ -1,0 +1,39 @@
+--- a/twin/task.json
++++ b/twin/task.json
+@@ -452,16 +452,27 @@
+         "units": "fraction",
+         "hold_s": 1.0,
+         "holds_at_start": false
+-      },
+-      {
++      }
++    ]
++  },
++  "notes": "Scene-only reconstruction without a robot routine. The yellow sleeve starts empty on the bench in front of the source tray; its card and ornament are loose in the tray, unlike the sealed package held at the start of the reference. The purple card is in a flat paper stack, its molded ornaments separately on the tray floor, and its two cloth tassel bundles on the stack. A later policy must assemble these loose components; their real card fasteners are not modeled. Sorted stock is flat rather than densely leaning. The clip ends during closure: adhesive sealing is not represented or automatically measurable. Containment checks must use the deformed sleeve pocket, not image overlap; the right-tray region is in the floor work frame of this void cell. Intrinsics are supplied, but metric scale and camera pose are estimates. Live physics uses one-way cloth-to-rigid coupling and caps delayed bag/rope impulse increments at 0.02 m/s; this limits force transfer. Settling and runtime both use 16 substeps. All task checks are intended to start false and are verified from page readings where available. Measured initial state: all specified containment fractions are 0; yellow-sleeve/right-tray distance is 0.63102 m; all task object names exist.",
++  "level2_checks_fixer2": [
++    {
++      "predicate": "held_closed",
++      "clause": "The filled sleeve is held above the source tray while its mouth is pressed closed.",
++      "check": {
+         "measure": "mechanism_state",
+         "args": {
+           "a": "clear_bag_seal"
+         },
+         "op": "==",
+-        "value": "closed"
+-      }
+-    ]
+-  },
+-  "notes": "Scene-only reconstruction without a robot routine. The yellow sleeve starts empty on the bench in front of the source tray; its card and ornament are loose in the tray, unlike the sealed package held at the start of the reference. The purple card is in a flat paper stack, its molded ornaments separately on the tray floor, and its two cloth tassel bundles on the stack. A later policy must assemble these loose components; their real card fasteners are not modeled. Sorted stock is flat rather than densely leaning. The clip ends during closure: adhesive sealing is not represented or automatically measurable. Containment checks must use the deformed sleeve pocket, not image overlap; the right-tray region is in the floor work frame of this void cell. Intrinsics are supplied, but metric scale and camera pose are estimates. Live physics uses one-way cloth-to-rigid coupling and caps delayed bag/rope impulse increments at 0.02 m/s; this limits force transfer. Settling and runtime both use 16 substeps. All task checks are intended to start false and are verified from page readings where available. Measured initial state: all specified containment fractions are 0; yellow-sleeve/right-tray distance is 0.63102 m; all task object names exist."
+-}
++        "value": "closed",
++        "level2_fixer1n": "moved from Level 1: held clause (the operator still holds the sleeve while pressing its mouth closed); user ruling 2026-11-13: held clauses and seals that won't close go to Level 2"
++      },
++      "note": "certified at Level 2 (clear_bag_seal closed and held for 1 s), never dropped; user bag ruling 2026-11-13, fixer1n 2026-11-13"
++    }
++  ],
++  "native_coverage_fixer2": {
++    "The filled sleeve is held above the source tray while its mouth is pressed closed.": "Level 2: level2_checks_fixer2[held_closed] (mechanism_state clear_bag_seal == closed, hold 1 s); the clause's other checks stay at Level 1"
++  }
++}
+\ No newline at end of file

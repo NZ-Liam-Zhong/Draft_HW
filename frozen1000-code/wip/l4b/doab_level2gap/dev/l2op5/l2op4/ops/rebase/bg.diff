@@ -1,0 +1,170 @@
+--- base57.py	2026-11-13 22:58:44.194245774 -0500
++++ ../staged/batch_gap.py	2026-11-13 21:30:47.583170847 -0500
+@@ -4,7 +4,8 @@
+ 
+   plan    <rss venv python> batch_gap.py plan SCENE ... | --all  [--merged rescore_merged.json]
+           plan_level2op.py --by-action per scene (one strict group per still-missing by-action group), minus groups
+-          already shown in rescore_merged.json; writes level2gap/queue.tsv (sid<TAB>K) and level2gap/plan.tsv.
++          already shown in rescore_merged.json; plus one job per moved Level 2 predicate (task level2_checks_*,
++          plan_moved.py, K after the L1 groups); writes level2gap/queue.tsv (sid<TAB>K) and level2gap/plan.tsv.
+   author  <rss venv python> batch_gap.py author [--key k1.env] [--limit N]
+           per scene in the queue: scene_facts.py (all its targets) + author.py (ONE Claude call, one repair turn at
+           most); uploads level2gap/graphs/<sid>/{facts.json,workflow.json,author.json}. Claimed per scene. CPU only.
+@@ -52,6 +53,7 @@
+     scenes = a.scenes
+     if a.all:
+         scenes = [p.rstrip("/").rsplit("/", 1)[-1] for p in sh(["gcloud", "storage", "ls", f"{B}/to_gcp/doability/"]).stdout.split()]
++    all_scenes = list(scenes)   # moved Level 2 groups are planned for every scene, all-L1-shown ones included
+     # rescore_merged.json (merge_rescore.py, fleet-wide): scenes whose by-action groups are all shown (strict palm
+     # rule) are dropped; per-group filtering is plan_level2op.py's (bucket L2a runs + this VM's runs)
+     if a.merged and Path(a.merged).exists():
+@@ -92,6 +94,17 @@
+             f_ = Path(str(qf) + f".all{i}")
+             if f_.exists():
+                 ql += [ln for ln in f_.read_text().splitlines() if ln.strip()]
++    # moved Level 2 predicates: their own groups after the L1 groups (L1 numbering unchanged)
++    parts = [all_scenes[i::n] for i in range(n)]
++    procs = [(i, subprocess.Popen([RSS_PY, str(HERE / "plan_moved.py"), str(qf) + f".moved{i}", *part],
++                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True))
++             for i, part in enumerate(parts) if part]
++    for i, p in procs:
++        out, err = p.communicate()
++        print(out.strip() or err[-300:], file=sys.stderr)
++        for f_, acc in ((Path(str(qf) + f".moved{i}"), ql), (Path(str(qf) + f".moved{i}.plan"), pl)):
++            if f_.exists():
++                acc += [ln for ln in f_.read_text().splitlines() if ln.strip() and ln not in acc]
+     qf.write_text("\n".join(ql) + "\n")
+     pf.write_text("\n".join([pl[0]] + [x for x in pl if not x.startswith("scene\t")]) + "\n" if pl else "")
+     lines = ql
+@@ -110,6 +123,33 @@
+     return out
+ 
+ 
++def merge_graph(wf0, f0, wf1, f1):
++    """Add the chains of wf1 (authored for f1's targets) to the scene graph wf0: g<K>_* nodes, their conditional
++    edges and subgraphs (renamed on a name clash). Facts: f1's (current scene) with the union of the targets."""
++    wf = json.loads(json.dumps(wf0))
++    ren = {}
++    for sn, sg in (wf1.get("subgraphs") or {}).items():
++        nn = sn
++        while nn in wf["subgraphs"]:
++            nn = "m_" + nn
++        ren[sn] = nn
++        wf["subgraphs"][nn] = sg
++    for nn, nd in (wf1.get("nodes") or {}).items():
++        nd = dict(nd)
++        if nd.get("type") == "subgraph":
++            nd["ref"] = ren.get(nd.get("ref"), nd.get("ref"))
++        wf["nodes"][nn] = nd
++    wf.setdefault("conditional_edges", {}).update(wf1.get("conditional_edges") or {})
++    wf.setdefault("meta", {})["grippers"] = max(int((wf0.get("meta") or {}).get("grippers") or 1),
++                                                 int((wf1.get("meta") or {}).get("grippers") or 1))
++    wf["meta"]["merged_targets"] = sorted(set((wf["meta"].get("merged_targets") or []) + list(f1["target_groups"])))
++    f = dict(f1)
++    old = [t for t in f0.get("targets") or [] if t["group"] not in f1["target_groups"]]
++    f["targets"] = old + list(f1["targets"])
++    f["target_groups"] = sorted({t["group"] for t in f["targets"]})
++    return wf, f
++
++
+ def author(a):
+     jobs = queue()
+     by = {}
+@@ -119,10 +159,23 @@
+     for sid, ks in by.items():
+         if a.limit and n >= a.limit:
+             break
+-        if gcat(f"{Q}/graphs/{sid}/workflow.json") is not None or not claim(f"{sid}__author"):
++        wf_old = gcat(f"{Q}/graphs/{sid}/workflow.json")
++        f_old = None
++        if wf_old is not None:
++            # already authored: author only queued groups the graph lacks (moved Level 2 groups added later), and
++            # merge their chains into the scene graph
++            try:
++                f_old = json.loads(gcat(f"{Q}/graphs/{sid}/facts.json") or "{}")
++            except Exception:  # noqa: BLE001
++                continue
++            miss = sorted(set(ks) - set(f_old.get("target_groups") or []))
++            if not miss or not claim(f"{sid}__author_k{'-'.join(map(str, miss))}"):
++                continue
++            ks = miss
++        elif not claim(f"{sid}__author"):
+             continue
+         n += 1
+-        gdir = ROOT / sid / "graph"
++        gdir = ROOT / sid / ("graph" if f_old is None else "graph_add")
+         gdir.mkdir(parents=True, exist_ok=True)
+         work = ROOT / f"{sid}__author"
+         sys.path[:0] = [str(RSS / "isaac_doab" / "level2"), str(RSS)]
+@@ -146,7 +199,24 @@
+             continue
+         r = sh([ISAAC_REAL, HERE / "author.py", gdir / "facts.json", gdir, "--key", a.key, "--effort", a.effort])
+         print(r.stdout.strip()[-400:] or r.stderr[-400:], flush=True)
+-        for f in ("facts.json", "workflow.json", "author.json"):
++        if f_old is not None and (gdir / "workflow.json").exists():
++            wf, f = merge_graph(json.loads(wf_old), f_old, json.loads((gdir / "workflow.json").read_text()),
++                                json.loads((gdir / "facts.json").read_text()))
++            mdir = ROOT / sid / "graph"
++            mdir.mkdir(parents=True, exist_ok=True)
++            (mdir / "workflow.json").write_text(json.dumps(wf, indent=1))
++            (mdir / "facts.json").write_text(json.dumps(f, indent=1, default=str))
++            rr = sh([ISAAC_REAL, HERE / "graph_check.py", mdir, mdir / "facts.json"])
++            try:
++                ok_ = json.loads(rr.stdout).get("ok")
++            except Exception:  # noqa: BLE001
++                ok_ = False
++            if not ok_:
++                print(json.dumps({"sid": sid, "error": "merged graph invalid: " + rr.stdout[-300:]}), flush=True)
++                continue
++            sh(["cp", gdir / "author.json", mdir / f"author_k{'-'.join(map(str, ks))}.json"])
++            gdir = mdir
++        for f in ["facts.json", "workflow.json", "author.json"] + [p_.name for p_ in gdir.glob("author_k*.json")]:
+             if (gdir / f).exists():
+                 sh(["gcloud", "storage", "cp", gdir / f, f"{Q}/graphs/{sid}/{f}"])
+ 
+@@ -157,6 +227,18 @@
+     return len([x for x in r.stdout.split() if x.strip()])
+ 
+ 
++def target_checks(f, k):
++    """The check dicts of group k in facts f (Level 1 indices, or a moved group's own checks)."""
++    t = next((x for x in f.get("targets") or [] if x.get("group") == k), None)
++    if t and t.get("kind") == "moved":
++        return list(t.get("moved_checks") or [])
++    m = next((x for x in f.get("moved_groups") or [] if x.get("group") == k), None)
++    if m is not None:
++        return list(m.get("checks") or [])
++    idx = (t or {}).get("checks") or (f.get("strict_groups") or [[]])[k]
++    return [f["checks"][i] for i in idx]
++
++
+ def film_gated(sid, gdir, k, film_scenes):
+     """A bag/film operation of a film re-export scene: run it only on an ACCEPTED re-export
+     (gs://.../film_reexport/out/<sid>/ACCEPTED), coordinator 2026-11-12."""
+@@ -166,10 +248,8 @@
+         f = json.loads((gdir / "facts.json").read_text())
+     except Exception:  # noqa: BLE001
+         return True
+-    t = next((x for x in f.get("targets") or [] if x.get("group") == k), None)
+-    idx = (t or {}).get("checks") or (f.get("strict_groups") or [[]])[k]
+-    for i in idx:
+-        args = (f["checks"][i].get("args") or {})
++    for c in target_checks(f, k):
++        args = (c.get("args") or {})
+         for key in ("a", "b"):
+             v = args.get(key)
+             if isinstance(v, str):
+@@ -198,11 +278,8 @@
+     except Exception:  # noqa: BLE001
+         return False
+     regions = set(f.get("region_names") or [])
+-    t = next((x for x in f.get("targets") or [] if x.get("group") == k), None)
+-    idx = (t or {}).get("checks") or (f.get("strict_groups") or [[]])[k]
+-    return any(f["checks"][i].get("measure") == "containment"
+-               and isinstance((f["checks"][i].get("args") or {}).get("b"), str)
+-               and (f["checks"][i].get("args") or {}).get("b") in regions for i in idx)
++    return any(c.get("measure") == "containment" and isinstance((c.get("args") or {}).get("b"), str)
++               and (c.get("args") or {}).get("b") in regions for c in target_checks(f, k))
+ 
+ 
+ def film_accepted(sid):

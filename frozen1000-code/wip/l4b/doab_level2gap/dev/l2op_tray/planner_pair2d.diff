@@ -1,0 +1,27 @@
+363c363
+<                       out.append({"kind": kind, "yaw": float(yaw), "q": tuple(gq), "tcp": tuple(float(x) for x in tcp), "approach": tuple(float(x) for x in zg), "width": width, "w_open": float(wo), "u": float(uc - cu), "d_com": d_com, "score": score + 0.02 * wi, "depth": depth})
+---
+>                       out.append({"kind": kind, "yaw": float(yaw), "q": tuple(gq), "tcp": tuple(float(x) for x in tcp), "approach": tuple(float(x) for x in zg), "width": width, "w_open": float(wo), "u": float(uc - cu), "cxy": (float(com[0]), float(com[1])), "d_com": d_com, "score": score + 0.02 * wi, "depth": depth})
+646c646,658
+<                 if a["u"] < -0.02 and b["u"] > 0.02 and b["u"] - a["u"] >= 0.10:
+---
+>                 # l2op 2026-11-14: the pair must straddle the centre of mass in 2D (horizontal), not only along the
+>                 # finger axis u: on a wide flat part (1ddaa tray_top 0.48 x 0.48 m) both grasps sat on ONE rim
+>                 # (u -/+0.14, same v), the part tilted about the far rim and lifted 1.3 of 3 cm (3 slips).
+>                 # COM must project inside the middle half of the a-b segment and lie near the segment.
+>                 dx, dy = b["tcp"][0] - a["tcp"][0], b["tcp"][1] - a["tcp"][1]
+>                 dd = math.hypot(dx, dy)
+>                 if dd < 0.10:
+>                     continue
+>                 cx, cy = a.get("cxy", a["tcp"][:2])
+>                 t_ = ((cx - a["tcp"][0]) * dx + (cy - a["tcp"][1]) * dy) / (dd * dd)
+>                 perp = abs((cx - a["tcp"][0]) * dy - (cy - a["tcp"][1]) * dx) / dd
+>                 if a is not b and 0.25 <= t_ <= 0.75 and perp <= max(0.03, 0.15 * dd) and \
+>                         (a["u"] < b["u"] or (a["u"] == b["u"] and id(a) < id(b))):
+656,657c668,670
+<                     bal = abs(a["u"] + b["u"])
+<                     s = -min(-a["u"], b["u"]) + 0.5 * bal + a["score"] + b["score"] + 0.05 * (a.get("var") or 0)
+---
+>                     bal = abs(t_ - 0.5) * dd + perp     # COM off the pair's midpoint (m)
+>                     s = -0.5 * dd * (1 - abs(2 * t_ - 1)) + 0.5 * bal + a["score"] + b["score"] + \
+>                         0.05 * (a.get("var") or 0)

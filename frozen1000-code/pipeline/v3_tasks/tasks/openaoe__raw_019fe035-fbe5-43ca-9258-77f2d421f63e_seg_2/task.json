@@ -1,0 +1,409 @@
+{
+  "scene_id": "openaoe__raw_019fe035-fbe5-43ca-9258-77f2d421f63e_seg_2",
+  "clip_id": "openaoe:raw_019fe035-fbe5-43ca-9258-77f2d421f63e_seg_2",
+  "instruction": "Remove the hard-drive mounting screws with the precision screwdriver, collect them in the left bit tray, and set the drive and screwdriver back on the counter.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 6.5,
+      "action": "unscrew",
+      "description": "Steady the upside-down hard drive with the left hand and turn the precision screwdriver on the first accessible mounting screw."
+    },
+    {
+      "t_start": 6.5,
+      "t_end": 9.5,
+      "action": "place",
+      "description": "Pull the loosened screw free and transfer it to the long left bit tray."
+    },
+    {
+      "t_start": 9.5,
+      "t_end": 21.5,
+      "action": "unscrew",
+      "description": "Rotate the drive on the counter, loosen another mounting screw, and deposit it in the left tray."
+    },
+    {
+      "t_start": 21.5,
+      "t_end": 28.5,
+      "action": "unscrew",
+      "description": "Reposition the drive and continue removing accessible mounting fasteners while the other hand steadies the casing."
+    },
+    {
+      "t_start": 28.5,
+      "t_end": 43.5,
+      "action": "change_tool",
+      "description": "Lift the left bit insert, select and fit a different precision bit, then return the insert beside the drive."
+    },
+    {
+      "t_start": 43.5,
+      "t_end": 58.5,
+      "action": "unscrew",
+      "description": "Use the changed bit on the remaining smaller screws and extract the loose fasteners."
+    },
+    {
+      "t_start": 58.5,
+      "t_end": 62.5,
+      "action": "place",
+      "description": "Move removed screws toward the collection tray and adjust the drive on the counter."
+    },
+    {
+      "t_start": 62.5,
+      "t_end": 65.5,
+      "action": "inspect",
+      "description": "Lift the drive upright and inspect its underside and mounting holes."
+    },
+    {
+      "t_start": 65.5,
+      "t_end": 69.56,
+      "action": "place",
+      "description": "Return the drive underside up and lay the screwdriver beside it before withdrawing the hands."
+    }
+  ],
+  "objects": [
+    {
+      "name": "hard_drive",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "screw_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "screw_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "screw_3",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "screw_4",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "screw_5",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "screw_6",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "screwdriver",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "loose_bit_1",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "loose_bit_2",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "bit_tray",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "socket_tray",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "optical_drive",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "optical_bezel",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "countertop",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "cabinet_1",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "cabinet_2",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "tissue",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "collected_screw_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "collected_screw_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "blue_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "green_bottle",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "snack_cup",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "keyboard",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "phone",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "outlet_strip",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "robot_stand",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The hard drive lies underside up with six modeled removable mounting screws seated on its cast rails.",
+    "The controller and spindle details form part of the drive assembly; no panel detachment is assumed within this clip.",
+    "Two open bit trays sit to the left and rear right of the hard drive.",
+    "The optical drive stands closed behind the work area with its already detached black bezel in front.",
+    "The screwdriver rests on the counter to the right of the drive, replacing its unsupported hand-held pose in the first frame.",
+    "Two previously collected screws and two loose bits already lie in the left tray; they are excluded from the six target screw goals."
+  ],
+  "final_state": [
+    "The modeled mounting screws have been removed and collected in the left bit tray.",
+    "The hard drive rests underside up on the counter after being lifted for inspection.",
+    "The screwdriver lies beside the drive and the hands have withdrawn.",
+    "The optical drive and its already detached bezel remain behind the work area."
+  ],
+  "success": {
+    "description": "All six modeled mounting screws are inside the clear collection channel of the left bit tray; the drive is left on the worktop.",
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "measure": "count",
+        "args": {
+          "items": [
+            "screw_1",
+            "screw_2",
+            "screw_3",
+            "screw_4",
+            "screw_5",
+            "screw_6"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "screw_collection"
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 6
+      }
+    ]
+  },
+  "notes": "Six target screws and their seat locations are assumptions because hands hide the fasteners. The two collected_screw objects are pre-existing tray contents and are excluded from the goals. screw_collection is a RegionSpec attached to the moving bit_tray: xy ranges [-0.071,-0.026,0.071,-0.020] m, z range [0.003,0.015] m in its body frame. All six target screw origins were measured outside this region at the initial state; holds_at_start is false for every check. Each target screw (screw_1 through screw_6) is joined to hard_drive via an rss.screw mechanism (screw_1_mount through screw_6_mount, pitch 0.5 mm, thread_len 3.5 mm, crack_torque 0.2 N m), starting seated and required to reach state 'loose' and be collected in screw_collection. Retained bit inventories are integral visual geometry; two loose bits are separate rigid bodies. The dataset notes mention panel removal, but this segment visibly confirms screw removal, bit changes, and drive inspection. The optical bezel is already detached in the first frame, and no further panel detachment is a success condition. The controller details form part of hard_drive. The screwdriver starts lying on the counter because the human body and its supporting hand are omitted. The background snack cup is empty and the opaque green bottle has no simulated contents. There is no robot routine or take. Worktop height is assumed to be 0.75 m.",
+  "detail_checks": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "screw_1_mount"
+      },
+      "op": "==",
+      "value": "loose",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "screw_2_mount"
+      },
+      "op": "==",
+      "value": "loose",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "screw_3_mount"
+      },
+      "op": "==",
+      "value": "loose",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "screw_4_mount"
+      },
+      "op": "==",
+      "value": "loose",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "screw_5_mount"
+      },
+      "op": "==",
+      "value": "loose",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "screw_6_mount"
+      },
+      "op": "==",
+      "value": "loose",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "on",
+      "args": {
+        "a": "hard_drive",
+        "b": "countertop"
+      },
+      "op": ">=",
+      "value": 0.5,
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "on",
+      "args": {
+        "a": "screwdriver",
+        "b": "countertop"
+      },
+      "op": ">=",
+      "value": 0.5,
+      "hold_s": 1.0,
+      "holds_at_start": true
+    }
+  ],
+  "count_interim_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "screw_1",
+        "b": "screw_collection"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "screw_2",
+        "b": "screw_collection"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "screw_3",
+        "b": "screw_collection"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "screw_4",
+        "b": "screw_collection"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "screw_5",
+        "b": "screw_collection"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "screw_6",
+        "b": "screw_collection"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "v3_notes": " | MISSING: count; on",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

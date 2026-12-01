@@ -1,0 +1,264 @@
+{
+ "scene_id": "egoinfinity__5a5ef9599ab3463ca605f7e604177115",
+ "clip_id": "egoinfinity:5a5ef9599ab3463ca605f7e604177115",
+ "instruction": "Pick up the white charger adapter from the white tabletop and plug it into the open outlet on the orange power strip.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.75,
+   "action": "approach",
+   "description": "hands move toward white_charger_adapter lying unplugged on white_table, left of orange_power_strip"
+  },
+  {
+   "t_start": 2.75,
+   "t_end": 4.75,
+   "action": "grasp_lift",
+   "description": "the left hand grasps white_charger_adapter and lifts it off white_table while the right hand steadies orange_power_strip"
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 11.5,
+   "action": "align_insert_release",
+   "description": "the left hand turns the adapter blades-down, aligns it with the lower-middle open outlet of orange_power_strip, presses it in until seated and releases; the right hand stabilises the strip"
+  },
+  {
+   "t_start": 11.5,
+   "t_end": 12.56,
+   "action": "retreat",
+   "description": "hands withdraw; the adapter stays plugged, the strip and its two pre-existing adapters are undisturbed"
+  }
+ ],
+ "objects": [
+  {
+   "name": "white_charger_adapter",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_charger_adapter_cable_softbody",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "orange_power_strip",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "white_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "plugged_white_usb_adapter",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "plugged_black_adapter",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "firefly_remote_control",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "gray_fabric_garment",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "unplugged_black_power_cord_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_dito_router",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "room_structure",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "white_charger_adapter lies unplugged on white_table left of orange_power_strip, blades pointing to the far end of the table (charger_plug: unplugged)",
+  "orange_power_strip rests on white_table; plugged_white_usb_adapter is in its top outlet (usb_adapter_plug: plugged) and plugged_black_adapter in its bottom outlet (black_adapter_plug: plugged); the two middle outlets are open",
+  "white_charger_adapter_cable_softbody (white USB-C cable) runs from the adapter's port toward the near-left of the table"
+ ],
+ "final_state": [
+  "white_charger_adapter is seated blades-down in the lower-middle outlet of orange_power_strip (charger_plug: plugged) with nothing holding it",
+  "orange_power_strip still rests on white_table, upright, with plugged_white_usb_adapter and plugged_black_adapter still plugged in",
+  "the robot has released white_charger_adapter and orange_power_strip"
+ ],
+ "success": {
+  "description": "white_charger_adapter is securely plugged into an outlet of orange_power_strip after release (not left on the table, not resting loosely on the strip); orange_power_strip remains resting upright on white_table with its two pre-existing adapters still plugged in; the robot has let go of both.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "charger_plug"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "white_charger_adapter",
+     "b": "orange_power_strip"
+    },
+    "op": "<=",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "orange_power_strip",
+      "plugged_black_adapter",
+      "plugged_white_usb_adapter",
+      "white_charger_adapter",
+      "white_charger_adapter_cable_softbody_edge_body_0",
+      "white_charger_adapter_cable_softbody_edge_body_1",
+      "white_charger_adapter_cable_softbody_edge_body_2",
+      "white_charger_adapter_cable_softbody_edge_body_3",
+      "white_charger_adapter_cable_softbody_edge_body_4",
+      "white_charger_adapter_cable_softbody_edge_body_5",
+      "white_charger_adapter_cable_softbody_edge_body_6"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The plug mechanism is rss.plug 'charger_plug' (white_charger_adapter -> orange_power_strip, break_force 500 N (raised for the delivery mated self-check, which moves only the adapter and leaves its attached cable behind), insert_axis +z of the strip, built unplugged; mated = blades-down in the lower-middle outlet, 1.5 mm above the strip face). Pre-existing adapters are rss.plug 'usb_adapter_plug' and 'black_adapter_plug', built plugged. Outlet holes are visual-only decals; the outlet is not a modelled hole, the plug mechanism carries the seating. white_charger_adapter_cable_softbody is a MuJoCo rss.rod attached to the adapter's port end; the rest of its loop is static capsules (white_charger_adapter_cable_softbody_loop_*). Strip 'remains on table' is measured as height >= 0.755 m (table top at 0.75 m), upright and slow.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "white_charger_adapter"
+   },
+   "op": ">=",
+   "value": 0.78,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "usb_adapter_plug"
+   },
+   "op": "==",
+   "value": "plugged",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "black_adapter_plug"
+   },
+   "op": "==",
+   "value": "plugged",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "orange_power_strip"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "orange_power_strip"
+   },
+   "op": ">=",
+   "value": 0.755,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "white_charger_adapter"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "orange_power_strip"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "speed",
+   "args": {
+    "a": "orange_power_strip"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m/s",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [
+  "power/charging state"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "plugged = state + mated-pose distance (state never gates alone); height/upright/other-adapters-stay-plugged are DETAIL (instruction says open socket, no preservation clause); power state not modelled",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

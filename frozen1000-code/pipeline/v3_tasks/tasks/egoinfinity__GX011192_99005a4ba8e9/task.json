@@ -1,0 +1,224 @@
+{
+  "scene_id": "egoinfinity__GX011192_99005a4ba8e9",
+  "clip_id": "egoinfinity:GX011192_99005a4ba8e9",
+  "instruction": "Open the cardboard box and unpack the bagged gray accessory, instruction leaflet, charging cable, and pink massager, placing them in a row on the pink mat.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 0.8,
+      "action": "approach",
+      "description": "Both hands approach the closed carton on the pink mat."
+    },
+    {
+      "t_start": 0.8,
+      "t_end": 3.8,
+      "action": "open",
+      "description": "The left hand raises the top lid while the right hand steadies the carton and folds the side flaps aside."
+    },
+    {
+      "t_start": 3.8,
+      "t_end": 7.3,
+      "action": "unpack",
+      "description": "Lift the gray accessory in its protective bag and place it on the mat to the right of the carton."
+    },
+    {
+      "t_start": 7.3,
+      "t_end": 9.3,
+      "action": "unpack",
+      "description": "Remove the small instruction leaflet and place it farther right on the mat."
+    },
+    {
+      "t_start": 9.3,
+      "t_end": 12.8,
+      "action": "unpack",
+      "description": "Lift the coiled black charging cable out of the massager hand opening and place it between the bag and leaflet."
+    },
+    {
+      "t_start": 12.8,
+      "t_end": 16.6,
+      "action": "unpack",
+      "description": "Grasp the pink massager, lift it out of its insert, and place it on the mat between the carton and bagged accessory."
+    },
+    {
+      "t_start": 16.6,
+      "t_end": 18.27,
+      "action": "release",
+      "description": "Leave all four items arranged on the mat and withdraw the hands."
+    }
+  ],
+  "objects": [
+    {
+      "name": "cardboard_box",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "gray_accessory",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "protective_bag",
+      "role": "manipulated",
+      "material": "bag"
+    },
+    {
+      "name": "instruction_leaflet",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "charging_cable",
+      "role": "manipulated",
+      "material": "cable"
+    },
+    {
+      "name": "pink_massager",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "pink_mat",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "carpet_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "unpacked_row",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The cardboard box is closed on the left half of the mat, with its lid and side flaps folded shut.",
+    "The pink massager lies flat inside the carton insert.",
+    "The coiled charging cable lies in the massager hand opening.",
+    "The instruction leaflet lies above the massager front bar.",
+    "The gray accessory is in an unpinned flexible protective sleeve above the massager.",
+    "All five movable item entities are outside the unpacked_row goal region."
+  ],
+  "final_state": [
+    "The carton lid is open and the carton is empty of the four unpacked items.",
+    "The pink massager, bagged gray accessory, charging cable, and instruction leaflet lie separately on the mat in a row to the right of the carton.",
+    "The gray accessory remains within its protective bag."
+  ],
+  "success": {
+    "description": "The lid is open at least 0.8 rad and all unpacked items, including the sleeve and accessory, rest in the row region on the mat, at least 0.18 m from the carton, for one second.",
+    "checks": [
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "cardboard_box",
+          "joint": "lid_hinge"
+        },
+        "op": ">=",
+        "value": 0.8,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "unpacked_row"
+            },
+            "op": ">=",
+            "value": 0.9
+          },
+          "items": [
+            "pink_massager",
+            "gray_accessory",
+            "protective_bag",
+            "instruction_leaflet",
+            "charging_cable"
+          ]
+        },
+        "op": ">=",
+        "value": 5,
+        "note": "interim: per-item containment as DETAIL",
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "The unpacked_row is an invisible evaluation region in work-surface coordinates: x [-0.17, 0.17], y [-0.53, 0.10], z [0.003, 0.105] m. Containment is the fraction of deformable particles (bag, paper, cable) or rigid geometry inside this region. The protective bag and gray accessory are separate dynamic entities, to be carried together. Joint arguments use the named lid_hinge within cardboard_box. The same carton has two additional passive folding-flap hinges. The checks do not encode exact row ordering or continuous retention of the accessory inside the sleeve; those require visual or mesh containment inspection. Dimensions and mass are estimates from monocular video. No robot routine is supplied for this batch. Runtime stability and visual matching of the final saved source remain unverified because the live page blocked in its first render; see REPORT.md. The previous source failed its stability gate, and the saved corrections await rebuild. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "pink_massager",
+        "b": "unpacked_row"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "gray_accessory",
+        "b": "unpacked_row"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "protective_bag",
+        "b": "unpacked_row"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "instruction_leaflet",
+        "b": "unpacked_row"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "charging_cable",
+        "b": "unpacked_row"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

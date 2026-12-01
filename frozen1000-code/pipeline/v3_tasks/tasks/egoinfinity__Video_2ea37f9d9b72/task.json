@@ -1,0 +1,598 @@
+{
+ "scene_id": "egoinfinity__Video_2ea37f9d9b72",
+ "clip_id": "egoinfinity:Video_2ea37f9d9b72",
+ "instruction": "Wake the copier, return it to sleep, load the paper stack into tray 1, replace the black toner cartridge, and close the tray and toner door.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3,
+   "action": "approach",
+   "description": "Approach the sleeping copier."
+  },
+  {
+   "t_start": 3,
+   "t_end": 10,
+   "action": "press",
+   "description": "Press the energy saver key and wait for the display to wake."
+  },
+  {
+   "t_start": 10,
+   "t_end": 22,
+   "action": "press",
+   "description": "Press the energy saver key again to return the copier to sleep."
+  },
+  {
+   "t_start": 22,
+   "t_end": 32,
+   "action": "open",
+   "description": "Pull out the first (uppermost) paper tray."
+  },
+  {
+   "t_start": 32,
+   "t_end": 40,
+   "action": "grasp",
+   "description": "Lift the A4 paper stack from the window ledge."
+  },
+  {
+   "t_start": 40,
+   "t_end": 46,
+   "action": "place",
+   "description": "Lay and align the paper stack in tray 1."
+  },
+  {
+   "t_start": 46,
+   "t_end": 51,
+   "action": "close",
+   "description": "Push tray 1 closed."
+  },
+  {
+   "t_start": 51,
+   "t_end": 66,
+   "action": "grasp",
+   "description": "Pick up the replacement black toner from the window ledge."
+  },
+  {
+   "t_start": 66,
+   "t_end": 71,
+   "action": "open",
+   "description": "Fold down the front toner access door."
+  },
+  {
+   "t_start": 71,
+   "t_end": 79,
+   "action": "remove",
+   "description": "Pull the depleted black toner out of the leftmost bay."
+  },
+  {
+   "t_start": 79,
+   "t_end": 85,
+   "action": "insert",
+   "description": "Push the replacement black toner into the vacant bay."
+  },
+  {
+   "t_start": 85,
+   "t_end": 88,
+   "action": "close",
+   "description": "Close the toner access door."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "console",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "old_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "new_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "windowsill",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_00",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_01",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_02",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_03",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_04",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_05",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_06",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_07",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_08",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_09",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_10",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_11",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "clear_wrapper",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "storage_cabinet",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "radiator",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "heating_pipe",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "back_wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "window_lower_wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "window_left_jamb",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "window_right_jamb",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "window_top",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "window_glass",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "window_crossbar",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_carton_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_carton_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_carton_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_carton_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "document_00",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "document_01",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "document_02",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "document_03",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "document_04",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "spare_colour_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_colour_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_colour_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_colour_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_colour_2",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Copier asleep; sleep key released.",
+  "All drawers and toner door closed.",
+  "Old black toner seated in leftmost bay; replacement on window ledge.",
+  "Twelve modeled A4 paper leaves stacked on the window ledge."
+ ],
+ "final_state": [
+  "Copier asleep after waking and returning to sleep.",
+  "Paper stack inside tray 1; tray closed.",
+  "Old black toner removed; new black toner seated; toner door closed."
+ ],
+ "success": {
+  "description": "The sleep/wake history is complete, all paper lies inside tray 1, and the new cartridge replaces the removed old cartridge.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "new_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tray1_paper_region"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "paper_00",
+      "paper_01",
+      "paper_02",
+      "paper_03",
+      "paper_04",
+      "paper_05",
+      "paper_06",
+      "paper_07",
+      "paper_08",
+      "paper_09",
+      "paper_10",
+      "paper_11"
+     ]
+    },
+    "op": ">=",
+    "value": 11,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "carton",
+      "carton_2",
+      "carton_3",
+      "carton_4",
+      "cartridge",
+      "cartridge_2",
+      "cartridge_3",
+      "cartridge_4",
+      "radiator",
+      "sleep_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is supplied, as requested. Tray 1 is the uppermost drawer: printer/tray_4 and joint printer/drawer_4; its opening coordinate is negative metres. Toner door is printer/toner_door, joint printer/toner_hinge, 0 closed to 1.606 rad open. Check tray and door closure only after the changed goals are satisfied: closure alone holds at the start. printer_power and sleep_button both require at least two presses; their initial reading is pending. old_toner_seat starts snapped and new_toner_seat starts separate, with the replacement mated pose explicitly in the printer chassis frame. Each paper containment goal starts outside the tray. The model has twelve A4 leaves because the exact stack count is unresolved. Cartons are rigid cardboard packages. Static installed colour toner cartridges are untouched assembly parts. Dimensions, force thresholds, room geometry and printing are estimated; see REPORT.md and FIDELITY.md for remaining mismatches and gate results. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa | paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_00",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_01",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_02",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_03",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_04",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_05",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_06",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_07",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_08",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_09",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_10",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_11",
+    "b": "tray1_paper_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_power",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "sleep_button",
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "released",
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

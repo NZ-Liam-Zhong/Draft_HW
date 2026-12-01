@@ -1,0 +1,30 @@
+249c249
+<         f = add(f, (0, 0, 9.81 * m))   # carry its own weight like a holding hand would
+---
+>         g = (0, 0, 9.81 * m); f = add(f, g)   # carry its own weight like a holding hand would
+254c254
+<             force(anch, mul(f, -1))
+---
+>             force(anch, mul(sub(f, g), -1))   # v4.3: the other hand holds the anchor against the drive (not the weight)
+390c390
+<         diag = []
+---
+>         diag = []; anc_drift = []
+397c397
+<             servo(mv, pre, FX * max(3 * fu, 5.0), lambda: (not MULTI and state(name) == joined) or near(), 6.0 * TX, None, mdrag(FX * max(3 * fu, 5.0)))
+---
+>             servo(mv, pre, FX * max(3 * fu, 5.0), lambda: (not MULTI and state(name) == joined) or near(), 6.0 * TX, an if SEAL else None, mdrag(FX * max(3 * fu, 5.0)))
+400c400
+<                 servo(mv, pre, FX * max(10 * fu, 15.0), lambda: (not MULTI and state(name) == joined) or near(), 6.0 * TX, None, mdrag(FX * max(10 * fu, 15.0)))
+---
+>                 servo(mv, pre, FX * max(10 * fu, 15.0), lambda: (not MULTI and state(name) == joined) or near(), 6.0 * TX, an if SEAL else None, mdrag(FX * max(10 * fu, 15.0)))
+402a403
+>             anc_drift.append(rnd(1000 * norm(sub(pose(a)[0], p0a)), 2))   # v4.3: anchor drift during pull-out (bag dragged along?)
+407c408
+<             ok &= servo(mv, tf, FX * max(3 * fu, 5.0), (lambda mv=mv, tf=tf: at_mated(mv, tf)) if MULTI else (lambda: state(name) == joined), 6.0 * TX, None, mdrag(FX * max(3 * fu, 5.0)))
+---
+>             ok &= servo(mv, tf, FX * max(3 * fu, 5.0), (lambda mv=mv, tf=tf: at_mated(mv, tf)) if MULTI else (lambda: state(name) == joined), 6.0 * TX, an if SEAL else None, mdrag(FX * max(3 * fu, 5.0)))
+412c413
+<                             "pre_pose_gap_mm": pre_gap, "pre_firm_retry": pre_cap2, "stuck_diag": diag, "residual": res, "runtime": rep(name),
+---
+>                             "pre_pose_gap_mm": pre_gap, "anchor_drift_mm": anc_drift, "anchor_held": bool(SEAL), "pre_firm_retry": pre_cap2, "stuck_diag": diag, "residual": res, "runtime": rep(name),

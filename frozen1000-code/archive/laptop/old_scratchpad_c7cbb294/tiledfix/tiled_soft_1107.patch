@@ -1,0 +1,714 @@
+diff -ruN a/robosimstudio/robosimstudio/core/render/finish.py b/robosimstudio/robosimstudio/core/render/finish.py
+--- a/robosimstudio/robosimstudio/core/render/finish.py	2026-11-07 08:24:40.727876334 +0800
++++ b/robosimstudio/robosimstudio/core/render/finish.py	2026-11-07 08:24:40.727876334 +0800
+@@ -12,11 +12,15 @@
+ colour it was painted (:func:`finish_for`), so every scene that predates this
+ module renders as sensible plastic, metal or fabric without an edit.
+ 
+-**Only the path-traced backend honours a finish today.** The tiled tracer,
+-pyrender and pybullet keep drawing colour alone, which is why a finish never
+-changes a recorded observation; it changes the picture a person looks at. That
+-asymmetry is deliberate and documented rather than papered over: a policy
+-evaluated on tiled pixels sees exactly what it saw before this module existed.
++**Only the path-traced backend honours a whole finish.** The tiled tracer
++honours one part of it, on deformables only: a sheet, bag or soft block draws
++its finish's diffuse texture (or else its colour), with the path tracer's UVs
++(:mod:`robosimstudio.solvers.render.tiled_soft`). Rigid shapes on tiled, and
++everything under pyrender and pybullet, keep drawing colour alone, so a finish
++never changes a rigid pixel of a recorded observation; it changes the picture a
++person looks at. That asymmetry is deliberate and documented rather than papered
++over: a policy evaluated on tiled pixels sees the rigid world exactly as it did
++before this module existed (its soft bodies stopped being white on 2026-11-07).
+ 
+ Textures are named rather than pathed where they are procedural. A grid mat or
+ a kraft-paper pattern is forty lines of numpy, and shipping the PNG instead
+diff -ruN a/robosimstudio/robosimstudio/core/render/palette.py b/robosimstudio/robosimstudio/core/render/palette.py
+--- a/robosimstudio/robosimstudio/core/render/palette.py	2026-11-07 08:24:40.739876491 +0800
++++ b/robosimstudio/robosimstudio/core/render/palette.py	2026-11-07 08:24:40.743876543 +0800
+@@ -226,11 +226,9 @@
+ albedo 0.9121**, so every deformable it drew came out pure white and had done
+ since the value was chosen. 0.88 renders 248 there and 201 on tiled.
+ 
+-Only a chain of capsules actually receives this. A cloth is not a shape, so the tiled tracer
+-never looks up a colour for one and draws it white regardless, whatever a cloth
+-spec states. One small consolation of the
+-new value: at 0.88 the two backends disagree about a deformable by 0.12 rather
+-than by 0.08 of nothing, since tiled was going to draw 1.0 either way.
++A cloth is not a shape, so Newton's tiled tracer never looks up a colour for one and drew it
++white whatever its spec stated, until the tiled backend learned to repaint deformables in their
++own colour (:mod:`robosimstudio.solvers.render.tiled_soft`, 2026-11-07).
+ """
+ 
+ ACCENT_PORT: tuple[float, float, float] = (0.30, 0.55, 0.82)
+diff -ruN a/robosimstudio/robosimstudio/solvers/render/__init__.py b/robosimstudio/robosimstudio/solvers/render/__init__.py
+--- a/robosimstudio/robosimstudio/solvers/render/__init__.py	2026-11-07 08:24:40.699875967 +0800
++++ b/robosimstudio/robosimstudio/solvers/render/__init__.py	2026-11-07 08:24:40.703876020 +0800
+@@ -4,8 +4,8 @@
+ ``core/render`` keeps what a renderer *is* -- the ``RendererBase`` contract,
+ the frame set, the scene flattening, the palette -- and these are the
+ implementations of it: ``rtx``, the OVRTX path tracer every picture is made
+-with, and ``tiled``, Newton's tiled ray tracer, which draws the colliders alone
+-and serves where ``rtx`` cannot: no ``ovrtx`` installed, or a GPU without RT
++with, and ``tiled``, Newton's tiled ray tracer, which draws the colliders and the
++deformables (in their own colour and texture: :mod:`.tiled_soft`) and serves where ``rtx`` cannot: no ``ovrtx`` installed, or a GPU without RT
+ cores (:func:`choose_renderer` has the rule). Core reaches them by dotted path
+ through ``RENDERERS`` and imports neither, so a checkout without the ``[rtx]``
+ extra still imports core and finds out only when it asks for a frame.
+@@ -54,7 +54,7 @@
+ 
+ **The renderer is ``rtx``**, the OVRTX path tracer: the one that draws the room,
+ the materials and the lights, and the only one a page, a snapshot or a video
+-is made with. ``tiled`` -- Newton's tiled ray tracer, colliders only -- stays
++is made with. ``tiled`` -- Newton's tiled ray tracer, colliders and deformables only -- stays
+ registered as the fallback :func:`choose_renderer` picks where ``rtx`` cannot
+ run, and as the thing a test renders through; it is not offered by
+ :func:`list_renderers`, though :data:`ENV` and a name in code may ask for it.
+diff -ruN a/robosimstudio/robosimstudio/solvers/render/tiled.py b/robosimstudio/robosimstudio/solvers/render/tiled.py
+--- a/robosimstudio/robosimstudio/solvers/render/tiled.py	2026-11-07 08:24:40.675875653 +0800
++++ b/robosimstudio/robosimstudio/solvers/render/tiled.py	2026-11-07 08:24:40.683875758 +0800
+@@ -17,6 +17,14 @@
+   to the pixel, principal-point shift included. :func:`aperture_from_intrinsics`
+   is the conversion.
+ 
++Soft bodies are drawn by the tracer in their deformed shape but with no colour
++of their own -- a hit on the shared deformable mesh or a particle has no shape
++row to read a colour from, so the kernel paints it white. Given the scene's
++``deformables`` (and their finishes and colours), this backend repaints those
++pixels after the launch with the spec's colour or texture, two-sided and
++smooth-shaded under the same lights: :mod:`.tiled_soft`. Without them, or with
++no deformable in view, every pixel is the tracer's own.
++
+ Segmentation comes out as a per-pixel *shape* index, which is Newton's own
+ numbering and means nothing to a benchmark. The caller supplies a
+ ``shape -> label id`` lookup (the toolkit layer builds one from its scene
+@@ -178,6 +186,13 @@
+         render_config: A fully-specified
+             :class:`newton.sensors.SensorTiledCamera.RenderConfig`, overriding
+             the convenience arguments above.
++        deformables: ``name -> DeformableHandle``. With any, and a camera
++            that wants ``rgb``, soft bodies are repainted in their own colour
++            (:mod:`.tiled_soft`) and the tracer stops culling back faces, so
++            the far side of a sheet or the inside of a bag is drawn.
++        deformable_finishes: ``name -> Finish`` for those; a texture there
++            is sampled with the path tracer's UVs and replaces the colour.
++        deformable_colors: ``name -> display RGB`` for those.
+     """
+ 
+     name = "tiled"
+@@ -185,7 +200,7 @@
+     # Warp kernels, so a CPU device too: 55 ms a 480x270 frame there, 210 ms at 960x540.
+     devices = ("cuda", "cpu")
+ 
+-    wants: tuple[str, ...] = ("shape_labels",)
++    wants: tuple[str, ...] = ("shape_labels", "deformables", "deformable_finishes", "deformable_colors")
+ 
+     @classmethod
+     def look_kwargs(cls, look: Any) -> dict[str, Any]:
+@@ -214,6 +229,9 @@
+         enable_textures: bool = True,
+         background: Sequence[float] | None = None,
+         render_config=None,
++        deformables: Mapping[str, Any] | None = None,
++        deformable_finishes: Mapping[str, Any] | None = None,
++        deformable_colors: Mapping[str, Sequence[float]] | None = None,
+     ) -> None:
+         super().__init__(cameras, channels=channels)
+ 
+@@ -249,9 +267,22 @@
+         self.refit_shapes = bool(refit_shapes)
+         self.refit_particles = model.particle_count > 0 if refit_particles is None else bool(refit_particles)
+ 
++        # Soft bodies get their own colour only in a colour pass, and only when the
++        # scene says which particles are which; otherwise nothing below changes.
++        soft = (
++            bool(deformables)
++            and int(model.particle_count or 0) > 0
++            and any("rgb" in self.channels[c.name] for c in self.cameras)
++        )
+         if render_config is None:
++            extra = {}
++            if soft:
++                # A sheet is a surface with two sides; culling hid the underside of a
++                # fold and the inside of a bag. Closed rigid meshes are unaffected: their
++                # nearest hit is a front face either way.
++                extra["enable_backface_culling"] = False
+             render_config = SensorTiledCamera.RenderConfig(
+-                enable_textures=bool(enable_textures), enable_shadows=bool(shadows)
++                enable_textures=bool(enable_textures), enable_shadows=bool(shadows), **extra
+             )
+         self.sensor = SensorTiledCamera(model, default_render_config=render_config)
+         # Shadows are set on the config rather than left to create_default_light's
+@@ -269,6 +300,22 @@
+             # wp.static in the megakernel, so changing it later respecialises it.
+             self.sensor.default_clear_data.clear_color = _packed_rgba(background)
+ 
++        self._soft = None
++        if soft:
++            try:
++                from robosimstudio.solvers.render.tiled_soft import SoftShading
++
++                self._soft = SoftShading(
++                    model, self.sensor, deformables, finishes=deformable_finishes, colors=deformable_colors
++                )
++            except ValueError:
++                self._soft = None  # no handle names a particle: nothing to repaint
++            except Exception as exc:  # noqa: BLE001 - a picture with white cloth beats no picture
++                import warnings
++
++                warnings.warn(f"tiled: soft bodies drawn white, their shading could not be set up ({exc!r})")
++                self._soft = None
++
+         utils = self.sensor.utils
+         self._passes: list[dict] = []
+         for width, height, members in self._groups:
+@@ -296,6 +343,13 @@
+                     "color": utils.create_color_image_output(width, height, n) if "rgb" in wanted else None,
+                     "depth": utils.create_forward_depth_image_output(width, height, n) if "depth" in wanted else None,
+                     "shape": utils.create_shape_index_image_output(width, height, n) if "seg" in wanted else None,
++                    # Which pixels the tracer found a soft body at, for the repaint: the seg
++                    # buffer when the pass has one, else a private one.
++                    "soft_shape": None
++                    if self._soft is None or "rgb" not in wanted
++                    else (
++                        None if "seg" in wanted else utils.create_shape_index_image_output(width, height, n)
++                    ),
+                     # The colour unpacked to RGB bytes on the device, a row per camera
+                     # of each world read, and which worlds the rows hold. Allocated on
+                     # the first read and only as large as the worlds read: a fleet's
+@@ -415,14 +469,17 @@
+         out: list[FrameSet] = [{} for _ in range(self.num_worlds)]
+         for pass_ in self._passes:
+             self._write_transforms(pass_, body_q)
++            soft_shape = pass_["shape"] if pass_["soft_shape"] is None else pass_["soft_shape"]
+             self.sensor.update(
+                 state,
+                 camera_transforms=pass_["transforms"],
+                 camera_rays=pass_["rays"],
+                 color_image=pass_["color"],
+                 forward_depth_image=pass_["depth"],
+-                shape_index_image=pass_["shape"],
++                shape_index_image=soft_shape,
+             )
++            if self._soft is not None and pass_["color"] is not None and soft_shape is not None:
++                self._soft.shade(state, pass_, soft_shape)
+             # Only the chosen worlds' span crosses, one copy a channel: a fleet's
+             # render() of one world reads one world's depth, not the fleet's.
+             # Colour is unpacked on the device first, so only RGB bytes cross.
+diff -ruN a/robosimstudio/robosimstudio/solvers/render/tiled_soft.py b/robosimstudio/robosimstudio/solvers/render/tiled_soft.py
+--- a/robosimstudio/robosimstudio/solvers/render/tiled_soft.py	1970-01-01 08:00:00.000000000 +0800
++++ b/robosimstudio/robosimstudio/solvers/render/tiled_soft.py	2026-11-07 08:24:40.691875863 +0800
+@@ -0,0 +1,501 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Soft bodies on the tiled tracer: their own colour, texture and deformed surface.
++
++Newton's megakernel draws every deformable from ``state.particle_q`` -- cloth,
++bags and soft blocks as one shared triangle mesh, ropes and heaps as particle
++spheres -- so the *shape* is live. What it cannot do is colour them: a hit on
++the shared mesh or on a particle reports no shape, so it has no row in
++``shape_colors`` or ``shape_texture_ids`` and the kernel shades it with a white
++albedo (``newton/_src/sensors/warp_raytrace/render.py``). On top of that the
++mesh is lit with its *face* normal as wound, single-sided: the back of a sheet
++is culled, and a fold that turns a face away from the light is unlit however it
++faces the camera. Under a bright key the result saturates to a flat white
++patch, which is how a crumpled green towel came out as a white square.
++
++:class:`SoftShading` repaints exactly those pixels after the launch. For every
++pixel whose ray the tracer reported as a soft-mesh or particle hit it re-casts
++the same ray against the same acceleration structures (Newton's own triangle
++mesh and particle BVH, so the hit is the hit the tracer found), and shades it
++the way the path tracer's deformable meshes are shaded:
++
++* **colour** from the deformable's spec (``deformable_colors``), and **texture**
++  from its :class:`~robosimstudio.core.render.finish.Finish` -- the texture
++  replaces the colour, as in :mod:`.rtx`'s material -- sampled with the same
++  UVs :mod:`.rtx` gives the mesh (:func:`~robosimstudio.core.render.uv.planar_uvs`
++  of the rest shape, in metres, times ``uv_scale`` plus ``uv_offset``);
++* **two-sided, smooth** shading: per-vertex normals of this frame's deformed
++  mesh, turned towards the camera, through Newton's own ``compute_lighting``
++  (the same lights, ambient and shadow rays as every rigid pixel).
++
++Every other pixel is left byte for byte as the tracer wrote it, and a renderer
++built without deformables never constructs this class, so a rigid scene is
++unchanged. It reaches into the tracer's render context through the same
++name-mangled attribute :meth:`RendererTiled._add_fill_lights` does, the bargain
++an exactly pinned newton allows; if those internals ever move, construction
++fails, the renderer warns once and draws soft bodies white as before.
++"""
++
++from __future__ import annotations
++
++import warnings
++from collections.abc import Mapping
++from typing import Any
++
++import numpy as np
++import warp as wp
++
++__all__ = ["DEFAULT_SOFT_COLOR", "SoftShading"]
++
++DEFAULT_SOFT_COLOR = (0.85, 0.85, 0.88)
++"""A deformable's display colour when its spec states none: the path tracer's default."""
++
++_TEXTURE_MAX = 1024
++"""Longest side a texture is sampled at; a larger map is box-downsampled once on load."""
++
++_SOFT_MESH_SHAPE = wp.constant(wp.uint32(0xFFFFFFFD))
++_PARTICLES_SHAPE = wp.constant(wp.uint32(0xFFFFFFFE))
++_SHADOW_LIFT = wp.constant(wp.float32(5.0e-4))
++"""How far a shading point is lifted off the hit face, along the face normal turned to the camera,
++before the shadow ray leaves it [m]: a smooth normal on a coarse sheet would otherwise start the ray
++inside the neighbouring faces."""
++
++
++def _srgb_to_linear(c: np.ndarray) -> np.ndarray:
++    c = np.clip(np.asarray(c, dtype=np.float64), 0.0, 1.0)
++    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
++
++
++def _load_texture(texture: str) -> np.ndarray:
++    """A finish's diffuse map as linear RGB ``[H, W, 3]`` float32, at most :data:`_TEXTURE_MAX` a side."""
++    from PIL import Image
++
++    from robosimstudio.core.render.finish import texture_path
++
++    image = Image.open(texture_path(texture)).convert("RGB")
++    scale = _TEXTURE_MAX / max(image.size)
++    if scale < 1.0:
++        image = image.resize(
++            (max(1, round(image.size[0] * scale)), max(1, round(image.size[1] * scale))), Image.Resampling.BOX
++        )
++    return _srgb_to_linear(np.asarray(image, dtype=np.float64) / 255.0).astype(np.float32)
++
++
++@wp.kernel(enable_backward=False)
++def _accumulate_normals(
++    points: wp.array[wp.vec3f], tris: wp.array2d[wp.int32], normals: wp.array[wp.vec3f]
++):
++    """Area-weighted face normals summed onto their corners: this frame's smooth vertex normals."""
++    f = wp.tid()
++    a, b, c = tris[f, 0], tris[f, 1], tris[f, 2]
++    n = wp.cross(points[b] - points[a], points[c] - points[a])
++    wp.atomic_add(normals, a, n)
++    wp.atomic_add(normals, b, n)
++    wp.atomic_add(normals, c, n)
++
++
++@wp.func
++def _texel(data: wp.array[wp.vec3f], base: wp.int32, w: wp.int32, h: wp.int32, x: wp.int32, y: wp.int32):
++    xi = ((x % w) + w) % w
++    yi = ((y % h) + h) % h
++    return data[base + yi * w + xi]
++
++
++@wp.func
++def _sample(
++    data: wp.array[wp.vec3f], base: wp.int32, w: wp.int32, h: wp.int32, st: wp.vec2f
++) -> wp.vec3f:
++    """Bilinear, repeat-wrapped, ``st`` with t up (USD's convention: t = 0 is the image's bottom row)."""
++    s = st[0] - wp.floor(st[0])
++    t = st[1] - wp.floor(st[1])
++    fx = s * wp.float32(w) - 0.5
++    fy = (1.0 - t) * wp.float32(h) - 0.5
++    x0 = wp.int32(wp.floor(fx))
++    y0 = wp.int32(wp.floor(fy))
++    ax = fx - wp.floor(fx)
++    ay = fy - wp.floor(fy)
++    c00 = _texel(data, base, w, h, x0, y0)
++    c10 = _texel(data, base, w, h, x0 + 1, y0)
++    c01 = _texel(data, base, w, h, x0, y0 + 1)
++    c11 = _texel(data, base, w, h, x0 + 1, y0 + 1)
++    return (c00 * (1.0 - ax) + c10 * ax) * (1.0 - ay) + (c01 * (1.0 - ax) + c11 * ax) * ay
++
++
++def _create_shade_kernel(config: Any, context_state: Any):
++    """The repaint kernel, specialised like the megakernel on the render config (lights, shadows, worlds)."""
++    from newton._src.sensors.warp_raytrace import lighting, raytrace, tiling
++    from newton._src.utils.color import ColorSpace, linear_to_srgb_wp
++
++    compute_lighting = lighting.create_compute_lighting_function(config, context_state)
++    get_group_roots = raytrace.get_group_roots
++    worlds_to_search = 2 if config.enable_global_world else 1
++    srgb = config.output_color_space == ColorSpace.SRGB
++    ambient = bool(config.enable_ambient_lighting)
++
++    @wp.kernel(enable_backward=False, module="unique")
++    def shade(
++        rays: wp.array4d[wp.vec3f],
++        camera_transforms: wp.array2d[wp.transformf],
++        shape_image: wp.array4d[wp.uint32],
++        color_image: wp.array4d[wp.uint32],
++        # soft bodies
++        triangle_mesh_id: wp.uint64,
++        triangle_mesh_group_roots: wp.array[wp.int32],
++        triangles: wp.array2d[wp.int32],
++        vertex_normals: wp.array[wp.vec3f],
++        particle_material: wp.array[wp.int32],
++        particle_uv: wp.array[wp.vec2f],
++        material_albedo: wp.array[wp.vec3f],
++        material_texture: wp.array[wp.int32],
++        material_uv_scale: wp.array[wp.vec2f],
++        material_uv_offset: wp.array[wp.vec2f],
++        texture_data: wp.array[wp.vec3f],
++        texture_offset: wp.array[wp.int32],
++        texture_width: wp.array[wp.int32],
++        texture_height: wp.array[wp.int32],
++        # the tracer's own scene, for the particle hit and the shadow rays
++        bvh_shapes_size: wp.int32,
++        bvh_shapes_id: wp.uint64,
++        bvh_shapes_group_roots: wp.array[wp.int32],
++        bvh_particles_size: wp.int32,
++        bvh_particles_id: wp.uint64,
++        bvh_particles_group_roots: wp.array[wp.int32],
++        shape_enabled: wp.array[wp.uint32],
++        shape_types: wp.array[wp.int32],
++        shape_sizes: wp.array[wp.vec3f],
++        shape_transforms: wp.array[wp.transformf],
++        shape_source_ptr: wp.array[wp.uint64],
++        particles_position: wp.array[wp.vec3f],
++        particles_radius: wp.array[wp.float32],
++        topology_particle_mask: wp.array[wp.bool],
++        light_count: wp.int32,
++        light_active: wp.array[wp.bool],
++        light_type: wp.array[wp.int32],
++        light_cast_shadow: wp.array[wp.bool],
++        light_positions: wp.array[wp.vec3f],
++        light_orientations: wp.array[wp.vec3f],
++    ):
++        world, cam, py, px = wp.tid()
++        hit_kind = shape_image[world, cam, py, px]
++        if hit_kind != _SOFT_MESH_SHAPE and hit_kind != _PARTICLES_SHAPE:
++            return
++
++        xf = camera_transforms[cam, world]
++        origin = wp.transform_point(xf, rays[cam, py, px, 0])
++        direction = wp.transform_vector(xf, rays[cam, py, px, 1])
++        if wp.dot(direction, direction) <= 1.0e-12:
++            return
++        direction = wp.normalize(direction)
++
++        best = wp.float32(1.0e10)
++        material = wp.int32(-1)
++        face_normal = wp.vec3f(0.0)
++        normal = wp.vec3f(0.0)
++        uv = wp.vec2f(0.0)
++
++        if hit_kind == _SOFT_MESH_SHAPE:
++            face = wp.int32(-1)
++            bu = wp.float32(0.0)
++            bv = wp.float32(0.0)
++            if triangle_mesh_id != wp.uint64(0):
++                for i in range(wp.static(worlds_to_search)):
++                    root = get_group_roots(triangle_mesh_group_roots, world, i)
++                    if root < 0:
++                        continue
++                    q = wp.mesh_query_ray(triangle_mesh_id, origin, direction, best, root)
++                    if q.result and q.t < best:
++                        best = q.t
++                        face = q.face
++                        bu = q.u
++                        bv = q.v
++                        face_normal = q.normal
++            if face < 0:
++                return
++            a = triangles[face, 0]
++            b = triangles[face, 1]
++            c = triangles[face, 2]
++            material = particle_material[a]
++            if material < 0:
++                return
++            bw = 1.0 - bu - bv
++            normal = vertex_normals[a] * bu + vertex_normals[b] * bv + vertex_normals[c] * bw
++            uv = particle_uv[a] * bu + particle_uv[b] * bv + particle_uv[c] * bw
++            if wp.length(face_normal) > 0.0:
++                face_normal = wp.normalize(face_normal)
++            # Two-sided: whichever side the camera sees is the side that is lit.
++            if wp.dot(face_normal, direction) > 0.0:
++                face_normal = -face_normal
++            if wp.length(normal) > 0.0:
++                normal = wp.normalize(normal)
++            else:
++                normal = face_normal
++            if wp.dot(normal, face_normal) < 0.0:
++                normal = -normal
++        else:
++            hit_particle = wp.int32(-1)
++            if bvh_particles_size > 0:
++                for i in range(wp.static(worlds_to_search)):
++                    root = get_group_roots(bvh_particles_group_roots, world, i)
++                    if root < 0:
++                        continue
++                    query = wp.bvh_query_ray(bvh_particles_id, origin, direction, root)
++                    si = wp.int32(0)
++                    while wp.bvh_query_next(query, si, best):
++                        if topology_particle_mask[si]:
++                            continue
++                        oc = origin - particles_position[si]
++                        proj = wp.dot(direction, oc)
++                        disc = proj * proj - (wp.dot(oc, oc) - particles_radius[si] * particles_radius[si])
++                        if disc < 0.0:
++                            continue
++                        root_disc = wp.sqrt(disc)
++                        t = -proj - root_disc
++                        if t < 0.0:
++                            t = -proj + root_disc
++                        if t >= 0.0 and t < best:
++                            best = t
++                            hit_particle = si
++            if hit_particle < 0:
++                return
++            material = particle_material[hit_particle]
++            if material < 0:
++                return
++            normal = wp.normalize(origin + direction * best - particles_position[hit_particle])
++            face_normal = normal
++
++        albedo = material_albedo[material]
++        tex = material_texture[material]
++        if tex >= 0:
++            scale = material_uv_scale[material]
++            offset = material_uv_offset[material]
++            st = wp.vec2f(uv[0] * scale[0] + offset[0], uv[1] * scale[1] + offset[1])
++            albedo = _sample(texture_data, texture_offset[tex], texture_width[tex], texture_height[tex], st)
++
++        point = origin + direction * best
++        shaded = wp.vec3f(0.0)
++        if wp.static(ambient):
++            up = wp.vec3f(0.0, 0.0, 1.0)
++            hemispheric = 0.5 * (wp.dot(normal, up) + 1.0)
++            sky = wp.vec3f(0.4, 0.4, 0.45)
++            ground = wp.vec3f(0.1, 0.1, 0.12)
++            shaded = wp.cw_mul(albedo, (sky * hemispheric + ground * (1.0 - hemispheric)) * 0.5)
++        lifted = point + face_normal * _SHADOW_LIFT
++        for li in range(light_count):
++            contribution = compute_lighting(
++                world,
++                bvh_shapes_size,
++                bvh_shapes_id,
++                bvh_shapes_group_roots,
++                bvh_particles_size,
++                bvh_particles_id,
++                bvh_particles_group_roots,
++                shape_enabled,
++                shape_types,
++                shape_sizes,
++                shape_transforms,
++                shape_source_ptr,
++                light_active[li],
++                light_type[li],
++                light_cast_shadow[li],
++                light_positions[li],
++                light_orientations[li],
++                particles_position,
++                particles_radius,
++                topology_particle_mask,
++                triangle_mesh_id,
++                triangle_mesh_group_roots,
++                normal,
++                lifted,
++            )
++            shaded = shaded + albedo * contribution
++        if wp.static(srgb):
++            shaded = linear_to_srgb_wp(shaded)
++        color_image[world, cam, py, px] = tiling.pack_rgba_to_uint32(shaded, 1.0)
++
++    return shade
++
++
++class SoftShading:
++    """The repaint pass :class:`~robosimstudio.solvers.render.tiled.RendererTiled` runs after each launch.
++
++    Args:
++        model: The finalized model.
++        sensor: The renderer's ``SensorTiledCamera``.
++        deformables: ``name -> DeformableHandle`` (particles, local triangles,
++            tube radius, point radius) -- the scene's handles.
++        finishes: ``name -> Finish``; a texture there replaces the colour.
++        colors: ``name -> display RGB``; a name absent takes
++            :data:`DEFAULT_SOFT_COLOR`.
++
++    Raises:
++        ValueError: when there is nothing to repaint (no handle names a particle).
++        AttributeError: when the tracer's internals are not where this expects them.
++    """
++
++    def __init__(
++        self,
++        model: Any,
++        sensor: Any,
++        deformables: Mapping[str, Any],
++        finishes: Mapping[str, Any] | None = None,
++        colors: Mapping[str, Any] | None = None,
++    ) -> None:
++        from robosimstudio.core.render.uv import planar_uvs
++
++        self.model = model
++        self.sensor = sensor
++        self.context = getattr(sensor.utils, "_Utils__render_context", None)
++        if self.context is None:  # pragma: no cover - a newton whose internals moved
++            raise AttributeError("the tiled sensor no longer exposes _Utils__render_context")
++        device = model.device
++        count = int(model.particle_count or 0)
++        if count == 0:
++            raise ValueError("the model has no particles")
++        finishes = dict(finishes or {})
++        colors = dict(colors or {})
++        rest = model.particle_q.numpy().astype(np.float64)
++
++        particle_material = np.full(count, -1, dtype=np.int32)
++        particle_uv = np.zeros((count, 2), dtype=np.float32)
++        albedo, textures_of, scales, offsets = [], [], [], []
++        textures: list[np.ndarray] = []
++        texture_ids: dict[str, int] = {}
++        self.materials: dict[str, dict] = {}
++        for name, handle in deformables.items():
++            particles = np.asarray(getattr(handle, "particles", ()), dtype=np.int64).reshape(-1)
++            particles = particles[(particles >= 0) & (particles < count)]
++            if not len(particles):
++                continue
++            finish = finishes.get(name)
++            color = tuple(float(v) for v in tuple(colors.get(name, DEFAULT_SOFT_COLOR))[:3])
++            lin = _srgb_to_linear(color)
++            tex = -1
++            texture = getattr(finish, "texture", "") if finish is not None else ""
++            triangles = np.asarray(getattr(handle, "triangles", ()), dtype=np.int64).reshape(-1, 3)
++            if texture:
++                try:
++                    if texture not in texture_ids:
++                        texture_ids[texture] = len(textures)
++                        textures.append(_load_texture(texture))
++                    if len(triangles):
++                        tex = texture_ids[texture]
++                        lin = np.ones(3)
++                    else:
++                        # Spheres carry no UVs: a rope or a heap takes its map's mean colour.
++                        lin = textures[texture_ids[texture]].reshape(-1, 3).mean(axis=0)
++                except Exception as exc:  # noqa: BLE001 - a missing map must not cost the frame
++                    warnings.warn(f"tiled: {name}'s texture {texture!r} not loaded ({exc}); drawing its colour")
++                    texture_ids.pop(texture, None)
++                    tex = -1
++            index = len(albedo)
++            albedo.append(lin.astype(np.float32))
++            textures_of.append(tex)
++            scales.append(tuple(float(v) for v in getattr(finish, "uv_scale", (1.0, 1.0))))
++            offsets.append(tuple(float(v) for v in getattr(finish, "uv_offset", (0.0, 0.0))))
++            particle_material[particles] = index
++            if len(particles) >= 3:
++                particle_uv[particles] = planar_uvs(rest[particles])
++            self.materials[name] = {"color": color, "texture": texture if tex >= 0 else "", "particles": len(particles)}
++        if not albedo:
++            raise ValueError("no deformable names a particle of this model")
++
++        if not textures:
++            textures.append(np.ones((1, 1, 3), dtype=np.float32))
++        sizes = [t.shape[0] * t.shape[1] for t in textures]
++        self.particle_material = wp.array(particle_material, dtype=wp.int32, device=device)
++        self.particle_uv = wp.array(particle_uv, dtype=wp.vec2f, device=device)
++        self.material_albedo = wp.array(np.asarray(albedo, dtype=np.float32), dtype=wp.vec3f, device=device)
++        self.material_texture = wp.array(np.asarray(textures_of, dtype=np.int32), dtype=wp.int32, device=device)
++        self.material_uv_scale = wp.array(np.asarray(scales, dtype=np.float32), dtype=wp.vec2f, device=device)
++        self.material_uv_offset = wp.array(np.asarray(offsets, dtype=np.float32), dtype=wp.vec2f, device=device)
++        self.texture_data = wp.array(
++            np.concatenate([t.reshape(-1, 3) for t in textures]).astype(np.float32), dtype=wp.vec3f, device=device
++        )
++        self.texture_offset = wp.array(np.cumsum([0] + sizes[:-1]).astype(np.int32), dtype=wp.int32, device=device)
++        self.texture_width = wp.array([t.shape[1] for t in textures], dtype=wp.int32, device=device)
++        self.texture_height = wp.array([t.shape[0] for t in textures], dtype=wp.int32, device=device)
++
++        tris = model.tri_indices
++        self.triangles = tris if tris is not None and tris.shape[0] else None
++        self.vertex_normals = wp.zeros(count, dtype=wp.vec3f, device=device)
++        self._kernels: dict[Any, Any] = {}
++        # Fail now, not on the first frame, if the context's internals have moved.
++        for attr in ("lights_active", "lights_type", "lights_cast_shadow", "lights_position", "lights_orientation"):
++            getattr(self.context, attr)
++        getattr(self.context, "_RenderContext__topology_particle_mask")
++
++    def shade(self, state: Any, pass_: Mapping[str, Any], shape_image: wp.array) -> None:
++        """Repaint the soft-body pixels of one pass's colour buffer in place, after the tracer's launch."""
++        model, context = self.model, self.context
++        config = self.sensor.default_render_config
++        has_particles = bool(
++            config.enable_particles
++            and getattr(context.state, "has_particles", False)
++            and state.particle_q is not None
++            and state.particle_q.shape[0] > 0
++            and model.bvh_particles is not None
++        )
++        key = (id(config), has_particles)
++        kernel = self._kernels.get(key)
++        if kernel is None:
++            kernel = self._kernels[key] = _create_shade_kernel(config, context.state)
++
++        triangle_mesh = context.triangle_mesh
++        triangles = self.triangles
++        if triangles is not None and triangle_mesh is not None:
++            self.vertex_normals.zero_()
++            wp.launch(
++                _accumulate_normals,
++                dim=triangles.shape[0],
++                inputs=[state.particle_q, triangles],
++                outputs=[self.vertex_normals],
++                device=model.device,
++            )
++        else:
++            triangles = wp.zeros((1, 3), dtype=wp.int32, device=model.device)
++        color = pass_["color"]
++        worlds, cameras, height, width = color.shape
++        wp.launch(
++            kernel,
++            dim=(worlds, cameras, height, width),
++            inputs=[
++                pass_["rays"],
++                pass_["transforms"],
++                shape_image,
++                color,
++                triangle_mesh.id if triangle_mesh is not None else 0,
++                context.triangle_mesh_group_roots,
++                triangles,
++                self.vertex_normals,
++                self.particle_material,
++                self.particle_uv,
++                self.material_albedo,
++                self.material_texture,
++                self.material_uv_scale,
++                self.material_uv_offset,
++                self.texture_data,
++                self.texture_offset,
++                self.texture_width,
++                self.texture_height,
++                model.bvh_shape_count_enabled,
++                model.bvh_shapes.id if model.bvh_shapes is not None else 0,
++                model.bvh_shapes_group_roots,
++                state.particle_q.shape[0] if has_particles else 0,
++                model.bvh_particles.id if has_particles else 0,
++                model.bvh_particles_group_roots,
++                model.bvh_shape_enabled,
++                context.shape_render_type,
++                model.shape_scale,
++                model.bvh_shape_world_transforms,
++                context.shape_source_ptr,
++                state.particle_q if has_particles else None,
++                model.particle_radius if has_particles else None,
++                getattr(context, "_RenderContext__topology_particle_mask") if has_particles else None,
++                context.light_count,
++                context.lights_active,
++                context.lights_type,
++                context.lights_cast_shadow,
++                context.lights_position,
++                context.lights_orientation,
++            ],
++            device=model.device,
++        )
+diff -ruN a/robosimstudio/robosimstudio_materials/cloth.py b/robosimstudio/robosimstudio_materials/cloth.py
+--- a/robosimstudio/robosimstudio_materials/cloth.py	2026-11-07 08:24:40.759876753 +0800
++++ b/robosimstudio/robosimstudio_materials/cloth.py	2026-11-07 08:24:40.763876805 +0800
+@@ -311,7 +311,8 @@
+         settle_frames: Frames of settling before the scene is ready.
+         settle_substeps: Substeps per settle frame, finer than the run's own. At the run's rate a
+             sheet sinks centimetres into the table before it settles, and a reset returns to that.
+-        color: Display RGB in [0, 1]. The tiled ray tracer ignores it and draws deformables white.
++        color: Display RGB in [0, 1]. Both renderers draw it; under a finish with a texture the
++            texture replaces it, on the tiled ray tracer as on the path tracer.
+         opacity: Display alpha in (0, 1]. Below 1.0 the sheet draws translucent, as a film is.
+         finish: How the sheet reflects light under the path-traced backend. ``None`` is a matte
+             fabric at :attr:`opacity`, and a stated finish's opacity wins.

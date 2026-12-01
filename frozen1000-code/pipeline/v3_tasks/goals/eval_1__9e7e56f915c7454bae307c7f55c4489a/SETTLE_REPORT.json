@@ -1,0 +1,82 @@
+{
+ "sid": "eval_1__9e7e56f915c7454bae307c7f55c4489a",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1r_00",
+ "owner": "v3g",
+ "change": "black parts 1-5 stacked flat (19.5 mm pitch, bottom 1.5 mm above floor z 0.4452) in compartment 0 (ordinal 1, world (0.369,0.238)) and parts 6-8 in compartment 1 (ordinal 2, world (0.380,0.149)) of the unmoved yellow_bin_2, instead of a 3.4 mm-pitch overlapping row in the middle compartment; rest unchanged",
+ "presettle_goal_md5": "42db643b4a5e2c0220d512618b1fb86d",
+ "settled_goal_md5": "017966e6045742d0cfe2d92de1973e4f",
+ "core_hold_on_rested": true,
+ "L1_core": "2/2",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 1,
+  "total": 1,
+  "unmeasurable": 0,
+  "score": 1.0,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "black_part_1": {
+    "body": "/World/asset_0001/authored/base_link",
+    "moved_m": 0.00052,
+    "turned_deg": 1.629
+   },
+   "black_part_2": {
+    "body": "/World/asset_0002/authored/base_link",
+    "moved_m": 0.00124,
+    "turned_deg": 1.501
+   },
+   "black_part_3": {
+    "body": "/World/asset_0003/authored/base_link",
+    "moved_m": 0.00197,
+    "turned_deg": 1.455
+   },
+   "black_part_4": {
+    "body": "/World/asset_0004/authored/base_link",
+    "moved_m": 0.00268,
+    "turned_deg": 1.401
+   },
+   "black_part_5": {
+    "body": "/World/asset_0005/authored/base_link",
+    "moved_m": 0.00337,
+    "turned_deg": 1.359
+   },
+   "black_part_6": {
+    "body": "/World/asset_0006/authored/base_link",
+    "moved_m": 0.00059,
+    "turned_deg": 1.637
+   },
+   "black_part_7": {
+    "body": "/World/asset_0007/authored/base_link",
+    "moved_m": 0.00069,
+    "turned_deg": 1.524
+   },
+   "black_part_8": {
+    "body": "/World/asset_0008/authored/base_link",
+    "moved_m": 0.00094,
+    "turned_deg": 1.598
+   }
+  },
+  "deformable_points": {},
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

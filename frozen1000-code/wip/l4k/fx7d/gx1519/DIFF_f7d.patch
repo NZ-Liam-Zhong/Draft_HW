@@ -1,0 +1,3051 @@
+--- twin/scene.py	2026-11-15 07:56:48.149174755 +0000
++++ staged_twin/scene.py	2026-11-15 07:56:41.361387987 +0000
+@@ -70,7 +70,9 @@
+ # The spring-loaded die/foot under the housing: pressing the stamp onto a card pushes it up into the housing.
+ scene.add(rss.cylinder(name="stamp_1_plunger", radius=0.026, half_height=FOOT_HH, at=(SX, SY, Z + FOOT_HH), mass=0.02, color=(0.85, 0.80, 0.80), friction=0.7))
+ scene.add(rss.button("stamp_press", "stamp_1_plunger", on="stamp_1", travel=0.010, press_force=12.0, axis=(0.0, 0.0, 1.0)))
+-scene.add(rss.latch("stamp_impressions", button="stamp_press", states=("even_presses", "odd_presses")))
++# Each press records the body under the stamp face (rss.latch stamp=, 2026-11-13): a press in the air or on the bench
++# does not stamp a card. The parity states are kept (they still step per press).
++scene.add(rss.latch("stamp_impressions", button="stamp_press", states=("even_presses", "odd_presses"), stamp="stamp_1_plunger", stamp_reach=0.005))
+ FREE += ["stamp_1", "stamp_1_plunger"]
+ scene.add(rss.cylinder(name="stamp_cap_1", radius=0.031, half_height=0.02, at=(0.335, 0.285, Z + 0.02), mass=0.02, color=RED, friction=0.6))
+ FREE.append("stamp_cap_1")
+--- twin/task.json	2026-11-15 07:56:48.159175914 +0000
++++ staged_twin/task.json	2026-11-15 07:56:41.593414881 +0000
+@@ -3,18 +3,61 @@
+   "clip_id": "egoinfinity:GX011519_24339eb3df01",
+   "instruction": "Stamp two white DESLON cards with the red self-inking stamp, move them to the finished card pile on the right, and place the stamp on the workbench.",
+   "phases": [
+-    {"t_start": 0.0, "t_end": 5.5, "action": "press", "description": "align stamp_1 over card_1 and press it down (plunger travels into the housing), then pick up stamped card_1 and place it onto stamped_pile_1"},
+-    {"t_start": 6.0, "t_end": 11.75, "action": "press", "description": "slide card_2 off unstamped_stack_1 into the stamping area, press stamp_1 onto card_2, place card_2 onto stamped_pile_1"},
+-    {"t_start": 11.75, "t_end": 13.0, "action": "place", "description": "set stamp_1 down upright on workbench_1 and let go"}
++    {
++      "t_start": 0.0,
++      "t_end": 5.5,
++      "action": "press",
++      "description": "align stamp_1 over card_1 and press it down (plunger travels into the housing), then pick up stamped card_1 and place it onto stamped_pile_1"
++    },
++    {
++      "t_start": 6.0,
++      "t_end": 11.75,
++      "action": "press",
++      "description": "slide card_2 off unstamped_stack_1 into the stamping area, press stamp_1 onto card_2, place card_2 onto stamped_pile_1"
++    },
++    {
++      "t_start": 11.75,
++      "t_end": 13.0,
++      "action": "place",
++      "description": "set stamp_1 down upright on workbench_1 and let go"
++    }
+   ],
+   "objects": [
+-    {"name": "card_1", "role": "manipulated", "material": "rigid"},
+-    {"name": "card_2", "role": "manipulated", "material": "rigid"},
+-    {"name": "stamp_1", "role": "tool", "material": "jointed"},
+-    {"name": "stamp_1_plunger", "role": "tool", "material": "jointed"},
+-    {"name": "stamped_pile_1", "role": "container", "material": "rigid"},
+-    {"name": "unstamped_stack_1_08", "role": "support", "material": "rigid"},
+-    {"name": "workbench_1", "role": "support", "material": "rigid"}
++    {
++      "name": "card_1",
++      "role": "manipulated",
++      "material": "rigid"
++    },
++    {
++      "name": "card_2",
++      "role": "manipulated",
++      "material": "rigid"
++    },
++    {
++      "name": "stamp_1",
++      "role": "tool",
++      "material": "jointed"
++    },
++    {
++      "name": "stamp_1_plunger",
++      "role": "tool",
++      "material": "jointed"
++    },
++    {
++      "name": "stamped_pile_1",
++      "role": "container",
++      "material": "rigid"
++    },
++    {
++      "name": "unstamped_stack_1_08",
++      "role": "support",
++      "material": "rigid"
++    },
++    {
++      "name": "workbench_1",
++      "role": "support",
++      "material": "rigid"
++    }
+   ],
+   "initial_state": [
+     "card_1 lies unstamped on workbench_1 in the stamping area in front of the operator",
+@@ -30,19 +73,169 @@
+   "success": {
+     "description": "Both cards stamped (two full presses of the stamp's spring plunger), both on top of stamped_pile_1, and the stamp resting upright on the workbench and released.",
+     "checks": [
+-      {"measure": "mechanism_state", "args": {"a": "stamp_impressions", "sequence": ["odd_presses", "even_presses"], "min_presses": 2}, "op": "==", "value": "even_presses", "hold_s": 1.0, "holds_at_start": false},
+-      {"measure": "distance", "args": {"a": "card_1", "b": "stamped_pile_1"}, "op": "<=", "value": 0.035, "units": "m", "hold_s": 1.0, "holds_at_start": false},
+-      {"measure": "distance", "args": {"a": "card_2", "b": "stamped_pile_1"}, "op": "<=", "value": 0.035, "units": "m", "hold_s": 1.0, "holds_at_start": false},
+-      {"measure": "height", "args": {"a": "card_1"}, "op": ">=", "value": 0.7521, "units": "m", "hold_s": 1.0, "holds_at_start": false},
+-      {"measure": "height", "args": {"a": "card_2"}, "op": ">=", "value": 0.7521, "units": "m", "hold_s": 1.0, "holds_at_start": true},
+-      {"measure": "distance", "args": {"a": "card_2", "b": "unstamped_stack_1_08"}, "op": ">=", "value": 0.06, "units": "m", "hold_s": 1.0, "holds_at_start": false},
+-      {"measure": "height", "args": {"a": "stamp_1"}, "op": ">=", "value": 0.78, "units": "m", "hold_s": 1.0, "holds_at_start": true},
+-      {"measure": "height", "args": {"a": "stamp_1"}, "op": "<=", "value": 0.81, "units": "m", "hold_s": 1.0, "holds_at_start": true},
+-      {"measure": "upright", "args": {"a": "stamp_1"}, "op": ">=", "value": 0.95, "units": "fraction", "hold_s": 1.0, "holds_at_start": true},
+-      {"measure": "speed", "args": {"a": "stamp_1"}, "op": "<=", "value": 0.02, "units": "m/s", "hold_s": 1.0, "holds_at_start": true},
+-      {"measure": "hands_clear", "args": {"a": "stamp_1"}, "op": ">=", "value": 0.08, "units": "m", "hold_s": 1.0, "holds_at_start": true},
+-      {"measure": "mechanism_state", "args": {"a": "stamp_press"}, "op": "==", "value": "released", "hold_s": 1.0, "holds_at_start": true}
++      {
++        "measure": "distance",
++        "args": {
++          "a": "card_1",
++          "b": "stamped_pile_1"
++        },
++        "op": "<=",
++        "value": 0.035,
++        "units": "m",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      {
++        "measure": "distance",
++        "args": {
++          "a": "card_2",
++          "b": "stamped_pile_1"
++        },
++        "op": "<=",
++        "value": 0.035,
++        "units": "m",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      {
++        "measure": "height",
++        "args": {
++          "a": "card_1"
++        },
++        "op": ">=",
++        "value": 0.7521,
++        "units": "m",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      {
++        "measure": "height",
++        "args": {
++          "a": "card_2"
++        },
++        "op": ">=",
++        "value": 0.7521,
++        "units": "m",
++        "hold_s": 1.0,
++        "holds_at_start": true
++      },
++      {
++        "measure": "distance",
++        "args": {
++          "a": "card_2",
++          "b": "unstamped_stack_1_08"
++        },
++        "op": ">=",
++        "value": 0.06,
++        "units": "m",
++        "hold_s": 1.0,
++        "holds_at_start": false
++      },
++      {
++        "measure": "height",
++        "args": {
++          "a": "stamp_1"
++        },
++        "op": ">=",
++        "value": 0.78,
++        "units": "m",
++        "hold_s": 1.0,
++        "holds_at_start": true
++      },
++      {
++        "measure": "height",
++        "args": {
++          "a": "stamp_1"
++        },
++        "op": "<=",
++        "value": 0.81,
++        "units": "m",
++        "hold_s": 1.0,
++        "holds_at_start": true
++      },
++      {
++        "measure": "upright",
++        "args": {
++          "a": "stamp_1"
++        },
++        "op": ">=",
++        "value": 0.95,
++        "units": "fraction",
++        "hold_s": 1.0,
++        "holds_at_start": true
++      },
++      {
++        "measure": "speed",
++        "args": {
++          "a": "stamp_1"
++        },
++        "op": "<=",
++        "value": 0.02,
++        "units": "m/s",
++        "hold_s": 1.0,
++        "holds_at_start": true
++      },
++      {
++        "measure": "hands_clear",
++        "args": {
++          "a": "stamp_1"
++        },
++        "op": ">=",
++        "value": 0.08,
++        "units": "m",
++        "hold_s": 1.0,
++        "holds_at_start": true
++      },
++      {
++        "measure": "mechanism_state",
++        "args": {
++          "a": "stamp_press"
++        },
++        "op": "==",
++        "value": "released",
++        "hold_s": 1.0,
++        "holds_at_start": true
++      }
+     ]
+   },
+-  "notes": "stamp_1 (red housing, free body) carries stamp_1_plunger (the die/foot, free body) on rss.button 'stamp_press' (axis +z in the plunger frame: pushed UP into the housing when the stamp is pressed onto a card; travel 10 mm, press_force 12 N; pressed past 6 mm). rss.latch 'stamp_impressions' counts its presses (toggles even/odd); the sequence check with min_presses=2 says the stamp was pressed at least twice. MECHANISM NOT MODELLED: the library cannot record an ink impression on a specific card, so 'card_1 and card_2 are each marked' is approximated by two plunger presses plus both cards ending on stamped_pile_1; an evaluator wanting per-card evidence must check, at each press event (sim.mechanisms['stamp_impressions'].events), that stamp_1_plunger is within ~3 cm (xy) of card_1 / card_2. Card centres on the pile: pile top card centre z=0.7515, a card on top of it has centre z~0.7525 (cards 1 mm thick); height >= 0.7521 says it lies on a card, not on the bench. card_2 height check holds at start (it starts on the stack) and is paired with the distance-from-stack check. stamp_1 standing on its plunger on the bench has its centre at z~0.797. Failure 'dropped off workbench' shows as the height checks failing."
+-}
++  "notes": "stamp_1 (red housing, free body) carries stamp_1_plunger (the die/foot, free body) on rss.button 'stamp_press' (axis +z in the plunger frame: pushed UP into the housing when the stamp is pressed onto a card; travel 10 mm, press_force 12 N; pressed past 6 mm). rss.latch 'stamp_impressions' counts its presses (toggles even/odd); the sequence check with min_presses=2 says the stamp was pressed at least twice. MECHANISM NOT MODELLED: the library cannot record an ink impression on a specific card, so 'card_1 and card_2 are each marked' is approximated by two plunger presses plus both cards ending on stamped_pile_1; an evaluator wanting per-card evidence must check, at each press event (sim.mechanisms['stamp_impressions'].events), that stamp_1_plunger is within ~3 cm (xy) of card_1 / card_2. Card centres on the pile: pile top card centre z=0.7515, a card on top of it has centre z~0.7525 (cards 1 mm thick); height >= 0.7521 says it lies on a card, not on the bench. card_2 height check holds at start (it starts on the stack) and is paired with the distance-from-stack check. stamp_1 standing on its plunger on the bench has its centre at z~0.797. Failure 'dropped off workbench' shows as the height checks failing. FIX 2026-11-13 (user-approved, option b): the parity check mechanism_state(stamp_impressions) == even_presses (two presses anywhere, e.g. in the air, passed it) is replaced by two MEASURED checks: card_1 stamped and card_2 stamped -- the stamp latch records the body under the stamp face at every press (rss.latch stamp=). No cosmetic ink is modelled.",
++  "level2_checks_tri1": [
++    {
++      "predicate": "cards_stamped",
++      "clause": "the stamp plunger has been pressed (and released) at least twice: one impression on each card",
++      "check": {
++        "measure": "mechanism_state",
++        "args": {
++          "a": "stamp_impressions",
++          "stamped": "card_1"
++        },
++        "op": "==",
++        "value": true,
++        "hold_s": 1.0,
++        "holds_at_start": false,
++        "level2_tri1": "moved from Level 1 unchanged: event clause: stamped=card_i reads the bodies under the stamp face at presses recorded during the run; a goal state makes no presses"
++      },
++      "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
++    },
++    {
++      "predicate": "cards_stamped",
++      "clause": "the stamp plunger has been pressed (and released) at least twice: one impression on each card",
++      "check": {
++        "measure": "mechanism_state",
++        "args": {
++          "a": "stamp_impressions",
++          "stamped": "card_2"
++        },
++        "op": "==",
++        "value": true,
++        "hold_s": 1.0,
++        "holds_at_start": false,
++        "level2_tri1": "moved from Level 1 unchanged: event clause: stamped=card_i reads the bodies under the stamp face at presses recorded during the run; a goal state makes no presses"
++      },
++      "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
++    }
++  ],
++  "native_coverage_tri1": {
++    "the stamp plunger has been pressed (and released) at least twice: one impression on each card": "Level 2: level2_checks_tri1[cards_stamped] (2 checks, unchanged); the other clauses stay at Level 1"
++  }
++}
+\ No newline at end of file
+--- /dev/null
++++ staged_twin/twin_info.json
+@@ -0,0 +1,2775 @@
++{
++ "cell": "void",
++ "regions": {},
++ "bodies": {
++  "robot_stand": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.4,
++    0.13,
++    0.035
++   ],
++   "pose": [
++    0.08,
++    -0.63,
++    0.715,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "robot_stand_post": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.34
++   ],
++   "pose": [
++    0.08,
++    -0.63,
++    0.34,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "floor_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    3.0,
++    3.0,
++    0.005
++   ],
++   "pose": [
++    0.0,
++    0.0,
++    -0.005,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "wall_back_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    3.0,
++    0.02,
++    1.5
++   ],
++   "pose": [
++    0.0,
++    1.6,
++    1.5,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "wall_left_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.02,
++    3.0,
++    1.5
++   ],
++   "pose": [
++    -2.0,
++    0.0,
++    1.5,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.9,
++    0.5,
++    0.02
++   ],
++   "pose": [
++    0.0,
++    0.5,
++    0.73,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_edge": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.9,
++    0.006,
++    0.022
++   ],
++   "pose": [
++    0.0,
++    -0.006,
++    0.728,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.6,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    -0.3,
++    0.59,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail_bend_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.033,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    0.333,
++    0.575,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail_bend_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.033,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    0.399,
++    0.5425,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail_bend_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.033,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    0.465,
++    0.51,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail_bend_3": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.033,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    0.531,
++    0.4774999999999999,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail_bend_4": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.033,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    0.597,
++    0.44499999999999995,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail_bend_5": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.033,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    0.663,
++    0.4125,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail_bend_6": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.033,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    0.7290000000000001,
++    0.37999999999999995,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail_bend_7": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.033,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    0.795,
++    0.3474999999999999,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail_bend_8": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.033,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    0.861,
++    0.31499999999999995,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_rail_bend_9": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.033,
++    0.015,
++    0.012
++   ],
++   "pose": [
++    0.927,
++    0.2825,
++    0.762,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_leg_00": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.02,
++    0.02,
++    0.355
++   ],
++   "pose": [
++    -0.85,
++    0.04,
++    0.355,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_leg_01": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.02,
++    0.02,
++    0.355
++   ],
++   "pose": [
++    -0.85,
++    0.96,
++    0.355,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_leg_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.02,
++    0.02,
++    0.355
++   ],
++   "pose": [
++    0.85,
++    0.04,
++    0.355,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "workbench_leg_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.02,
++    0.02,
++    0.355
++   ],
++   "pose": [
++    0.85,
++    0.96,
++    0.355,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "stamp_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.15,
++    0.04,
++    0.797
++   ]
++  },
++  "stamp_1_plunger": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.15,
++    0.04,
++    0.756
++   ]
++  },
++  "stamp_cap_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.05,
++    0.05,
++    0.05
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.335,
++    0.285,
++    0.77
++   ]
++  },
++  "card_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.08,
++    0.1,
++    0.7505
++   ]
++  },
++  "unstamped_stack_1_00": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.03998933418663416,
++    0.9992001066609779
++   ],
++   "pose": [
++    0.05,
++    0.19,
++    0.7505
++   ]
++  },
++  "unstamped_stack_1_01": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.03998933418663416,
++    0.9992001066609779
++   ],
++   "pose": [
++    0.050600000000000006,
++    0.19,
++    0.7515
++   ]
++  },
++  "unstamped_stack_1_02": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.03998933418663416,
++    0.9992001066609779
++   ],
++   "pose": [
++    0.0512,
++    0.19,
++    0.7525
++   ]
++  },
++  "unstamped_stack_1_03": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.03998933418663416,
++    0.9992001066609779
++   ],
++   "pose": [
++    0.05,
++    0.19,
++    0.7535
++   ]
++  },
++  "unstamped_stack_1_04": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.03998933418663416,
++    0.9992001066609779
++   ],
++   "pose": [
++    0.050600000000000006,
++    0.19,
++    0.7545
++   ]
++  },
++  "unstamped_stack_1_05": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.03998933418663416,
++    0.9992001066609779
++   ],
++   "pose": [
++    0.0512,
++    0.19,
++    0.7555
++   ]
++  },
++  "unstamped_stack_1_06": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.03998933418663416,
++    0.9992001066609779
++   ],
++   "pose": [
++    0.05,
++    0.19,
++    0.7565
++   ]
++  },
++  "unstamped_stack_1_07": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.03998933418663416,
++    0.9992001066609779
++   ],
++   "pose": [
++    0.050600000000000006,
++    0.19,
++    0.7575
++   ]
++  },
++  "unstamped_stack_1_08": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.03998933418663416,
++    0.9992001066609779
++   ],
++   "pose": [
++    0.0512,
++    0.19,
++    0.7585
++   ]
++  },
++  "card_2": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.03998933418663416,
++    0.9992001066609779
++   ],
++   "pose": [
++    0.05,
++    0.19,
++    0.7595
++   ]
++  },
++  "card_loose_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.08987854919801104,
++    0.9959527330119943
++   ],
++   "pose": [
++    -0.04,
++    0.16,
++    0.7505
++   ]
++  },
++  "stamped_pile_1_base": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.12467473338522769,
++    0.992197667229329
++   ],
++   "pose": [
++    0.46,
++    0.245,
++    0.7505
++   ]
++  },
++  "stamped_pile_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.14943813247359922,
++    0.9887710779360422
++   ],
++   "pose": [
++    0.46,
++    0.245,
++    0.7515
++   ]
++  },
++  "stamped_card_loose": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.025,
++    0.035,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.14943813247359922,
++    0.9887710779360422
++   ],
++   "pose": [
++    0.47,
++    0.15,
++    0.7505
++   ]
++  },
++  "test_sheet": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.075,
++    0.105,
++    0.0003
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.31,
++    0.13,
++    0.7503
++   ]
++  },
++  "black_tag_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.022,
++    0.03,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.14943813247359922,
++    0.9887710779360422
++   ],
++   "pose": [
++    0.315,
++    0.14,
++    0.7511
++   ]
++  },
++  "black_tag_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.022,
++    0.03,
++    0.0005
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.22310636213174542,
++    0.9747941070689433
++   ],
++   "pose": [
++    0.323,
++    0.14400000000000002,
++    0.7521
++   ]
++  },
++  "pink_pencil": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.0035,
++    0.085,
++    0.0035
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.11474668839366382,
++    0.9933947843142158
++   ],
++   "pose": [
++    0.4,
++    0.19,
++    0.7535
++   ]
++  },
++  "manual_left_01": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.28,
++    0.15,
++    0.751
++   ]
++  },
++  "manual_left_02": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.28300000000000003,
++    0.1485,
++    0.7533
++   ]
++  },
++  "manual_left_03": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.28600000000000003,
++    0.147,
++    0.7556
++   ]
++  },
++  "manual_left_04": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.28900000000000003,
++    0.1455,
++    0.7579
++   ]
++  },
++  "manual_left_05": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.29200000000000004,
++    0.144,
++    0.7602
++   ]
++  },
++  "manual_left_06": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.29500000000000004,
++    0.1425,
++    0.7625
++   ]
++  },
++  "manual_left_07": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.29800000000000004,
++    0.141,
++    0.7648
++   ]
++  },
++  "manual_left_08": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.30100000000000005,
++    0.13949999999999999,
++    0.7671
++   ]
++  },
++  "manual_left_09": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.30400000000000005,
++    0.13799999999999998,
++    0.7694
++   ]
++  },
++  "manual_left_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.30700000000000005,
++    0.13649999999999998,
++    0.7717
++   ]
++  },
++  "manual_left_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.31000000000000005,
++    0.135,
++    0.774
++   ]
++  },
++  "manual_left_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.07492970727274234,
++    0.9971888181122075
++   ],
++   "pose": [
++    -0.31300000000000006,
++    0.1335,
++    0.7763
++   ]
++  },
++  "manual_right_01": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.29,
++    0.44,
++    0.751
++   ]
++  },
++  "manual_right_02": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.2888,
++    0.4408,
++    0.7533
++   ]
++  },
++  "manual_right_03": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.28759999999999997,
++    0.4416,
++    0.7556
++   ]
++  },
++  "manual_right_04": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.2864,
++    0.4424,
++    0.7579
++   ]
++  },
++  "manual_right_05": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.28519999999999995,
++    0.4432,
++    0.7602
++   ]
++  },
++  "manual_right_06": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.284,
++    0.444,
++    0.7625
++   ]
++  },
++  "manual_right_07": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.2828,
++    0.44480000000000003,
++    0.7648
++   ]
++  },
++  "manual_right_08": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.28159999999999996,
++    0.4456,
++    0.7671
++   ]
++  },
++  "manual_right_09": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.2804,
++    0.4464,
++    0.7694
++   ]
++  },
++  "manual_right_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.2792,
++    0.4472,
++    0.7717
++   ]
++  },
++  "manual_right_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.27799999999999997,
++    0.448,
++    0.774
++   ]
++  },
++  "manual_right_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.2768,
++    0.4488,
++    0.7763
++   ]
++  },
++  "manual_right_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.27559999999999996,
++    0.4496,
++    0.7786000000000001
++   ]
++  },
++  "manual_right_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.04997916927067833,
++    0.9987502603949663
++   ],
++   "pose": [
++    0.2744,
++    0.4504,
++    0.7809
++   ]
++  },
++  "manual_far_right_01": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.56,
++    0.17,
++    0.751
++   ]
++  },
++  "manual_far_right_02": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.561,
++    0.171,
++    0.7533
++   ]
++  },
++  "manual_far_right_03": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.562,
++    0.17200000000000001,
++    0.7556
++   ]
++  },
++  "manual_far_right_04": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.5630000000000001,
++    0.17300000000000001,
++    0.7579
++   ]
++  },
++  "manual_far_right_05": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.037,
++    0.057,
++    0.001
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.5640000000000001,
++    0.17400000000000002,
++    0.7602
++   ]
++  },
++  "rubber_band_0": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/tmp/tri1/runs/egoinfinity__GX011519_24339eb3df01/twin/assets/rubber_band.obj",
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.4,
++    0.11,
++    0.7509
++   ]
++  },
++  "rubber_band_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "asset": "/tmp/tri1/runs/egoinfinity__GX011519_24339eb3df01/twin/assets/rubber_band.obj",
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.21,
++    0.35,
++    0.7509
++   ]
++  },
++  "tag_00": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.34289780745545134,
++    0.9393727128473789
++   ],
++   "pose": [
++    -0.059,
++    0.396,
++    0.7506
++   ]
++  },
++  "tag_01": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.031000000000000003,
++    0.379,
++    0.7506
++   ]
++  },
++  "tag_02": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.34289780745545134,
++    0.9393727128473789
++   ],
++   "pose": [
++    0.011,
++    0.455,
++    0.7506
++   ]
++  },
++  "tag_03": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    -0.059,
++    0.396,
++    0.752
++   ]
++  },
++  "tag_04": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.031000000000000003,
++    0.379,
++    0.752
++   ]
++  },
++  "tag_05": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.34289780745545134,
++    0.9393727128473789
++   ],
++   "pose": [
++    0.011,
++    0.455,
++    0.752
++   ]
++  },
++  "tag_06": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.059,
++    0.396,
++    0.7534
++   ]
++  },
++  "tag_07": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.34289780745545134,
++    0.9393727128473789
++   ],
++   "pose": [
++    0.031000000000000003,
++    0.379,
++    0.7534
++   ]
++  },
++  "tag_08": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.011,
++    0.455,
++    0.7534
++   ]
++  },
++  "tag_09": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    -0.059,
++    0.396,
++    0.7548
++   ]
++  },
++  "tag_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.34289780745545134,
++    0.9393727128473789
++   ],
++   "pose": [
++    0.031000000000000003,
++    0.379,
++    0.7548
++   ]
++  },
++  "tag_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.011,
++    0.455,
++    0.7548
++   ]
++  },
++  "tag_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.34289780745545134,
++    0.9393727128473789
++   ],
++   "pose": [
++    -0.059,
++    0.396,
++    0.7562
++   ]
++  },
++  "tag_13": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.031000000000000003,
++    0.379,
++    0.7562
++   ]
++  },
++  "tag_14": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.011,
++    0.455,
++    0.7562
++   ]
++  },
++  "tag_15": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.34289780745545134,
++    0.9393727128473789
++   ],
++   "pose": [
++    -0.059,
++    0.396,
++    0.7576
++   ]
++  },
++  "tag_16": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    0.031000000000000003,
++    0.379,
++    0.7576
++   ]
++  },
++  "tag_17": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.34289780745545134,
++    0.9393727128473789
++   ],
++   "pose": [
++    0.011,
++    0.455,
++    0.7576
++   ]
++  },
++  "tag_18": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    -0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    -0.059,
++    0.396,
++    0.759
++   ]
++  },
++  "tag_19": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.024,
++    0.035,
++    0.0006
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    0.031000000000000003,
++    0.379,
++    0.759
++   ]
++  },
++  "gray_fabric_pouch": {
++   "cavity": null,
++   "static": false,
++   "kind": "ClothSpec",
++   "quat": [
++    0.0,
++    0.0,
++    -0.17410813759359595,
++    0.9847265389049334
++   ],
++   "pose": [
++    -0.76,
++    0.15,
++    0.7525
++   ]
++  },
++  "pouch_bin_1": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.2,
++    0.22,
++    0.004
++   ],
++   "pose": [
++    -0.42,
++    -0.21,
++    0.45,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "pouch_bin_1_w": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.004,
++    0.22,
++    0.11
++   ],
++   "pose": [
++    -0.624,
++    -0.21,
++    0.56,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "pouch_bin_1_e": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.004,
++    0.22,
++    0.11
++   ],
++   "pose": [
++    -0.216,
++    -0.21,
++    0.56,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "pouch_bin_1_n": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.208,
++    0.004,
++    0.11
++   ],
++   "pose": [
++    -0.42,
++    0.014000000000000012,
++    0.56,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "pouch_bin_1_s": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.208,
++    0.004,
++    0.11
++   ],
++   "pose": [
++    -0.42,
++    -0.434,
++    0.56,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "pouch_bin_1_stand": {
++   "cavity": null,
++   "static": false,
++   "kind": "StaticSpec",
++   "half": [
++    0.2,
++    0.22,
++    0.223
++   ],
++   "pose": [
++    -0.42,
++    -0.21,
++    0.223,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  "blue_pouch_01": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.515,
++    -0.35,
++    0.499
++   ]
++  },
++  "blue_pouch_02": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.515,
++    -0.20999999999999996,
++    0.499
++   ]
++  },
++  "blue_pouch_03": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.515,
++    -0.06999999999999995,
++    0.499
++   ]
++  },
++  "blue_pouch_04": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.325,
++    -0.35,
++    0.499
++   ]
++  },
++  "blue_pouch_05": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.325,
++    -0.20999999999999996,
++    0.499
++   ]
++  },
++  "blue_pouch_06": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.325,
++    -0.06999999999999995,
++    0.499
++   ]
++  },
++  "blue_pouch_07": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.515,
++    -0.35,
++    0.591
++   ]
++  },
++  "blue_pouch_08": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.515,
++    -0.20999999999999996,
++    0.591
++   ]
++  },
++  "blue_pouch_09": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.515,
++    -0.06999999999999995,
++    0.591
++   ]
++  },
++  "blue_pouch_10": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.325,
++    -0.35,
++    0.591
++   ]
++  },
++  "blue_pouch_11": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.325,
++    -0.20999999999999996,
++    0.591
++   ]
++  },
++  "blue_pouch_12": {
++   "cavity": null,
++   "static": false,
++   "kind": "ObjectSpec",
++   "half": [
++    0.085,
++    0.065,
++    0.045
++   ],
++   "quat": [
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "pose": [
++    -0.325,
++    -0.06999999999999995,
++    0.591
++   ]
++  }
++ },
++ "mechanisms": {
++  "stamp_press": "button",
++  "stamp_impressions": "latch"
++ },
++ "robot": "yam_bimanual",
++ "surface_frame": [
++  0.0,
++  0.0,
++  0.0,
++  0.0,
++  0.0,
++  0.0,
++  1.0
++ ],
++ "aliases": {},
++ "layer_axes": {},
++ "layer_axes_errors": {},
++ "layer_axes_detail": {},
++ "pose_map": {
++  "black_tag_0": [
++   "/root/Objects/black_tag_0"
++  ],
++  "black_tag_1": [
++   "/root/Objects/black_tag_1"
++  ],
++  "blue_pouch_01": [
++   "/root/Objects/blue_pouch_01"
++  ],
++  "blue_pouch_02": [
++   "/root/Objects/blue_pouch_02"
++  ],
++  "blue_pouch_03": [
++   "/root/Objects/blue_pouch_03"
++  ],
++  "blue_pouch_04": [
++   "/root/Objects/blue_pouch_04"
++  ],
++  "blue_pouch_05": [
++   "/root/Objects/blue_pouch_05"
++  ],
++  "blue_pouch_06": [
++   "/root/Objects/blue_pouch_06"
++  ],
++  "blue_pouch_07": [
++   "/root/Objects/blue_pouch_07"
++  ],
++  "blue_pouch_08": [
++   "/root/Objects/blue_pouch_08"
++  ],
++  "blue_pouch_09": [
++   "/root/Objects/blue_pouch_09"
++  ],
++  "blue_pouch_10": [
++   "/root/Objects/blue_pouch_10"
++  ],
++  "blue_pouch_11": [
++   "/root/Objects/blue_pouch_11"
++  ],
++  "blue_pouch_12": [
++   "/root/Objects/blue_pouch_12"
++  ],
++  "card_1": [
++   "/root/Objects/card_1"
++  ],
++  "card_2": [
++   "/root/Objects/card_2"
++  ],
++  "card_loose_1": [
++   "/root/Objects/card_loose_1"
++  ],
++  "manual_far_right_01": [
++   "/root/Objects/manual_far_right_01"
++  ],
++  "manual_far_right_02": [
++   "/root/Objects/manual_far_right_02"
++  ],
++  "manual_far_right_03": [
++   "/root/Objects/manual_far_right_03"
++  ],
++  "manual_far_right_04": [
++   "/root/Objects/manual_far_right_04"
++  ],
++  "manual_far_right_05": [
++   "/root/Objects/manual_far_right_05"
++  ],
++  "manual_left_01": [
++   "/root/Objects/manual_left_01"
++  ],
++  "manual_left_02": [
++   "/root/Objects/manual_left_02"
++  ],
++  "manual_left_03": [
++   "/root/Objects/manual_left_03"
++  ],
++  "manual_left_04": [
++   "/root/Objects/manual_left_04"
++  ],
++  "manual_left_05": [
++   "/root/Objects/manual_left_05"
++  ],
++  "manual_left_06": [
++   "/root/Objects/manual_left_06"
++  ],
++  "manual_left_07": [
++   "/root/Objects/manual_left_07"
++  ],
++  "manual_left_08": [
++   "/root/Objects/manual_left_08"
++  ],
++  "manual_left_09": [
++   "/root/Objects/manual_left_09"
++  ],
++  "manual_left_10": [
++   "/root/Objects/manual_left_10"
++  ],
++  "manual_left_11": [
++   "/root/Objects/manual_left_11"
++  ],
++  "manual_left_12": [
++   "/root/Objects/manual_left_12"
++  ],
++  "manual_right_01": [
++   "/root/Objects/manual_right_01"
++  ],
++  "manual_right_02": [
++   "/root/Objects/manual_right_02"
++  ],
++  "manual_right_03": [
++   "/root/Objects/manual_right_03"
++  ],
++  "manual_right_04": [
++   "/root/Objects/manual_right_04"
++  ],
++  "manual_right_05": [
++   "/root/Objects/manual_right_05"
++  ],
++  "manual_right_06": [
++   "/root/Objects/manual_right_06"
++  ],
++  "manual_right_07": [
++   "/root/Objects/manual_right_07"
++  ],
++  "manual_right_08": [
++   "/root/Objects/manual_right_08"
++  ],
++  "manual_right_09": [
++   "/root/Objects/manual_right_09"
++  ],
++  "manual_right_10": [
++   "/root/Objects/manual_right_10"
++  ],
++  "manual_right_11": [
++   "/root/Objects/manual_right_11"
++  ],
++  "manual_right_12": [
++   "/root/Objects/manual_right_12"
++  ],
++  "manual_right_13": [
++   "/root/Objects/manual_right_13"
++  ],
++  "manual_right_14": [
++   "/root/Objects/manual_right_14"
++  ],
++  "pink_pencil": [
++   "/root/Objects/pink_pencil"
++  ],
++  "rubber_band_0": [
++   "/root/Objects/rubber_band_0"
++  ],
++  "rubber_band_1": [
++   "/root/Objects/rubber_band_1"
++  ],
++  "stamp_1": [
++   "/root/Objects/stamp_1"
++  ],
++  "stamp_1_plunger": [
++   "/root/Objects/stamp_1_plunger"
++  ],
++  "stamp_cap_1": [
++   "/root/Objects/stamp_cap_1"
++  ],
++  "stamped_card_loose": [
++   "/root/Objects/stamped_card_loose"
++  ],
++  "stamped_pile_1": [
++   "/root/Objects/stamped_pile_1"
++  ],
++  "stamped_pile_1_base": [
++   "/root/Objects/stamped_pile_1_base"
++  ],
++  "tag_00": [
++   "/root/Objects/tag_00"
++  ],
++  "tag_01": [
++   "/root/Objects/tag_01"
++  ],
++  "tag_02": [
++   "/root/Objects/tag_02"
++  ],
++  "tag_03": [
++   "/root/Objects/tag_03"
++  ],
++  "tag_04": [
++   "/root/Objects/tag_04"
++  ],
++  "tag_05": [
++   "/root/Objects/tag_05"
++  ],
++  "tag_06": [
++   "/root/Objects/tag_06"
++  ],
++  "tag_07": [
++   "/root/Objects/tag_07"
++  ],
++  "tag_08": [
++   "/root/Objects/tag_08"
++  ],
++  "tag_09": [
++   "/root/Objects/tag_09"
++  ],
++  "tag_10": [
++   "/root/Objects/tag_10"
++  ],
++  "tag_11": [
++   "/root/Objects/tag_11"
++  ],
++  "tag_12": [
++   "/root/Objects/tag_12"
++  ],
++  "tag_13": [
++   "/root/Objects/tag_13"
++  ],
++  "tag_14": [
++   "/root/Objects/tag_14"
++  ],
++  "tag_15": [
++   "/root/Objects/tag_15"
++  ],
++  "tag_16": [
++   "/root/Objects/tag_16"
++  ],
++  "tag_17": [
++   "/root/Objects/tag_17"
++  ],
++  "tag_18": [
++   "/root/Objects/tag_18"
++  ],
++  "tag_19": [
++   "/root/Objects/tag_19"
++  ],
++  "test_sheet": [
++   "/root/Objects/test_sheet"
++  ],
++  "unstamped_stack_1_00": [
++   "/root/Objects/unstamped_stack_1_00"
++  ],
++  "unstamped_stack_1_01": [
++   "/root/Objects/unstamped_stack_1_01"
++  ],
++  "unstamped_stack_1_02": [
++   "/root/Objects/unstamped_stack_1_02"
++  ],
++  "unstamped_stack_1_03": [
++   "/root/Objects/unstamped_stack_1_03"
++  ],
++  "unstamped_stack_1_04": [
++   "/root/Objects/unstamped_stack_1_04"
++  ],
++  "unstamped_stack_1_05": [
++   "/root/Objects/unstamped_stack_1_05"
++  ],
++  "unstamped_stack_1_06": [
++   "/root/Objects/unstamped_stack_1_06"
++  ],
++  "unstamped_stack_1_07": [
++   "/root/Objects/unstamped_stack_1_07"
++  ],
++  "unstamped_stack_1_08": [
++   "/root/Objects/unstamped_stack_1_08"
++  ],
++  "yam_bimanual": [
++   "/root/Robots/left_arm/left_link_1",
++   "/root/Robots/left_arm/left_link_2",
++   "/root/Robots/left_arm/left_link_3",
++   "/root/Robots/left_arm/left_link_4",
++   "/root/Robots/left_arm/left_link_5",
++   "/root/Robots/left_arm/left_link_6",
++   "/root/Robots/left_arm/left_link_left_finger",
++   "/root/Robots/left_arm/left_link_right_finger",
++   "/root/Robots/right_arm/right_link_1",
++   "/root/Robots/right_arm/right_link_2",
++   "/root/Robots/right_arm/right_link_3",
++   "/root/Robots/right_arm/right_link_4",
++   "/root/Robots/right_arm/right_link_5",
++   "/root/Robots/right_arm/right_link_6",
++   "/root/Robots/right_arm/right_link_left_finger",
++   "/root/Robots/right_arm/right_link_right_finger"
++  ]
++ },
++ "pose_map_issues": {
++  "card_2": [
++   "body 29: ambiguous (/root/Objects/card_2 at 0.00 mm, next at 1.56 mm)"
++  ],
++  "stamped_pile_1": [
++   "body 32: ambiguous (/root/Objects/stamped_pile_1 at 0.00 mm, next at 1.00 mm)"
++  ],
++  "stamped_pile_1_base": [
++   "body 31: ambiguous (/root/Objects/stamped_pile_1_base at 0.00 mm, next at 1.00 mm)"
++  ],
++  "tag_00": [
++   "body 71: ambiguous (/root/Objects/tag_00 at 0.00 mm, next at 1.17 mm)"
++  ],
++  "tag_01": [
++   "body 72: ambiguous (/root/Objects/tag_01 at 0.00 mm, next at 1.17 mm)"
++  ],
++  "tag_02": [
++   "body 73: ambiguous (/root/Objects/tag_02 at 0.00 mm, next at 1.16 mm)"
++  ],
++  "tag_03": [
++   "body 74: ambiguous (/root/Objects/tag_03 at 0.00 mm, next at 1.17 mm)"
++  ],
++  "tag_04": [
++   "body 75: ambiguous (/root/Objects/tag_04 at 0.00 mm, next at 1.17 mm)"
++  ],
++  "tag_05": [
++   "body 76: ambiguous (/root/Objects/tag_05 at 0.00 mm, next at 1.16 mm)"
++  ],
++  "tag_06": [
++   "body 77: ambiguous (/root/Objects/tag_06 at 0.00 mm, next at 1.18 mm)"
++  ],
++  "tag_07": [
++   "body 78: ambiguous (/root/Objects/tag_07 at 0.00 mm, next at 1.17 mm)"
++  ],
++  "tag_08": [
++   "body 79: ambiguous (/root/Objects/tag_08 at 0.00 mm, next at 1.18 mm)"
++  ],
++  "tag_09": [
++   "body 80: ambiguous (/root/Objects/tag_09 at 0.00 mm, next at 1.18 mm)"
++  ],
++  "tag_10": [
++   "body 81: ambiguous (/root/Objects/tag_10 at 0.00 mm, next at 1.22 mm)"
++  ],
++  "tag_11": [
++   "body 82: ambiguous (/root/Objects/tag_11 at 0.00 mm, next at 1.20 mm)"
++  ],
++  "tag_12": [
++   "body 83: ambiguous (/root/Objects/tag_12 at 0.00 mm, next at 1.18 mm)"
++  ],
++  "tag_13": [
++   "body 84: ambiguous (/root/Objects/tag_13 at 0.00 mm, next at 1.19 mm)"
++  ],
++  "tag_14": [
++   "body 85: ambiguous (/root/Objects/tag_14 at 0.00 mm, next at 1.20 mm)"
++  ],
++  "tag_15": [
++   "body 86: ambiguous (/root/Objects/tag_15 at 0.00 mm, next at 1.18 mm)"
++  ],
++  "tag_16": [
++   "body 87: ambiguous (/root/Objects/tag_16 at 0.00 mm, next at 1.19 mm)"
++  ],
++  "tag_17": [
++   "body 88: ambiguous (/root/Objects/tag_17 at 0.00 mm, next at 1.20 mm)"
++  ],
++  "tag_18": [
++   "body 89: ambiguous (/root/Objects/tag_18 at 0.00 mm, next at 1.20 mm)"
++  ],
++  "tag_19": [
++   "body 90: ambiguous (/root/Objects/tag_19 at 0.00 mm, next at 1.20 mm)"
++  ],
++  "unstamped_stack_1_00": [
++   "body 20: ambiguous (/root/Objects/unstamped_stack_1_00 at 0.00 mm, next at 1.10 mm)"
++  ],
++  "unstamped_stack_1_01": [
++   "body 21: ambiguous (/root/Objects/unstamped_stack_1_01 at 0.00 mm, next at 1.10 mm)"
++  ],
++  "unstamped_stack_1_02": [
++   "body 22: ambiguous (/root/Objects/unstamped_stack_1_02 at 0.00 mm, next at 1.10 mm)"
++  ],
++  "unstamped_stack_1_03": [
++   "body 23: ambiguous (/root/Objects/unstamped_stack_1_03 at 0.00 mm, next at 1.12 mm)"
++  ],
++  "unstamped_stack_1_04": [
++   "body 24: ambiguous (/root/Objects/unstamped_stack_1_04 at 0.00 mm, next at 1.12 mm)"
++  ],
++  "unstamped_stack_1_05": [
++   "body 25: ambiguous (/root/Objects/unstamped_stack_1_05 at 0.00 mm, next at 1.13 mm)"
++  ],
++  "unstamped_stack_1_06": [
++   "body 26: ambiguous (/root/Objects/unstamped_stack_1_06 at 0.00 mm, next at 1.14 mm)"
++  ],
++  "unstamped_stack_1_07": [
++   "body 27: ambiguous (/root/Objects/unstamped_stack_1_07 at 0.00 mm, next at 1.14 mm)"
++  ],
++  "unstamped_stack_1_08": [
++   "body 28: ambiguous (/root/Objects/unstamped_stack_1_08 at 0.00 mm, next at 1.15 mm)"
++  ]
++ },
++ "version": 6,
++ "scene_py_sha1": "eca352ee7208ea0bffe9dac3ca119768d22aea77",
++ "pose_map_build_s": 59.2,
++ "pose_map_limit_s": 2400,
++ "key_sha1": "5b55a5e477ec191d27a8ebf0317e464d34b924f6"
++}
+\ No newline at end of file

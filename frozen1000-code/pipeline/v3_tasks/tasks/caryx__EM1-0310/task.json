@@ -1,0 +1,251 @@
+{
+ "scene_id": "caryx__EM1-0310",
+ "clip_id": "caryx:EM1-0310",
+ "instruction": "Pick up the green bottle from the glass table and place it upright inside the white dish.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.8,
+   "action": "prepare",
+   "description": "The right hand releases the bottle upright beside the empty dish."
+  },
+  {
+   "t_start": 0.8,
+   "t_end": 3.0,
+   "action": "pause",
+   "description": "The bottle and empty dish remain on the glass table."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 3.8,
+   "action": "approach",
+   "description": "The right hand approaches the bottle from the right."
+  },
+  {
+   "t_start": 3.8,
+   "t_end": 5.7,
+   "action": "grasp",
+   "description": "The thumb and fingers close around the bottle body below its shoulder."
+  },
+  {
+   "t_start": 5.7,
+   "t_end": 6.7,
+   "action": "lift",
+   "description": "The right hand lifts the capped bottle clear of the glass."
+  },
+  {
+   "t_start": 6.7,
+   "t_end": 8.4,
+   "action": "transfer",
+   "description": "The right hand carries the upright bottle left over the dish."
+  },
+  {
+   "t_start": 8.4,
+   "t_end": 10.6,
+   "action": "place",
+   "description": "The right hand lowers the bottle into the front half of the dish."
+  },
+  {
+   "t_start": 10.6,
+   "t_end": 11.2,
+   "action": "release",
+   "description": "The fingers open and the right hand withdraws."
+  },
+  {
+   "t_start": 11.2,
+   "t_end": 14.5,
+   "action": "settle",
+   "description": "The bottle remains upright inside the dish with the hand clear."
+  }
+ ],
+ "objects": [
+  {
+   "name": "green_bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_dish",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The capped green bottle stands upright on the glass table, in front of and to the right of the empty white dish.",
+  "The bottle base is about 0.2244 m from the dish base origin.",
+  "The white dish is stationary and its interior is open."
+ ],
+ "final_state": [
+  "The capped green bottle stands upright inside the front half of the white dish.",
+  "The bottle rests on the dish interior rather than directly on the glass.",
+  "The right hand has released the bottle and withdrawn."
+ ],
+ "success": {
+  "description": "Leave the capped bottle upright and supported inside the white dish, with the hand withdrawn, for at least one second.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "green_bottle",
+     "b": "white_dish"
+    },
+    "op": "<=",
+    "value": 0.065,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "green_bottle"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The delivered scene is the initial state; no robot routine or take is included. The person is replaced by an idle yam_bimanual on a separate right-side stand. Distance uses the authored base origins of the bottle and dish, not their centers of mass. Height is measured relative to the glass top in the work-surface frame. For green_bottle, bottom is the lowest surface and top_center is the center of the cap top along the local bottle axis; its modeled upright height is 0.08084 m. The initial bottom and top-center heights are about 0.000172 m and 0.081012 m; all three listed checks are false initially. The last-frame cap-ray estimate places the bottle base about 0.052 m from the dish origin; it is an image-based estimate, not a simulated final state. Approximate sizes are 45.5 mm diameter by 80.8 mm height for the bottle and 193 by 189 by 49 mm for the dish. The cap stays closed and is part of the bottle rigid body. The dish is static because it never moves in the clip. The elevated cap check rejects a bottle lying flat, but these spatial checks do not prove hand withdrawal or exact upright angle; assess those end-state requirements separately. Phase times and metric scale are approximate; camera intrinsics and first-frame orientation come from ref/camera.json.",
+ "check_edits_tri2": [
+  {
+   "op": "edit_args",
+   "original_index": 1,
+   "old": {
+    "measure": "height",
+    "args": {
+     "a": "green_bottle",
+     "b": "glass_table",
+     "a_point": "bottom",
+     "b_point": "top"
+    },
+    "op": ">=",
+    "value": 0.005,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "new": {
+    "measure": "height",
+    "args": {
+     "a": "green_bottle",
+     "b": "glass_table",
+     "b_point": "top",
+     "a_point": "lowest_point"
+    },
+    "op": ">=",
+    "value": 0.005,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "landmark 'bottom' is not defined in doab_eval (UNMEASURABLE); task notes define it as 'the lowest surface' of the bottle = doab_eval landmark 'lowest_point' (lowest collision point). Same quantity, renamed."
+  },
+  {
+   "op": "edit_args",
+   "original_index": 2,
+   "old": {
+    "measure": "height",
+    "args": {
+     "a": "green_bottle",
+     "b": "glass_table",
+     "a_point": "top_center",
+     "b_point": "top"
+    },
+    "op": ">=",
+    "value": 0.085,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "new": {
+    "measure": "height",
+    "args": {
+     "a": "green_bottle",
+     "b": "glass_table",
+     "b_point": "top",
+     "a_point": [
+      0.0,
+      0.0,
+      0.08084
+     ]
+    },
+    "op": ">=",
+    "value": 0.085,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "landmark 'top_center' is not defined in doab_eval (UNMEASURABLE); task notes define it as 'the center of the cap top along the local bottle axis; its modeled upright height is 0.08084 m' with the origin at the bottle base (start top-centre 0.081012 = origin z 0.0002 + 0.0808). Written as that body-frame point [0,0,0.08084]. Same quantity."
+  }
+ ],
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "green_bottle",
+    "b": "glass_table",
+    "b_point": "top",
+    "a_point": [
+     0.0,
+     0.0,
+     0.08084
+    ]
+   },
+   "op": ">=",
+   "value": 0.085,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "green_bottle",
+    "b": "glass_table",
+    "b_point": "top",
+    "a_point": "lowest_point"
+   },
+   "op": ">=",
+   "value": 0.005,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "green_bottle"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

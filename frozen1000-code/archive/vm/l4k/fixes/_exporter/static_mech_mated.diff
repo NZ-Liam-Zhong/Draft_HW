@@ -1,0 +1,30 @@
+--- /home/test/rss/robosimstudio/robosimstudio/scene/mechanisms.py	2026-11-07 18:09:29.000000000 +0000
++++ robosimstudio/scene/mechanisms.py	2026-11-12 19:02:49.119136412 +0000
+@@ -524,6 +524,17 @@
+     return float(getattr(getattr(getattr(entity, "spec", None), "material", None), "particle_radius", 0.0) or 0.0)
+ 
+ 
++
++def _static_frame_compose(entities, part, rel):
++    """``rel`` (given in a static entity's frame) in the world: its spec xform composed with ``rel``."""
++    from robosimstudio.core.mechanisms import _pose_mul
++    name = str(part).partition("/")[0]
++    ent = next((e for e in entities if getattr(e, "name", None) == name), None)
++    xf = getattr(getattr(ent, "spec", None), "xform", None)
++    if xf is None or len(tuple(xf)) != 7:
++        return rel
++    return _pose_mul(np.asarray(tuple(xf), dtype=np.float64), np.asarray(rel, dtype=np.float64))
++
+ def resolve_part(builder: newton.ModelBuilder, entities: Sequence[Any], part: str, mechanism: str) -> int:
+     """The body a mechanism names: ``"entity"`` or ``"entity/body"``. -1 is a static entity's world.
+ 
+@@ -722,6 +733,9 @@
+             rel = relative_pose(_body_pose(builder, a), _body_pose(builder, b))
+         if getattr(spec, "mated", None) is not None:  # parts built apart: the pose they join at, b in a's frame
+             rel = np.asarray(spec.mated, dtype=np.float64)
++            if a < 0:  # PROTOTYPE 2026-11-12: a body-less static part (a slab) has a frame too -- its xform;
++                # `mated` is given in it, as for a body, so compose it (it was taken as a world pose: in the floor)
++                rel = _static_frame_compose(entities, spec.a, rel)
+         if getattr(spec, "type", "") == "screw":
+             built.append(_add_screw(builder, spec, a, b, rel, add_row))
+             _filter_screw_host(builder, entities, spec, a, b)

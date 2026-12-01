@@ -1,0 +1,181 @@
+{
+ "scene_id": "openaoe__raw_019fdf5e-d7aa-4c20-aa0b-25eb43eeff4c_seg_7__t0139",
+ "clip_id": "openaoe:raw_019fdf5e-d7aa-4c20-aa0b-25eb43eeff4c_seg_7",
+ "instruction": "Pick up the black mounting bracket, align it with the optical drive's front, and press it into place.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.9,
+   "action": "grasp",
+   "description": "Lift the black bracket from the left of the drive."
+  },
+  {
+   "t_start": 0.9,
+   "t_end": 2.7,
+   "action": "orient",
+   "description": "Inspect and turn the bracket so its opening aligns with the drive front."
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 6.0,
+   "action": "align",
+   "description": "Bring both bracket ends to the exposed front of the drive."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 10.0,
+   "action": "insert",
+   "description": "Slide and press the bracket against the drive while supporting the housing."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 20.96,
+   "action": "seat",
+   "description": "Press across the front and both ends to seat the retaining tabs and check the fit."
+  }
+ ],
+ "objects": [
+  {
+   "name": "mounting_bracket",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "optical_drive",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pry_tool",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_kit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_strip",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "blue_organizer",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_backsplash",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_a",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_b",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Optical drive rests flat with its metal top facing upward and its front exposed.",
+  "Black mounting bracket lies separately to the drive's left.",
+  "bracket_snap is separate."
+ ],
+ "final_state": [
+  "Black bracket is aligned across the drive front and its retaining tabs are seated.",
+  "bracket_snap is snapped; the drive remains on the worktop."
+ ],
+ "success": {
+  "description": "The black front bracket is attached in the correct mated pose and remains seated for one second.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "bracket_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "optical_drive",
+     "b": "mounting_bracket"
+    },
+    "op": "<=",
+    "value": 0.097,
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "units": "m"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "bit_kit",
+      "black_strip",
+      "loose_panel",
+      "loose_screw_a",
+      "loose_screw_b",
+      "mounting_bracket",
+      "optical_drive",
+      "pry_tool",
+      "smartphone"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This excerpt assembles a front bezel despite the dataset's broader disassembly family label. bracket_snap is the only task-operated connection, initially separate with mated bracket pose (0,-0.087,0,0,0,0,1) in the drive frame. ctl eval measured its initial state as separate, so the success check is false initially. There is no routine or motion demonstration. The drive's unchanged internals, screws and printed label are one rigid body; the fitted bit kit is one rigid assembly. The background tissue is free paper but flattened for stability. Dimensions, masses and the 12 N snap force are assumptions; the supplied intrinsics are retained, and first-frame camera pose is estimated because camera.json contains no poses. See REPORT.md for exact checks and visual limitations.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

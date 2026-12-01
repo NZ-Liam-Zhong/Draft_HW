@@ -1,0 +1,58 @@
+--- planner_lib.merged.py	2026-11-15 11:34:39.059494053 +0000
++++ planner_lib.py	2026-11-15 11:34:39.421538101 +0000
+@@ -83,11 +83,25 @@
+     extent box's faces on a grid."""
+     from pxr import UsdGeom
+     rs = _np.random.RandomState(3)
+-    if prim.IsA(UsdGeom.Mesh) and prim.GetAttribute("points").Get() is not None:
++    # l2d: sample what PhysX collides with. A mesh with physics:approximation boundingCube collides as its extent
++    # box and convexHull as its hull: an open carton exported collider='aabb' is a SOLID block, and grasps found
++    # on its visual walls drove the pads into it (GX010838 transfer_box: 98-120 N finger_force, pads never closed)
++    _ap = prim.GetAttribute("physics:approximation") if prim.IsA(UsdGeom.Mesh) else None
++    _ap = str(_ap.Get()) if _ap and _ap.Get() is not None else ""
++    if _ap == "boundingCube":
++        pass  # -> extent box faces below
++    elif prim.IsA(UsdGeom.Mesh) and prim.GetAttribute("points").Get() is not None:
+         V = _np.asarray(prim.GetAttribute("points").Get(), float).reshape(-1, 3)
+         cnt = prim.GetAttribute("faceVertexCounts").Get()
+         idx = prim.GetAttribute("faceVertexIndices").Get()
+         tris = []
++        if _ap == "convexHull" and len(V) >= 4:
++            try:
++                from scipy.spatial import ConvexHull
++                tris = [tuple(s) for s in ConvexHull(V).simplices]
++                cnt = None
++            except Exception:  # noqa: BLE001 - degenerate hull: the mesh as before
++                tris = []
+         if cnt is not None and idx is not None:
+             idx = _np.asarray(idx, int)
+             k = 0
+@@ -121,6 +135,9 @@
+     return P[onf]
+ 
+ 
++_APX = {}   # l2d: collider approximation tokens per object (logged with its collision points)
++
++
+ def _dense_world_points(name):
+     """The object's collider surfaces, densely sampled, in world coordinates at its current pose."""
+     from pxr import UsdGeom
+@@ -134,6 +151,8 @@
+             if not (c == part or c.startswith(part + "/")):
+                 continue
+             prim = world._stage.GetPrimAtPath(c)
++            _apa = prim.GetAttribute("physics:approximation")
++            _APX.setdefault(name, []).append(str(_apa.Get()) if _apa and _apa.Get() is not None else prim.GetTypeName())
+             loc = _surface_samples(prim)
+             if loc is None or not len(loc):
+                 continue
+@@ -171,7 +190,8 @@
+         P = P[_np.random.RandomState(0).choice(len(P), 4000, replace=False)]
+     L = (P - _np.asarray(p)) @ Rm(q)  # world -> body
+     _PTS[name] = L
+-    log(f"planner: {name}: {len(L)} collision points, body extent {_np.round(L.max(0) - L.min(0), 3).tolist()}")
++    log(f"planner: {name}: {len(L)} collision points, body extent {_np.round(L.max(0) - L.min(0), 3).tolist()}"
++        f" colliders {sorted(set(_APX.get(name, [])))}")
+     return L
+ 
+ 

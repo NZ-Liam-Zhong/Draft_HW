@@ -1,0 +1,270 @@
+{
+ "scene_id": "openaoe__raw_019fe069-e470-4eec-b33a-12078a90599b_seg_1__t0000",
+ "clip_id": "openaoe:raw_019fe069-e470-4eec-b33a-12078a90599b_seg_1",
+ "instruction": "Loosen the top-right and right-edge screws on the hard drive with the silver screwdriver, bring the black bit case alongside it, and pick out a replacement bit.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.0,
+   "action": "grasp",
+   "description": "The right hand picks up the silver screwdriver while the left hand steadies the black hard drive."
+  },
+  {
+   "t_start": 1.0,
+   "t_end": 4.0,
+   "action": "unscrew",
+   "description": "The right hand repeatedly turns the screwdriver on the top-right drive screw."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 6.0,
+   "action": "release",
+   "description": "Both hands withdraw and leave the screwdriver resting along the drive's right edge."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 7.0,
+   "action": "grasp",
+   "description": "The right hand returns to the screwdriver and the left hand steadies the drive again."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 13.0,
+   "action": "unscrew",
+   "description": "The right hand continues working the top-right screw."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 16.0,
+   "action": "reposition",
+   "description": "The left hand slides the long black bit case toward the drive while the right hand repositions the tool."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 22.0,
+   "action": "align",
+   "description": "The screwdriver is placed on the next right-side screw and the drive is turned on the worktop for access."
+  },
+  {
+   "t_start": 22.0,
+   "t_end": 38.0,
+   "action": "unscrew",
+   "description": "The right hand repeatedly rotates the screwdriver on the right-edge screw while the left hand stabilizes the drive."
+  },
+  {
+   "t_start": 38.0,
+   "t_end": 40.5,
+   "action": "select",
+   "description": "The left hand adjusts the bit case beside the drive and selects a small bit from it."
+  },
+  {
+   "t_start": 40.5,
+   "t_end": 41.0,
+   "action": "inspect",
+   "description": "Both hands handle the small selected component beside the screwdriver; it is modeled as a replacement bit."
+  }
+ ],
+ "objects": [
+  {
+   "name": "hard_drive",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "top_right_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "right_edge_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_bit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "small_bit_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "pry_bar",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "optical_drive",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_rack",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_fastener",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_mount",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The black hard drive lies underside up near the center of the worktop, with its long axis pointing away from the operator.",
+  "Both named right-side screws are seated in the drive.",
+  "The silver screwdriver lies on the worktop immediately to the drive's right.",
+  "The long bit case is behind and left of the drive, approximately 0.1903 m from its origin.",
+  "The replacement bit rests in an assumed rear-row slot of the long bit case.",
+  "The gray optical drive, short bit tray, pry bar, blue rack, and tissue are background props."
+ ],
+ "final_state": [
+  "The top-right and right-edge screws have been worked with repeated screwdriver turns; this segment does not establish removal of either screw.",
+  "The hard drive has been turned toward a landscape orientation while remaining on the worktop.",
+  "The long bit case is immediately beside the drive's left side.",
+  "The screwdriver is held above the worktop in the right hand.",
+  "A small component selected from the bit case is held between the hands beside the screwdriver; its interpretation as a replacement bit is an assumption.",
+  "No drive cover separation is visible within this 41-second segment."
+ ],
+ "success": {
+  "description": "After working the two right-side screws, leave the bit case beside the drive and hold the selected replacement bit and screwdriver clear of the worktop; screw-turning and loosening require action review in addition to the geometric checks.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "bit_case",
+     "b": "hard_drive"
+    },
+    "op": "<=",
+    "value": 0.13,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "top_right_screw_joint"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "right_edge_screw_joint"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.032
+     },
+     "statistic": "fraction",
+     "items": [
+      "bit_case",
+      "hard_drive",
+      "replacement_bit",
+      "right_edge_screw",
+      "screwdriver",
+      "top_right_screw"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.032 m = floor z 0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is a partial disassembly segment, not a complete cover-removal task. The foreground object is a black hard drive; the optical drive mentioned in the whole-recording notes is a separate gray background object. The selected tiny component is interpreted as a screwdriver bit because the left hand takes it from the bit case at the end; its exact identity and original slot are not resolved. The two screws are free rigid parts in open contact seats, without threads, helical coupling, tightening torque, or automatic release. Thus geometric checks cannot establish unscrewing, turn count, or torque and are only end-state proxies. All three checks were measured false at the reset start: case distance 0.190266 m, replacement-bit height 0.759600 m, screwdriver height 0.754500 m. Heights use the void cell's ground frame; the worktop is at z=0.750 m, so the bit threshold 0.780 m is 30 mm above the worktop and the screwdriver threshold 0.800 m is 50 mm above it. These conservative end heights are inferred from visible clearance, not depth measurements. All other bits are visual parts of their trays. The background tissue is the shipped paper kind with its crumpled rest vertices pinned. The retained YAM robot has no routine, and task execution has not been demonstrated.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "top_right_screw_joint"
+   },
+   "op": "==",
+   "value": "loose"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "right_edge_screw_joint"
+   },
+   "op": "==",
+   "value": "loose"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "replacement_bit"
+   },
+   "op": ">=",
+   "value": 0.78,
+   "units": "m",
+   "hold_s": 0.25,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "screwdriver"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 0.25,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "hold bit/screwdriver = PROCESS",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

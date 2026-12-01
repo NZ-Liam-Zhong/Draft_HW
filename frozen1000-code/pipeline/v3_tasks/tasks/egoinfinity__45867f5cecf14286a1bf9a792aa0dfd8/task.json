@@ -1,0 +1,600 @@
+{
+ "scene_id": "egoinfinity__45867f5cecf14286a1bf9a792aa0dfd8",
+ "clip_id": "egoinfinity:45867f5cecf14286a1bf9a792aa0dfd8",
+ "instruction": "Place each of the three metal rings into its hinged plastic case, close the cases, seal each case inside a clear ziplock bag from the right bin, and put all three sealed packages in the left white bin.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3,
+   "action": "prepare",
+   "description": "Finish preparing the already-started ring case and obtain a clear bag."
+  },
+  {
+   "t_start": 3,
+   "t_end": 8,
+   "action": "insert",
+   "description": "Put the initial closed ring case into its bag."
+  },
+  {
+   "t_start": 8,
+   "t_end": 16.5,
+   "action": "seal_and_place",
+   "description": "Press the initial bag mouth closed and deposit it in the left bin."
+  },
+  {
+   "t_start": 16.5,
+   "t_end": 21,
+   "action": "place_ring",
+   "description": "Pick the first new ring from the gray tray and put it in a hinged case."
+  },
+  {
+   "t_start": 21,
+   "t_end": 27,
+   "action": "close_case",
+   "description": "Close the first new case by pressing its lid."
+  },
+  {
+   "t_start": 27,
+   "t_end": 32,
+   "action": "bag",
+   "description": "Take a bag from the right bin and insert the closed case."
+  },
+  {
+   "t_start": 32,
+   "t_end": 37,
+   "action": "seal_and_place",
+   "description": "Press along the zip seal and place the package in the left bin."
+  },
+  {
+   "t_start": 37,
+   "t_end": 44,
+   "action": "place_ring",
+   "description": "Place the second new ring in another hinged case."
+  },
+  {
+   "t_start": 44,
+   "t_end": 49,
+   "action": "close_case",
+   "description": "Close the second case."
+  },
+  {
+   "t_start": 49,
+   "t_end": 54,
+   "action": "bag",
+   "description": "Insert the second case into a clear bag."
+  },
+  {
+   "t_start": 54,
+   "t_end": 59,
+   "action": "seal_and_place",
+   "description": "Press the second bag shut and place it in the left bin."
+  },
+  {
+   "t_start": 59,
+   "t_end": 65,
+   "action": "place_ring_and_close",
+   "description": "Put the third new ring in a case and press its lid closed."
+  },
+  {
+   "t_start": 65,
+   "t_end": 71,
+   "action": "bag",
+   "description": "Obtain and open the third bag, then insert its case."
+  },
+  {
+   "t_start": 71,
+   "t_end": 78.33,
+   "action": "seal_and_place",
+   "description": "Press along the third bag seal and place the sealed package into the left bin."
+  }
+ ],
+ "objects": [
+  {
+   "name": "ring_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "case_1",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "bag_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "ring_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "case_2",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "bag_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "ring_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "case_3",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "bag_3",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "initial_case",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "initial_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "initial_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "ring_tray",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Three scored rings lie in the gray tray, outside their cases.",
+  "Three scored hinged cases are open on the bench behind the tray.",
+  "Three scored bags lie in the right bin with their seal mechanisms open.",
+  "An additional closed case contains the initial ring, representing the cycle already underway at clip start; its initial bag is unsealed.",
+  "The left bin is empty in this reduced-stock reconstruction."
+ ],
+ "final_state": [
+  "Each scored ring is inside its own closed, latched case.",
+  "Each scored case is inside its own bag with all three seal points closed.",
+  "All three scored bagged cases are inside the left white bin."
+ ],
+ "success": {
+  "description": "All three newly completed packages contain their rings in latched cases, have closed bag seals, and rest in the left bin for one second.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lid_catch_1"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lid_catch_2"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lid_catch_3"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Robots/case_1_articulation/lid",
+     "b": "/root/Robots/case_1_articulation/base",
+     "b_offset": [
+      0.0,
+      0.0,
+      0.0108
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of lid_catch_1: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "units": "deg",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "upright",
+    "args": {
+     "a": "/root/Robots/case_1_articulation/lid",
+     "b": "/root/Robots/case_1_articulation/base"
+    },
+    "op": "<=",
+    "value": 10.0,
+    "note": "mated orientation of lid_catch_1 (z axes aligned)"
+   },
+   {
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Robots/case_2_articulation/lid",
+     "b": "/root/Robots/case_2_articulation/base",
+     "b_offset": [
+      0.0,
+      0.0,
+      0.0108
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of lid_catch_2: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "units": "deg",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "upright",
+    "args": {
+     "a": "/root/Robots/case_2_articulation/lid",
+     "b": "/root/Robots/case_2_articulation/base"
+    },
+    "op": "<=",
+    "value": 10.0,
+    "note": "mated orientation of lid_catch_2 (z axes aligned)"
+   },
+   {
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Robots/case_3_articulation/lid",
+     "b": "/root/Robots/case_3_articulation/base",
+     "b_offset": [
+      0.0,
+      0.0,
+      0.0108
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of lid_catch_3: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "units": "deg",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "upright",
+    "args": {
+     "a": "/root/Robots/case_3_articulation/lid",
+     "b": "/root/Robots/case_3_articulation/base"
+    },
+    "op": "<=",
+    "value": 10.0,
+    "note": "mated orientation of lid_catch_3 (z axes aligned)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "ring_1",
+      "ring_2",
+      "ring_3"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "case_1",
+        "case_2",
+        "case_3"
+       ]
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "items",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "case_1",
+      "case_2",
+      "case_3"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "bag_1",
+        "bag_2",
+        "bag_3"
+       ]
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "items",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "left_bin"
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "prefix": "bag_"
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "items",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "case_1_articulation",
+      "case_2_articulation",
+      "case_3_articulation",
+      "initial_case_articulation",
+      "initial_ring",
+      "ring_1",
+      "ring_2",
+      "ring_3",
+      "spare_case_01_articulation",
+      "spare_case_02_articulation",
+      "spare_case_03_articulation",
+      "spare_case_04_articulation",
+      "spare_case_05_articulation",
+      "spare_case_06_articulation",
+      "spare_case_07_articulation",
+      "spare_ring_01",
+      "spare_ring_02",
+      "spare_ring_03",
+      "spare_ring_04",
+      "spare_ring_05",
+      "spare_ring_06",
+      "spare_ring_07",
+      "spare_ring_08",
+      "spare_ring_09",
+      "spare_ring_10",
+      "spare_ring_11",
+      "spare_ring_12",
+      "spare_ring_13",
+      "spare_ring_14",
+      "spare_ring_15",
+      "spare_ring_16",
+      "spare_ring_17",
+      "spare_ring_18"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip contains an initial cycle already underway (ending near 16.5 s), followed by three new cycles; only ring_1..3, case_1..3 and bag_1..3 are scored. Phases are approximate. run/start_measurements.json establishes that all six target mechanism checks and all nine containment checks are false initially. Cases have free bases, passive hinges and real snap catches. Bags are SuperDex rss.bag shells with three-point rss.seal mechanisms. A compliant-pressure diagnostic closed all three seal points and they stayed closed after release; this was not a robot routine. A separately initialized packed state retained the actual case and ring over two seconds after reducing SuperDex rigid feedback to 0.25 m/s per update: case drift 2.94 mm, ring drift 3.35 mm, seal closed. This numerical limit, 1.5 mm membrane contact radius, softened effective film modulus, sparse stock and simplified geometry are approximations. The empty-bag pressure diagnostic had substantial recoil after release. Require both containment and mechanism checks; putting an open bag in the receiving bin is not success. The robot has no routine, and complete transfer/manipulation and Isaac export dynamics have not been demonstrated. The final visual comparison remains approximate: tray/camera alignment, transparent-plastic appearance and robot occlusion differ from the clip; see REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_1",
+    "b": "case_1"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "case_1",
+    "b": "bag_1"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "bag_1",
+    "b": "left_bin"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_2",
+    "b": "case_2"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "case_2",
+    "b": "bag_2"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "bag_2",
+    "b": "left_bin"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_3",
+    "b": "case_3"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "case_3",
+    "b": "bag_3"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "bag_3",
+    "b": "left_bin"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bag_seal_1"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bag_seal_2"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bag_seal_3"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "zip_seal"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

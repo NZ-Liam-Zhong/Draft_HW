@@ -1,0 +1,215 @@
+{
+ "scene_id": "egoinfinity__GX011141_255317012516",
+ "clip_id": "egoinfinity:GX011141_255317012516",
+ "instruction": "Fold the light blue exercise strap, put it inside the clear plastic bag, seal the flap, and place the package beside the packaged gray strap.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.2,
+   "action": "align",
+   "description": "Both hands gather the numbered blue strap and align its ends."
+  },
+  {
+   "t_start": 2.2,
+   "t_end": 13.6,
+   "action": "fold",
+   "description": "Repeatedly fold the strap into long stacked loops."
+  },
+  {
+   "t_start": 13.6,
+   "t_end": 20.4,
+   "action": "fold",
+   "description": "Compress and align the loops into a short rectangular bundle."
+  },
+  {
+   "t_start": 20.4,
+   "t_end": 28.6,
+   "action": "open",
+   "description": "Hold the folded strap in the right hand and separate the clear bag mouth with the left."
+  },
+  {
+   "t_start": 28.6,
+   "t_end": 33.8,
+   "action": "insert",
+   "description": "Slide the folded blue strap completely into the clear bag."
+  },
+  {
+   "t_start": 33.8,
+   "t_end": 37.4,
+   "action": "seal",
+   "description": "Fold the bag flap over and press the closure strip."
+  },
+  {
+   "t_start": 37.4,
+   "t_end": 40.97,
+   "action": "place",
+   "description": "Set the blue package beside the packaged gray strap and align their long sides."
+  }
+ ],
+ "objects": [
+  {
+   "name": "blue_strap",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "bag_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "gray_strap",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "gray_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "red_hand_pump",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "small_carton",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_mailer",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "right_mailer",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "blue_backing_paper",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "spare_clear_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "pink_ball",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "pink_roll",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "pink_roll_wrapper",
+   "role": "container",
+   "material": "bag"
+  }
+ ],
+ "initial_state": [
+  "The long blue strap lies loosely arranged on the table, outside bag_1 and not folded into a compact bundle.",
+  "bag_1 is empty and its sealing flap is extended.",
+  "The gray strap is folded inside gray_bag on the right side of the table."
+ ],
+ "final_state": [
+  "The blue strap is folded into a short bundle fully inside bag_1.",
+  "The flap of bag_1 overlaps its sealing landing band.",
+  "The blue package lies flat, beside and parallel to the gray package."
+ ],
+ "success": {
+  "description": "The folded blue strap is contained in its sleeve, the flap overlaps its landing band, and the complete package rests in the narrow region beside the gray package for one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "blue_strap",
+     "b": "bag_1"
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "note": "fix4: soft body in a region/container = >= 0.8 of vertices (rubric v3 tolerance table); the strap is cloth; control 0.976, soft nudges 0.93-0.94 vs old 0.95"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "bag_1",
+     "b": "finished_package_region"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The reference begins with the strap held aloft; the unattended initial scene lays it on the bench for stable rest. Straps are free self-colliding cloth; bag_1 is a free sewn two-layer bag shell with a graspable flap, not a rigid proxy. Containment must use deformable particles and the bag interior. The sealing distance is between the centroids of bag_1 particle sets seal_lip and seal_landing, not between two object origins; it is a geometric closure proxy, because adhesive chemistry and airtightness are not simulated. finished_package_region is a declared work-surface region. No routine or task motion is included. Initial checks are false by constructed geometry; final live measurements are pending. The unstepped flap-to-landing distance was measured from the actual bag mesh as 0.0534673 m, above the 0.009 m closure threshold.",
+ "level2_checks_fixer2": [
+  {
+   "predicate": "seal_closed",
+   "clause": "The flap of bag_1 overlaps its sealing landing band.",
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "bag_1",
+     "b": "bag_1",
+     "feature_a": "seal_lip",
+     "feature_b": "seal_landing"
+    },
+    "op": "<=",
+    "value": 0.009,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_fixer1n": "moved from Level 1: the sealing flap does not stay folded over its landing band in Isaac (flap-seal closure); user ruling 2026-11-13: a seal that won't close goes to Level 2"
+   },
+   "note": "certified at Level 2 (flap held over its landing band for 1 s), never dropped; user bag ruling 2026-11-13, fixer1n 2026-11-13"
+  }
+ ],
+ "native_coverage_fixer2": {
+  "The flap of bag_1 overlaps its sealing landing band.": "Level 2: level2_checks_fixer2[seal_closed] (distance(flap set, landing set) as authored, hold 1 s)"
+ },
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "bag_1",
+    "b": "gray_bag"
+   },
+   "op": "<=",
+   "value": 0.14,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "strap_fold",
+  "bag_seal"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "fix4": [
+  "fix4: soft body in a region/container = >= 0.8 of vertices (rubric v3 tolerance table); the strap is cloth; control 0.976, soft nudges 0.93-0.94 vs old 0.95"
+ ]
+}

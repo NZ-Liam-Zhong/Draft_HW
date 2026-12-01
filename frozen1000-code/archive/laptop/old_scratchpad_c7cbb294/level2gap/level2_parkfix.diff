@@ -1,0 +1,28 @@
+43c43
+< HERE = Path(__file__).resolve().parent
+---
+> HERE = Path(__file__).resolve().parent.parent / "level2"   # park-fix copy: the shared harness folder
+1070a1071,1093
+>         # level2gap park fix (2026-11-12, opt-in copy, the shared level2.py is unchanged): a park pose whose gripper
+>         # footprint overlaps any collider (e.g. the scene's own robot arm above the objects) is raised above it
+>         from pxr import UsdPhysics as _UP
+>         _cols = []
+>         for p in stage.Traverse():
+>             if p.HasAPI(_UP.CollisionAPI) and not str(p.GetPath()).startswith("/World/Doab"):
+>                 r = bbc.ComputeWorldBound(p).ComputeAlignedRange()
+>                 if not r.IsEmpty():
+>                     _cols.append((list(r.GetMin()), list(r.GetMax())))
+>         _fix = []
+>         for i, (px, py, pz) in enumerate(parks):
+>             z = pz
+>             for _ in range(40):
+>                 # gripper box around the TCP: fingers down to ~-0.06, palm up to ~+0.12; 0.1 m x 0.12 m footprint
+>                 hit = [h for (l, h) in _cols if l[0] < px + 0.06 and h[0] > px - 0.06 and l[1] < py + 0.09
+>                        and h[1] > py - 0.09 and l[2] < z + 0.14 and h[2] > z - 0.07]
+>                 if not hit:
+>                     break
+>                 z = max(h[2] for h in hit) + 0.075
+>             if z != pz:
+>                 _fix.append((i, round(pz, 3), round(z, 3)))
+>             parks[i] = (px, py, z)
+>         log["park_fix"] = _fix

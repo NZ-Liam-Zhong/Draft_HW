@@ -1,0 +1,253 @@
+{
+  "scene_id": "egoinfinity__GX011299_e02fca2a6eed",
+  "clip_id": "egoinfinity:GX011299_e02fca2a6eed",
+  "instruction": "Move the three leftmost gears from the middle rack slot one by one into an upright row at the left end of the top rack slot.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 1.1,
+      "action": "grasp",
+      "description": "Grasp the leftmost large gear by its hub."
+    },
+    {
+      "t_start": 1.1,
+      "t_end": 2.7,
+      "action": "transfer",
+      "description": "Lift the first gear and seat it at the left end of the empty top slot."
+    },
+    {
+      "t_start": 2.7,
+      "t_end": 4.8,
+      "action": "grasp",
+      "description": "Reach down and grasp the next gear."
+    },
+    {
+      "t_start": 4.8,
+      "t_end": 6.8,
+      "action": "transfer",
+      "description": "Seat the second gear beside the first."
+    },
+    {
+      "t_start": 6.8,
+      "t_end": 8.5,
+      "action": "grasp",
+      "description": "Grasp the third gear from the source row."
+    },
+    {
+      "t_start": 8.5,
+      "t_end": 10.4,
+      "action": "transfer",
+      "description": "Seat the third gear beside the first two."
+    },
+    {
+      "t_start": 10.4,
+      "t_end": 11.5,
+      "action": "release",
+      "description": "Release the three gears with their hubs upright."
+    }
+  ],
+  "objects": [
+    {
+      "name": "gear_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "gear_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "gear_3",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "middle_rack_slot",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "top_rack_slot",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "storage_rack",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "floor_cable",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "crinkled_wrap_0",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "crinkled_wrap_1",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "wire_basket",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "left_cart_shelf",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "gear_1, gear_2 and gear_3 are the three leftmost gears in middle_rack_slot.",
+    "top_rack_slot is empty.",
+    "All gears are free rigid steel bodies resting on rack rails.",
+    "Additional stock is visible beneath the target row; targets are not attached to it."
+  ],
+  "final_state": [
+    "gear_1, gear_2 and gear_3 occupy the left end of top_rack_slot, hubs up, in a row."
+  ],
+  "success": {
+    "description": "All three target gears are seated at the left end of the top slot, upright and at rest.",
+    "checks": [
+      {
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "gear_1",
+            "gear_2",
+            "gear_3"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "ranges": [
+                  -0.701,
+                  0.411,
+                  -0.359,
+                  0.552
+                ],
+                "z_range": [
+                  0.524,
+                  0.62
+                ]
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ]
+  },
+  "notes": "The corrected brief explicitly classifies all three target gears as rigid steel. The stale soft-gear wording is erroneous. Only the small crinkled wrapping scraps (cloth film) and floor cable (rod) are deformable. Coordinates are world/work-surface metres in the void cell. Rack face is inclined -15 degrees about x; top means the far/top image slot, not necessarily a greater world z. Each target has its own adjacent containment region at the left end, preventing a pile from satisfying the row condition. Upright means its hub axis is within approximately 26 degrees of world +z. Upright and speed maintenance checks initially hold, but all three destination containment checks are false at start. No robot routine was requested. Gear dimensions and occluded stock counts are estimated; see REPORT.md and FIDELITY.md.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "gear_1",
+        "b": {
+          "ranges": [
+            -0.701,
+            0.411,
+            -0.571,
+            0.552
+          ],
+          "z_range": [
+            0.524,
+            0.62
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "gear_2",
+        "b": {
+          "ranges": [
+            -0.595,
+            0.411,
+            -0.465,
+            0.552
+          ],
+          "z_range": [
+            0.524,
+            0.62
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "gear_3",
+        "b": {
+          "ranges": [
+            -0.489,
+            0.411,
+            -0.359,
+            0.552
+          ],
+          "z_range": [
+            0.524,
+            0.62
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "count",
+      "args": {
+        "items": [
+          "gear_1",
+          "gear_2",
+          "gear_3"
+        ],
+        "check": {
+          "measure": "upright",
+          "args": {},
+          "op": ">=",
+          "value": 0.9
+        }
+      },
+      "op": ">=",
+      "value": 3,
+      "tier": "CORE",
+      "holds_at_start": true
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

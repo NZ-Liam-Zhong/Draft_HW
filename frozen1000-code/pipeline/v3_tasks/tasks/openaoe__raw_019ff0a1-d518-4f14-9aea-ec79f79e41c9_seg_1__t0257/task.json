@@ -1,0 +1,191 @@
+{
+ "scene_id": "openaoe__raw_019ff0a1-d518-4f14-9aea-ec79f79e41c9_seg_1__t0257",
+ "clip_id": "openaoe:raw_019ff0a1-d518-4f14-9aea-ec79f79e41c9_seg_1",
+ "instruction": "Close the pink bow pouch and hang it on the display rack, then hang the purple comb card beside it.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.8,
+   "action": "seal",
+   "description": "Both hands support the pink pouch while the right fingertips press across its closure."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 10.6,
+   "action": "hang",
+   "description": "Lift the packaged black floral bow, align its header opening with the display peg, and release it."
+  },
+  {
+   "t_start": 10.6,
+   "t_end": 13.6,
+   "action": "grasp",
+   "description": "Reach into the mixed accessory bin and grasp the white card carrying the purple comb."
+  },
+  {
+   "t_start": 13.6,
+   "t_end": 16.4,
+   "action": "orient",
+   "description": "Lift and turn the purple comb card, bringing both hands to its upper edge."
+  },
+  {
+   "t_start": 16.4,
+   "t_end": 20.0,
+   "action": "hang",
+   "description": "Place the card opening over the adjacent display peg and release the comb card."
+  }
+ ],
+ "objects": [
+  {
+   "name": "pink_bow_pouch",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "black_floral_bow",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "purple_comb",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "purple_comb_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "accessory_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bow_hook",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "comb_hook",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "display_rail",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "counter",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The black floral bow is inside the pink flexible pouch, resting on the counter in front of the mixed accessory bin.",
+  "The purple comb and its separate paper backing card rest inside the mixed accessory bin.",
+  "The bow hook and adjacent comb hook are empty; other stock already hangs on the rack."
+ ],
+ "final_state": [
+  "The closed pink pouch and its floral bow hang from the bow hook.",
+  "The purple comb and its backing card hang from the adjacent comb hook.",
+  "Both hands have released the displayed items."
+ ],
+ "success": {
+  "description": "Both selected accessories remain at their assigned display pegs after release; the bow remains packaged and the pouch closure has been pressed closed.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "pink_bow_pouch",
+     "b": "bow_hook"
+    },
+    "op": "<=",
+    "value": 0.15,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "purple_comb_card",
+     "b": "comb_hook"
+    },
+    "op": "<=",
+    "value": 0.13,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "purple_comb",
+      "stock_comb_0",
+      "stock_comb_1",
+      "stock_comb_2",
+      "stock_comb_3",
+      "stock_comb_4",
+      "stock_comb_5"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip begins with a human holding the bow pouch in mid-air; this stable scene begins with it supported on the counter. No human or robot routine is included. Pouches are two-layer deformable bags with punched header openings; bows are cloth shells; backing cards are deformable paper. The purple comb and its card have no hidden attachment and must be grasped together. The adhesive/reclosable seal chemistry is not modeled, so sealing and retention on the card require qualitative evaluation. Distance is measured between a deformable particle centroid (or rigid-body origin) and the named peg center; tolerances allow the item to hang below the peg. Proximity checks alone do not prove release, closure, or containment. Absolute sizes and the fixed phone pose are estimated; the supplied camera file contains intrinsics only.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "black_floral_bow",
+    "b": "bow_hook"
+   },
+   "op": "<=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "purple_comb",
+    "b": "comb_hook"
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "seal"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

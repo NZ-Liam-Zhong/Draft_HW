@@ -1,0 +1,115 @@
+--- a/rss_isaac_export/usd_export.py	2026-11-12 05:13:04.230512034 -0500
++++ b/rss_isaac_export/usd_export.py	2026-11-12 05:36:56.490826573 -0500
+@@ -225,6 +225,15 @@
+     default 3). RoboSimStudio's MuJoCo rests piles and chainmail with sub-millimetre overlaps it tolerates; PhysX
+     resolved them at 3 m/s and threw parts (chainmail 2.4 m, stock parts 15 cm). At 0.05 they separate over a few
+     frames: 5 of 13 failing pile scenes passed, 14 passing scenes unchanged or better. None leaves PhysX's default."""
++    soft_uncap: str = "all"
++    """Where a stage has deformables, which rigid bodies lose the maxDepenetrationVelocity cap: "all" (default),
++    "near" (robot links + bodies within ``soft_uncap_margin`` of a deformable's start bounds) or "off" (old
++    behaviour). PhysX GPU deformable<->rigid contacts are resolved as depenetration of the rigid body, so the cap also
++    caps the contact: at 0.05 m/s a 0.15 kg wallet dropped 3 cm fell straight through a film sleeve onto the table,
++    and so did a harness finger pad given the cap (2026-11-12, ~/rss/filmtest/repro_drop.py); uncapped, both rest on
++    the film. "all" because the bodies that must push on film (wallets packed into sleeves, robot fingers) usually
++    start away from it."""
++    soft_uncap_margin: float = 0.05
+     physics_hz: float | None = None
+     """PhysX steps per second; None takes the sim's own step rate."""
+     file_name: str = "scene.usda"
+@@ -261,6 +270,9 @@
+     """``omniphysics:restBendAnglesDefault``: "flat" (unauthored, as before: PhysX's flatDefault, every rest dihedral
+     0: a folded case springs open once it has bending), "rest" (restShapeDefault: the rest shape's own dihedrals) or
+     "auto" (rest unless the RoboSimStudio material has zero_rest_angle, as RoboSimStudio does)."""
++    cloth_fold_rest_deg: float = 90.0
++    """With cloth_rest_bend "auto", a zero_rest_angle sheet whose rest shape has a crease sharper than this [deg]
++    (folded, a flattened sleeve) keeps its rest dihedrals instead of PhysX's flat ones."""
+     cloth_bend: str | float = "calibrated"
+     """surfaceBendStiffness: "calibrated" (the RoboSimStudio sheet's measured bending rigidity, see
+     RSS_BEND_PER_EDGE / PHYSX_BEND_H3) | "capped" (before: 12(1-nu^2) edge_ke / h^3 capped at E, ~400x too stiff once
+@@ -509,6 +521,7 @@
+         self._mechanisms()
+         self._shapes()
+         self._deformables()
++        self._uncap_near_deformables()
+         self._filter_interpenetrating_rods()
+         self._held_mechanisms()
+         self._latches()
+@@ -2449,6 +2462,37 @@
+     ROD_STATIC_DEPTH_M = 5e-3
+     """How deep inside a static box a rod's centerline must run before the capsule is filtered against it (_rod_in_statics)."""
+ 
++    def _uncap_near_deformables(self) -> None:
++        """Drop the depenetration cap where rigid bodies must push on deformables (see ``ExportOptions.soft_uncap``).
++
++        The cap exists for rigid piles that start with sub-millimetre overlaps; it also caps every rigid<->deformable
++        contact (PhysX treats them as depenetration of the rigid side), so capped wallets/cards/fingers pass through
++        bags, sleeves, pouches and film. Stages without deformables keep it everywhere."""
++        mode, margin = self.opts.soft_uncap, float(self.opts.soft_uncap_margin)
++        if mode == "off" or self.opts.max_depenetration_velocity is None:
++            return
++        from pxr import Usd, UsdGeom, UsdPhysics
++
++        soft = [p for p in self.stage.Traverse() if "OmniPhysicsDeformableBodyAPI" in p.GetAppliedSchemas()]
++        if not soft:
++            return
++        cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_, UsdGeom.Tokens.guide,
++                                                           UsdGeom.Tokens.proxy, UsdGeom.Tokens.render])
++        boxes = [cache.ComputeWorldBound(p).ComputeAlignedRange() for p in soft]
++        attr = "physxRigidBody:maxDepenetrationVelocity"
++
++        def near(prim) -> bool:
++            r = cache.ComputeWorldBound(prim).ComputeAlignedRange()
++            return any(all(r.GetMin()[i] - margin <= b.GetMax()[i] and b.GetMin()[i] <= r.GetMax()[i] + margin
++                           for i in range(3)) for b in boxes if not b.IsEmpty())
++
++        for prim in self.stage.Traverse():
++            if not prim.HasAPI(UsdPhysics.RigidBodyAPI) or not prim.GetAttribute(attr):
++                continue
++            if mode == "all" or str(prim.GetPath()).startswith(f"{ROOT}/Robots/") or near(prim):
++                prim.RemoveProperty(attr)
++                self.counts["depenetration_uncapped_for_deformables"] += 1
++
+     def _filter_interpenetrating_rods(self) -> None:
+         """Rods that pass through each other in RoboSimStudio's state do not collide in the stage.
+ 
+@@ -2851,6 +2895,24 @@
+         prim.CreateAttribute("physxCollision:restOffset", Sdf.ValueTypeNames.Float).Set(r)
+         prim.CreateAttribute("physxCollision:contactOffset", Sdf.ValueTypeNames.Float).Set(2.0 * r + pad)
+ 
++    @staticmethod
++    def _max_rest_dihedral_deg(p: np.ndarray, tri: np.ndarray) -> float:
++        """Sharpest crease [deg] between two triangles sharing an edge (0 = flat sheet, 180 = folded flat)."""
++        if len(tri) < 2:
++            return 0.0
++        n = np.cross(p[tri[:, 1]] - p[tri[:, 0]], p[tri[:, 2]] - p[tri[:, 0]])
++        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-18)
++        e = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
++        f = np.tile(np.arange(len(tri)), 3)
++        order = np.lexsort((e[:, 1], e[:, 0]))
++        e, f = e[order], f[order]
++        same = np.all(e[1:] == e[:-1], axis=1)
++        if not same.any():
++            return 0.0
++        a, b = f[:-1][same], f[1:][same]
++        cos = np.clip(np.sum(n[a] * n[b], axis=1), -1.0, 1.0)
++        return float(np.degrees(np.arccos(cos)).max())
++
+     def _bind_deformable_material(self, prim, mat) -> None:
+         from pxr import UsdShade
+ 
+@@ -2904,6 +2966,15 @@
+         rest_mode = (self.opts.cloth_rest_bend or "auto")
+         if rest_mode == "auto":  # as RoboSimStudio: its rest angles unless the material zeroes them
+             rest_mode = "flat" if bool(getattr(getattr(spec, "material", None), "zero_rest_angle", True)) else "rest"
++            # ...unless the sheet is built folded (a sleeve, a flattened tube, a folded mailer): with PhysX's flat rest
++            # angles and the calibrated bending its folds spring open (2026-11-12, 36c262a5 sleeve_1: a 3.5 mm
++            # flat tube jumped 5 cm and the card dropped on it went inside; restShapeDefault: it lay flat and the
++            # card rested on it, ~/rss/filmtest/repro_any.py). RoboSimStudio's sheets bend too little to show it.
++            fold = self._max_rest_dihedral_deg(rest_p, tri)
++            if rest_mode == "flat" and fold > float(self.opts.cloth_fold_rest_deg):
++                rest_mode = "rest"
++                self.counts["cloth_folded_rest_bend"] += 1
++                self.notes.append(f"{path}: built folded ({fold:.0f} deg crease): rest bend angles = its rest shape")
+         if rest_mode == "rest":
+             prim.CreateAttribute("omniphysics:restBendAnglesDefault", Sdf.ValueTypeNames.Token).Set("restShapeDefault")
+         if render == "subdiv":

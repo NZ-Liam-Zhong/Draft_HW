@@ -1,0 +1,222 @@
+{
+ "scene_id": "egoinfinity__raw_6dd48be2ef98",
+ "clip_id": "egoinfinity:raw_6dd48be2ef98",
+ "instruction": "Remove the white keychain device from its pouch, apply the adhesive label, return the device to the pouch, press the seal closed, and place the package in the white bin.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.5,
+   "action": "finish_previous_package",
+   "description": "Finish and set aside the blue-device package from the preceding cycle."
+  },
+  {
+   "t_start": 5.5,
+   "t_end": 13.0,
+   "action": "unpack",
+   "description": "Open a fresh pouch and remove the white device and its keychain lead."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 18.0,
+   "action": "peel",
+   "description": "Peel one printed adhesive label from the backing roll."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 29.0,
+   "action": "label",
+   "description": "Align the printed label with the white device and smooth it down."
+  },
+  {
+   "t_start": 29.0,
+   "t_end": 42.0,
+   "action": "repack",
+   "description": "Return the white device and lead to the flexible pouch."
+  },
+  {
+   "t_start": 42.0,
+   "t_end": 47.0,
+   "action": "seal",
+   "description": "Fold and press across the pouch closure."
+  },
+  {
+   "t_start": 47.0,
+   "t_end": 49.83,
+   "action": "place",
+   "description": "Place the finished package into the white storage bin."
+  }
+ ],
+ "objects": [
+  {
+   "name": "device",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pouch",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "label_roll",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "backing_strip",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "white_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Unlabeled white device in a supported open pouch on the worktop.",
+  "Pouch seal open; label adhesive peeled and ready to stick.",
+  "Device and pouch outside the white bin."
+ ],
+ "final_state": [
+  "Label adhered to device.",
+  "Device inside pouch with all three seal points closed.",
+  "Finished package inside the white bin."
+ ],
+ "success": {
+  "description": "The labeled device is contained by the sealed pouch and both rest inside the white bin.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "pouch",
+     "b": {
+      "ranges": [
+       -0.079,
+       -0.509,
+       0.279,
+       -0.221
+      ],
+      "z_range": [
+       0.036,
+       0.2
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "device",
+      "label_roll",
+      "waiting_device_00",
+      "waiting_device_01",
+      "waiting_device_02",
+      "waiting_device_03",
+      "waiting_device_04"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "KNOWN FAILURE: durable sealing is NOT validated. Native pouch_seal closes all three points under pressure but reopened 0.241 s after release in the final 12 mm opening probe (run/seal_probe_final.json). Do not count this twin as task-qualified solely because local and Isaac rest checks pass. The final closed-seal hold condition is intentionally retained and was not achieved. One representative white-device cycle (approximately 5.5–49.83 s); the preceding blue-device package is context. Native pouch_seal has three 3 N points and starts open; label_adhesive starts peeled with restick enabled. The unlatched mouth must first be pulled 6 mm apart before it can close again. Device-in-pouch containment is a necessary condition that is initially true; seal, label adhesion and both bin-placement checks are initially false, so overall success is false. Bin regions use the work-surface frame, not world coordinates. Background stock devices are static, wrappers and waiting devices dynamic. Coiled keychain leads and roll unwinding are omitted; rigid contents, seal release and rest are explicitly checked in REPORT.md. No robot routine or task execution is claimed.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "label_adhesive"
+   },
+   "op": "==",
+   "value": "stuck",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "pouch_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "device",
+    "b": {
+     "ranges": [
+      -0.079,
+      -0.509,
+      0.279,
+      -0.221
+     ],
+     "z_range": [
+      0.036,
+      0.2
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "device",
+    "b": "pouch"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [
+  "label_adhesion",
+  "seal"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

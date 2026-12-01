@@ -1,0 +1,323 @@
+{
+ "scene_id": "egoinfinity__Video_ba0295fc0962",
+ "clip_id": "egoinfinity:Video_ba0295fc0962",
+ "instruction": "Join the two white stool leg frames with the center bolt and nut, align them on the underside of the seat, and tighten three mounting screws through their plastic spacers using the screwdriver.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3,
+   "action": "grasp",
+   "description": "Lift and separate the two nested U-shaped leg frames."
+  },
+  {
+   "t_start": 3,
+   "t_end": 16,
+   "action": "align",
+   "description": "Cross the flattened bars and align their central clearance holes."
+  },
+  {
+   "t_start": 16,
+   "t_end": 25,
+   "action": "screw",
+   "description": "Insert the center bolt and turn the nut onto its thread."
+  },
+  {
+   "t_start": 25,
+   "t_end": 35,
+   "action": "align",
+   "description": "Spread the two frames into a perpendicular X and align their mounting holes."
+  },
+  {
+   "t_start": 35,
+   "t_end": 45,
+   "action": "screw",
+   "description": "Use the screwdriver to tighten the center fastener."
+  },
+  {
+   "t_start": 45,
+   "t_end": 48,
+   "action": "place",
+   "description": "Place the X frame over the underside of the upside-down seat."
+  },
+  {
+   "t_start": 48,
+   "t_end": 50,
+   "action": "screw",
+   "description": "Fit a plastic spacer and tighten the first mounting screw."
+  },
+  {
+   "t_start": 50,
+   "t_end": 52,
+   "action": "screw",
+   "description": "Fit the second spacer and mounting screw."
+  },
+  {
+   "t_start": 52,
+   "t_end": 54.27,
+   "action": "screw",
+   "description": "Fasten the third mounting point; leave the fourth unfastened."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "mount_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "mount_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "mount_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "mount_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Seat lies upside down on the grey desk, apart from the leg frames.",
+  "Two U-shaped frames lie nested on their sides.",
+  "Center bolt and nut, four seat screws and four spacers lie loose to the right.",
+  "All five screw mechanisms are loose."
+ ],
+ "final_state": [
+  "The two frames cross at their central holes and are clamped by the center bolt and nut.",
+  "The X frame rests aligned over the underside of the seat.",
+  "Three seat screws are seated through mounting strips and plastic spacers.",
+  "The fourth mounting screw remains loose."
+ ],
+ "success": {
+  "description": "The central nut and three seat screws are seated, both leg frames stand vertically at the seat, and each of the three plastic spacers remains around its mounting screw.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_thread"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_1"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_2"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_3"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_a",
+     "b": "seat"
+    },
+    "op": "<",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_b",
+     "b": "seat"
+    },
+    "op": "<",
+    "value": 0.05,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "center_bolt",
+      "center_nut",
+      "frame_a",
+      "frame_b",
+      "mount_screw_1",
+      "mount_screw_2",
+      "mount_screw_3",
+      "mount_screw_4",
+      "screwdriver",
+      "seat",
+      "spacer_1",
+      "spacer_2",
+      "spacer_3",
+      "spacer_4"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine. Five screw mechanisms are live; seat_thread_4 is the intentionally unused fourth mounting point. Nut threads onto the central bolt; the bored frames and spacers are physically captured by shafts and heads, without snaps or world anchors. Helical constraints model the threads. Frame body origins are at crossbar centers, and upright means local +z aligned with world +z. Seat diameter 0.32 m, painted tube diameter 0.018 m. Clip frames clearly show center fastening and placing the X frame over the seat; the claimed three completed seat screws come from the dataset task notes and are less clearly visible, so their phase boundaries are approximate. All success checks are false in the initial live scene. Diagnostic force tests are stored under run/; they are not scene routines.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "frame_a"
+   },
+   "op": ">=",
+   "value": 0.97,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "frame_b"
+   },
+   "op": ">=",
+   "value": 0.97,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_1",
+    "b": "mount_screw_1"
+   },
+   "op": "<",
+   "value": 0.017,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_2",
+    "b": "mount_screw_2"
+   },
+   "op": "<",
+   "value": 0.017,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_3",
+    "b": "mount_screw_3"
+   },
+   "op": "<",
+   "value": 0.017,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

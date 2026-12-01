@@ -1,0 +1,321 @@
+{
+ "scene_id": "openaoe__raw_019fda41-f89e-4750-ba87-3a523551ade6_seg_1__t0135",
+ "clip_id": "openaoe:raw_019fda41-f89e-4750-ba87-3a523551ade6_seg_1",
+ "instruction": "Align the blue file-rack dividers, lift the labeled front panel, and insert and press its tabs into the rack while stabilizing the base.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.5,
+   "action": "align",
+   "description": "Both hands steady the base and adjust the five upright divider panels."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 5.6,
+   "action": "grasp",
+   "description": "The hands grasp the labeled narrow panel from the loose panels on the left and begin lifting it."
+  },
+  {
+   "t_start": 5.6,
+   "t_end": 9.2,
+   "action": "orient",
+   "description": "Lift the front panel, turn its labels toward the operator, and align it across the near side of the divider assembly."
+  },
+  {
+   "t_start": 9.2,
+   "t_end": 12.8,
+   "action": "insert",
+   "description": "Steady the left side and align and press the left panel tabs into their receiving features."
+  },
+  {
+   "t_start": 12.8,
+   "t_end": 17.5,
+   "action": "press",
+   "description": "Support the front panel and press successive central tabs and divider interfaces into alignment."
+  },
+  {
+   "t_start": 17.5,
+   "t_end": 20.0,
+   "action": "press",
+   "description": "Reposition the hands and continue pressing the middle lower interface; the panel remains upright across the rack."
+  }
+ ],
+ "objects": [
+  {
+   "name": "front_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_back_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "counter",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "backsplash",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_rack_base",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_front_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_divider_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_divider_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_divider_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_divider_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_divider_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cleaning_rag",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "wall_chart",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "rack_base rests on the stone counter with five separate upright dividers already inserted into its guide channels",
+  "front_panel lies nearly flat to the left, partly over loose_back_panel, with four printed labels facing upward",
+  "loose_back_panel lies flat on the counter to the left of the rack",
+  "a second assembled rack stands farther right; the smartphone and cleaning rag remain at the left edge of the work area"
+ ],
+ "final_state": [
+  "front_panel is upright across the near face of the main rack with its labels facing the operator",
+  "left and central receiving interfaces have been aligned and pressed; the person is still working near the central lower interface at the clip end",
+  "the dividers remain upright on rack_base and loose_back_panel remains flat on the left",
+  "complete release, an audible snap, and retention after release are not demonstrated by this 20-second segment"
+ ],
+ "success": {
+  "description": "Place the labeled panel upright at the near side of the divider assembly, with its lower tabs aligned and inserted, front_panel_rack_snap snapped, and all five divider-to-base snaps retained. The snap mechanisms approximate rigid retention; elastic latch bending is not modeled.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "front_panel_rack_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "rack_base",
+     "b": "front_panel"
+    },
+    "op": "<=",
+    "value": 0.1645,
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "units": "m"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "divider_1",
+      "divider_2",
+      "divider_3",
+      "divider_4",
+      "divider_5",
+      "front_panel",
+      "loose_back_panel",
+      "rack_base"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The scene is the start of the clip; no robot routine or take is supplied. The robot replaces the operator only as a reachable embodiment. All active rack parts are free rigid bodies. Box contact proxies preserve divider/tab channels but fill decorative perforations. Thin-plastic flexure and local snap detents are not modeled. The retrofit adds five initially snapped divider-to-base mechanisms (15 N each) and the initially separate front_panel_rack_snap (20 N), representing the front tab bank. The main base is assumed 0.340 x 0.270 m; scale is uncertain by approximately 10-15%. The supplied camera file has intrinsics only, explicitly no per-frame poses; one fixed first-frame pose is fitted. Height is body-origin z minus the 0.750 m work-surface height. Upright is the signed dot product of the panel local +z with world +z, so its initial horizontal pose fails it. Initial measurements from ctl eval: distance 0.613999 m, height 0.006200 m, upright -0.082808. End thresholds are inferred from the clip and have not been reached by a simulated action. Mechanism-state checks additionally require the front tab bank and all five divider seats to be snapped; break forces are estimates rather than measurements from the clip. The wall chart is a fixed printed decal; labels are textures bonded to rigid plastic, not loose paper objects.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "front_panel",
+    "b": "rack_base"
+   },
+   "op": "<=",
+   "value": 0.19,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "front_panel",
+    "frame": "work_surface",
+    "point": "body_origin"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "front_panel",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "reference_axis": [
+     0,
+     0,
+     1
+    ]
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "divider_1_base_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "divider_2_base_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "divider_3_base_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "divider_4_base_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "divider_5_base_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "no snap check existed; added from manifest; upright/height/dividers H DETAIL (not named)",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

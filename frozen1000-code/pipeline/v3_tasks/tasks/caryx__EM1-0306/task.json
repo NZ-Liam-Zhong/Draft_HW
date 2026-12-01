@@ -1,0 +1,200 @@
+{
+ "scene_id": "caryx__EM1-0306",
+ "clip_id": "caryx:EM1-0306",
+ "instruction": "Use the right gripper to grasp the capped green bottle, lift and hold it briefly, then return it upright to its original spot on the glass table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.2,
+   "action": "wait",
+   "description": "The capped bottle stands on the glass table in front of the white dish; both hands are clear."
+  },
+  {
+   "t_start": 2.2,
+   "t_end": 2.53,
+   "action": "reach",
+   "description": "The right hand approaches the bottle from the front right; the left hand stays idle."
+  },
+  {
+   "t_start": 2.53,
+   "t_end": 3.13,
+   "action": "grasp",
+   "description": "The right thumb and opposing fingers close around the bottle body below its shoulder."
+  },
+  {
+   "t_start": 3.13,
+   "t_end": 3.53,
+   "action": "lift",
+   "description": "The right hand lifts the closed bottle clear of the glass surface."
+  },
+  {
+   "t_start": 3.53,
+   "t_end": 3.87,
+   "action": "hold",
+   "description": "The right hand briefly holds the bottle upright above its original area."
+  },
+  {
+   "t_start": 3.87,
+   "t_end": 4.4,
+   "action": "place",
+   "description": "The right hand lowers the bottle onto the table near its original spot."
+  },
+  {
+   "t_start": 4.4,
+   "t_end": 4.73,
+   "action": "release",
+   "description": "The right fingers release the bottle without opening its cap."
+  },
+  {
+   "t_start": 4.73,
+   "t_end": 5.17,
+   "action": "withdraw",
+   "description": "The right hand withdraws; the bottle remains upright and the white dish is unchanged."
+  }
+ ],
+ "objects": [
+  {
+   "name": "green_bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_dish",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "table_wood_backing",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "robot_pedestal",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The closed green bottle is upright on the glass table, with body origin approximately (0, 0, 0.7995) m in world coordinates.",
+  "The white dish is empty and stationary behind the bottle.",
+  "The right and left grippers are clear of the bottle; no lift event has occurred."
+ ],
+ "final_state": [
+  "The bottle has been lifted clear of the table and held briefly by the right gripper.",
+  "The bottle is upright and stationary on the glass table within 25 mm of its original body-origin position.",
+  "Both grippers are clear of the bottle, its cap remains closed, and the dish is unchanged."
+ ],
+ "success": {
+  "description": "After a right-gripper lift with at least 35 mm bottom clearance for 0.2 s, return the bottle to its original area, upright and at rest on the glass table, then clear both grippers.",
+  "checks": []
+ },
+ "notes": "This is a cyclic lift-and-return task: its initial and final static poses are nearly identical. The evaluator MUST retain episode history. temporal=ever_for_hold_s latches the first height check after its threshold has held continuously for hold_s. requires_prior_lift_m and prior_lift_hold_s make each terminal check false until that same lift event occurs; afterward the ordinary terminal predicate must hold for its own hold_s. These args specify required temporal semantics for the later evaluation platform; they are not implemented by the live scene checker. run/initial_measurements.json records bottom clearance -0.00000634 m, return-region distance 0.00000554 m, upright error 0.0000523 rad, and linear speed 0.0000106 m/s. The raw terminal predicates can already hold initially, but all six history-aware checks are false because the lift event is absent. The nonphysical return_region is declared in scene.py at world (0, 0, 0.7995) m and is only a goal landmark. Right-hand contact and left-hand inactivity require a trajectory/contact audit beyond these scalar checks. The reference contains a person; the required YAM substitutes for the hands and has no routine in this batch. The capped bottle is one free rigid body, approximately 99 mm high and 67 mm in diameter; no contents are separately simulated. There is no visible industrial machine despite the dataset task-family label. Metric scale has roughly 20 percent uncertainty; thresholds and phase boundaries are conservative assumptions, with timing resolved at 15 fps. Final-state success has not been executed in simulation; the checks specify the demonstrated task.",
+ "level2_checks_tri1": [
+  {
+   "predicate": "right_gripper_lift_35mm",
+   "clause": "After a right-gripper lift with at least 35 mm bottom clearance for 0.2 s",
+   "checks": [
+    {
+     "measure": "height",
+     "args": {
+      "a": "green_bottle",
+      "b": "glass_table",
+      "point": "lowest_collision_point",
+      "relative_to": "support_top",
+      "temporal": "ever_for_hold_s"
+     },
+     "op": ">=",
+     "value": 0.035,
+     "units": "m",
+     "hold_s": 0.2,
+     "holds_at_start": false,
+     "level2_tri1": "moved from Level 1 unchanged: history clause (ever_for_hold_s lift event); L1 measures goal states only"
+    }
+   ],
+   "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1, coordinator brief 2026-11-18T02:38Z)"
+  }
+ ],
+ "native_coverage_tri1": {
+  "After a right-gripper lift with at least 35 mm bottom clearance for 0.2 s": "Level 2: level2_checks_tri1[right_gripper_lift_35mm] (1 check, unchanged)",
+  "return the bottle to its original area, upright and at rest on the glass table, then clear both grippers": "Level 1 success.checks 0-4 (goal state; requires_prior_lift_m history parts deferred to Level 2 by the grader)"
+ },
+ "tri1_task_edit_20261118": "arg names fixed to the measures' real args (minor task edit, intent kept): upright 'definition': 'angle_between_bottle_local_z_and_support_normal' -> 'local_axis': [0,0,1] (upright with b and units rad = angle between a's local axis and b's local +z, the support normal); hands_clear 'parts': 'both_grippers' removed (definition minimum_collision_surface_distance already measures against every finger link of every arm = both grippers). Lift check moved unchanged to level2_checks_tri1.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "green_bottle",
+    "b": "return_region",
+    "point_a": "body_origin",
+    "point_b": "center"
+   },
+   "op": "<=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "green_bottle",
+    "b": "glass_table",
+    "point": "lowest_collision_point",
+    "relative_to": "support_top"
+   },
+   "op": "<=",
+   "value": 0.003,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "green_bottle",
+    "b": "glass_table",
+    "local_axis": [
+     0,
+     0,
+     1
+    ]
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "rad",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "green_bottle",
+    "b": "return_region",
+    "point_a": "body_origin",
+    "point_b": "center",
+    "requires_prior_lift_m": 0.035,
+    "prior_lift_hold_s": 0.2
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

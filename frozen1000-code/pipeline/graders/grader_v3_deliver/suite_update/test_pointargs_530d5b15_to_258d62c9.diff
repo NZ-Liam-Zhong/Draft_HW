@@ -1,0 +1,14 @@
+--- isaac_doab/regress/unit/test_pointargs.py (live 530d5b15)
++++ isaac_doab/regress/unit/test_pointargs.py (proposed 258d62c9)
+@@ -21,8 +21,10 @@
+ print("POINTARGTEST b_frame body accepted", "PASS" if outcome("distance", {**base, "b_point": [0, 0, 0.1], "b_frame": "body"}) == "accepted" else "FAIL")
+ print("POINTARGTEST b_frame world -> unmeasurable", "PASS" if outcome("distance", {**base, "b_point": [0, 0, 0.1], "b_frame": "world"}) == "refused" else "FAIL")
+ import numpy as np
+-class S3:
++class S3(de.Scene):
++    # a stub scene, but the real Scene's helpers (_distance_refuse/_axes_norm, psbug b81f739f) stay reachable
+     manifest, info, _units = {}, {}, ""
++    def __init__(self): pass
+     def landmark(self, name, local): return np.asarray(local, float) + np.array([1.0, 0, 0])
+     def origin(self, name): return np.zeros(3)
+     def deformable_of(self, name): return None

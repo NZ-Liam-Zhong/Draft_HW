@@ -1,0 +1,287 @@
+{
+ "scene_id": "openaoe__raw_019feb41-7f9d-48b6-896a-2daf4def8f6d_seg_1__t0024",
+ "clip_id": "openaoe:raw_019feb41-7f9d-48b6-896a-2daf4def8f6d_seg_1",
+ "instruction": "Install the loose screw in the PSU side hole and tighten it with the manual screwdriver while steadying the PSU.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.0,
+   "action": "place",
+   "description": "The right hand sets the manual screwdriver down on the table while the left hand steadies the PSU."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 9.0,
+   "action": "grasp",
+   "description": "The right hand picks up a loose screw from the table and brings it toward the PSU."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 12.0,
+   "action": "insert",
+   "description": "The screw is aligned with and seated in a side hole of the PSU."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 19.0,
+   "action": "tighten",
+   "description": "The right hand turns the manual driver on the screw while the left hand steadies and briefly reorients the PSU."
+  },
+  {
+   "t_start": 19.0,
+   "t_end": 32.03,
+   "action": "tighten",
+   "description": "Repeated manual turns continue on the PSU side fastener; the driver remains in use at the end of the clip."
+  }
+ ],
+ "objects": [
+  {
+   "name": "psu",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "fastening_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "manual_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cordless_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_screw",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_screw_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_screw_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_holder",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cover_plate",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_connector",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "psu_cable_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "psu_cable_2",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "psu_cable_3",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "psu_cable_4",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "chair_frame",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_grommet",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The free PSU rests on a broad side on the wooden worktable, with its long perforated face upward.",
+  "fastening_screw is loose on the table to the right of the PSU; three other loose screws lie farther toward the bit holder.",
+  "The manual driver rests on the table to represent the tool-down phase without an omitted human hand supporting it.",
+  "The cordless driver, bit holder, detached dark cover, phone, cable strands and connector rest separately on the table."
+ ],
+ "final_state": [
+  "fastening_screw is seated in the PSU side hole after repeated manual tightening turns.",
+  "The PSU is supported and steady while the manual driver is still being used on its side at the end of the clip.",
+  "The cordless driver, phone, bit holder and spare screws remain on the worktable."
+ ],
+ "success": {
+  "description": "The selected loose screw is seated in the PSU side port and has been tightened with the manual driver while the PSU is steadied; the numeric checks verify seating, and tightening itself requires a separate visual or torque judge.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "fastening_screw",
+     "b": "psu_screw_hole"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "psu_side_screw"
+    },
+    "op": "==",
+    "value": "seated"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "bit_holder",
+      "cordless_driver",
+      "cover_plate",
+      "fastening_screw",
+      "manual_driver",
+      "phone",
+      "power_connector",
+      "psu",
+      "psu_cable_1_edge_body_0",
+      "psu_cable_1_edge_body_1",
+      "psu_cable_1_edge_body_10",
+      "psu_cable_1_edge_body_11",
+      "psu_cable_1_edge_body_12",
+      "psu_cable_1_edge_body_13",
+      "psu_cable_1_edge_body_14",
+      "psu_cable_1_edge_body_15",
+      "psu_cable_1_edge_body_16",
+      "psu_cable_1_edge_body_2",
+      "psu_cable_1_edge_body_3",
+      "psu_cable_1_edge_body_4",
+      "psu_cable_1_edge_body_5",
+      "psu_cable_1_edge_body_6",
+      "psu_cable_1_edge_body_7",
+      "psu_cable_1_edge_body_8",
+      "psu_cable_1_edge_body_9",
+      "psu_cable_2_edge_body_0",
+      "psu_cable_2_edge_body_1",
+      "psu_cable_2_edge_body_10",
+      "psu_cable_2_edge_body_11",
+      "psu_cable_2_edge_body_12",
+      "psu_cable_2_edge_body_13",
+      "psu_cable_2_edge_body_14",
+      "psu_cable_2_edge_body_15",
+      "psu_cable_2_edge_body_16",
+      "psu_cable_2_edge_body_2",
+      "psu_cable_2_edge_body_3",
+      "psu_cable_2_edge_body_4",
+      "psu_cable_2_edge_body_5",
+      "psu_cable_2_edge_body_6",
+      "psu_cable_2_edge_body_7",
+      "psu_cable_2_edge_body_8",
+      "psu_cable_2_edge_body_9",
+      "psu_cable_3_edge_body_0",
+      "psu_cable_3_edge_body_1",
+      "psu_cable_3_edge_body_10",
+      "psu_cable_3_edge_body_11",
+      "psu_cable_3_edge_body_12",
+      "psu_cable_3_edge_body_13",
+      "psu_cable_3_edge_body_14",
+      "psu_cable_3_edge_body_15",
+      "psu_cable_3_edge_body_16",
+      "psu_cable_3_edge_body_2",
+      "psu_cable_3_edge_body_3",
+      "psu_cable_3_edge_body_4",
+      "psu_cable_3_edge_body_5",
+      "psu_cable_3_edge_body_6",
+      "psu_cable_3_edge_body_7",
+      "psu_cable_3_edge_body_8",
+      "psu_cable_3_edge_body_9",
+      "psu_cable_4_edge_body_0",
+      "psu_cable_4_edge_body_1",
+      "psu_cable_4_edge_body_10",
+      "psu_cable_4_edge_body_11",
+      "psu_cable_4_edge_body_12",
+      "psu_cable_4_edge_body_13",
+      "psu_cable_4_edge_body_14",
+      "psu_cable_4_edge_body_15",
+      "psu_cable_4_edge_body_16",
+      "psu_cable_4_edge_body_2",
+      "psu_cable_4_edge_body_3",
+      "psu_cable_4_edge_body_4",
+      "psu_cable_4_edge_body_5",
+      "psu_cable_4_edge_body_6",
+      "psu_cable_4_edge_body_7",
+      "psu_cable_4_edge_body_8",
+      "psu_cable_4_edge_body_9",
+      "spare_screw",
+      "spare_screw_2",
+      "spare_screw_3"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is the reinstall-and-tighten segment, seconds 24-56 of the source recording; do not require removal of an already installed screw first. The static initial snapshot pre-completes the tool-down phase because the person is omitted and every free object must rest stably. fastening_screw is the selected target; spare_screw, spare_screw_2 and spare_screw_3 are incidental. psu_screw_hole is a named acceptance region in the PSU body frame: x [-0.069,-0.055], y [-0.050,-0.028], z [0.017,0.031] metres. For containment, return 1 when the screw center lies inside that region after transforming into the current PSU body frame, otherwise 0. The collision bore is open and the screw has separate shaft and head colliders, but no helical contact, thread constraint or torque sensor is modeled. The two numeric checks establish geometric seating only; they cannot establish tightening torque or correct driver engagement. Measured initial screw-to-PSU-center distance is 0.110276 m and both checks are false. No robot routine or simulated successful take is supplied. Camera metadata has intrinsics only, so the scene uses an estimated fixed first-frame pose. Four physical rod strands approximate the larger electrical harness and are not mechanically attached to the PSU or plug.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "fastening_screw",
+    "b": "psu"
+   },
+   "op": "<=",
+   "value": 0.085,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

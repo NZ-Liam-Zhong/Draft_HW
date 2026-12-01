@@ -1,0 +1,45 @@
+--- base.py	2026-11-15 18:09:12.821315294 +0000
++++ planner_lib.py	2026-11-15 18:09:12.842317851 +0000
+@@ -13,6 +13,7 @@
+ _PALM_C, _PALM_H = (0.0, 0.0, 0.070), (0.035, 0.070, 0.025)
+ _PAD_H, _PAD_CZ, _PAD_T = (0.011, 0.006, 0.028), 0.013, 0.012
+ _MU = 1.0
++_DRIVE_K = 4000.0   # N/m, level2 gripper.DRIVE_K (finger position drive)
+ _IDLE_UP = []
+ _GRIP = ["squeeze"]
+ SPEED_FREE, SPEED_CARRY, SPEED_SLOW, SPEED_TOUCH = 0.15, 0.10, 0.05, 0.025
+@@ -414,6 +415,7 @@
+                       continue
+                   w_opts = [w_open] + [x for x in (width + 0.010, width + 2 * _M[1]) if x < w_open - 0.003]
+                   w_opts = sorted(set(round(x, 4) for x in w_opts), reverse=True)
++                  bite = None
+                   if kind == "top" and top_b - zbot < 0.025:
+                       # thin part: the pads reach down to their tips only; if it is wider just below the tips than
+                       # where the pads touch it (a pencil pinched above its equator) the squeeze pops it out
+@@ -509,7 +511,7 @@
+                   score = d_com + 0.0003 * ((yaw - oy) % 90) + 0.2 * max(0.0, width - 0.06) + \
+                       (0.0 if kind == "top" else 0.05) + 0.3 * (0.033 - depth)
+                   for wi, wo in enumerate(w_opts):
+-                      out.append({"kind": kind, "yaw": float(yaw), "q": tuple(gq), "tcp": tuple(float(x) for x in tcp), "approach": tuple(float(x) for x in zg), "width": width, "w_open": float(wo), "u": float(uc - cu), "v": float(vc - cv), "d_com": d_com, "score": score + 0.02 * wi, "depth": depth})
++                      out.append({"kind": kind, "yaw": float(yaw), "q": tuple(gq), "tcp": tuple(float(x) for x in tcp), "approach": tuple(float(x) for x in zg), "width": width, "w_open": float(wo), "u": float(uc - cu), "v": float(vc - cv), "d_com": d_com, "score": score + 0.02 * wi, "depth": depth, "bite": bite})
+     out.sort(key=lambda c: c["score"])
+     return out
+ 
+@@ -1474,6 +1476,17 @@
+             # a few-gram thin part (pencil, tag): the hold target sits F/k past first contact; 15 N (3.75 mm) drives
+             # the pads into the light body until the pinch squeezes it out. 5 N still holds ~150x its weight
+             force = 5.0
++        bites = [c.get("bite") for c in chosen if c.get("bite") is not None]
++        if bites and len(gs) == 1:
++            # l2d 2026-11-15 (3 mm wrench, 1.7 mm bite: closed width 0 on 15/23 squeezes): the hold target sits
++            # min(F/k, 3 mm) past first contact; past the bite the pad overlap is shallower vertically than
++            # horizontally, PhysX pushes the part down / the pad up and the pad rides over it. Keep the target within
++            # half the bite, but never below 3x the force friction needs to carry the part.
++            f_bite = 0.5 * min(bites) * _DRIVE_K
++            f_need = 3.0 * m * 9.81 / (2 * _MU)
++            if f_bite < force:
++                force = max(f_bite, f_need, 1.0)
++                log(f"l2d: thin bite {min(bites) * 1000:.1f} mm -> squeeze {force:.1f} N")
+         log(f"planner: {name} mass {m:.3f} kg span {nhor:.3f} grasps {len(valid)} chosen "
+             + str([(c['kind'], round(c['yaw'], 1), [round(x, 3) for x in c['tcp']], round(c['width'], 3)) for c in chosen])
+             + f" force {force:.1f} exact-goal-orientation {chosen[0].get('exact')} flip180 {chosen[0].get('flip')} (yaw-only tilt err {yo[3]:.1f})")

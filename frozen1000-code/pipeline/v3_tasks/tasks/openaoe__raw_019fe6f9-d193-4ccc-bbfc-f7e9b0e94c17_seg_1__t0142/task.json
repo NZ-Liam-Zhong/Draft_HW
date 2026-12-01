@@ -1,0 +1,220 @@
+{
+ "scene_id": "openaoe__raw_019fe6f9-d193-4ccc-bbfc-f7e9b0e94c17_seg_1__t0142",
+ "clip_id": "openaoe:raw_019fe6f9-d193-4ccc-bbfc-f7e9b0e94c17_seg_1",
+ "instruction": "Remove a front-panel screw from the black device, fit a loose screw to the screwdriver, fasten it into the panel, and turn the device a quarter turn on the bench.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "reposition",
+   "description": "The left hand steadies and slides the upside-down device left while the right hand holds the screwdriver at the front panel."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 8.0,
+   "action": "unscrew",
+   "description": "The right hand turns the screwdriver to loosen a front-panel screw while the left hand holds the enclosure down."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 13.0,
+   "action": "withdraw",
+   "description": "The hands withdraw and inspect the screw and driver near the front edge; loose screws remain on the table to the left."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 16.0,
+   "action": "load_and_align",
+   "description": "The left hand positions a loose screw on the screwdriver tip and helps align it with the front-panel hole."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 21.0,
+   "action": "fasten",
+   "description": "The right hand turns the screwdriver to fasten the screw while the left hand stabilizes the enclosure."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 25.0,
+   "action": "reorient",
+   "description": "Both hands lift an edge and turn the enclosure approximately ninety degrees on the worktop."
+  }
+ ],
+ "objects": [
+  {
+   "name": "enclosure",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "target_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_drawer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "stool",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_case",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cordless_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "red_wire",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "wire_terminal",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The enclosure lies flat, underside up, with its circular front connectors facing the operator.",
+  "installed_screw is loosely seated in the front-edge service bore.",
+  "target_screw, spare_screw_2 and spare_screw_3 lie on the worktop to the left of the enclosure.",
+  "The silver screwdriver rests on the worktop with its bit pointing toward the panel; the human hand is omitted.",
+  "The cabinet drawer is closed and the YAM is mounted on separate pedestals on the operator side."
+ ],
+ "final_state": [
+  "The removed screw lies on the worktop to the left, separated from the enclosure.",
+  "A formerly loose screw is seated in the serviced front-panel hole.",
+  "The enclosure has been turned approximately a quarter turn and still rests underside up on the worktop.",
+  "The screwdriver has been withdrawn from the fastened screw."
+ ],
+ "success": {
+  "description": "Extract the original front-panel screw, seat the loose replacement in the service hole, withdraw the driver, and reorient the device by approximately a quarter turn; the numeric checks cover screw unthreading/removal and replacement seating.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "front_panel_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_panel_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "target_screw",
+     "b": "front_fastener_region"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.719
+     },
+     "statistic": "fraction",
+     "items": [
+      "cabinet_drawer",
+      "enclosure",
+      "installed_screw",
+      "red_wire_edge_body_0",
+      "red_wire_edge_body_1",
+      "red_wire_edge_body_2",
+      "red_wire_edge_body_3",
+      "red_wire_edge_body_4",
+      "red_wire_edge_body_5",
+      "red_wire_edge_body_6",
+      "red_wire_edge_body_7",
+      "screwdriver",
+      "spare_screw_2",
+      "spare_screw_3",
+      "target_screw",
+      "wire_terminal"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.719 m = floor z -0.749 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only reconstruction: no routine, take, or demonstrated final simulated state. Screw identities are occluded in the clip; the task assumes the removed screw and the loose screw subsequently installed are distinct interchangeable screws using the same service bore. front_fastener_region follows enclosure motion and remains a geometric seating check. front_panel_screw starts seated and must finish loose; replacement_panel_screw starts loose and must finish seated. The replacement uses mated=(0.045,-0.11635,0.0375,-0.7071067811865476,0,0,0.7071067811865476) in the enclosure body frame, derived from the sleeve axis, panel face and screw head bearing offset. Both mechanisms use pitch 0.0008 m/turn, thread_len 0.006 m and crack_torque 0.2 N m. The visible threads remain concentric ridges; the mechanisms supply helical engagement and torque-dependent release without a drive motor. All four success checks are false at reset. The evaluator must still assess screwdriver contact, turning direction, driver withdrawal and the enclosure quarter turn from an action trace or visual review. Camera poses and metric dimensions are inferred. See REPORT.md and run/retrofit_seat_inspection.json. The unrelated wire_terminal has a pre-existing rest instability; it was not changed in this retrofit.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "installed_screw",
+    "b": "enclosure"
+   },
+   "op": ">=",
+   "value": 0.24,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

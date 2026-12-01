@@ -1,0 +1,21 @@
+--- /home/test/rss/isaac_doab/doab_eval.py	2026-11-13 18:49:38.152960141 +0000
++++ doab_patched/doab_eval.py	2026-11-13 18:59:34.091882126 +0000
+@@ -1552,10 +1552,18 @@
+             deferred = sorted(set(deferred) | {"history"})  # a count over the whole manipulation: Level 2
+         if m == "wiped_with":
+             deferred = sorted(set(deferred) | {"sweep"})  # a sweep over the run: Level 2
++        if args.get("metric") == "directed_hausdorff_contact_coverage":
++            # a contact TRACE built over the run (the tip scribing a line), scored against target polylines: history,
++            # Level 2 (GX011062 2026-11-13; before, the trace args were dropped and an instantaneous point-to-origin
++            # distance was judged, which contradicts the same task's withdraw check)
++            deferred = sorted(set(deferred) | {"contact_trace"})
+         if deferred:
+             args = {k: v for k, v in args.items() if k not in HISTORY_ARGS}
+             if m == "hands_clear" and args.get("a") == self.robot and args.get("b"):
+                 args = {**args, "a": args["b"], "b": self.robot}  # the part, against the hands
++        if "contact_trace" in deferred:
++            return {"value": None, "pass": None, "detail": {"history_deferred": deferred,
++                                                            "metric": "directed_hausdorff_contact_coverage (Level 2)"}}
+         op, target = check.get("op"), check.get("value")
+         self._units = check.get("units")
+         self._cur_value = check.get("value")

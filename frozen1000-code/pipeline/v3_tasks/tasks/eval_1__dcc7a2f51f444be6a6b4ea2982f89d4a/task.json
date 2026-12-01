@@ -1,0 +1,50 @@
+{
+  "scene_id": "eval_1__dcc7a2f51f444be6a6b4ea2982f89d4a",
+  "instruction": "Pick up the black action camera from the table and place it onto the white plate.",
+  "success": {
+    "checks": [
+      {
+        "measure": "on",
+        "args": {
+          "a": "action_camera_1",
+          "b": "plate_1"
+        },
+        "op": ">=",
+        "value": 0.5,
+        "note": "native OnTop predicate: supported, >=50% footprint",
+        "hold_s": 1.0,
+        "predicate": "OnTop",
+        "pred_args": [
+          "action_camera_1",
+          "plate_1"
+        ],
+        "tier": "CORE"
+      }
+    ]
+  },
+  "source": "task_definition.json predicates",
+  "detail_checks": [
+    {
+      "measure": "on",
+      "args": {
+        "a": "plate_1",
+        "b": "table_1"
+      },
+      "op": ">=",
+      "value": 0.5,
+      "note": "native OnTop predicate: supported, >=50% footprint",
+      "hold_s": 1.0,
+      "predicate": "OnTop",
+      "pred_args": [
+        "plate_1",
+        "table_1"
+      ],
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

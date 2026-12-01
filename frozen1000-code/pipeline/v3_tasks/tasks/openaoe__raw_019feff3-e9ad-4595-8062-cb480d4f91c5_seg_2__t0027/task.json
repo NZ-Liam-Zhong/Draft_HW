@@ -1,0 +1,206 @@
+{
+ "scene_id": "openaoe__raw_019feff3-e9ad-4595-8062-cb480d4f91c5_seg_2__t0027",
+ "clip_id": "openaoe:raw_019feff3-e9ad-4595-8062-cb480d4f91c5_seg_2",
+ "instruction": "Stack the black folding mats on the left, wipe their top and inner surfaces with the brown cloth, and open the upper case to expose the next layer.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.8,
+   "action": "stack",
+   "description": "The right hand lifts the right stack and sets it onto the mat on the left while the left hand holds the brown rag."
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 12.0,
+   "action": "wipe",
+   "description": "The left hand rubs the rag repeatedly across the top black surface while the right hand steadies its right edge."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 14.0,
+   "action": "unfold",
+   "description": "The right hand lifts and opens the upper right flap outward to the right."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 19.0,
+   "action": "wipe",
+   "description": "The left hand wipes the newly exposed inner left surface while the right hand holds the fold."
+  },
+  {
+   "t_start": 19.0,
+   "t_end": 21.03,
+   "action": "reveal",
+   "description": "The right hand lifts another layer to expose the surface underneath and the left hand continues wiping."
+  }
+ ],
+ "objects": [
+  {
+   "name": "left_mat",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "right_lower_case",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "right_upper_case",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "brown_rag",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "label_holder",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_ribbed_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "loose_thread",
+   "role": "fixture",
+   "material": "rope"
+  }
+ ],
+ "initial_state": [
+  "One black mat lies flat on the left of the desktop.",
+  "Two closed folding cases form a separate stack on its right.",
+  "The brown wiping rag rests near the upper right of the left mat; this substitutes for its human-held first-frame pose."
+ ],
+ "final_state": [
+  "The right-hand cases have been stacked on the left mat.",
+  "The upper case is opened with its right flap extending rightward.",
+  "The top and inner left surfaces have been wiped and a further layer exposed."
+ ],
+ "success": {
+  "description": "Stack the cases over the left mat, wipe the top and exposed inner surfaces, and open the upper case to the right to reveal another layer; the numeric checks verify necessary geometric outcomes only.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "right_lower_case",
+     "b": "left_mat"
+    },
+    "op": "<=",
+    "value": 0.075,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "right_upper_case",
+     "b": "right_lower_case"
+    },
+    "op": ">=",
+    "value": 0.1,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "loose_thread_edge_body_0",
+      "loose_thread_edge_body_1",
+      "loose_thread_edge_body_10",
+      "loose_thread_edge_body_11",
+      "loose_thread_edge_body_12",
+      "loose_thread_edge_body_13",
+      "loose_thread_edge_body_14",
+      "loose_thread_edge_body_15",
+      "loose_thread_edge_body_16",
+      "loose_thread_edge_body_17",
+      "loose_thread_edge_body_18",
+      "loose_thread_edge_body_19",
+      "loose_thread_edge_body_2",
+      "loose_thread_edge_body_20",
+      "loose_thread_edge_body_21",
+      "loose_thread_edge_body_22",
+      "loose_thread_edge_body_23",
+      "loose_thread_edge_body_24",
+      "loose_thread_edge_body_3",
+      "loose_thread_edge_body_4",
+      "loose_thread_edge_body_5",
+      "loose_thread_edge_body_6",
+      "loose_thread_edge_body_7",
+      "loose_thread_edge_body_8",
+      "loose_thread_edge_body_9",
+      "wall_cable_edge_body_0",
+      "wall_cable_edge_body_1",
+      "wall_cable_edge_body_10",
+      "wall_cable_edge_body_11",
+      "wall_cable_edge_body_12",
+      "wall_cable_edge_body_13",
+      "wall_cable_edge_body_14",
+      "wall_cable_edge_body_15",
+      "wall_cable_edge_body_16",
+      "wall_cable_edge_body_17",
+      "wall_cable_edge_body_18",
+      "wall_cable_edge_body_19",
+      "wall_cable_edge_body_2",
+      "wall_cable_edge_body_20",
+      "wall_cable_edge_body_21",
+      "wall_cable_edge_body_3",
+      "wall_cable_edge_body_4",
+      "wall_cable_edge_body_5",
+      "wall_cable_edge_body_6",
+      "wall_cable_edge_body_7",
+      "wall_cable_edge_body_8",
+      "wall_cable_edge_body_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Treat distance on cloth as Euclidean distance between particle centroids. A closed case keeps its centroid close to the lower case; opening its 305 mm flap shifts its centroid by about 150 mm. These are partial outcome proxies, not sufficient proof of wiping or contact coverage. The clip provides no dirt-state tracking. Original delivery starting centroid distances (before contact-mesh repair): lower case to left mat 0.345658 m; upper to lower case 0.008002 m. The measured predicate values are recorded in REPORT.md. Absolute sizes and camera pose are inferred because camera.json contains intrinsics only. No robot routine or take is supplied. Repair validation is unresolved: the latest completed targeted right_lower_case gate measured 3.48 mm drift/100 steps (2 mm bar). The final solver-accuracy/construction-settle rebuild was still running at the deadline; its check and comparison did not run. See REPORT.md, Repair. The Isaac Sim check has not been rerun.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

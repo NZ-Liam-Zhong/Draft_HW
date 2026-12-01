@@ -1,0 +1,1685 @@
+diff -ruN -x 'convert*.log' -x 'goal_c*.json' /home/test/rss/fixes/E_pkgs/eval_4__raw_830e9248a4ce/doab/f830_make.py /home/test/rss/fixes2/raw_830e9248a4ce/staged/doab/f830_make.py
+--- /home/test/rss/fixes/E_pkgs/eval_4__raw_830e9248a4ce/doab/f830_make.py	1970-01-01 00:00:00.000000000 +0000
++++ /home/test/rss/fixes2/raw_830e9248a4ce/staged/doab/f830_make.py	2026-11-13 06:03:42.058814393 +0000
+@@ -0,0 +1,58 @@
++"""f830_make.py PKG STAGED : raw_830e9248a4ce staged package (fixer2, 2026-11-13).
++1) The jar's collision (516 hulls) has no +x end wall (visual wall at x ~0.024-0.029 world): cartridges put in that end
++   fall out through it. Adds one invisible box collider under the jar's body (scene.usda overlay only; the jar's mass
++   is authored, so unchanged): world slab x [0.0235, 0.0275], y [-0.076, 0.009], z [0.7535, 0.8380].
++2) Inside(ink_cartridge_k, plastic_jar): the round-3 converter put the cavity floor right (0.7567) but found NO cavity
++   extent (all four half extents 0: the centre ray hits the insert plate at rim height), so every xy range came out
++   inverted (x0 > x1). Region now = the jar interior's world-axis extent at the floor band (collision slices: left wall
++   inner face x -0.053, the end wall x 0.0235, long walls y -0.057 .. 0.003), shrunk by each cartridge's min half-xy
++   (as before); z from 0.7578 (above a cartridge lying on the table outside, origin <= 0.7554) to 0.7926 (as before)."""
++import json, sys, shutil
++from pathlib import Path
++import numpy as np
++from pxr import Usd, UsdGeom, UsdPhysics, Gf, Sdf
++pkg, st_dir = Path(sys.argv[1]), Path(sys.argv[2])
++import os
++ADD_WALL = os.environ.get("ADD_WALL") == "1"
++stage = Usd.Stage.Open(str(st_dir / "scene.usda"))
++JAR = "/World/scene_0/asset_plastic_jar/base_link"
++jar = stage.GetPrimAtPath(JAR); M = UsdGeom.XformCache().GetLocalToWorldTransform(jar)
++lo, hi = np.array([0.0235, -0.076, 0.7535]), np.array([0.0275, 0.009, 0.8380])
++ctr = (lo + hi) / 2; half = (hi - lo) / 2
++Minv = M.GetInverse(); c_loc = Minv.Transform(Gf.Vec3d(*ctr))
++R = M.ExtractRotationMatrix()  # rows = local axes in world (row-vector convention)
++Rw = np.array([[R[i][j] for j in range(3)] for i in range(3)])   # local->world: v_w = v_l @ Rw
++q_loc = Gf.Matrix3d(*np.linalg.inv(Rw).flatten().tolist()).ExtractRotation().GetQuat()   # world-axis box in local frame
++if ADD_WALL:
++  # visual end wall in the jar's clear-plastic material (the real jars are closed round tubs: source video frames)
++  from pxr import UsdShade
++  vis = UsdGeom.Cube.Define(stage, JAR + "/visual_fixer2_end_wall")
++  vis.CreateSizeAttr(1.0)
++  vxf = UsdGeom.Xformable(vis.GetPrim()); vxf.ClearXformOpOrder()
++  vxf.AddTranslateOp().Set(c_loc); vxf.AddOrientOp(UsdGeom.XformOp.PrecisionDouble).Set(Gf.Quatd(q_loc)); vxf.AddScaleOp().Set(Gf.Vec3d(*(2 * half)))
++  UsdShade.MaterialBindingAPI.Apply(vis.GetPrim()).Bind(UsdShade.Material(stage.GetPrimAtPath("/World/scene_0/asset_plastic_jar/asset_materials/mat_clear_plastic_001")))
++  vis.GetPrim().SetCustomDataByKey("fixer2", "2026-11-13: jar end wall missing from the asset (real jar is closed)")
++  cube = UsdGeom.Cube.Define(stage, JAR + "/collision_fixer2_end_wall")
++  cube.CreateSizeAttr(1.0); cube.CreateVisibilityAttr("invisible"); cube.CreatePurposeAttr("guide")
++  xf = UsdGeom.Xformable(cube.GetPrim()); xf.ClearXformOpOrder()
++  xf.AddTranslateOp().Set(c_loc); xf.AddOrientOp(UsdGeom.XformOp.PrecisionDouble).Set(Gf.Quatd(q_loc)); xf.AddScaleOp().Set(Gf.Vec3d(*(2 * half)))
++  UsdPhysics.CollisionAPI.Apply(cube.GetPrim())
++  cube.GetPrim().SetCustomDataByKey("fixer2", "2026-11-13: jar end wall missing from the asset (visual and collision); the real jar is closed")
++  stage.GetRootLayer().Save()
++  wc = UsdGeom.XformCache().GetLocalToWorldTransform(cube.GetPrim()).Transform(Gf.Vec3d(0, 0, 0)); print("wall centre world", [round(x, 4) for x in wc], "want", ctr.round(4))
++# regions
++t = json.loads((pkg / "doab/task_rss.json").read_text()); jo = np.array([-0.018333328887820244, -0.027485202997922897, 0.7956272959709167])
++X0, X1, Y0, Y1, Z0, Z1 = -0.053, 0.0235, -0.057, 0.003, 0.7578, 0.7926
++for c in t["success"]["checks"]:
++    b = (c.get("args") or {}).get("b")
++    if c["measure"] == "containment" and isinstance(b, dict) and b.get("frame") == JAR:
++        old = (list(b["xy_ranges"]), list(b["z_range"]))
++        h = abs(b["xy_ranges"][0] - b["xy_ranges"][2]) / 2 if False else None
++        info = json.loads((pkg / "doab/doab_info.json").read_text())["region_geometry"]
++        key = f"Inside({c['pred_args'][0]},{c['pred_args'][1]})"; h = info[key]["xy_shrunk_by_subject_min_half_xy_m"]
++        b["xy_ranges"] = [round(X0 + h - jo[0], 4), round(Y0 + h - jo[1], 4), round(X1 - h - jo[0], 4), round(Y1 - h - jo[1], 4)]
++        b["z_range"] = [round(Z0 - jo[2], 4), round(Z1 - jo[2], 4)]
++        c["fix_fixer2"] = f"region {old} -> xy {b['xy_ranges']} z {b['z_range']}: jar interior extent at the floor band (was inverted: no cavity found)"
++(st_dir / "doab").mkdir(exist_ok=True)
++(st_dir / "doab/task_rss.json").write_text(json.dumps(t, indent=1)); shutil.copy(pkg / "doab/doab_info.json", st_dir / "doab/doab_info.json")
++shutil.copy(pkg / "doability/goal.json", st_dir / "doab/goal_agent.json"); print("regions written")
+diff -ruN -x 'convert*.log' -x 'goal_c*.json' /home/test/rss/fixes/E_pkgs/eval_4__raw_830e9248a4ce/doab/f830_opt_a.py /home/test/rss/fixes2/raw_830e9248a4ce/staged/doab/f830_opt_a.py
+--- /home/test/rss/fixes/E_pkgs/eval_4__raw_830e9248a4ce/doab/f830_opt_a.py	1970-01-01 00:00:00.000000000 +0000
++++ /home/test/rss/fixes2/raw_830e9248a4ce/staged/doab/f830_opt_a.py	2026-11-13 06:53:58.700195786 +0000
+@@ -0,0 +1,37 @@
++"""f830_opt_a.py STAGED : user-approved task change (option a, 2026-11-13) for raw_830e9248a4ce (fixer2)."""
++import json, math, sys, copy
++from pathlib import Path
++import numpy as np
++from pxr import Usd, UsdGeom
++S = Path(sys.argv[1]); t = json.loads((S / "doab/task_rss.json").read_text())
++JAR = "/World/scene_0/asset_plastic_jar/base_link"; jo = np.array([-0.018333328887820244, -0.027485202997922897, 0.7956272959709167])
++t["success"]["checks"] = [c for c in t["success"]["checks"] if not c.get("opt_a")]
++tmpl = next(c for c in t["success"]["checks"] if c.get("predicate") == "Inside" and "ink_cartridge_001" in c["args"]["a"])
++add = []
++for k in (11, 12):   # native required, start inside the jar (second layer): same interior region as 001..010
++    c = copy.deepcopy(tmpl); c["args"]["a"] = f"/World/scene_0/asset_ink_cartridge_{k:03d}/base_link"; c["pred_args"] = [f"ink_cartridge_{k:03d}", "plastic_jar"]
++    c["opt_a"] = True; c.pop("fix_fixer2", None); c["source"] = "native inside(ink_cartridge_%03d, plastic_jar); same interior region as 001..010" % k; add.append(c)
++X0, X1, Y0, Y1, Z0, Z1 = -0.050, 0.014, -0.064, -0.049, 0.783, 0.800
++slot = {"frame": JAR, "xy_ranges": [round(X0 - jo[0], 4), round(Y0 - jo[1], 4), round(X1 - jo[0], 4), round(Y1 - jo[1], 4)],
++        "z_range": [round(Z0 - jo[2], 4), round(Z1 - jo[2], 4)], "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"}
++for k in (13, 14, 15, 16):
++    a = f"/World/scene_0/asset_ink_cartridge_{k:03d}/base_link"
++    add.append({"measure": "containment", "args": {"a": a, "b": slot}, "op": ">=", "value": 1.0, "hold_s": 1.0, "opt_a": True, "predicate": "Inside", "pred_args": [f"ink_cartridge_{k:03d}", "plastic_jar"],
++                "source": "user-approved option (a): pile cartridge standing in the slot next to the insert (south wall). Region = the slot (world x -0.050..0.014, y -0.064..-0.049), origin z 0.783..0.800 (standing; a cartridge standing on the table outside reads 0.778)"})
++    add.append({"measure": "upright", "args": {"a": a, "local_axis": [1, 0, 0], "unsigned": True}, "op": ">=", "value": 0.94, "hold_s": 1.0, "opt_a": True,
++                "predicate": "Upright", "pred_args": [f"ink_cartridge_{k:03d}"], "source": "native 'placed upright inside the jar': long axis (body x) within 20 deg of vertical (they lean on the slot walls)"})
++st = Usd.Stage.Open(str(S / "scene.usda")); M = np.array(UsdGeom.XformCache().GetLocalToWorldTransform(st.GetPrimAtPath(JAR)))[:3, :3]
++up_local = (M @ np.array([0, 0, 1.0]))  # row-vector convention: world = local @ M -> local axis of world up = M @ z? (M rows = local axes in world)
++up_local = up_local / np.linalg.norm(up_local)
++add.append({"measure": "upright", "args": {"a": JAR, "local_axis": [round(float(x), 5) for x in up_local]}, "op": ">=", "value": round(math.cos(math.radians(5)), 5), "hold_s": 1.0, "opt_a": True,
++            "predicate": "Upright", "pred_args": ["plastic_jar"], "source": "native upright(plastic_jar), restored (user-approved): the jar's own up axis (its mesh sits 11.7 deg tilted in its body frame; local axis = world up at its upright rest) within 5 deg of vertical"})
++t["success"]["checks"] += add
++t["user_approved_fixer2"] = "user-approved: slot-capacity pile cartridges required + upright restored (2026-11-13, option a)"
++t["native_coverage_fixer2"] = {
++    "inside(ink_cartridge_001..012, plastic_jar)": "12 containment checks (jar interior region)",
++    "inside(ink_cartridge_013..016, plastic_jar)": "4 containment checks (slot next to the insert) + 4 upright checks",
++    "inside(ink_cartridge_017..032, plastic_jar)": "user-approved scope (option a): the modelled jar holds 12 + 4; these 16 pile cartridges are not required (not_required in the package); kept as dynamic scene objects",
++    "ontop(plastic_jar, table)": "containment + height checks (converter)",
++    "upright(plastic_jar) [native goal, dropped by goal-conflict resolution]": "upright check restored",
++    "not grasped(task_robot, plastic_jar)": "excluded_actor_clause: robot grasp state; Level 2 checks release"}
++(S / "doab/task_rss.json").write_text(json.dumps(t, indent=1)); print(len(t["success"]["checks"]), "checks; jar up local", up_local.round(4))
+diff -ruN -x 'convert*.log' -x 'goal_c*.json' /home/test/rss/fixes/E_pkgs/eval_4__raw_830e9248a4ce/doab/goal_agent.json /home/test/rss/fixes2/raw_830e9248a4ce/staged/doab/goal_agent.json
+--- /home/test/rss/fixes/E_pkgs/eval_4__raw_830e9248a4ce/doab/goal_agent.json	1970-01-01 00:00:00.000000000 +0000
++++ /home/test/rss/fixes2/raw_830e9248a4ce/staged/doab/goal_agent.json	2026-11-13 06:00:40.030792880 +0000
+@@ -0,0 +1,96 @@
++{
++ "poses": {
++  "ink_cartridge_001": [
++   -0.02269,
++   -0.01358,
++   0.76186,
++   0.01121,
++   0.10308,
++   0.00898,
++   0.99457
++  ],
++  "ink_cartridge_002": [
++   -0.02173,
++   -0.02395,
++   0.75957,
++   -0.12629,
++   0.11426,
++   0.01039,
++   0.98534
++  ],
++  "ink_cartridge_003": [
++   -0.02473,
++   -0.0324,
++   0.76046,
++   0.03136,
++   0.10511,
++   0.00913,
++   0.99392
++  ],
++  "ink_cartridge_004": [
++   -0.02863,
++   -0.04135,
++   0.7636,
++   -0.08698,
++   0.13983,
++   0.04648,
++   0.98525
++  ],
++  "ink_cartridge_005": [
++   -0.01899,
++   -0.00819,
++   0.76495,
++   -0.31337,
++   0.13806,
++   -0.029,
++   0.93909
++  ],
++  "ink_cartridge_006": [
++   -0.01844,
++   -0.01982,
++   0.76646,
++   0.44576,
++   0.03304,
++   0.06566,
++   0.89213
++  ],
++  "ink_cartridge_007": [
++   -0.02162,
++   -0.02788,
++   0.76588,
++   -0.04661,
++   0.12212,
++   0.00251,
++   0.99142
++  ],
++  "ink_cartridge_008": [
++   -0.0257,
++   -0.03618,
++   0.76711,
++   -0.68977,
++   0.13625,
++   -0.05592,
++   0.70889
++  ],
++  "ink_cartridge_009": [
++   -0.02739,
++   -0.04672,
++   0.76827,
++   0.28372,
++   0.10922,
++   0.06099,
++   0.95071
++  ],
++  "ink_cartridge_010": [
++   -0.01836,
++   -0.01422,
++   0.76922,
++   -0.25868,
++   0.12677,
++   -0.00768,
++   0.95758
++  ]
++ },
++ "joints": {},
++ "mechanisms": {}
++}
+\ No newline at end of file
+diff -ruN -x 'convert*.log' -x 'goal_c*.json' /home/test/rss/fixes/E_pkgs/eval_4__raw_830e9248a4ce/doab/goal_fixer2.json /home/test/rss/fixes2/raw_830e9248a4ce/staged/doab/goal_fixer2.json
+--- /home/test/rss/fixes/E_pkgs/eval_4__raw_830e9248a4ce/doab/goal_fixer2.json	1970-01-01 00:00:00.000000000 +0000
++++ /home/test/rss/fixes2/raw_830e9248a4ce/staged/doab/goal_fixer2.json	2026-11-13 06:50:42.613090463 +0000
+@@ -0,0 +1,132 @@
++{
++ "poses": {
++  "ink_cartridge_001": [
++   -0.02269,
++   -0.01358,
++   0.76186,
++   0.01121,
++   0.10308,
++   0.00898,
++   0.99457
++  ],
++  "ink_cartridge_002": [
++   -0.02173,
++   -0.02395,
++   0.75957,
++   -0.12629,
++   0.11426,
++   0.01039,
++   0.98534
++  ],
++  "ink_cartridge_003": [
++   -0.02473,
++   -0.0324,
++   0.76046,
++   0.03136,
++   0.10511,
++   0.00913,
++   0.99392
++  ],
++  "ink_cartridge_004": [
++   -0.02863,
++   -0.04135,
++   0.7636,
++   -0.08698,
++   0.13983,
++   0.04648,
++   0.98525
++  ],
++  "ink_cartridge_005": [
++   -0.01899,
++   -0.00819,
++   0.76495,
++   -0.31337,
++   0.13806,
++   -0.029,
++   0.93909
++  ],
++  "ink_cartridge_006": [
++   -0.01844,
++   -0.01982,
++   0.76646,
++   0.44576,
++   0.03304,
++   0.06566,
++   0.89213
++  ],
++  "ink_cartridge_007": [
++   -0.02162,
++   -0.02788,
++   0.76588,
++   -0.04661,
++   0.12212,
++   0.00251,
++   0.99142
++  ],
++  "ink_cartridge_008": [
++   -0.0257,
++   -0.03618,
++   0.76711,
++   -0.68977,
++   0.13625,
++   -0.05592,
++   0.70889
++  ],
++  "ink_cartridge_009": [
++   -0.02739,
++   -0.04672,
++   0.76827,
++   0.28372,
++   0.10922,
++   0.06099,
++   0.95071
++  ],
++  "ink_cartridge_010": [
++   -0.01836,
++   -0.01422,
++   0.76922,
++   -0.25868,
++   0.12677,
++   -0.00768,
++   0.95758
++  ],
++  "ink_cartridge_013": [
++   -0.043,
++   -0.0525,
++   0.79,
++   0,
++   -0.7071068,
++   0,
++   0.7071068
++  ],
++  "ink_cartridge_014": [
++   -0.0262,
++   -0.0547,
++   0.79,
++   0,
++   -0.7071068,
++   0,
++   0.7071068
++  ],
++  "ink_cartridge_015": [
++   -0.0094,
++   -0.0569,
++   0.79,
++   0,
++   -0.7071068,
++   0,
++   0.7071068
++  ],
++  "ink_cartridge_016": [
++   0.0074,
++   -0.059,
++   0.79,
++   0,
++   -0.7071068,
++   0,
++   0.7071068
++  ]
++ },
++ "joints": {},
++ "mechanisms": {}
++}
+\ No newline at end of file
+diff -ruN -x 'convert*.log' -x 'goal_c*.json' /home/test/rss/fixes/E_pkgs/eval_4__raw_830e9248a4ce/doab/task_rss.json /home/test/rss/fixes2/raw_830e9248a4ce/staged/doab/task_rss.json
+--- /home/test/rss/fixes/E_pkgs/eval_4__raw_830e9248a4ce/doab/task_rss.json	2026-11-13 00:42:15.580113706 +0000
++++ /home/test/rss/fixes2/raw_830e9248a4ce/staged/doab/task_rss.json	2026-11-13 06:52:00.560095012 +0000
+@@ -1,346 +1,649 @@
+ {
+-  "task": "Pack fountain pen ink cartridges from the pile into the clear plastic jar until the space next to the insert is filled, then place the jar upright on the table.",
+-  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+-  "success": {
+-    "checks": [
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_ink_cartridge_001/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_plastic_jar/base_link",
+-            "xy_ranges": [
+-              0.0063,
+-              0.0063,
+-              -0.0064,
+-              -0.0063
+-            ],
+-            "z_range": [
+-              -0.0372,
+-              -0.003
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+-        "predicate": "Inside",
+-        "pred_args": [
+-          "ink_cartridge_001",
+-          "plastic_jar"
+-        ]
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_ink_cartridge_002/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_plastic_jar/base_link",
+-            "xy_ranges": [
+-              0.0055,
+-              0.0055,
+-              -0.0056,
+-              -0.0055
+-            ],
+-            "z_range": [
+-              -0.0372,
+-              -0.003
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+-        "predicate": "Inside",
+-        "pred_args": [
+-          "ink_cartridge_002",
+-          "plastic_jar"
+-        ]
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_ink_cartridge_003/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_plastic_jar/base_link",
+-            "xy_ranges": [
+-              0.0064,
+-              0.0064,
+-              -0.0065,
+-              -0.0064
+-            ],
+-            "z_range": [
+-              -0.0372,
+-              -0.003
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+-        "predicate": "Inside",
+-        "pred_args": [
+-          "ink_cartridge_003",
+-          "plastic_jar"
+-        ]
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_ink_cartridge_004/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_plastic_jar/base_link",
+-            "xy_ranges": [
+-              0.0042,
+-              0.0043,
+-              -0.0043,
+-              -0.0043
+-            ],
+-            "z_range": [
+-              -0.0372,
+-              -0.003
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+-        "predicate": "Inside",
+-        "pred_args": [
+-          "ink_cartridge_004",
+-          "plastic_jar"
+-        ]
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_ink_cartridge_005/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_plastic_jar/base_link",
+-            "xy_ranges": [
+-              0.0064,
+-              0.0064,
+-              -0.0065,
+-              -0.0064
+-            ],
+-            "z_range": [
+-              -0.0372,
+-              -0.003
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+-        "predicate": "Inside",
+-        "pred_args": [
+-          "ink_cartridge_005",
+-          "plastic_jar"
+-        ]
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_ink_cartridge_006/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_plastic_jar/base_link",
+-            "xy_ranges": [
+-              0.0058,
+-              0.0059,
+-              -0.0059,
+-              -0.0059
+-            ],
+-            "z_range": [
+-              -0.0372,
+-              -0.003
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+-        "predicate": "Inside",
+-        "pred_args": [
+-          "ink_cartridge_006",
+-          "plastic_jar"
+-        ]
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_ink_cartridge_007/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_plastic_jar/base_link",
+-            "xy_ranges": [
+-              0.0063,
+-              0.0063,
+-              -0.0064,
+-              -0.0063
+-            ],
+-            "z_range": [
+-              -0.0372,
+-              -0.003
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+-        "predicate": "Inside",
+-        "pred_args": [
+-          "ink_cartridge_007",
+-          "plastic_jar"
+-        ]
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_ink_cartridge_008/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_plastic_jar/base_link",
+-            "xy_ranges": [
+-              0.005,
+-              0.005,
+-              -0.0051,
+-              -0.005
+-            ],
+-            "z_range": [
+-              -0.0372,
+-              -0.003
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+-        "predicate": "Inside",
+-        "pred_args": [
+-          "ink_cartridge_008",
+-          "plastic_jar"
+-        ]
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_ink_cartridge_009/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_plastic_jar/base_link",
+-            "xy_ranges": [
+-              0.0046,
+-              0.0047,
+-              -0.0047,
+-              -0.0047
+-            ],
+-            "z_range": [
+-              -0.0372,
+-              -0.003
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+-        "predicate": "Inside",
+-        "pred_args": [
+-          "ink_cartridge_009",
+-          "plastic_jar"
+-        ]
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_ink_cartridge_010/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_plastic_jar/base_link",
+-            "xy_ranges": [
+-              0.0056,
+-              0.0056,
+-              -0.0057,
+-              -0.0056
+-            ],
+-            "z_range": [
+-              -0.0372,
+-              -0.003
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+-        "predicate": "Inside",
+-        "pred_args": [
+-          "ink_cartridge_010",
+-          "plastic_jar"
+-        ]
+-      },
+-      {
+-        "measure": "containment",
+-        "args": {
+-          "a": "/World/scene_0/asset_plastic_jar/base_link",
+-          "b": {
+-            "frame": "/World/scene_0/asset_table/base_link",
+-            "xy_ranges": [
+-              -0.73,
+-              -0.364,
+-              0.73,
+-              0.364
+-            ],
+-            "z_range": [
+-              0.4031,
+-              0.4331
+-            ],
+-            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+-          }
+-        },
+-        "op": ">=",
+-        "value": 1.0,
+-        "hold_s": 1.0,
+-        "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+-        "predicate": "OnTop",
+-        "pred_args": [
+-          "plastic_jar",
+-          "table"
+-        ]
+-      },
+-      {
+-        "measure": "height",
+-        "args": {
+-          "a": "/World/scene_0/asset_plastic_jar/base_link"
+-        },
+-        "op": ">=",
+-        "value": 0.7731,
+-        "hold_s": 1.0,
+-        "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+-        "predicate": "OnTop",
+-        "pred_args": [
+-          "plastic_jar",
+-          "table"
+-        ]
+-      }
++ "task": "Pack fountain pen ink cartridges from the pile into the clear plastic jar until the space next to the insert is filled, then place the jar upright on the table.",
++ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
++ "success": {
++  "checks": [
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_001/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0283,
++       -0.0232,
++       0.0355,
++       0.0242
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_001",
++     "plastic_jar"
++    ],
++    "fix_fixer2": "region ([0.0063, 0.0063, -0.0064, -0.0063], [-0.0372, -0.003]) -> xy [np.float64(-0.0283), np.float64(-0.0232), np.float64(0.0355), np.float64(0.0242)] z [np.float64(-0.0378), np.float64(-0.003)]: jar interior extent at the floor band (was inverted: no cavity found)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_002/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0291,
++       -0.024,
++       0.0363,
++       0.025
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_002",
++     "plastic_jar"
++    ],
++    "fix_fixer2": "region ([0.0055, 0.0055, -0.0056, -0.0055], [-0.0372, -0.003]) -> xy [np.float64(-0.0291), np.float64(-0.024), np.float64(0.0363), np.float64(0.025)] z [np.float64(-0.0378), np.float64(-0.003)]: jar interior extent at the floor band (was inverted: no cavity found)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_003/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0283,
++       -0.0231,
++       0.0354,
++       0.0241
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_003",
++     "plastic_jar"
++    ],
++    "fix_fixer2": "region ([0.0064, 0.0064, -0.0065, -0.0064], [-0.0372, -0.003]) -> xy [np.float64(-0.0283), np.float64(-0.0231), np.float64(0.0354), np.float64(0.0241)] z [np.float64(-0.0378), np.float64(-0.003)]: jar interior extent at the floor band (was inverted: no cavity found)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_004/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0304,
++       -0.0252,
++       0.0376,
++       0.0262
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_004",
++     "plastic_jar"
++    ],
++    "fix_fixer2": "region ([0.0042, 0.0043, -0.0043, -0.0043], [-0.0372, -0.003]) -> xy [np.float64(-0.0304), np.float64(-0.0252), np.float64(0.0376), np.float64(0.0262)] z [np.float64(-0.0378), np.float64(-0.003)]: jar interior extent at the floor band (was inverted: no cavity found)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_005/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0283,
++       -0.0231,
++       0.0354,
++       0.0241
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_005",
++     "plastic_jar"
++    ],
++    "fix_fixer2": "region ([0.0064, 0.0064, -0.0065, -0.0064], [-0.0372, -0.003]) -> xy [np.float64(-0.0283), np.float64(-0.0231), np.float64(0.0354), np.float64(0.0241)] z [np.float64(-0.0378), np.float64(-0.003)]: jar interior extent at the floor band (was inverted: no cavity found)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_006/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0288,
++       -0.0236,
++       0.0359,
++       0.0246
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_006",
++     "plastic_jar"
++    ],
++    "fix_fixer2": "region ([0.0058, 0.0059, -0.0059, -0.0059], [-0.0372, -0.003]) -> xy [np.float64(-0.0288), np.float64(-0.0236), np.float64(0.0359), np.float64(0.0246)] z [np.float64(-0.0378), np.float64(-0.003)]: jar interior extent at the floor band (was inverted: no cavity found)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_007/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0283,
++       -0.0232,
++       0.0355,
++       0.0241
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_007",
++     "plastic_jar"
++    ],
++    "fix_fixer2": "region ([0.0063, 0.0063, -0.0064, -0.0063], [-0.0372, -0.003]) -> xy [np.float64(-0.0283), np.float64(-0.0232), np.float64(0.0355), np.float64(0.0241)] z [np.float64(-0.0378), np.float64(-0.003)]: jar interior extent at the floor band (was inverted: no cavity found)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_008/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0297,
++       -0.0245,
++       0.0368,
++       0.0255
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_008",
++     "plastic_jar"
++    ],
++    "fix_fixer2": "region ([0.005, 0.005, -0.0051, -0.005], [-0.0372, -0.003]) -> xy [np.float64(-0.0297), np.float64(-0.0245), np.float64(0.0368), np.float64(0.0255)] z [np.float64(-0.0378), np.float64(-0.003)]: jar interior extent at the floor band (was inverted: no cavity found)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_009/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.03,
++       -0.0248,
++       0.0371,
++       0.0258
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_009",
++     "plastic_jar"
++    ],
++    "fix_fixer2": "region ([0.0046, 0.0047, -0.0047, -0.0047], [-0.0372, -0.003]) -> xy [np.float64(-0.03), np.float64(-0.0248), np.float64(0.0371), np.float64(0.0258)] z [np.float64(-0.0378), np.float64(-0.003)]: jar interior extent at the floor band (was inverted: no cavity found)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_010/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.029,
++       -0.0239,
++       0.0362,
++       0.0248
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_010",
++     "plastic_jar"
++    ],
++    "fix_fixer2": "region ([0.0056, 0.0056, -0.0057, -0.0056], [-0.0372, -0.003]) -> xy [np.float64(-0.029), np.float64(-0.0239), np.float64(0.0362), np.float64(0.0248)] z [np.float64(-0.0378), np.float64(-0.003)]: jar interior extent at the floor band (was inverted: no cavity found)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_plastic_jar/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_table/base_link",
++      "xy_ranges": [
++       -0.73,
++       -0.364,
++       0.73,
++       0.364
++      ],
++      "z_range": [
++       0.4031,
++       0.4331
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
++    "predicate": "OnTop",
++    "pred_args": [
++     "plastic_jar",
++     "table"
+     ]
+-  },
+-  "not_converted": [
+-    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+-    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
++   },
++   {
++    "measure": "height",
++    "args": {
++     "a": "/World/scene_0/asset_plastic_jar/base_link"
++    },
++    "op": ">=",
++    "value": 0.7731,
++    "hold_s": 1.0,
++    "source": "OnTop base not below support surface (absolute world z at authored support pose)",
++    "predicate": "OnTop",
++    "pred_args": [
++     "plastic_jar",
++     "table"
++    ]
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_011/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0283,
++       -0.0232,
++       0.0355,
++       0.0242
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native inside(ink_cartridge_011, plastic_jar); same interior region as 001..010",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_011",
++     "plastic_jar"
++    ],
++    "opt_a": true
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_012/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0283,
++       -0.0232,
++       0.0355,
++       0.0242
++      ],
++      "z_range": [
++       -0.0378,
++       -0.003
++      ],
++      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "source": "native inside(ink_cartridge_012, plastic_jar); same interior region as 001..010",
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_012",
++     "plastic_jar"
++    ],
++    "opt_a": true
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_013/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0315,
++       -0.0356,
++       0.0334,
++       -0.0213
++      ],
++      "z_range": [
++       -0.0148,
++       0.0105
++      ],
++      "convention": "offsets in the jar BODY frame (the evaluator applies the frame pose; the jar body is tilted 11.7 deg)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "opt_a": true,
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_013",
++     "plastic_jar"
++    ],
++    "source": "user-approved option (a): pile cartridge standing in the slot next to the insert (south wall); region = the 4 standing slots in the jar frame with margins"
++   },
++   {
++    "measure": "upright",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_013/base_link",
++     "local_axis": [
++      1,
++      0,
++      0
++     ],
++     "unsigned": true
++    },
++    "op": ">=",
++    "value": 0.94,
++    "hold_s": 1.0,
++    "opt_a": true,
++    "predicate": "Upright",
++    "pred_args": [
++     "ink_cartridge_013"
++    ],
++    "source": "native 'placed upright inside the jar': long axis (body x) within 20 deg of vertical (they lean on the slot walls)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_014/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0315,
++       -0.0356,
++       0.0334,
++       -0.0213
++      ],
++      "z_range": [
++       -0.0148,
++       0.0105
++      ],
++      "convention": "offsets in the jar BODY frame (the evaluator applies the frame pose; the jar body is tilted 11.7 deg)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "opt_a": true,
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_014",
++     "plastic_jar"
++    ],
++    "source": "user-approved option (a): pile cartridge standing in the slot next to the insert (south wall); region = the 4 standing slots in the jar frame with margins"
++   },
++   {
++    "measure": "upright",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_014/base_link",
++     "local_axis": [
++      1,
++      0,
++      0
++     ],
++     "unsigned": true
++    },
++    "op": ">=",
++    "value": 0.94,
++    "hold_s": 1.0,
++    "opt_a": true,
++    "predicate": "Upright",
++    "pred_args": [
++     "ink_cartridge_014"
++    ],
++    "source": "native 'placed upright inside the jar': long axis (body x) within 20 deg of vertical (they lean on the slot walls)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_015/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0315,
++       -0.0356,
++       0.0334,
++       -0.0213
++      ],
++      "z_range": [
++       -0.0148,
++       0.0105
++      ],
++      "convention": "offsets in the jar BODY frame (the evaluator applies the frame pose; the jar body is tilted 11.7 deg)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "opt_a": true,
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_015",
++     "plastic_jar"
++    ],
++    "source": "user-approved option (a): pile cartridge standing in the slot next to the insert (south wall); region = the 4 standing slots in the jar frame with margins"
++   },
++   {
++    "measure": "upright",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_015/base_link",
++     "local_axis": [
++      1,
++      0,
++      0
++     ],
++     "unsigned": true
++    },
++    "op": ">=",
++    "value": 0.94,
++    "hold_s": 1.0,
++    "opt_a": true,
++    "predicate": "Upright",
++    "pred_args": [
++     "ink_cartridge_015"
++    ],
++    "source": "native 'placed upright inside the jar': long axis (body x) within 20 deg of vertical (they lean on the slot walls)"
++   },
++   {
++    "measure": "containment",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_016/base_link",
++     "b": {
++      "frame": "/World/scene_0/asset_plastic_jar/base_link",
++      "xy_ranges": [
++       -0.0315,
++       -0.0356,
++       0.0334,
++       -0.0213
++      ],
++      "z_range": [
++       -0.0148,
++       0.0105
++      ],
++      "convention": "offsets in the jar BODY frame (the evaluator applies the frame pose; the jar body is tilted 11.7 deg)"
++     }
++    },
++    "op": ">=",
++    "value": 1.0,
++    "hold_s": 1.0,
++    "opt_a": true,
++    "predicate": "Inside",
++    "pred_args": [
++     "ink_cartridge_016",
++     "plastic_jar"
++    ],
++    "source": "user-approved option (a): pile cartridge standing in the slot next to the insert (south wall); region = the 4 standing slots in the jar frame with margins"
++   },
++   {
++    "measure": "upright",
++    "args": {
++     "a": "/World/scene_0/asset_ink_cartridge_016/base_link",
++     "local_axis": [
++      1,
++      0,
++      0
++     ],
++     "unsigned": true
++    },
++    "op": ">=",
++    "value": 0.94,
++    "hold_s": 1.0,
++    "opt_a": true,
++    "predicate": "Upright",
++    "pred_args": [
++     "ink_cartridge_016"
++    ],
++    "source": "native 'placed upright inside the jar': long axis (body x) within 20 deg of vertical (they lean on the slot walls)"
++   },
++   {
++    "measure": "upright",
++    "args": {
++     "a": "/World/scene_0/asset_plastic_jar/base_link",
++     "local_axis": [
++      -0.20255,
++      -0.01357,
++      0.97918
++     ]
++    },
++    "op": ">=",
++    "value": 0.99619,
++    "hold_s": 1.0,
++    "opt_a": true,
++    "predicate": "Upright",
++    "pred_args": [
++     "plastic_jar"
++    ],
++    "source": "native upright(plastic_jar), restored (user-approved): the jar's own up axis (its mesh sits 11.7 deg tilted in its body frame; local axis = world up at its upright rest) within 5 deg of vertical"
++   }
+   ]
++ },
++ "not_converted": [
++  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
++  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
++ ],
++ "user_approved_fixer2": "user-approved: slot-capacity pile cartridges required + upright restored (2026-11-13, option a)",
++ "native_coverage_fixer2": {
++  "inside(ink_cartridge_001..012, plastic_jar)": "12 containment checks (jar interior region)",
++  "inside(ink_cartridge_013..016, plastic_jar)": "4 containment checks (slot next to the insert) + 4 upright checks",
++  "inside(ink_cartridge_017..032, plastic_jar)": "user-approved scope (option a): the modelled jar holds 12 + 4; these 16 pile cartridges are not required (not_required in the package); kept as dynamic scene objects",
++  "ontop(plastic_jar, table)": "containment + height checks (converter)",
++  "upright(plastic_jar) [native goal, dropped by goal-conflict resolution]": "upright check restored",
++  "not grasped(task_robot, plastic_jar)": "excluded_actor_clause: robot grasp state; Level 2 checks release"
++ }
+ }
+\ No newline at end of file
+--- /home/test/rss/fixes2/raw_830e9248a4ce/shipped/scene.usda	2026-11-13 05:50:20.883100206 +0000
++++ /home/test/rss/fixes2/raw_830e9248a4ce/staged/scene.usda	2026-11-13 06:39:50.773877011 +0000
+@@ -174,182 +174,301 @@
+                 custom float physxRigidBody:maxLinearVelocity = 5
+                 matrix4d xformOp:transform = ( (0.9792588685192791, -0.004987582179492092, -0.20255170315340246, 0), (0.0022853919713840204, 0.9999052785387764, -0.013572432863314273, 0), (0.20260021078438786, 0.01282801521260607, 0.9791775102686063, 0), (0.008984284475445747, 0.0006223022937774658, 0.004650890827178955, 1) )
+                 uniform token[] xformOpOrder = ["xformOp:transform"]
++
++                def Cube "visual_fixer2_end_wall" (
++                    prepend apiSchemas = ["MaterialBindingAPI"]
++                    customData = {
++                        string fixer2 = "2026-11-13: jar end wall missing from the asset (real jar is closed)"
++                    }
++                )
++                {
++                    rel material:binding = </World/scene_0/asset_plastic_jar/asset_materials/mat_clear_plastic_001>
++                    double size = 1
++                    quatd xformOp:orient = (0.9947790781533684, 0.00663475153823302, -0.10181957050450922, 0.0018277862669712314)
++                    float3 xformOp:scale = (0.004, 0.085, 0.0845)
++                    double3 xformOp:translate = (0.04292932143438652, -0.005915716325993643, 0.008923632790308056)
++                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
++                }
++
++                def Cube "collision_fixer2_end_wall" (
++                    prepend apiSchemas = ["PhysicsCollisionAPI"]
++                    customData = {
++                        string fixer2 = "2026-11-13: jar end wall missing from the asset (visual and collision); the real jar is closed"
++                    }
++                )
++                {
++                    uniform token purpose = "guide"
++                    double size = 1
++                    token visibility = "invisible"
++                    quatd xformOp:orient = (0.9947790781533684, 0.00663475153823302, -0.10181957050450922, 0.0018277862669712314)
++                    float3 xformOp:scale = (0.004, 0.085, 0.0845)
++                    double3 xformOp:translate = (0.04292932143438652, -0.005915716325993643, 0.008923632790308056)
++                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
++                }
+             }
+         }
+ 
+         over "asset_ink_cartridge_011"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_012"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_013"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_014"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_015"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_016"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_017"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_018"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_019"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_020"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_021"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_022"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_023"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_024"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_025"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_026"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_027"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_028"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_029"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_030"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_031"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 
+         over "asset_ink_cartridge_032"
+         {
+-            over "base_link"
++            over "base_link" (
++                customData = {
++                    string fixer2 = "2026-11-13: dynamic (was kinematic): the task now packs pile cartridges"
++                }
++            )
+             {
+-                bool physics:kinematicEnabled = 1
++                bool physics:kinematicEnabled = 0
+             }
+         }
+ 

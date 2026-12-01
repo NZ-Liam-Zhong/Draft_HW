@@ -1,0 +1,346 @@
+{
+ "scene_id": "simreal__wipe_beam_ego",
+ "clip_id": "simreal:wipe_beam_ego",
+ "instruction": "Pick up the green microfibre cloth, wipe it back and forth along the top of the aluminium beam, and set the cloth down on the bench in front of the beam.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.4,
+   "action": "approach",
+   "description": "The right hand approaches the cloth to the left of the beam."
+  },
+  {
+   "t_start": 1.4,
+   "t_end": 2.6,
+   "action": "grasp",
+   "description": "The right hand gathers the cloth and lifts it from the bench."
+  },
+  {
+   "t_start": 2.6,
+   "t_end": 3.2,
+   "action": "place",
+   "description": "The cloth is brought onto the top of the extrusion."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 7.5,
+   "action": "wipe",
+   "description": "The right hand presses and slides the cloth along the beam in repeated strokes; the unheld beam shifts on the bench."
+  },
+  {
+   "t_start": 7.5,
+   "t_end": 8.8,
+   "action": "release",
+   "description": "The cloth is placed on the bench closer to the person and released."
+  },
+  {
+   "t_start": 8.8,
+   "t_end": 10.37,
+   "action": "withdraw",
+   "description": "The right hand withdraws, leaving the cloth and beam on the bench."
+  }
+ ],
+ "objects": [
+  {
+   "name": "cloth",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "beam",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "usb_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "back_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "parts_packet",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "produce_sleeve",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "produce_tray",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "banana",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "apple",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "mango",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "laptop",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "lens_body",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Green cloth lies flat on the bench to the left of the beam.",
+  "The loose aluminium extrusion lies diagonally on the bench.",
+  "Neither hand touches a task object."
+ ],
+ "final_state": [
+  "Cloth has wiped along the beam with repeated contact strokes.",
+  "Cloth is released on the bench in front of the beam, nearer the person than its starting position.",
+  "Beam remains on the bench, with a small displacement and rotation from wiping."
+ ],
+ "success": {
+  "description": "Wipe the beam with repeated sliding cloth contact, then release the cloth in the near-centre region of the bench.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "cloth",
+     "b": {
+      "ranges": [
+       -0.28,
+       0.03,
+       -0.06,
+       0.31
+      ],
+      "z_range": [
+       0.0,
+       0.018
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.85,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.722
+     },
+     "statistic": "fraction",
+     "items": [
+      "back_lead_edge_body_0",
+      "back_lead_edge_body_1",
+      "back_lead_edge_body_10",
+      "back_lead_edge_body_11",
+      "back_lead_edge_body_12",
+      "back_lead_edge_body_13",
+      "back_lead_edge_body_14",
+      "back_lead_edge_body_15",
+      "back_lead_edge_body_16",
+      "back_lead_edge_body_17",
+      "back_lead_edge_body_18",
+      "back_lead_edge_body_19",
+      "back_lead_edge_body_2",
+      "back_lead_edge_body_20",
+      "back_lead_edge_body_21",
+      "back_lead_edge_body_22",
+      "back_lead_edge_body_23",
+      "back_lead_edge_body_24",
+      "back_lead_edge_body_25",
+      "back_lead_edge_body_26",
+      "back_lead_edge_body_27",
+      "back_lead_edge_body_28",
+      "back_lead_edge_body_29",
+      "back_lead_edge_body_3",
+      "back_lead_edge_body_30",
+      "back_lead_edge_body_31",
+      "back_lead_edge_body_4",
+      "back_lead_edge_body_5",
+      "back_lead_edge_body_6",
+      "back_lead_edge_body_7",
+      "back_lead_edge_body_8",
+      "back_lead_edge_body_9",
+      "beam",
+      "rail_wire_0_edge_body_2",
+      "rail_wire_0_edge_body_3",
+      "rail_wire_0_edge_body_4",
+      "rail_wire_0_edge_body_5",
+      "rail_wire_0_edge_body_6",
+      "rail_wire_0_edge_body_7",
+      "rail_wire_10_edge_body_0",
+      "rail_wire_10_edge_body_1",
+      "rail_wire_10_edge_body_2",
+      "rail_wire_10_edge_body_3",
+      "rail_wire_10_edge_body_4",
+      "rail_wire_10_edge_body_5",
+      "rail_wire_10_edge_body_6",
+      "rail_wire_10_edge_body_7",
+      "rail_wire_11_edge_body_0",
+      "rail_wire_11_edge_body_1",
+      "rail_wire_11_edge_body_2",
+      "rail_wire_11_edge_body_3",
+      "rail_wire_11_edge_body_4",
+      "rail_wire_11_edge_body_5",
+      "rail_wire_11_edge_body_6",
+      "rail_wire_11_edge_body_7",
+      "rail_wire_1_edge_body_1",
+      "rail_wire_1_edge_body_2",
+      "rail_wire_1_edge_body_3",
+      "rail_wire_1_edge_body_4",
+      "rail_wire_1_edge_body_5",
+      "rail_wire_1_edge_body_6",
+      "rail_wire_1_edge_body_7",
+      "rail_wire_2_edge_body_0",
+      "rail_wire_2_edge_body_1",
+      "rail_wire_2_edge_body_2",
+      "rail_wire_2_edge_body_3",
+      "rail_wire_2_edge_body_4",
+      "rail_wire_2_edge_body_5",
+      "rail_wire_2_edge_body_6",
+      "rail_wire_2_edge_body_7",
+      "rail_wire_3_edge_body_0",
+      "rail_wire_3_edge_body_1",
+      "rail_wire_3_edge_body_2",
+      "rail_wire_3_edge_body_3",
+      "rail_wire_3_edge_body_4",
+      "rail_wire_3_edge_body_5",
+      "rail_wire_3_edge_body_6",
+      "rail_wire_3_edge_body_7",
+      "rail_wire_4_edge_body_0",
+      "rail_wire_4_edge_body_1",
+      "rail_wire_4_edge_body_2",
+      "rail_wire_4_edge_body_3",
+      "rail_wire_4_edge_body_4",
+      "rail_wire_4_edge_body_5",
+      "rail_wire_4_edge_body_6",
+      "rail_wire_4_edge_body_7",
+      "rail_wire_5_edge_body_0",
+      "rail_wire_5_edge_body_1",
+      "rail_wire_5_edge_body_2",
+      "rail_wire_5_edge_body_3",
+      "rail_wire_5_edge_body_4",
+      "rail_wire_5_edge_body_5",
+      "rail_wire_5_edge_body_6",
+      "rail_wire_5_edge_body_7",
+      "rail_wire_6_edge_body_0",
+      "rail_wire_6_edge_body_1",
+      "rail_wire_6_edge_body_2",
+      "rail_wire_6_edge_body_3",
+      "rail_wire_6_edge_body_4",
+      "rail_wire_6_edge_body_5",
+      "rail_wire_6_edge_body_6",
+      "rail_wire_6_edge_body_7",
+      "rail_wire_7_edge_body_0",
+      "rail_wire_7_edge_body_1",
+      "rail_wire_7_edge_body_2",
+      "rail_wire_7_edge_body_3",
+      "rail_wire_7_edge_body_4",
+      "rail_wire_7_edge_body_5",
+      "rail_wire_7_edge_body_6",
+      "rail_wire_7_edge_body_7",
+      "rail_wire_8_edge_body_0",
+      "rail_wire_8_edge_body_1",
+      "rail_wire_8_edge_body_2",
+      "rail_wire_8_edge_body_3",
+      "rail_wire_8_edge_body_4",
+      "rail_wire_8_edge_body_5",
+      "rail_wire_8_edge_body_6",
+      "rail_wire_8_edge_body_7",
+      "rail_wire_9_edge_body_0",
+      "rail_wire_9_edge_body_1",
+      "rail_wire_9_edge_body_2",
+      "rail_wire_9_edge_body_3",
+      "rail_wire_9_edge_body_4",
+      "rail_wire_9_edge_body_5",
+      "rail_wire_9_edge_body_6",
+      "rail_wire_9_edge_body_7",
+      "usb_lead_edge_body_0",
+      "usb_lead_edge_body_1",
+      "usb_lead_edge_body_10",
+      "usb_lead_edge_body_11",
+      "usb_lead_edge_body_12",
+      "usb_lead_edge_body_13",
+      "usb_lead_edge_body_14",
+      "usb_lead_edge_body_15",
+      "usb_lead_edge_body_16",
+      "usb_lead_edge_body_17",
+      "usb_lead_edge_body_18",
+      "usb_lead_edge_body_19",
+      "usb_lead_edge_body_2",
+      "usb_lead_edge_body_20",
+      "usb_lead_edge_body_21",
+      "usb_lead_edge_body_22",
+      "usb_lead_edge_body_23",
+      "usb_lead_edge_body_24",
+      "usb_lead_edge_body_25",
+      "usb_lead_edge_body_26",
+      "usb_lead_edge_body_27",
+      "usb_lead_edge_body_28",
+      "usb_lead_edge_body_29",
+      "usb_lead_edge_body_3",
+      "usb_lead_edge_body_30",
+      "usb_lead_edge_body_31",
+      "usb_lead_edge_body_4",
+      "usb_lead_edge_body_5",
+      "usb_lead_edge_body_6",
+      "usb_lead_edge_body_7",
+      "usb_lead_edge_body_8",
+      "usb_lead_edge_body_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.722 m = floor z -0.752 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The endpoint region is in the work-surface frame. The live particle measurement after the final build gives initial containment 0.0 (run/initial_state_measurement.json), so the endpoint check is false at the start. Endpoint containment cannot prove wiping: the evaluator must inspect the trajectory for sustained cloth contact and repeated longitudinal sliding across the beam. No stain or cleaning mechanism is visible or invented. Camera motion makes the exact endpoint uncertain. Beam is free because it slides during the demonstration. A single effective-thickness sheet approximates the potentially folded cloth. The uncertain produce sleeve is represented as an open flat bag under the display fruit; other packets use the bag kind and leads use the rod/cable kind. No robot routine is supplied, per batch instructions.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe effect"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "cloth set down in front-of-beam region (centroid/85%); wipe not modelled",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

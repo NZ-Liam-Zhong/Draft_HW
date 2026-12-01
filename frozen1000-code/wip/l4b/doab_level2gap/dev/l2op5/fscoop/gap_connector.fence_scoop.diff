@@ -1,0 +1,110 @@
+--- ../grasp3/gc_merged.py	2026-11-13 18:15:42.491050886 -0500
++++ gap_connector.py	2026-11-13 23:05:44.202962600 -0500
+@@ -610,6 +610,99 @@
+         return self._prim(MP.edge_push(self._g(g), self.world, self._name(object), float(overhang)),
+                           f"edge_push {object}")
+ 
++    def fence_scoop(self, ctx, object: str, g: int = 0, side: str = "auto", gap: float = 0.003,
++                    tilt_max: float = 36.0, lift: float = 0.03, force: float = 6.0, end_pinch: bool = True) -> PickResult:
++        """Thin rigid shard lying flat (<= ~3 mm, no grasp fits, no room to push): one pad stood upright beside it as
++        a fence (on `side` -x|+x|-y|+y, auto = straightest leading edge with room), the other pad pressed on its top;
++        the jaw closing drags it into the fence, the gripper then turns about its trailing edge so the fence lifts
++        the leading end (tip-up), and a lift test; if the tilted hold does not carry it, the jaws close across its
++        length at table height (fence pad = one jaw) and lift `lift` m. Leaves it held for place.carry_held."""
++        import mech_prims as MP
++        n = self._name(object)
++        gr = self._g(g)
++        r = MP.fence_scoop(gr, self.world, n, side=str(side), gap=float(gap), tilt_max=float(tilt_max),
++                           lift=float(lift), force=float(force), end_pinch=bool(end_pinch))
++        keep = {k: r.get(k) for k in ("mode", "side", "roll_deg", "press_n", "fence_contact", "tilt_after_drag_deg",
++                                      "tilt_max_deg", "tilt_stop", "tilt_lift_dz", "drag_trace", "tilt_trace",
++                                      "end_pinch", "lat_off_mm", "w0_mm", "lead_gap0_mm")}
++        self.ns["log"]("fence_scoop " + json.dumps({"status": r.get("status"), "reason": r.get("reason"), **keep},
++                                                   default=str))
++        if not r.get("ok"):
++            self._prim(r, f"fence_scoop {object}")
++        return {"held": bool(r.get("held")), "width": round(gr.width(), 4), "lift_dz": round(float(r.get("lift_dz") or 0.0), 4)}
++
++    def carry_held(self, ctx, object: str, g: int = 0, check_indices: Optional[list] = None,
++                   goal: Optional[list] = None) -> PlaceResult:
++        """Carry a part ALREADY held by gripper g (grasp.fence_scoop / edge_pinch) the pick_place way: goal from
++        `goal` [x,y,z,qx,qy,qz,qw] or derived from the checks on it (current orientation), transit planned for the
++        held assembly (straight heights, RRT fallback), descent in 4 mm steps watching for contact, release."""
++        n = self._name(object)
++        gr = self._g(g)
++        ns = self.ns
++        import numpy as _np
++        if not gr.holding(min_width=0.0004):
++            raise OpFailure("grasp", f"gripper {g} holds nothing (width {gr.width():.4f})")
++        if goal:
++            if len(goal) != 7:
++                raise OpFailure("graph", "goal must be [x,y,z,qx,qy,qz,qw]")
++            goal = [float(v) for v in goal]
++        else:
++            idx = check_indices if check_indices is not None else self.group_checks
++            der = [self.task[i] for i in idx if 0 <= i < len(self.task)
++                   and (self.task[i].get("args") or {}).get("a") == n
++                   and self.task[i]["measure"] in ("containment", "distance", "height")]
++            why = "no derivable check"
++            for chk in der:
++                try:
++                    goal, why = ns["derive_goal"](n, chk)
++                except Exception as exc:  # noqa: BLE001
++                    goal, why = None, f"derive error {type(exc).__name__}: {exc}"
++                if goal:
++                    break
++            if not goal:
++                raise OpFailure("path", f"{n}: no goal ({why})")
++        Rm, qmul, qinv, qn = ns["Rm"], ns["qmul"], ns["qinv"], ns["qn"]
++        p_h, q_h = self.world.pose(n)
++        tp, tq = gr.tcp()
++        rels = [(tuple(Rm(q_h).T @ (_np.asarray(tp) - _np.asarray(p_h))), qn(qmul(qinv(q_h), tq)))]
++        car = ns["Carry"](n, [gr], rels, [max(gr.width(), 0.0)])
++        car.riders(p_h, q_h)
++        p2, q2, _d, tilt_err = ns["goal_object_pose"](n, q_h, goal, exact=True)
++        place = (p2[0], p2[1], p2[2] + 0.008)
++        wps, how, H = ns["plan_transit"](car, p_h, q_h, place, q2)
++        if wps is None:
++            raise OpFailure("path", f"{n}: no transit for the held part (last hit {car.last_hit})")
++        pf, qf = p_h, q_h
++        for wp, wq in wps:
++            ns["carry_to"](car, wp, wq, 0.05 if math.dist(pf, wp) > 0.05 else 0.03, pf, qf)
++            pf, qf = wp, wq
++            off = ns["obj_offset"](n, car)
++            if off > 0.03:
++                ns["_release"](car)
++                raise OpFailure("physics", f"{n}: slipped {off:.3f} m off the grasp in transit")
++        above = (place[0], place[1], place[2] + 0.05)
++        if math.dist(pf, above) > 1e-4:
++            ns["carry_to"](car, above, q2, 0.03, pf, qf)
++        rel0 = ns["obj_offset"](n, car)
++        z = above[2]
++        while z > place[2] + 1e-6:
++            z = max(place[2], z - 0.004)
++            ns["carry_to"](car, (place[0], place[1], z), q2, 0.015)
++            if ns["obj_offset"](n, car) - rel0 > 0.003:
++                break
++        self.world.wait(0.2)
++        # release, then leave only along collision-checked sweeps (EM1-0114 run9: planner _release's blind 12 cm
++        # rise put the palm into a robot finger above the goal spot)
++        gr.open(width=min(0.085, gr.width() + 0.02))
++        self.world.wait(0.3)
++        back = tuple(float(v) * 0.04 for v in ns["Rm"](gr.target_quat)[:, 2])
++        self._safe_move(gr, back, speed=0.025)
++        self.world.wait(0.5)
++        pa, _qa = self.world.pose(n)
++        err = math.dist(pa[:2], p2[:2])
++        return {"status": "placed", "goal": _r(goal), "xy_err": round(err, 4),
++                "detail": json.dumps({"path": how, "H": H, "dz": round(pa[2] - p2[2], 4)})}
++
+     def release(self, ctx, g: int = 0) -> GripperState:
+         """Open gripper g, back out 5 cm along its approach axis and rise 12 cm."""
+         gr = self._g(g)
+@@ -1250,6 +1343,7 @@
+     ("place.pick_place", "pick_place"), ("place.to_thread_start", "to_thread_start"),
+     ("place.slide_to_edge", "slide_to_edge"),
+     ("place.edge_push", "edge_push"),
++    ("grasp.fence_scoop", "fence_scoop"), ("place.carry_held", "carry_held"),
+     ("mech.screw_in", "screw_in"), ("mech.screw_out", "screw_out"), ("mech.snap", "snap"), ("mech.hinge", "hinge"),
+     ("mech.slide", "slide"), ("mech.press", "press"), ("mech.run_check", "run_check"),
+     ("mech.bag_open_insert", "bag_open_insert"), ("mech.seal_press", "seal_press"),

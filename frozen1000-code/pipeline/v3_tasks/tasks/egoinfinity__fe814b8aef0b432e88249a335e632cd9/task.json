@@ -1,0 +1,405 @@
+{
+ "scene_id": "egoinfinity__fe814b8aef0b432e88249a335e632cd9",
+ "clip_id": "egoinfinity:fe814b8aef0b432e88249a335e632cd9",
+ "instruction": "Place each of the six metal rings into its own plastic zip bag, press all six seals closed, and put the six packaged bags into the left white bin.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 5,
+   "action": "insert",
+   "description": "Hold open the first bag and insert a ring from the tray."
+  },
+  {
+   "t_start": 5,
+   "t_end": 9,
+   "action": "seal",
+   "description": "Press along the first bag mouth to close its zip seal."
+  },
+  {
+   "t_start": 9,
+   "t_end": 11,
+   "action": "place",
+   "description": "Place the first package into the left bin."
+  },
+  {
+   "t_start": 11,
+   "t_end": 17,
+   "action": "insert",
+   "description": "Take another bag and insert the second ring."
+  },
+  {
+   "t_start": 17,
+   "t_end": 20,
+   "action": "seal",
+   "description": "Press the second zip seal closed."
+  },
+  {
+   "t_start": 20,
+   "t_end": 22,
+   "action": "place",
+   "description": "Place the second package in the left bin."
+  },
+  {
+   "t_start": 22,
+   "t_end": 28,
+   "action": "insert",
+   "description": "Open a bag and load the third ring."
+  },
+  {
+   "t_start": 28,
+   "t_end": 31,
+   "action": "seal",
+   "description": "Seal and place the third package."
+  },
+  {
+   "t_start": 31,
+   "t_end": 37,
+   "action": "insert",
+   "description": "Prepare the fourth ring and bag."
+  },
+  {
+   "t_start": 37,
+   "t_end": 42,
+   "action": "seal",
+   "description": "Close and place the fourth package."
+  },
+  {
+   "t_start": 42,
+   "t_end": 49,
+   "action": "insert",
+   "description": "Insert the fifth ring into a new bag."
+  },
+  {
+   "t_start": 49,
+   "t_end": 54,
+   "action": "seal",
+   "description": "Seal and place the fifth package."
+  },
+  {
+   "t_start": 54,
+   "t_end": 60,
+   "action": "insert",
+   "description": "Open the last bag and insert the sixth ring."
+  },
+  {
+   "t_start": 60,
+   "t_end": 62.17,
+   "action": "place",
+   "description": "Seal the sixth bag and transfer it to the left bin."
+  }
+ ],
+ "objects": [
+  {
+   "name": "ring_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bag_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "bag_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "bag_3",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "bag_4",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "bag_5",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "bag_6",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "zip_1",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "zip_2",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "zip_3",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "zip_4",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "zip_5",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "zip_6",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "left_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bag_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_tray",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Six rings lie in the gray slotted tray.",
+  "Six empty flexible bags lie separately on the right tray, with all zip seals open.",
+  "The target bags and rings are outside the left bin."
+ ],
+ "final_state": [
+  "Each ring is contained in its corresponding bag.",
+  "All six zip seals are closed.",
+  "All six packaged bags are inside the left white bin."
+ ],
+ "success": {
+  "description": "All six rings individually bagged, physically sealed, and placed in the receiving bin for one second.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "ring_1",
+      "ring_2",
+      "ring_3",
+      "ring_4",
+      "ring_5",
+      "ring_6"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "bag_1",
+        "bag_2",
+        "bag_3",
+        "bag_4",
+        "bag_5",
+        "bag_6"
+       ]
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 6
+   },
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "bag_1",
+      "bag_2",
+      "bag_3",
+      "bag_4",
+      "bag_5",
+      "bag_6"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.175,
+         0.21,
+         0.185,
+         0.46
+        ],
+        "z_range": [
+         0.006,
+         0.066
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 6
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "existing_ring_1",
+      "existing_ring_2",
+      "existing_ring_3",
+      "ring_1",
+      "ring_2",
+      "ring_3",
+      "ring_4",
+      "ring_5",
+      "ring_6",
+      "spare_ring_1",
+      "spare_ring_2",
+      "spare_ring_3",
+      "spare_ring_4",
+      "spare_ring_5",
+      "spare_ring_6"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Six target pairs are ring_i and bag_i; spare_ring_i, existing_ring_i and existing_bag_i are distractors. All target seal goals and containment goals measured false initially. Each zip_i is a real three-point reclosable seal, initially open; pull its mouth beyond the 5 mm release threshold and press it back together to close. CRITICAL KNOWN LIMIT: a loaded sealed bag expelled a rigid ring in the live SuperDex/MuJoCo stress test; reducing feedback still moved the bag and opened its seal. The incidental loaded seal was removed and that ring reseated beside unsealed bags. Thus the end-state task is specified but rigid-in-bag retention is NOT validated or claimed attainable in the live solver. Six target seals remain on the empty bags, so closing mechanisms are present, unlike the previous pipeline. Ring containment must use the moving bag interior rather than its initial AABB; bin regions are in the work-surface frame. No robot routine or take. Phase boundaries are approximate. See REPORT.md for final live and Isaac rest results. The empty seal was also verified by a temporary force-fixture test: open -> closed on pressing, all three points closed, and closed state held for two seconds after force fixtures were removed; this was not a robot routine. Final live initial-state gate: penetration 0.13 mm, drift 0.41 mm/100 steps, finite, and zero lint findings. Robot geometric reach to the tray and both bins was verified; no motion policy or collision-free route was tested. Final exported scene also passed independent Isaac strict rest, finite-state and USD validation checks. This does not establish rigid-in-bag retention or full task attainability. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "zip_1"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "zip_2"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "zip_3"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "zip_4"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "zip_5"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "zip_6"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "zip_seal"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "respell2_notes": [
+  "pairing dropped (any assignment)"
+ ]
+}

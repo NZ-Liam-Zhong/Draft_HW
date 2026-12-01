@@ -1,0 +1,241 @@
+{
+ "scene_id": "egoinfinity__GX011346_c2ffe6d0cfe8",
+ "clip_id": "egoinfinity:GX011346_c2ffe6d0cfe8",
+ "instruction": "Press the left green release button, withdraw the metal shaft from the lathe chuck, and lay it in the empty channel of the storage tray.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.2,
+   "action": "prepare",
+   "description": "The right hand puts on the protective glove while the left hand adjusts its cuff."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 4.7,
+   "action": "grasp",
+   "description": "The gloved right hand reaches into the lathe and supports the protruding shaft."
+  },
+  {
+   "t_start": 4.7,
+   "t_end": 8.7,
+   "action": "press",
+   "description": "The left index finger presses the green release button while the right hand holds the shaft.",
+   "checks": [
+    {
+     "measure": "mechanism_state",
+     "args": {
+      "a": "chuck_release_button"
+     },
+     "op": "==",
+     "value": "pressed",
+     "hold_s": 0.06,
+     "holds_at_start": false
+    }
+   ]
+  },
+  {
+   "t_start": 8.7,
+   "t_end": 9.4,
+   "action": "extract",
+   "description": "The right hand withdraws the shaft axially from the chuck."
+  },
+  {
+   "t_start": 9.4,
+   "t_end": 11.6,
+   "action": "transfer",
+   "description": "The right hand turns the shaft and carries it down toward the storage tray."
+  },
+  {
+   "t_start": 11.6,
+   "t_end": 14.0,
+   "action": "place",
+   "description": "The right hand lowers the shaft into a vacant channel parallel to the stored shafts."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 17.6,
+   "action": "release",
+   "description": "The operator and helper finish seating and checking the shafts in the tray."
+  }
+ ],
+ "objects": [
+  {
+   "name": "metal_shaft",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "release_button",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "storage_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "chuck_lower_rear_jaw",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "chuck_lower_front_jaw",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "headstock",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_pan",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_turret",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "lathe_guard",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "packing_paper",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "shop_rag",
+   "role": "tool",
+   "material": "cloth"
+  }
+ ],
+ "initial_state": [
+  "metal_shaft lies horizontally along +x in the chuck at (-0.29, 0.64, 1.23) m, supported by the chuck jaws.",
+  "release_button is unpressed and lathe_guard is parked open.",
+  "storage_tray contains eight other shafts and has an empty channel named empty_tray_slot.",
+  "The target shaft is outside both tray goal regions; neither success check holds."
+ ],
+ "final_state": [
+  "metal_shaft is completely withdrawn from the chuck.",
+  "metal_shaft lies flat inside empty_tray_slot, with its long axis parallel to the stored shafts along y.",
+  "The green release button has been pressed during removal; surrounding stock remains seated."
+ ],
+ "success": {
+  "description": "The removed shaft remains wholly within the vacant tray channel and below the tray rim for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "metal_shaft",
+     "b": "empty_tray_slot"
+    },
+    "op": ">=",
+    "value": 0.99,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "blue_supply_box",
+      "can",
+      "can_2",
+      "frame",
+      "housing",
+      "housing_2",
+      "housing_3",
+      "housing_4",
+      "release_button",
+      "shaft",
+      "shaft_10",
+      "shaft_11",
+      "shaft_12",
+      "shaft_13",
+      "shaft_14",
+      "shaft_15",
+      "shaft_16",
+      "shaft_17",
+      "shaft_18",
+      "shaft_19",
+      "shaft_2",
+      "shaft_20",
+      "shaft_21",
+      "shaft_22",
+      "shaft_23",
+      "shaft_24",
+      "shaft_3",
+      "shaft_4",
+      "shaft_5",
+      "shaft_6",
+      "shaft_7",
+      "shaft_8",
+      "shaft_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Coordinates are metres in the void cell work-surface frame, identical to world coordinates. empty_tray_slot is the named RegionSpec with x=[0.125,0.175], y=[-0.60,-0.26], z=[0.782,0.845]. Containment is the fraction of the rigid shaft geometry within that region; height is the shaft body-origin z. Initial containment is 0 and initial height is 1.230000019 m, measured with ctl eval. A geometry-only reference-end placement at (0.15,-0.43,0.8031), rotated 90 degrees about z, fits fully; it was not written into the simulation. The release button is the left of the two green buttons, immediately right of the silver dial. It now has the chuck_release_button mechanism: a momentary spring-return button with 5 mm travel, 8 N actuation force and a 3 mm press threshold. The press phase checks mechanism_state == pressed; that phase check must be observed during the action, and the final check requires released after the hand lets go. The runtime also records sim.mechanisms[\"chuck_release_button\"].presses and its events since reset to retain evidence of a transient press. Pneumatic chuck actuation is still not coupled to the button: the shaft remains free on its existing jaw supports; no force-breakable snap is substituted for the pneumatic clamp. No human, glove-wearing body, robot routine or take is included. Background paper and rag use paper and cloth materials. The supplied clip is 17.6 s at 30 fps; phase boundaries are visual estimates. See REPORT.md for dimensions, physical assumptions and remaining differences. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "metal_shaft"
+   },
+   "op": "<=",
+   "value": 0.845,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "chuck_release_button"
+   },
+   "op": "==",
+   "value": "released",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "PROCESS"
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

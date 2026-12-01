@@ -1,0 +1,238 @@
+{
+ "scene_id": "egoinfinity__58def5603a9f454c91299e9d4ed88642",
+ "clip_id": "egoinfinity:58def5603a9f454c91299e9d4ed88642",
+ "instruction": "Sweep all three crumpled tissues into the dustpan with the hand broom, then leave the dustpan and broom resting on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.5,
+   "action": "observe",
+   "description": "Three tissues lie between the empty dustpan and broom."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 6.6,
+   "action": "grasp",
+   "description": "Left hand steadies the dustpan and right hand grasps the broom handle."
+  },
+  {
+   "t_start": 6.6,
+   "t_end": 9.5,
+   "action": "sweep",
+   "description": "Right hand brings the broom behind the tissues and begins sweeping toward the lip."
+  },
+  {
+   "t_start": 9.5,
+   "t_end": 14.5,
+   "action": "sweep",
+   "description": "Repeated short sweeps gather all three tissues into the dustpan while the left hand adjusts and holds it."
+  },
+  {
+   "t_start": 14.5,
+   "t_end": 17.6,
+   "action": "place",
+   "description": "Set the broom back beside the filled dustpan and release both tools."
+  },
+  {
+   "t_start": 17.6,
+   "t_end": 19.23,
+   "action": "finish",
+   "description": "The filled dustpan and broom rest on the table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tissue_left",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "tissue_center",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "tissue_right",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "hand_broom",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "dustpan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The dustpan is empty and resting on the table.",
+  "All three crumpled tissues lie outside the dustpan, between its lip and the broom.",
+  "The broom lies on the table with its handle toward the camera wearer."
+ ],
+ "final_state": [
+  "All three tissues are contained in the dustpan.",
+  "The dustpan and broom rest on the table, released by both hands."
+ ],
+ "success": {
+  "description": "All three tissues are in the dustpan and both tools are released and resting on the table.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "dustpan"
+      },
+      "op": ">=",
+      "value": 0.8
+     },
+     "prefix": "tissue_"
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "dustpan",
+      "hand_broom"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Containment means at least 90% of each cloth's vertices within the moving dustpan's open tray, excluding its handle, with allowance above the shallow walls for crumpled tissue. Tools start resting, so their rest checks are true initially; the three essential collection checks are false. No robot routine is requested or supplied. The corrected brief requires rigid broom bristles, modelled as part of the single free rigid hand_broom. Sizes are inferred from the calibrated phone projection and an assumed 0.60 m camera height above the tabletop. Initial containment was measured through ctl eval: 0.0 for each tissue. The tray region is in the moving dustpan body frame: abs(x)<0.115 m, 0.003<y<0.190 m, 0.001<z<0.085 m, excluding the handle. Apply the actual rounded inner outline near its rear corners. hands_clear is the minimum distance from either robot TCP to the tool body origin. The scene contains no mechanism requiring a mechanism_state check.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_left",
+    "b": "dustpan"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_center",
+    "b": "dustpan"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_right",
+    "b": "dustpan"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "dustpan",
+    "b": "table"
+   },
+   "op": "<=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "hand_broom",
+    "b": "table"
+   },
+   "op": "<=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "interim_core_v2": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_left",
+    "b": "dustpan"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_center",
+    "b": "dustpan"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tissue_right",
+    "b": "dustpan"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

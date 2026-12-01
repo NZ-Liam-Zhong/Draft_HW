@@ -1,0 +1,233 @@
+{
+ "sid": "egoinfinity__Video_f72a09b484d8",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/egoinfinity__Video_f72a09b484d8",
+ "drv": "v2",
+ "task_md5": "925478ed9f6a0193fc2c9897190296cb",
+ "n_scored": 10,
+ "kind": "to_gcp",
+ "usda": "dd31f1ecdf610d5283da3b2bc91d6650",
+ "verified": true,
+ "cand_md5": "80423bc327d4ecb824ab71efc37cf6f0",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "settle_goal_errors": [],
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "/root/Mechanisms/central_bolt_screw/carrier",
+   0.00702,
+   0.044
+  ],
+  [
+   "leg_frame_x",
+   0.00099,
+   0.0
+  ],
+  [
+   "leg_frame_y",
+   0.00041,
+   0.449
+  ],
+  [
+   "central_nut",
+   0.0,
+   0.0
+  ],
+  [
+   "central_bolt",
+   0.0,
+   0.0
+  ],
+  [
+   "leg_fastener_x_plus",
+   0.0,
+   0.0
+  ]
+ ],
+ "l1_goal_errors": [],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "mechanism_state",
+   "args": {
+    "a": "central_nut_screw"
+   },
+   "tier": "CORE",
+   "op": "==",
+   "threshold": "loose",
+   "value": "loose",
+   "margin": null,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "mechanism_state",
+   "args": {
+    "a": "central_bolt_screw"
+   },
+   "tier": "CORE",
+   "op": "==",
+   "threshold": "loose",
+   "value": "loose",
+   "margin": null,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "mechanism_state",
+   "args": {
+    "a": "leg_fastener_x_plus_screw"
+   },
+   "tier": "CORE",
+   "op": "==",
+   "threshold": "loose",
+   "value": "loose",
+   "margin": null,
+   "pass": true
+  },
+  {
+   "i": 3,
+   "measure": "mechanism_state",
+   "args": {
+    "a": "leg_fastener_x_minus_screw"
+   },
+   "tier": "CORE",
+   "op": "==",
+   "threshold": "loose",
+   "value": "loose",
+   "margin": null,
+   "pass": true
+  },
+  {
+   "i": 4,
+   "measure": "mechanism_state",
+   "args": {
+    "a": "leg_fastener_y_plus_screw"
+   },
+   "tier": "CORE",
+   "op": "==",
+   "threshold": "loose",
+   "value": "loose",
+   "margin": null,
+   "pass": true
+  },
+  {
+   "i": 5,
+   "measure": "mechanism_state",
+   "args": {
+    "a": "leg_fastener_y_minus_screw"
+   },
+   "tier": "CORE",
+   "op": "==",
+   "threshold": "loose",
+   "value": "loose",
+   "margin": null,
+   "pass": true
+  },
+  {
+   "i": 6,
+   "measure": "count",
+   "args": {
+    "items": [
+     "central_nut",
+     "central_bolt",
+     "leg_fastener_x_minus",
+     "leg_fastener_x_minus_screw",
+     "leg_fastener_x_plus",
+     "leg_fastener_x_plus_screw",
+     "leg_fastener_y_minus",
+     "leg_fastener_y_minus_screw",
+     "leg_fastener_y_plus",
+     "leg_fastener_y_plus_screw"
+    ],
+    "check": {
+     "measure": "distance",
+     "args": {
+      "b": "seat"
+     },
+     "op": ">=",
+     "value": 0.17
+    }
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 6,
+   "value": 6.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 7,
+   "measure": "distance",
+   "args": {
+    "a": "leg_frame_x",
+    "b": "seat"
+   },
+   "tier": "CORE",
+   "op": ">",
+   "threshold": 0.2,
+   "value": 0.759979,
+   "margin": 0.55998,
+   "pass": true
+  },
+  {
+   "i": 8,
+   "measure": "distance",
+   "args": {
+    "a": "leg_frame_y",
+    "b": "seat"
+   },
+   "tier": "CORE",
+   "op": ">",
+   "threshold": 0.2,
+   "value": 0.600554,
+   "margin": 0.40055,
+   "pass": true
+  },
+  {
+   "i": 9,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": 0.03
+    },
+    "statistic": "fraction",
+    "items": [
+     "central_bolt",
+     "central_nut",
+     "leg_fastener_x_minus",
+     "leg_fastener_x_plus",
+     "leg_fastener_y_minus",
+     "leg_fastener_y_plus",
+     "leg_frame_x",
+     "leg_frame_y",
+     "screwdriver",
+     "seat",
+     "wrench"
+    ]
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

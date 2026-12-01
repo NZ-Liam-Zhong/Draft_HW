@@ -1,0 +1,648 @@
+{
+ "scene_id": "egoinfinity__347354e9644a4dc1b9c3da23c5a4ba88",
+ "clip_id": "egoinfinity:347354e9644a4dc1b9c3da23c5a4ba88",
+ "instruction": "Gather the eight selected loose hangtags onto the partial stack, bind it with the yellow rubber band, and place the bundle beside the existing bundles on the right side of the red mat.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 12.0,
+   "action": "pick",
+   "description": "the right hand picks loose hang tags from the mat and the left hand holds the partial stack"
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 45.0,
+   "action": "gather",
+   "description": "tags are added one by one onto the partial stack and squared up"
+  },
+  {
+   "t_start": 45.0,
+   "t_end": 66.0,
+   "action": "align",
+   "description": "both hands square the stack and fetch the yellow rubber band"
+  },
+  {
+   "t_start": 66.0,
+   "t_end": 72.5,
+   "action": "bind",
+   "description": "the band is stretched round the stack; the bundle goes beside the existing bundles at the right"
+  }
+ ],
+ "objects": [
+  {
+   "name": "stack_tag_00",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_tag_01",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_tag_02",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_tag_03",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_tag_04",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_tag_05",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_tag_06",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_tag_07",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_tag_08",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_tag_09",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_tag_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_tag_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_tag_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_tag_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_tag_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_tag_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_tag_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_tag_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_band",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "bundle0_band",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "bundle1_band",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "bundle2_band",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "bundle3_band",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "bundle4_band",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "bundle5_band",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "red_mat",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "ten-card partial stack centre-left of the red mat",
+  "eight selected loose hang tags flat on the mat around it",
+  "yellow rubber band loose and flat on the mat right of the stack",
+  "six banded bundles in two columns on the right of the mat",
+  "a heap of unsorted tags at the left"
+ ],
+ "final_state": [
+  "the eight loose tags on the partial stack (one 18-card bundle)",
+  "the yellow band wound round the bundle",
+  "the bundle on the mat in the free slot directly in front of (beside) the existing bundles on the right of the mat (x 0.12-0.34 m, y -0.32 to -0.105 m)"
+ ],
+ "success": {
+  "description": "All eight loose tags are on the stack, the yellow band is wound round that stack (its centre at the stack's centre, all its nodes inside the bundle's region), and the bundle stands in the region beside the existing bundles.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "prefix": "loose_tag_",
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         0.12,
+         -0.32,
+         0.34,
+         -0.105
+        ],
+        "z_range": [
+         0.0,
+         0.06
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 8
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         0.12,
+         -0.32,
+         0.34,
+         -0.105
+        ],
+        "z_range": [
+         0.0,
+         0.03
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "prefix": "stack_tag_"
+    },
+    "op": ">=",
+    "value": 2,
+    "units": "items",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Regions are in the work-surface frame (z=0 the mat top). The yellow band is a closed SuperDex rod loop (natural rubber, 1.5 MPa, 0.8 mm cord, 100 mm across / 314 mm rest circumference; enlarged from 110 mm because the Isaac export is an inextensible capsule chain): bound, it lies round the 18-card bundle's edges on the mat, like the existing bundles' bands. 'Band round the stack' is measured as (a) distance from the band's node centroid to the stack's bottom card centre <= 15 mm (less than the stack's 22.5 mm half width -- a band lying beside the stack has its centroid >= 40 mm away) and (b) all band nodes inside the goal region at z <= 6 mm (a band lying on top of the stack is at z ~18 mm and fails). The library's encircles/loop_winding atom (robosimstudio_materials.rod.band) gives winding number 1 about the stack's axis and is the stricter test where the evaluator supports it. The existing bundles show the bound state: their bands lie stretched-free round the bundle edges. Known limit: the six existing bundles' bands are modelled as rings lying round the bundle edges (see REPORT.md MECHANISM NOT MODELLED); a band lying on top of the stack fails the band containment check (z_range 0-6 mm) and, as a rigid 100 mm ring, also the distance and encircles checks (Isaac level1 2026-11-13: band-on-top goal value 0.54 / 33 mm / 0 turns, FAIL; band round the bundle on the mat 1.0 / 0.4 mm / 1 turn, PASS). FIX 2026-11-13 (fixer r4, user band rule): yellow_band is a closed loop authored at the card perimeter + 1.5 mm clearance (ring_loop), so it goes round the bundle's edges without stretching in the inextensible Isaac capsule chain; encircles (>= 0.9) is measured against the whole gathered stack (region gathered_stack) and decides a flat-on-top band.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "loose_tag_0",
+    "b": "stack_tag_00"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "loose_tag_1",
+    "b": "stack_tag_00"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "loose_tag_2",
+    "b": "stack_tag_00"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "loose_tag_3",
+    "b": "stack_tag_00"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "loose_tag_4",
+    "b": "stack_tag_00"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "loose_tag_5",
+    "b": "stack_tag_00"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "loose_tag_6",
+    "b": "stack_tag_00"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "loose_tag_7",
+    "b": "stack_tag_00"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "yellow_band",
+    "b": "stack_tag_00"
+   },
+   "op": "<=",
+   "value": 0.015,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "yellow_band",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.006
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "note": "z_range 0-6 mm (2026-11-12 repair): the band lies round the bundle's edges on the mat; a band lying on top of the stack (z ~18 mm) fails"
+  },
+  {
+   "measure": "encircles",
+   "args": {
+    "a": "yellow_band",
+    "b": "gathered_stack",
+    "axis": "auto"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "note": "added 2026-11-13 (missing-34 agent): the band winds round the stack (isaac_doab encircles, RSS rod.band loop_winding) | 2026-11-13 fixer r4: b = the gathered stack (region riding stack_tag_00, 18 mm tall) instead of the 0.8 mm bottom card, so a band lying flat on top fails (the bottom card alone has no height: any loop round its axis passed)."
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "stack_tag_00",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.03
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "stack_tag_09",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.03
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "interim_core_v2": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "loose_tag_0",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.03
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "loose_tag_1",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.03
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "loose_tag_2",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.03
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "loose_tag_3",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.03
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "loose_tag_4",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.03
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "loose_tag_5",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.03
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "loose_tag_6",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.03
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "loose_tag_7",
+    "b": {
+     "ranges": [
+      0.12,
+      -0.32,
+      0.34,
+      -0.105
+     ],
+     "z_range": [
+      0.0,
+      0.03
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "rubber_band_binding"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

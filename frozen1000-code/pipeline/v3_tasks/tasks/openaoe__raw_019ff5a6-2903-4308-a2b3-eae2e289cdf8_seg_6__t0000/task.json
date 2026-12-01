@@ -1,0 +1,197 @@
+{
+ "scene_id": "openaoe__raw_019ff5a6-2903-4308-a2b3-eae2e289cdf8_seg_6__t0000",
+ "clip_id": "openaoe:raw_019ff5a6-2903-4308-a2b3-eae2e289cdf8_seg_6",
+ "instruction": "Unscrew and set aside the original yellow cap, insert a black O-ring into the yellow connector body, then fit and tighten a replacement cap from the white box.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 8.8,
+   "action": "twist",
+   "description": "Hold the connector body and turn its fitted yellow cap to adjust it."
+  },
+  {
+   "t_start": 8.8,
+   "t_end": 11.0,
+   "action": "unscrew",
+   "description": "Turn and separate the original cap from the connector body."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 12.8,
+   "action": "place",
+   "description": "Set the separated cap into the red assembly tray."
+  },
+  {
+   "t_start": 12.8,
+   "t_end": 15.8,
+   "action": "insert",
+   "description": "Pick up a loose black O-ring from the tray and seat it inside the connector body."
+  },
+  {
+   "t_start": 15.8,
+   "t_end": 18.0,
+   "action": "grasp",
+   "description": "Take a replacement yellow cap from the white stock box."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 22.0,
+   "action": "tighten",
+   "description": "Align and turn the replacement cap onto the body containing the O-ring."
+  }
+ ],
+ "objects": [
+  {
+   "name": "connector_body",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "original_cap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_cap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rubber_ring",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "ring_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "fitting_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The original cap is seated coaxially over the connector body's upper neck.",
+  "The connector assembly rests upright on the workbench beside the red tray; the clip instead starts with it held above the bench.",
+  "The target rubber O-ring lies loose in the red tray.",
+  "The replacement cap rests in a reserved clear position in the white fitting box."
+ ],
+ "final_state": [
+  "The original cap is set down inside the red tray.",
+  "The rubber O-ring is seated in the connector body's upper recess.",
+  "The replacement cap is fitted coaxially over the body, covering the O-ring."
+ ],
+ "success": {
+  "description": "The original cap has been put in the tray, and the connector contains the O-ring beneath the replacement cap; all three relationships remain satisfied for one second.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "rubber_ring",
+     "b": "connector_body"
+    },
+    "op": "<=",
+    "value": 0.03,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "replacement_cap",
+     "b": "connector_body"
+    },
+    "op": "<=",
+    "value": 0.026,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "original_cap_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_cap_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "original_cap",
+     "b": "ring_tray"
+    },
+    "op": "<=",
+    "value": 0.14,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The task follows the supplied annotations and sampled contact frames; hands obscure the exact ring groove and thread pitch. All three yellow task pieces are independent free rigid bodies, and the O-ring is an unanchored tetrahedral rubber soft body. No routine is supplied. The original airborne assembly is lowered to the table for unattended stability. The caps have open stepped bores but no helical thread constraint: the scene approximates seating and alignment, not screw torque, thread engagement, or seal pressure. Distance checks are geometric proxies using rigid body origins and the soft ring's particle centroid; they must be combined with inspection of coaxial seating to exclude a cap placed beside the connector. The original-cap-to-tray distance refers to the tray base centre. The cell is void, so scene coordinates are world metres and the tabletop is z=0.750. Measured initial distances are 0.226372 m ring/body, 0.272082 m replacement cap/body, 0.408861 m replacement cap/ring, and 0.170323 m original cap/tray centre; all checks are false initially. These measurements are retained in run/initial_metrics.json and REPORT.md. The named rubber_ring is one representative of identical loose rings; the reference cannot settle individual ring identity, so an evaluator may permit an explicitly tracked equivalent spare.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "replacement_cap",
+    "b": "rubber_ring"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "original cap unscrewed (loose) and set aside at tray; O-ring in body; replacement cap seated; cap-ring distance DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

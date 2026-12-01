@@ -1,0 +1,268 @@
+{
+  "scene_id": "egoinfinity__04e8f42b17a84c1db7a5d2df6c342c88",
+  "clip_id": "egoinfinity:04e8f42b17a84c1db7a5d2df6c342c88",
+  "instruction": "Gather and align the two batches of flexible label tags, then stack both neatly on the sorted tag stack at the right side of the work surface.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 52.0,
+      "action": "collate",
+      "description": "Collate the first batch between both hands, sliding the printed tags into alignment."
+    },
+    {
+      "t_start": 52.0,
+      "t_end": 64.0,
+      "action": "align",
+      "description": "Square the first bundle and transfer it toward the right-hand sorted pile."
+    },
+    {
+      "t_start": 64.0,
+      "t_end": 74.0,
+      "action": "gather",
+      "description": "Reach into the central heap and gather the next batch."
+    },
+    {
+      "t_start": 74.0,
+      "t_end": 90.0,
+      "action": "collate",
+      "description": "Continue collating and aligning the second batch; the clip ends during handling."
+    }
+  ],
+  "objects": [
+    {
+      "name": "work_surface",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "unsorted_tag_pile",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "tag_batch_1",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "tag_batch_2",
+      "role": "manipulated",
+      "material": "cloth"
+    },
+    {
+      "name": "sorted_tag_stack",
+      "role": "container",
+      "material": "cloth"
+    }
+  ],
+  "initial_state": [
+    "A heap of 100 independent flexible tags occupies the center and back of the table.",
+    "Two ten-tag batches lie near the front center, separate from the right-hand destination.",
+    "Fourteen aligned flexible tags form the initial right-hand sorted stack."
+  ],
+  "final_state": [
+    "Both ten-tag batches are aligned over the sorted stack at the right.",
+    "The central source pile remains on the table."
+  ],
+  "success": {
+    "description": "Both complete batches lie in the destination footprint above the initial sorted stack and remain there for one second.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "ranges": [
+                  0.255,
+                  -0.17,
+                  0.318,
+                  -0.058
+                ],
+                "z_range": [
+                  0.726,
+                  0.835
+                ]
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "prefix": "tag_batch_"
+        },
+        "op": ">=",
+        "value": 2,
+        "units": "items",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "The benchmark adapts in-hand counting to sequential stacking. The 90-second excerpt ends during collation, so complete placement of batch 2 is the supplied task goal, not an observed final video state. Each group is a disconnected triangulated cloth mesh: sheets remain mechanically independent, without rigid fallback, pins, glue or scripted motion. Dimensions and count are estimated. The void cell uses world coordinates, with table top z=0.720 m. Initial region checks are false by authored horizontal separation; live measurement is pending.",
+  "check_edits_tri2": [
+    {
+      "op": "edit_args",
+      "original_index": 0,
+      "old": {
+        "measure": "containment",
+        "args": {
+          "a": "tag_batch_1",
+          "b": {
+            "ranges": [
+              0.255,
+              -0.17,
+              0.318,
+              -0.058
+            ],
+            "z_range": [
+              0.746,
+              0.835
+            ]
+          }
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      "new": {
+        "measure": "containment",
+        "args": {
+          "a": "tag_batch_1",
+          "b": {
+            "ranges": [
+              0.255,
+              -0.17,
+              0.318,
+              -0.058
+            ],
+            "z_range": [
+              0.726,
+              0.835
+            ]
+          }
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      "why": "minor region tweak to the as-built stack (keeps intent 'both batches aligned over the sorted stack'): the box floor was set 9 mm below the AUTHORED sorted-stack top (0.755); the exported cloth tags settle at ~1.05 mm/tag (restOffset 0.5 mm) so the Isaac stack top is 0.735 (L1 agent: settled points 0.7203-0.7350). Floor moved to the same 9 mm below the as-built top: 0.746 -> 0.726. xy and top unchanged; the box xy is the stack footprint (+5-8 mm), so a batch can only be in it by lying on the stack."
+    },
+    {
+      "op": "edit_args",
+      "original_index": 1,
+      "old": {
+        "measure": "containment",
+        "args": {
+          "a": "tag_batch_2",
+          "b": {
+            "ranges": [
+              0.255,
+              -0.17,
+              0.318,
+              -0.058
+            ],
+            "z_range": [
+              0.746,
+              0.835
+            ]
+          }
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      "new": {
+        "measure": "containment",
+        "args": {
+          "a": "tag_batch_2",
+          "b": {
+            "ranges": [
+              0.255,
+              -0.17,
+              0.318,
+              -0.058
+            ],
+            "z_range": [
+              0.726,
+              0.835
+            ]
+          }
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      "why": "same region tweak as check 0 (0.746 -> 0.726)."
+    }
+  ],
+  "detail_checks": [
+    {
+      "measure": "NEEDS_MEASURE:aligned",
+      "args": {
+        "a": "tag_batch_*"
+      },
+      "op": "==",
+      "value": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tag_batch_1",
+        "b": {
+          "ranges": [
+            0.255,
+            -0.17,
+            0.318,
+            -0.058
+          ],
+          "z_range": [
+            0.726,
+            0.835
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "tag_batch_2",
+        "b": {
+          "ranges": [
+            0.255,
+            -0.17,
+            0.318,
+            -0.058
+          ],
+          "z_range": [
+            0.726,
+            0.835
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

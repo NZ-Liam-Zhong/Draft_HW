@@ -1,0 +1,240 @@
+{
+ "scene_id": "openaoe__raw_019ff614-6208-4d98-a3a9-e067718fd1a3_seg_7",
+ "clip_id": "openaoe:raw_019ff614-6208-4d98-a3a9-e067718fd1a3_seg_7",
+ "instruction": "Hold the yellow connector body steady, align and screw on its collar, then set the assembled connector beside the finished coupling on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "grasp",
+   "description": "The left hand stabilizes a yellow connector while the right hand grips and turns its end collar, exposing the connector end."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 6.0,
+   "action": "align",
+   "description": "The operator prepares mating yellow pieces and aligns the collar with the connector end."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 24.5,
+   "action": "tighten",
+   "description": "The right hand repeatedly turns the collar while the left hand holds the connector assembly."
+  },
+  {
+   "t_start": 24.5,
+   "t_end": 28.0,
+   "action": "select",
+   "description": "The operator repositions the assembly and retrieves additional yellow parts from the tray."
+  },
+  {
+   "t_start": 28.0,
+   "t_end": 42.5,
+   "action": "tighten",
+   "description": "The operator repeats alignment and collar tightening on another connector, inspecting the exposed end."
+  },
+  {
+   "t_start": 42.5,
+   "t_end": 46.0,
+   "action": "align",
+   "description": "Additional pieces are selected and brought into alignment for the last assembly."
+  },
+  {
+   "t_start": 46.0,
+   "t_end": 58.8,
+   "action": "tighten",
+   "description": "The right hand turns the last collar while the other hand holds the connector body."
+  },
+  {
+   "t_start": 58.8,
+   "t_end": 60.5,
+   "action": "place",
+   "description": "The handled yellow pieces are returned to the work surface and tray area."
+  },
+  {
+   "t_start": 60.5,
+   "t_end": 68.47,
+   "action": "release",
+   "description": "The hands leave the connector work area as the camera turns away, then return near the parts tray at the end."
+  }
+ ],
+ "objects": [
+  {
+   "name": "connector_body",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_collar",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "elbow_front",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "elbow_rear",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "completed_union",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_seal",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_tub",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_fittings",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "vacuum_flask",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "floral_tablecloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "black_strap",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "strap_tail",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "connector_body and screw_collar are separate free rigid bodies resting on the floral cloth, standing in for the parts held in the first frame.",
+  "The collar and connector body origins are about 35.29 mm apart; their threads are not engaged.",
+  "completed_union, elbow_front and elbow_rear are preassembled connectors lying on the work surface.",
+  "parts_tray contains 77 separate free spare collars and sleeves in an approximate settled arrangement.",
+  "loose_seal lies on the cloth between the connector work area and the parts tray.",
+  "The stock yam_bimanual is mounted on two pedestals at the operator side of the bench."
+ ],
+ "final_state": [
+  "screw_collar is seated on the threaded end of connector_body.",
+  "The assembled connector rests in finished_area on the cloth, beside completed_union.",
+  "The hands have released the assembled connector."
+ ],
+ "success": {
+  "description": "The collar is seated on the connector and the assembled connector has been returned beside the finished coupling in the marked evaluation region for at least one second.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "collar_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "connector_body",
+     "b": "completed_union"
+    },
+    "op": "<=",
+    "value": 0.09,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.712
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.712 m = floor z -0.742 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This represents one fastening operation from a clip that repeats similar operations. The main pair has open bores and passive male/female helical collision surfaces with an assumed 2.4 mm pitch; no screw motor or attachment drives it. Fastening has not been executed or torque-validated. Secondary elbow assemblies and the completed coupling are preassembled single rigid bodies. Inventory collision hulls close the spare parts bores. The white tray is treated as a rigid shell; its exact material is unresolved. The held starting parts are lowered onto the cloth because the person is omitted. The final placement is partly occluded and the camera moves; finished_area is an assumed return region to the right of the completed coupling, with work-frame xy bounds [-0.025,0.020,0.090,0.130] m and z bounds [0.004,0.045] m. Checks are geometric proxies and do not prove axial alignment, thread torque, release, or low speed. Measured start: collar/body distance 0.03528713 m; body/completed_union distance 0.11653054 m; containment 0.0. All checks are false at start. The full rest gate retains an advisory failure: a spare sleeve drifts 3.90 mm and the cloth edge 2.54 mm in 60 steps; the primary threaded parts drift at most 0.01 mm. No robot routine or take is supplied.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "connector_body",
+    "b": "finished_area"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_collar",
+    "b": "connector_body"
+   },
+   "op": "<=",
+   "value": 0.028,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "collar screwed on (seated+distance); connector set beside coupling (distance); finished_area containment duplicate -> DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

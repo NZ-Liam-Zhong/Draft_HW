@@ -1,0 +1,239 @@
+{
+ "scene_id": "egoinfinity__GX011416_ef8252a90cd4",
+ "clip_id": "egoinfinity:GX011416_ef8252a90cd4",
+ "instruction": "Pick up the circuit board module from the supply tray, seat it in the central recess of the black roller unit, and slide the assembled unit to the right along the conveyor.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.8,
+   "action": "grasp",
+   "description": "Hold the PCB and battery module near the supply tray while steadying the roller unit."
+  },
+  {
+   "t_start": 0.8,
+   "t_end": 2.8,
+   "action": "prepare",
+   "description": "Peel the adhesive liner and inspect the module; this preparation is simplified to a ready-to-place rigid module."
+  },
+  {
+   "t_start": 2.8,
+   "t_end": 6.9,
+   "action": "retrieve",
+   "description": "Return the inspected part toward the supply area and prepare a replacement module; the benchmark uses one target module."
+  },
+  {
+   "t_start": 6.9,
+   "t_end": 8.3,
+   "action": "insert",
+   "description": "Steady the carrier, bring the module over the central housing, and lower the battery and board into its seat."
+  },
+  {
+   "t_start": 8.3,
+   "t_end": 9.3,
+   "action": "press",
+   "description": "Press the module down into the central recess."
+  },
+  {
+   "t_start": 9.3,
+   "t_end": 9.86,
+   "action": "slide",
+   "description": "Push the assembled roller unit to the right along the green conveyor."
+  }
+ ],
+ "objects": [
+  {
+   "name": "circuit_module",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "roller_unit_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "conveyor_belt",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "roller_unit_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "roller_unit_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "roller_unit_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "neighbor_module",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_module_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_module_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_module_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_module_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_module_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_module_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "electric_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "module_seat",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "right_output",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The central recess of roller_unit_1 is empty.",
+  "circuit_module rests in the open supply tray near the operator side of the conveyor.",
+  "roller_unit_1 rests on the stationary green conveyor at x=0.17 m, before the right output region.",
+  "Two inverted carriers and one neighboring populated carrier are present; all carriers and modules are free bodies."
+ ],
+ "final_state": [
+  "circuit_module is seated below the rim in roller_unit_1's central module_seat region.",
+  "roller_unit_1 is in right_output, displaced to the right along the conveyor, carrying its module.",
+  "The neighboring free carrier may be pushed farther right to clear the output position."
+ ],
+ "success": {
+  "description": "The target module remains inside the carrier's recessed seat while the assembled carrier has been moved into the right output region, with both conditions maintained for one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "circuit_module",
+     "b": "module_seat"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "roller_unit_1",
+     "b": "right_output"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "module_seat_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "circuit_module",
+      "electric_driver",
+      "neighbor_module",
+      "roller_unit_1",
+      "roller_unit_2",
+      "roller_unit_3",
+      "roller_unit_4",
+      "supply_module_1",
+      "supply_module_2",
+      "supply_module_3",
+      "supply_module_4",
+      "supply_module_5",
+      "supply_module_6"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "All coordinates are metres in the void cell's world/work-surface frame. module_seat is attached to roller_unit_1: x [-0.025,0.025], y [-0.015,0.033], z [0.0805,0.0845] relative to the carrier origin; use its current body pose when evaluating. right_output is fixed to conveyor_belt: x [0.40,0.85], y [-0.30,0.16], z [0.024,0.20] relative to its origin (0,0,0.725). For rigid containment use the body origin, as RoboSimStudio's rigid containment measure does; the module origin is at its underside. The success region is a thin floor slice: the underside must be within 3.5 mm of the physical seat floor at local z=0.081 m; the physical rim is at z=0.100 m, so resting on a sealed convex hull cannot satisfy this check. The clip begins with the part held by a person; it starts supported in the tray here. Adhesive liner peeling, electrical testing and defective-part replacement are simplified to direct placement of a single integrated PCB/battery module. Module seating is modeled by module_seat_snap (initially separate; 10 N break force), with mated circuit_module pose (0, 0.009, 0.081, 0, 0, 0, 1) in roller_unit_1. neighbor_module_snap holds the already seated neighboring module at its authored relative pose (initially snapped; 10 N break force). Both snaps use the default 2 mm / 0.05 rad re-engagement tolerances. No scripted motion or robot routine is supplied. The neighboring carrier is free and may move during the rightward push.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "neighbor_module_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

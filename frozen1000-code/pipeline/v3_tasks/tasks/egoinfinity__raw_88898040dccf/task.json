@@ -1,0 +1,587 @@
+{
+ "scene_id": "egoinfinity__raw_88898040dccf",
+ "clip_id": "egoinfinity:raw_88898040dccf",
+ "instruction": "Wrap an elastic hair tie around each of two backing cards, insert each assembly into a clear plastic sleeve, and place both packages in the cardboard box.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3.5,
+   "action": "grasp",
+   "description": "Select the first printed backing card."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 8.5,
+   "action": "wrap",
+   "description": "Stretch the first elastic tie around the card."
+  },
+  {
+   "t_start": 8.5,
+   "t_end": 15.8,
+   "action": "insert",
+   "description": "Open a clear sleeve and insert the first card assembly."
+  },
+  {
+   "t_start": 15.8,
+   "t_end": 18.8,
+   "action": "place",
+   "description": "Place the first package into the carton."
+  },
+  {
+   "t_start": 18.8,
+   "t_end": 24.5,
+   "action": "wrap",
+   "description": "Select a second card and stretch another tie around it."
+  },
+  {
+   "t_start": 24.5,
+   "t_end": 32,
+   "action": "insert",
+   "description": "Insert the second assembly into a clear sleeve."
+  },
+  {
+   "t_start": 32,
+   "t_end": 34.7,
+   "action": "place",
+   "description": "Place the second package in the carton."
+  }
+ ],
+ "objects": [
+  {
+   "name": "hair_tie_1",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "backing_card_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "sleeve_1",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "hair_tie_2",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "backing_card_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "sleeve_2",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "carton_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_front",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "packing_foam",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "green_scrap",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "pink_wrapper",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "wall",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Two target elastic rubber loops lie loose in front of the stock heap, separate from the cards.",
+  "Two target printed backing cards rest above spare card stacks, outside sleeves and carton.",
+  "Two target clear sleeves are empty, unsealed pockets above spare sleeve stacks.",
+  "Six pre-existing packages are inside the open carton; they are not task targets."
+ ],
+ "final_state": [
+  "Each target elastic loop is wrapped around its respective backing card.",
+  "Each card and loop assembly is inside its respective sleeve.",
+  "Both finished packages rest in the open cardboard carton."
+ ],
+ "success": {
+  "description": "Both sleeved card-and-tie assemblies are in the carton and remain there after release.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "backing_card_1",
+      "backing_card_2"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "sleeve_1",
+        "sleeve_2"
+       ]
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "hair_tie_1",
+      "hair_tie_2"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "backing_card_1"
+      },
+      "op": "<=",
+      "value": 0.035
+     }
+    },
+    "op": ">=",
+    "value": 1,
+    "units": "items",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "name": "tie_at_card_1",
+    "note": "fix4: a hair tie sits at backing_card_1: tie centroid within 35 mm of the card centroid (card is ~85 x 70 mm, half the short side = 35 mm). Counted over both ties so either tie may go on either card; the cards end ~149 mm apart, so one tie cannot satisfy both cards. Replaces 'hair_tie in backing_card containment' (a 0.5 mm sheet has no volume to contain a tie)."
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "hair_tie_1",
+      "hair_tie_2"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "backing_card_2"
+      },
+      "op": "<=",
+      "value": 0.035
+     }
+    },
+    "op": ">=",
+    "value": 1,
+    "units": "items",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "name": "tie_at_card_2",
+    "note": "fix4: a hair tie sits at backing_card_2: tie centroid within 35 mm of the card centroid (card is ~85 x 70 mm, half the short side = 35 mm). Counted over both ties so either tie may go on either card; the cards end ~149 mm apart, so one tie cannot satisfy both cards. Replaces 'hair_tie in backing_card containment' (a 0.5 mm sheet has no volume to contain a tie)."
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "hair_tie_1",
+      "hair_tie_2"
+     ],
+     "check": {
+      "measure": "apart",
+      "args": {
+       "b": "backing_card_1"
+      },
+      "op": "<=",
+      "value": 0.01
+     }
+    },
+    "op": ">=",
+    "value": 1,
+    "units": "items",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "name": "tie_touches_card_1",
+    "note": "fix4: proximity/contact: a hair tie's closest point is within 10 mm of backing_card_1 (apart = closest point pair between two deformables; the card's sim mesh has 10 mm vertex spacing, so a touching tie can read up to ~7 mm). Wrap/encircle itself is not modelled."
+   },
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "hair_tie_1",
+      "hair_tie_2"
+     ],
+     "check": {
+      "measure": "apart",
+      "args": {
+       "b": "backing_card_2"
+      },
+      "op": "<=",
+      "value": 0.01
+     }
+    },
+    "op": ">=",
+    "value": 1,
+    "units": "items",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "name": "tie_touches_card_2",
+    "note": "fix4: proximity/contact: a hair tie's closest point is within 10 mm of backing_card_2 (apart = closest point pair between two deformables; the card's sim mesh has 10 mm vertex spacing, so a touching tie can read up to ~7 mm). Wrap/encircle itself is not modelled."
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         0.143,
+         -0.537,
+         0.437,
+         -0.183
+        ],
+        "z_range": [
+         0.756,
+         0.906
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "backing_card_1",
+      "backing_card_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The two target ties are tetrahedral rubber loops, preserving elastic stretch in native PhysX volume deformables. Spare ties remain closed rods; the exporter makes those into bending capsule chains without axial stretch. Cards are cardstock rss.sheet membranes sharing SuperDex contact with sleeves; they have no permanent crease memory. Placement checks are false initially. Proximity is necessary but does not prove topological wrapping; evaluator must additionally inspect winding around the card and containment between sleeve layers. No routine or take is requested. No sealing action is clearly visible. See REPORT.md for scale, inventory and rendering assumptions. Dimensions are in the void-cell world frame, with tabletop at z=0.75 m. Numeric containment regions therefore include this table height. The loop-wrapping and sleeve checks must exclude the six initial packages by using the exact target names. Decoration charms are a known missing detail. Current delivered revision fails the native rest gate (worst spare tie drift 54.93 mm; phone 37.33 mm); see REPORT.md. All 12 initial success checks were measured false.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "backing_card_1",
+    "b": "sleeve_1"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "backing_card_2",
+    "b": "sleeve_2"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "hair_tie_1",
+    "b": "backing_card_1"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "hair_tie_2",
+    "b": "backing_card_2"
+   },
+   "op": "<=",
+   "value": 0.012,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "backing_card_1",
+    "b": {
+     "ranges": [
+      0.143,
+      -0.537,
+      0.437,
+      -0.183
+     ],
+     "z_range": [
+      0.756,
+      0.906
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "backing_card_2",
+    "b": {
+     "ranges": [
+      0.143,
+      -0.537,
+      0.437,
+      -0.183
+     ],
+     "z_range": [
+      0.756,
+      0.906
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hair_tie_1",
+    "b": {
+     "ranges": [
+      0.143,
+      -0.537,
+      0.437,
+      -0.183
+     ],
+     "z_range": [
+      0.756,
+      0.906
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "sleeve_1",
+    "b": {
+     "ranges": [
+      0.143,
+      -0.537,
+      0.437,
+      -0.183
+     ],
+     "z_range": [
+      0.756,
+      0.906
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hair_tie_2",
+    "b": {
+     "ranges": [
+      0.143,
+      -0.537,
+      0.437,
+      -0.183
+     ],
+     "z_range": [
+      0.756,
+      0.906
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "sleeve_2",
+    "b": {
+     "ranges": [
+      0.143,
+      -0.537,
+      0.437,
+      -0.183
+     ],
+     "z_range": [
+      0.756,
+      0.906
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hair_tie_1",
+    "b": "sleeve_1"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hair_tie_2",
+    "b": "sleeve_2"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "band_tension",
+  "wrap_encircle: elastic tie wrapped around the card (topological wrap of a soft loop around a thin sheet) is not modelled; graded as the tie at and touching its card"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "not_modelled_checks": [
+  {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "measure": "count",
+   "args": {
+    "items": [
+     "hair_tie_1",
+     "hair_tie_2"
+    ],
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": [
+       "backing_card_1",
+       "backing_card_2"
+      ]
+     },
+     "op": ">=",
+     "value": 0.95
+    }
+   },
+   "op": ">=",
+   "value": 2,
+   "note": "fix4: original CORE 'hair_tie in backing_card' containment; a 0.5 mm card sheet has no volume, so a wrapped tie is never inside it. Kept for record only; never gates."
+  }
+ ],
+ "fix4": "TASK-SIMPLIFY 2026-11-29: CORE tie-in-card containment (unpassable) -> per-card counts: a tie centroid <=35 mm from each card + a tie within 10 mm (apart) of each card; wrap/encircle -> not_modelled. Card-in-sleeve and cards-in-box counts unchanged."
+}

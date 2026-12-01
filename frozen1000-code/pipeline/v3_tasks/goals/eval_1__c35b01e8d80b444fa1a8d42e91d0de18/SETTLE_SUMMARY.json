@@ -1,0 +1,123 @@
+{
+ "sid": "eval_1__c35b01e8d80b444fa1a8d42e91d0de18",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/eval_1__c35b01e8d80b444fa1a8d42e91d0de18",
+ "task_md5": "09664a4fea1f012fe0420d22f5481c8d",
+ "n_scored": 3,
+ "kind": "to_gcp",
+ "usda": "4d0f4b0edabb06d56989c95cab4e0886",
+ "verified": true,
+ "cand_md5": "df36f9dd40e468fff4b190a93d9e5f89",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "rubber_band_1",
+   0.03893,
+   72.815
+  ],
+  [
+   "tag_6",
+   0.00523,
+   0.0
+  ],
+  [
+   "tag_5",
+   0.00473,
+   0.0
+  ],
+  [
+   "tag_4",
+   0.00422,
+   0.0
+  ],
+  [
+   "tag_3",
+   0.00372,
+   0.0
+  ],
+  [
+   "tag_2",
+   0.00321,
+   0.0
+  ]
+ ],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": "tag_stack_1"
+     },
+     "op": ">=",
+     "value": 1.0
+    },
+    "items": [
+     "tag_1",
+     "tag_2",
+     "tag_3",
+     "tag_4",
+     "tag_5",
+     "tag_6"
+    ]
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 6,
+   "value": 6.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "encircles",
+   "args": {
+    "a": "rubber_band_1",
+    "b": "tag_stack_1",
+    "axis": "auto"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 0.9,
+   "value": 1.0,
+   "margin": 0.1,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": 0.03
+    },
+    "statistic": "fraction",
+    "match": "*"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

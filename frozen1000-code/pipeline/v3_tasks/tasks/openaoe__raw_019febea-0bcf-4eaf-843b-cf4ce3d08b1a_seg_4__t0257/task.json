@@ -1,0 +1,216 @@
+{
+ "scene_id": "openaoe__raw_019febea-0bcf-4eaf-843b-cf4ce3d08b1a_seg_4__t0257",
+ "clip_id": "openaoe:raw_019febea-0bcf-4eaf-843b-cf4ce3d08b1a_seg_4",
+ "instruction": "Lift and replace the keyboard parts tray, brush the stabilizer wire, lay it above the keys, and brush the keyboard clean.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "position",
+   "description": "Both hands position the thin stabilizer wire at the keyboard's missing spacebar."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 8.0,
+   "action": "lift_and_replace",
+   "description": "Lift the black rear tray with its white switch cups and replace it behind the keyboard."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 10.0,
+   "action": "grasp",
+   "description": "Take the black-handled cleaning brush while the left hand supports the wire."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 19.0,
+   "action": "brush",
+   "description": "Rotate the wire in the left hand and brush along its length with the right hand."
+  },
+  {
+   "t_start": 19.0,
+   "t_end": 26.0,
+   "action": "brush",
+   "description": "Continue cleaning the wire and begin passing the brush over the keyboard face."
+  },
+  {
+   "t_start": 26.0,
+   "t_end": 28.0,
+   "action": "place",
+   "description": "Set the stabilizer wire on the exposed area between the typing keys and rear tray."
+  },
+  {
+   "t_start": 28.0,
+   "t_end": 36.0,
+   "action": "brush",
+   "description": "Sweep the brush across the keyboard keys and exposed frame."
+  },
+  {
+   "t_start": 36.0,
+   "t_end": 37.0,
+   "action": "lift",
+   "description": "Lift the brush clear of the keyboard and bring it toward the left side of the bench."
+  }
+ ],
+ "objects": [
+  {
+   "name": "stabilizer_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "keycap_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "silicone_switches",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "keyboard",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cleaning_brush",
+   "role": "tool",
+   "material": "cable"
+  },
+  {
+   "name": "keyboard_membrane",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "violet_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "ivory_scraper",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "steel_straightedge",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "controller_pcb",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_parts_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "white_tissue",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "green_paper",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "white_label",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The stabilizer wire rests on the loose printed membrane immediately in front of the keyboard, supported in place of the person’s initial grasp.",
+  "The detached rear tray stands behind the keyboard and contains loose white silicone switch cups.",
+  "The cleaning brush lies on the left side of the table.",
+  "A flexible printed PET membrane and violet-handled screwdriver lie in front of the keyboard.",
+  "Other repair tools, paper scraps, a controller PCB and a plastic bag remain on the bench."
+ ],
+ "final_state": [
+  "The parts tray has been lifted and returned behind the keyboard, retaining its switch cups.",
+  "The wire has been brushed and rests above the typing keys in wire_rest_area.",
+  "The keyboard face has been brushed and the brush has been lifted toward the left side.",
+  "The loose keyboard membrane and surrounding repair tools remain on the table."
+ ],
+ "success": {
+  "description": "Brush the stabilizer wire and keyboard, return the parts tray without spilling its contents, and leave the wire above the keys with the brush lifted toward the left.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "stabilizer_wire",
+     "b": "wire_rest_area"
+    },
+    "op": "<=",
+    "value": 0.065,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The delivered scene is a stationary initial-state reconstruction with a parked bimanual YAM, without a person or a manipulation routine. The metal wire uses the native elastic rod kind; cleaning_brush uses the native brush kind with rod-chain nylon bristles (cable is the closest material value in this schema). The printed PET membrane uses the cloth membrane kind. White switch cups are disconnected tetrahedral silicone pieces in one native soft actor. Distance checks use the named body origin (the brush ferrule/sole origin and the wire's first segment) and the region's center in the work-surface frame. They are endpoint proxies; dust removal, brushing coverage, successful tray lifting and the order of contact must be judged from temporal observations, because the allowed check vocabulary does not measure them. The tray returns near its starting location, so no misleading endpoint-only tray-displacement check is included. The white pieces are interpreted as silicone switch cups rather than hard keycaps. Phase boundaries are approximate; wire and keyboard brushing overlap around 19-27 seconds. For unattended stability the initial wire is seated on the front membrane about 72 mm forward and 15 mm left of the pictured spacebar position; it remains an unanchored elastic rod. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): PET film E 3.5e9 Pa: DuPont Teijin Mylar A 200 ga, ASTM D882 tensile modulus 3.50 GPa (MatWeb).",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "cleaning_brush",
+    "b": "keyboard"
+   },
+   "op": "<=",
+   "value": 0.43,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "brush_clean"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

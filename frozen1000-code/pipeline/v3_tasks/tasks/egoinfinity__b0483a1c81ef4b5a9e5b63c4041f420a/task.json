@@ -1,0 +1,250 @@
+{
+  "scene_id": "egoinfinity__b0483a1c81ef4b5a9e5b63c4041f420a",
+  "clip_id": "egoinfinity:b0483a1c81ef4b5a9e5b63c4041f420a",
+  "instruction": "Take four bags of spicy snack strips out of the shopping basket and hang them on the metal display hook on the shelf.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 3.0,
+      "action": "grasp",
+      "description": "both hands sort the bags in the basket on the floor and grasp the four spicy-strip bags under the Mala Wangzi bag"
+    },
+    {
+      "t_start": 3.0,
+      "t_end": 5.5,
+      "action": "lift",
+      "description": "the four bags are lifted out of the basket together"
+    },
+    {
+      "t_start": 5.5,
+      "t_end": 7.7,
+      "action": "transport",
+      "description": "the person turns to the shelf, carrying the bags to the target peg hook"
+    },
+    {
+      "t_start": 7.7,
+      "t_end": 19.0,
+      "action": "hang",
+      "description": "one bag at a time, the euro slot in each bag's header is threaded onto the display hook in front of the bag already hanging there"
+    },
+    {
+      "t_start": 19.0,
+      "t_end": 22.5,
+      "action": "inspect",
+      "description": "the person glances back down at the basket"
+    },
+    {
+      "t_start": 22.5,
+      "t_end": 26.3,
+      "action": "adjust",
+      "description": "the hung bags are straightened on the hook and released"
+    }
+  ],
+  "objects": [
+    {
+      "name": "snack_bag_1",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "snack_bag_2",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "snack_bag_3",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "snack_bag_4",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "shopping_basket",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "display_hook",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "mala_wangzi_bag",
+      "role": "support",
+      "material": "soft"
+    },
+    {
+      "name": "small_sauce_bottle",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "existing_shelf_bag_target_hook",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "retail_shelf_structure",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "four spicy-strip bags lie flat in two layers in the near half of the grey basket on the floor",
+    "Mala Wangzi crown bag lies flat in the back half of the basket, the small dark sauce bottle stands in its back-right corner",
+    "one spicy-strip bag already hangs by its slot on the rear half of the display hook"
+  ],
+  "final_state": [
+    "all four spicy-strip bags hang on the display hook by their euro slots, in front of the bag already there, touching nothing but the hook and each other"
+  ],
+  "success": {
+    "description": "Each of the four spicy-strip bags hangs from the display hook through its hang slot, supported only by the hook: every bag is in the free column under the hook (clear of basket, floor and shelf) and its header straddles the hook bar.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "ranges": [
+                  0.52,
+                  0.425,
+                  0.795,
+                  0.575
+                ],
+                "z_range": [
+                  1.08,
+                  1.34
+                ]
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          },
+          "items": [
+            "snack_bag_1",
+            "snack_bag_2",
+            "snack_bag_3",
+            "snack_bag_4"
+          ]
+        },
+        "op": ">=",
+        "value": 4,
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "Floor frame: aisle floor z=0, basket at the origin, snack gondola pegboard at x=0.80, display hook = 6 mm square steel bar along x from x=0.52 (3 mm tip lip; price tag on an upper wire 55-70 mm above) to 0.98, top at z=1.303 m, at y=0.50. Bags are SuperDex tetrahedral soft bodies (130x210x12 mm) with a real 30x10 mm euro slot (cells removed from the mesh) whose centre is 25 mm below the top seal; a bag hangs by contact of the slot's upper edge on the bar, no attach. Original checks 'snack_bag_k hung_on display_hook' are each expressed as the two measured containment checks above (column under the hook + header straddling the bar). The bags are measured as particle clouds; the existing bag already hanging on the rear half of the hook occupies x 0.74-0.76, so the four new bags hang in front of it (x 0.54-0.73). Doability: a goal demo pinned snack_bag_1, threaded it onto the hook and released it; it stayed hung and read 1.00 / 0.091 on its two checks.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "snack_bag_1",
+        "b": {
+          "ranges": [
+            0.52,
+            0.425,
+            0.795,
+            0.575
+          ],
+          "z_range": [
+            1.304,
+            1.345
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.06,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "why": "snack_bag_1's header straddles the hook bar: its top-seal rows (9.1% of its nodes, measured on a hung bag) are above the bar top (z 1.303 m) while the rest hangs below, so the bar passes through the bag's euro slot"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "snack_bag_2",
+        "b": {
+          "ranges": [
+            0.52,
+            0.425,
+            0.795,
+            0.575
+          ],
+          "z_range": [
+            1.304,
+            1.345
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.06,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "why": "snack_bag_2's header straddles the hook bar: its top-seal rows (9.1% of its nodes, measured on a hung bag) are above the bar top (z 1.303 m) while the rest hangs below, so the bar passes through the bag's euro slot"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "snack_bag_3",
+        "b": {
+          "ranges": [
+            0.52,
+            0.425,
+            0.795,
+            0.575
+          ],
+          "z_range": [
+            1.304,
+            1.345
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.06,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "why": "snack_bag_3's header straddles the hook bar: its top-seal rows (9.1% of its nodes, measured on a hung bag) are above the bar top (z 1.303 m) while the rest hangs below, so the bar passes through the bag's euro slot"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "snack_bag_4",
+        "b": {
+          "ranges": [
+            0.52,
+            0.425,
+            0.795,
+            0.575
+          ],
+          "z_range": [
+            1.304,
+            1.345
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.06,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "why": "snack_bag_4's header straddles the hook bar: its top-seal rows (9.1% of its nodes, measured on a hung bag) are above the bar top (z 1.303 m) while the rest hangs below, so the bar passes through the bag's euro slot"
+    }
+  ],
+  "level2_checks_v3": [],
+  "settle_rule_folded": [],
+  "not_modelled": [],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "4 bags in hook zone; upper-z hang check DETAIL (same meaning).",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

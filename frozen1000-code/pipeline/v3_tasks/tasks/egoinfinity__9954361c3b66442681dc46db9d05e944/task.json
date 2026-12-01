@@ -1,0 +1,662 @@
+{
+ "scene_id": "egoinfinity__9954361c3b66442681dc46db9d05e944",
+ "clip_id": "egoinfinity:9954361c3b66442681dc46db9d05e944",
+ "instruction": "Pick ten hang tag sets one at a time from the loose pile, untangle their strings, and stack their cards neatly on the initial bundle with the strings straightened to one side.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "untangle",
+   "description": "Separate the first set and pull its string clear."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 13.0,
+   "action": "align",
+   "description": "Align the first cards with the bundle and retrieve another set."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 30.0,
+   "action": "pick_and_stack",
+   "description": "Repeatedly pick sets, free strings, and accumulate aligned cards."
+  },
+  {
+   "t_start": 30.0,
+   "t_end": 51.0,
+   "action": "untangle_and_stack",
+   "description": "Comb crossed strings and add successive sets."
+  },
+  {
+   "t_start": 51.0,
+   "t_end": 68.0,
+   "action": "pick_and_stack",
+   "description": "Collect later sets and pull their strings to the same side."
+  },
+  {
+   "t_start": 68.0,
+   "t_end": 73.8,
+   "action": "align",
+   "description": "Square the final card bundle and gather strings."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tag_set_1_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_1_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_1_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "tag_set_2_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_2_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_2_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "tag_set_3_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_3_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_3_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "tag_set_4_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_4_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_4_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "tag_set_5_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_5_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_5_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "tag_set_6_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_6_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_6_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "tag_set_7_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_7_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_7_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "tag_set_8_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_8_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_8_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "tag_set_9_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_9_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_9_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "tag_set_10_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_10_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_set_10_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "initial_bundle_card",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "initial_bundle_label",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "initial_bundle_string",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_mount",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Ten loose paired paper tags lie at distinct positions on the desk, with curved flexible white strings.",
+  "Initial bundle rests separately on the right side."
+ ],
+ "final_state": [
+  "All ten paired cards are aligned atop the initial bundle.",
+  "Strings lie in a narrow strip toward the operator."
+ ],
+ "success": {
+  "description": "Each card pair lies within 18 mm of the corresponding initial card centre, with its rope predominantly in the common string region.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "initial_bundle_card"
+      },
+      "op": "<=",
+      "value": 0.05
+     },
+     "items": [
+      "tag_set_1_card",
+      "tag_set_2_card",
+      "tag_set_3_card",
+      "tag_set_4_card",
+      "tag_set_5_card",
+      "tag_set_6_card",
+      "tag_set_7_card",
+      "tag_set_8_card",
+      "tag_set_9_card",
+      "tag_set_10_card"
+     ]
+    },
+    "op": ">=",
+    "value": 10,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "initial_bundle_string",
+      "tag_set_10_string",
+      "tag_set_1_string",
+      "tag_set_2_string",
+      "tag_set_3_string",
+      "tag_set_4_string",
+      "tag_set_5_string",
+      "tag_set_6_string",
+      "tag_set_7_string",
+      "tag_set_8_string",
+      "tag_set_9_string"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Human in-hand accumulation adapted to a desk-supported bundle. Each set is two paper shells connected by a SuperDex rope with permanent endpoint-to-shell connections. No rigid string stand-ins. Dimensions are visual assumptions. Pile loosened. Distance means deformable centroid; containment means fraction of rod nodes in the stated void work-frame region. Proxy checks cannot prove exact yaw alignment or absence of topological tangles. No routine requested. Initial truth flags geometrically inferred pending live measurements.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_set_1_label",
+    "b": "initial_bundle_label"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_set_2_label",
+    "b": "initial_bundle_label"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_set_3_label",
+    "b": "initial_bundle_label"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_set_4_label",
+    "b": "initial_bundle_label"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_set_5_label",
+    "b": "initial_bundle_label"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_set_6_label",
+    "b": "initial_bundle_label"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_set_7_label",
+    "b": "initial_bundle_label"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_set_8_label",
+    "b": "initial_bundle_label"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_set_9_label",
+    "b": "initial_bundle_label"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tag_set_10_label",
+    "b": "initial_bundle_label"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_set_1_string",
+    "b": {
+     "ranges": [
+      -0.13,
+      -0.34,
+      0.1,
+      -0.28
+     ],
+     "z_range": [
+      0.748,
+      0.8
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_set_2_string",
+    "b": {
+     "ranges": [
+      -0.13,
+      -0.34,
+      0.1,
+      -0.28
+     ],
+     "z_range": [
+      0.748,
+      0.8
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_set_3_string",
+    "b": {
+     "ranges": [
+      -0.13,
+      -0.34,
+      0.1,
+      -0.28
+     ],
+     "z_range": [
+      0.748,
+      0.8
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_set_4_string",
+    "b": {
+     "ranges": [
+      -0.13,
+      -0.34,
+      0.1,
+      -0.28
+     ],
+     "z_range": [
+      0.748,
+      0.8
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_set_5_string",
+    "b": {
+     "ranges": [
+      -0.13,
+      -0.34,
+      0.1,
+      -0.28
+     ],
+     "z_range": [
+      0.748,
+      0.8
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_set_6_string",
+    "b": {
+     "ranges": [
+      -0.13,
+      -0.34,
+      0.1,
+      -0.28
+     ],
+     "z_range": [
+      0.748,
+      0.8
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_set_7_string",
+    "b": {
+     "ranges": [
+      -0.13,
+      -0.34,
+      0.1,
+      -0.28
+     ],
+     "z_range": [
+      0.748,
+      0.8
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_set_8_string",
+    "b": {
+     "ranges": [
+      -0.13,
+      -0.34,
+      0.1,
+      -0.28
+     ],
+     "z_range": [
+      0.748,
+      0.8
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_set_9_string",
+    "b": {
+     "ranges": [
+      -0.13,
+      -0.34,
+      0.1,
+      -0.28
+     ],
+     "z_range": [
+      0.748,
+      0.8
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_set_10_string",
+    "b": {
+     "ranges": [
+      -0.13,
+      -0.34,
+      0.1,
+      -0.28
+     ],
+     "z_range": [
+      0.748,
+      0.8
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [
+  "untangle",
+  "string_straighten"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "10 cards stacked on bundle (centroid <=5cm; loosened from 1.8cm).",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

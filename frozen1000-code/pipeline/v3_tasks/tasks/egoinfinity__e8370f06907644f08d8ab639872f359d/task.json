@@ -1,0 +1,319 @@
+{
+ "scene_id": "egoinfinity__e8370f06907644f08d8ab639872f359d",
+ "clip_id": "egoinfinity:e8370f06907644f08d8ab639872f359d",
+ "instruction": "Put the printer into sleep mode, load the paper from the windowsill into the upper paper cassette, and replace the installed black toner with the spare, placing the used toner on the windowsill.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3,
+   "action": "approach",
+   "description": "Approach the copier control panel."
+  },
+  {
+   "t_start": 3,
+   "t_end": 8,
+   "action": "wake",
+   "description": "Press the sleep key to wake the display."
+  },
+  {
+   "t_start": 8,
+   "t_end": 21.5,
+   "action": "toggle",
+   "description": "Use the controls and return the copier to sleep."
+  },
+  {
+   "t_start": 21.5,
+   "t_end": 34,
+   "action": "grasp",
+   "description": "Lift the paper stack from the windowsill."
+  },
+  {
+   "t_start": 34,
+   "t_end": 43,
+   "action": "open",
+   "description": "Pull out the upper paper cassette."
+  },
+  {
+   "t_start": 43,
+   "t_end": 61.5,
+   "action": "load",
+   "description": "Lay paper in the cassette and align the guides."
+  },
+  {
+   "t_start": 61.5,
+   "t_end": 67,
+   "action": "close",
+   "description": "Push the paper cassette closed."
+  },
+  {
+   "t_start": 67,
+   "t_end": 77.53,
+   "action": "select",
+   "description": "Select the black toner box on the sill; replacement is specified by the dataset but not visible in this clip."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "printer_sleep",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "paper_cassette",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "front_cover",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "old_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_bay",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "old_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "spare_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "windowsill",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "loaded_paper_region",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "used_toner_region",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_0",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "toner_carton_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_carton_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "toner_carton_2",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Printer awake (evaluation starts just after the observed wake-up, to make sleep goal false).",
+  "Upper cassette and front compartment closed.",
+  "Four representative loose paper sheets lie on the windowsill support.",
+  "Old toner snapped into the bay; spare separate on the windowsill."
+ ],
+ "final_state": [
+  "Printer asleep after a physical key press.",
+  "Paper inside upper cassette.",
+  "Spare toner snapped into bay; old toner separate on the windowsill."
+ ],
+ "success": {
+  "description": "The printer is asleep, all paper is loaded, and the spare replaces the old toner through sequential handling.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "loaded_paper_region"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "paper_0",
+      "paper_1",
+      "paper_2",
+      "paper_3"
+     ]
+    },
+    "op": ">=",
+    "value": 4,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "spare_toner",
+     "b": {
+      "ranges": [
+       -0.34,
+       0.21,
+       -0.26,
+       0.29
+      ],
+      "z_range": [
+       0.672,
+       0.752
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "holds_at_start": false,
+    "note": "seated at the mated pose: origin within +-0.04 m of the mate point (-0.3,0.25,0.712) = socket origin + snap mated rel_pose (world frame, cell void); the old check used the thin rear socket box, outside the mated pose"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "old_toner",
+     "b": "used_toner_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Assembly",
+      "Assembly_2",
+      "cartridge",
+      "cartridge_2",
+      "sleep_key",
+      "toner_carton_0",
+      "toner_carton_1",
+      "toner_carton_2"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Initial conditions measured by live eval in run/initial_checks.json: every success check is false. Printer starts awake, matching the clip after its first press rather than the dark-screen first frame. Off means sleep, not disconnected mains. Sleep key force probe verifies on-to-off-to-on across two physical press/release cycles. The cartridge swap is described by dataset notes but is beyond the supplied clip; bay geometry is inferred. Four deformable A4 sheets represent the stack. Two 30 N snap seats share one mating pose; remove old toner before inserting spare. All regions use the floor/work-surface frame. No robot routine or manipulation success is claimed. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "spare_toner_seat"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "old_toner_seat"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_sleep",
+    "sequence": [
+     "asleep"
+    ],
+    "min_presses": 1
+   },
+   "op": "==",
+   "value": "asleep",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "PROCESS"
+  }
+ ],
+ "not_modelled": [
+  "printer_sleep_power_state"
+ ],
+ "rubric": "v3",
+ "core_outcomes_missing_or_unmodelled": "printer asleep (powered state) not modelled",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

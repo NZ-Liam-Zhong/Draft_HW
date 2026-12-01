@@ -1,0 +1,217 @@
+{
+ "scene_id": "openaoe__raw_019ff59c-0782-4627-b86f-5cbe50fdab4e_seg_1__t0000",
+ "clip_id": "openaoe:raw_019ff59c-0782-4627-b86f-5cbe50fdab4e_seg_1",
+ "instruction": "Wipe the phone, remove its rear cover and battery, reinstall the battery, press the cover closed, and then open the rear cover again.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.8,
+   "action": "wipe",
+   "description": "The right hand wipes the phone rear surface with the cleaning cloth while the left hand steadies the phone."
+  },
+  {
+   "t_start": 2.8,
+   "t_end": 5.6,
+   "action": "grasp",
+   "description": "Put down the cloth, grasp the phone edges, and begin prying the rear cover away."
+  },
+  {
+   "t_start": 5.6,
+   "t_end": 8.3,
+   "action": "open",
+   "description": "Lift and fully separate the rear cover, exposing the chassis and battery compartment."
+  },
+  {
+   "t_start": 8.3,
+   "t_end": 10.7,
+   "action": "remove",
+   "description": "Lift the battery out of the phone chassis and inspect it between the hands."
+  },
+  {
+   "t_start": 10.7,
+   "t_end": 13.6,
+   "action": "insert",
+   "description": "Lower the battery back into its cavity in the phone chassis."
+  },
+  {
+   "t_start": 13.6,
+   "t_end": 16.0,
+   "action": "seat",
+   "description": "Press and align the battery inside the phone chassis."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 17.3,
+   "action": "close",
+   "description": "Bring the rear cover back over the phone and align its edges."
+  },
+  {
+   "t_start": 17.3,
+   "t_end": 20.3,
+   "action": "press",
+   "description": "Press around the rear-cover perimeter to close the phone."
+  },
+  {
+   "t_start": 20.3,
+   "t_end": 22.0,
+   "action": "open",
+   "description": "Lift the rear cover away again, leaving the reinstalled battery exposed in the chassis."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_chassis",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cleaning_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "spare_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver_bit_kit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "kit_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "pry_strip",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "second_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glass",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "windowsill",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The phone chassis lies rear-side up on the worktop with the battery seated inside.",
+  "The rear cover rests closed over the chassis frame.",
+  "For a stable unattended start, the cleaning cloth lies beside the phone instead of being held against it.",
+  "The bit kit and its loose lid are left of the phone; the screwdriver is behind it; the second phone is farther left.",
+  "The clear glass rests on the windowsill, and a small white cloth scrap lies at the far right."
+ ],
+ "final_state": [
+  "The battery is reinstalled in the phone chassis after having been removed.",
+  "The rear cover has been closed and pressed, then lifted off again and held clear of the chassis.",
+  "The cleaning cloth rests on the worktop to the right of the phone."
+ ],
+ "success": {
+  "description": "Complete the wipe, battery removal and reinsertion, and cover-closing sequence, then finish with the rear cover lifted clear while the battery remains seated in the chassis.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "rear_cover",
+     "b": "phone_chassis"
+    },
+    "op": ">=",
+    "value": 0.045,
+    "units": "m",
+    "hold_s": 0.3,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "rear_cover_snap"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 0.3,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "battery",
+      "phone_chassis",
+      "rear_cover",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Use the visible 0–22 s clip rather than the longer-recording closed-phone notes: the final frame reopens the blue rear cover. Camera/fingerprint features identify the detached part as a rear cover despite annotations calling it a screen assembly. The simulated cover is a free rigid plate resting on a rim; elastic snap retention, adhesive and electrical connections are approximated. The first-frame held rag is placed on the bench for stability. The provided camera file has intrinsics but no poses; metric scale assumes a 160 × 76 mm handset. The endpoint distance uses body centres and was measured as 0.007099986 m at reset, so the 0.045 m threshold is false initially. The final threshold and 0.3 s hold are inferred from the last cover lift, not measured 3D ground truth. Endpoint separation alone cannot establish the earlier battery-out, battery-in and cover-closed events; evaluate those phases from state history. Battery seating is an initial-and-final invariant and is deliberately excluded from false-at-start endpoint checks. Do not require hands_clear because the real cover remains held at the clip end. No robot routine or motion replay is supplied in this batch.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "battery_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 0.3,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe effect"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "final = rear cover open (distance + snap separate)",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

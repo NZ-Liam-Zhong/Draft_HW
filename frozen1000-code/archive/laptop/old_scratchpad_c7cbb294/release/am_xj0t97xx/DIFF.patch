@@ -1,0 +1,41 @@
+--- a/twin/task.json
++++ b/twin/task.json
+@@ -210,8 +210,15 @@
+         "units": "m",
+         "hold_s": 1.0,
+         "holds_at_start": false
+-      },
+-      {
++      }
++    ]
++  },
++  "notes": "This is the initial scene only; no robot routine or take was requested. Wallet leather, the removable film and the table cover are native cloth; the six packaging sleeves are native bag shells. The closure distance is between the centroids of the wallet's declared left_panel and photo_panel particle sets; the evaluator must resolve those sets rather than compare the wallet to itself as a rigid body. Film distance uses its particle centroid and the insert's body centre. The 8 cm removal margin and 4 cm folded-panel margin are evaluation assumptions, not metrically established clip endpoints. Snap buttons are visual details without a mechanical latch, so the unsnap/inspect phases need visual or contact-history evaluation. Closed background wallets are fixed rigid approximations because none is handled in this segment. The camera file supplies intrinsics only, and the first-frame camera pose and physical dimensions are estimated. No hands-clear condition is appropriate because the real clip ends with the wallet still held. Packaging rest meshes were fitted from a settling pass; every shell remains fully dynamic. The scale, ruler and empty-sleeve stack are moved clear of the flat wallet, a departure from the reference that is recorded in REPORT.md.",
++  "level2_checks_fixer2": [
++    {
++      "predicate": "held_closed",
++      "clause": "The wallet's outer panels are folded together into a closed trifold; the clip ends while the operator still holds it.",
++      "check": {
+         "measure": "distance",
+         "args": {
+           "a": "wallet",
+@@ -223,9 +230,13 @@
+         "value": 0.04,
+         "units": "m",
+         "hold_s": 1.0,
+-        "holds_at_start": false
+-      }
+-    ]
+-  },
+-  "notes": "This is the initial scene only; no robot routine or take was requested. Wallet leather, the removable film and the table cover are native cloth; the six packaging sleeves are native bag shells. The closure distance is between the centroids of the wallet's declared left_panel and photo_panel particle sets; the evaluator must resolve those sets rather than compare the wallet to itself as a rigid body. Film distance uses its particle centroid and the insert's body centre. The 8 cm removal margin and 4 cm folded-panel margin are evaluation assumptions, not metrically established clip endpoints. Snap buttons are visual details without a mechanical latch, so the unsnap/inspect phases need visual or contact-history evaluation. Closed background wallets are fixed rigid approximations because none is handled in this segment. The camera file supplies intrinsics only, and the first-frame camera pose and physical dimensions are estimated. No hands-clear condition is appropriate because the real clip ends with the wallet still held. Packaging rest meshes were fitted from a settling pass; every shell remains fully dynamic. The scale, ruler and empty-sleeve stack are moved clear of the flat wallet, a departure from the reference that is recorded in REPORT.md."
+-}
++        "holds_at_start": false,
++        "level2_fixer1k": "moved from Level 1: the clause folds the wallet closed and the clip ends with the operator still holding it closed (final_state; notes: no hands-clear condition because the clip ends with the wallet still held); held clause -> Level 2"
++      },
++      "note": "certified at Level 2 (hold op holding the wallet left_panel within 0.04 m of photo_panel (particle-set centroids) for 1 s), never dropped; coordinator decision by precedent (held-clause precedent, fixer2i ed1e6e / addl2.py, 019ffb05), fixer1k 2026-11-13"
++    }
++  ],
++  "native_coverage_fixer2": {
++    "The wallet's outer panels are folded together into a closed trifold; the clip ends while the operator still holds it.": "Level 2: level2_checks_fixer2[held_closed] (distance(wallet.left_panel, wallet.photo_panel) < 0.04, hold 1 s); Level 1: distance(protective_film, photo_insert) > 0.08 with the wallet in the trifold goal shape (left panel folded first)"
++  }
++}
+\ No newline at end of file

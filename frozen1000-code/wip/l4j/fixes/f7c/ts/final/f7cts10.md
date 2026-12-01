@@ -1,0 +1,13 @@
+# f7cts10 DONE
+host rss-pool-s11 sid openaoe__raw_019fd9b5-c183-4da9-849d-b200dca44619_seg_2 pkg ba746272a6885cd3a41ea12d8c6d72f5 runtime 8 min
+TSDONE
+old: sticks=[] counts={'mechanisms': 1, 'mechanism_joints': 1, 'particle_body_attachments': 312, 'cloth_attachments': 1} unsup={}
+old: check={'ok': True, 'rigid_ok': True, 'deformables_ok': True, 'mechanisms_ok': True, 'finite': True, 'max_rest_drift_m': 8.971687092477304e-08, 'worst_drift': [{'body': '/root/Objects/screwdriver', 'drift_m': 0.0}, {'body': '/root/Objects/bit_kit', 'drift_m': 0.0}, {'body': '/root/Objects/screw_04', 'drift_m': 0.0}, {'body': '/root/Objects/old_display', 'drift_m': 0.0}, {'body': '/root/Objects/screw_01', 'drift_m': 0.0}], 'n_bodies_over_rest_tol': 0}
+old: L1={'pass': False, 'n': '3/4', 'unstable': None, 'fails': [('distance', '{"a": "protective_film", "b": "screen_assembly"}', 0.003468)]}
+old: L1peeledgoal={'pass': False, 'n': '3/4', 'fails': [('distance', '{"a": "protective_film", "b": "screen_assembly"}', 0.003498)]}
+new: sticks=[('protective_film_screen_assembly', 'stuck', 312, 'opening', False, 0.048, [0.0, 0.0, -1.0])] counts={'mechanisms': 2, 'mechanism_joints': 1, 'particle_body_attachments': 312, 'cloth_attachments': 1, 'tape_sticks': 1} unsup={}
+new: check={'ok': True, 'rigid_ok': True, 'deformables_ok': True, 'mechanisms_ok': True, 'finite': True, 'max_rest_drift_m': 8.971687092477304e-08, 'worst_drift': [{'body': '/root/Objects/screwdriver', 'drift_m': 0.0}, {'body': '/root/Objects/bit_kit', 'drift_m': 0.0}, {'body': '/root/Objects/screw_04', 'drift_m': 0.0}, {'body': '/root/Objects/screen_assembly', 'drift_m': 0.0}, {'body': '/root/Objects/old_display', 'drift_m': 0.0}], 'n_bodies_over_rest_tol': 0}
+new: L1={'pass': False, 'n': '3/4', 'unstable': None, 'fails': [('distance', '{"a": "protective_film", "b": "screen_assembly"}', 0.003549)]}
+new: L1peeledgoal={'pass': True, 'n': '4/4', 'fails': []}
+new: peel_protective_film_screen_assembly {"settle": {"state_end": "stuck", "bonds_end": 312, "bonds_min": 312}, "peel": {"state_end": "stuck", "bonds_end": 308, "bonds_min": 308}, "hold": {"state_end": "stuck", "bonds_end": 308, "bonds_min": 308}, "relay": {"state_end": "stuck", "bonds_end": 308, "bonds_min": 308}, "release": {"state_end": "stuck", "bonds_end": 308, "bonds_min": 308}}
+new: shear_protective_film_screen_assembly {"settle": {"state_end": "stuck", "bonds_end": 312, "bonds_min": 312}, "peel": {"state_end": "stuck", "bonds_end": 312, "bonds_min": 312}, "hold": {"state_end": "stuck", "bonds_end": 312, "bonds_min": 312}, "relay": {"state_end": "stuck", "bonds_end": 312, "bonds_min": 312}, "release": {"state_end": "stuck", "bonds_end": 312, "bonds_min": 312}}

@@ -1,0 +1,40 @@
+--- doab_eval.55662132.py	2026-11-13 20:41:44.133718142 -0500
++++ doab_eval.plane.py	2026-11-13 20:41:56.557649140 -0500
+@@ -154,7 +154,7 @@
+     "distance": {"point_a", "point_b", "a_offset", "b_offset", "a_points", "b_points", "axes", "reduction", "metric", "frame", "surface_offset_a", "surface_offset_b", "feature_a", "feature_b",
+                  "a_feature", "b_feature", "a_set", "b_set", "particle_set_a", "particle_set_b"},
+     "height": {"point", "point_a", "point_b", "relative_to", "statistic", "absolute", "axis", "feature", "method",
+-               "reference"},
++               "reference", "a_set", "b_set"},
+     "upright": {"axis", "local_axis", "axis_a", "axis_b", "world_axis", "unsigned", "horizontal_project"},
+     "speed": {"definition"},
+     "joint_position": {"joint", "near_m", "part", "region"},
+@@ -2209,6 +2209,28 @@
+             det.update(substrate="rigid_origin", origin=[round(v, 4) for v in o],
+                        vertex_fraction=round(float(np.all((vp >= lo) & (vp <= hi), axis=1).mean()), 4))
+             return frac, det
++        if m == "height" and args.get("method") == "plane_offset":
++            # a deformable's set a_set off the plane fitted (SVD) through set b_set of b (b defaults to a): the MEAN
++            # PERPENDICULAR distance of a_set's points from that plane (GX011116's sleeve opening: broad_top off the
++            # broad_bottom plane, fixer6b 2026-11-14). Along the plane's own normal, so a sleeve collapsed by shear
++            # (top layer slid sideways onto the bottom one) reads its few-mm layer gap, not the slide.
++            bb = b if isinstance(b, str) and b else a
++            ia = self._particle_set(a, args, ("a_set",))
++            ib = self._particle_set(bb, args, ("b_set",))
++            if ia is None or ib is None:
++                raise Unmeasurable("height method plane_offset needs a_set and b_set (manifest particle_sets)")
++            Pa = self.deform_points(self.deformable_of(a))[ia]
++            Pb = self.deform_points(self.deformable_of(bb))[ib]
++            if len(Pb) < 3:
++                raise Unmeasurable(f"plane_offset: b_set {args['b_set']!r} has {len(Pb)} points (a plane needs 3)")
++            cb = Pb.mean(axis=0)
++            _, sv, Vt = np.linalg.svd(Pb - cb, full_matrices=False)
++            nrm = Vt[-1] / (np.linalg.norm(Vt[-1]) or 1.0)
++            d = (Pa - cb) @ nrm
++            return float(np.abs(d).mean()), {"mode": "plane_offset(mean |perpendicular distance| of a_set from b_set's "
++                                                     "fitted plane)", "normal": [round(x, 4) for x in nrm],
++                                             "b_plane_rms_m": round(float(sv[-1] / np.sqrt(len(Pb))), 5),
++                                             "signed_mean_m": round(float(d.mean()), 5), "n_a": len(Pa), "n_b": len(Pb)}
+         for alias, name in (("particle_set_a", "a_set"), ("particle_set_b", "b_set")):  # GX011116's spelling
+             if alias in args and name not in args:
+                 args = {**{k: v for k, v in args.items() if k != alias}, name: args[alias]}

@@ -1,0 +1,239 @@
+{
+ "scene_id": "openaoe__raw_019ff50b-fa65-48d9-8583-3f6d2d705baf_seg_4__t0196",
+ "clip_id": "openaoe:raw_019ff50b-fa65-48d9-8583-3f6d2d705baf_seg_4",
+ "instruction": "Fit the clear keypad membrane into its metal frame, set the assembled keypad to the right, and wipe the open calculator base and around its circuit board with the white cloth before turning the board back into the base.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "assemble",
+   "description": "Both hands align and press the clear keypad layer into the metal carrier."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 9.0,
+   "action": "place",
+   "description": "The assembled keypad is set on the right side of the bench."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 13.0,
+   "action": "grasp",
+   "description": "The left hand steadies and raises the board and base; the right retrieves the white wiping cloth while holding a precision driver."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 45.0,
+   "action": "wipe",
+   "description": "The right hand repeatedly wipes the interior mouldings, keypad well, and areas around the raised circuit board."
+  },
+  {
+   "t_start": 45.0,
+   "t_end": 50.0,
+   "action": "turn",
+   "description": "The left hand turns the circuit board component-side up and lowers it back into the base."
+  }
+ ],
+ "objects": [
+  {
+   "name": "calculator_base",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "circuit_board",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keypad_frame",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keypad_membrane",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "outer_cover",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "white_wiper",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_set",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "plaid_towel",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The large removed outer cover is open-side up on the left.",
+  "The open base and separate circuit board are at the rear centre, with the switch side of the board upwards.",
+  "The clear keypad layer is 12 mm misaligned on its carrier and keypad_fit is separate.",
+  "The white wiper lies at the rear right and the larger plaid towel lies to the right."
+ ],
+ "final_state": [
+  "The clear keypad membrane is fitted in its carrier, with the assembly parked right of the base.",
+  "The interior of the base and areas around the circuit board have been wiped.",
+  "The board has been turned component-side up and lowered into the base."
+ ],
+ "success": {
+  "description": "The keypad fit is snapped, the assembly has moved to the right, and the white wiper has reached the base; wiping coverage and board inversion also need trajectory or visual review.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "keypad_fit"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "side_of",
+    "args": {
+     "a": "keypad_frame",
+     "b": "calculator_base",
+     "side": "right"
+    },
+    "op": ">",
+    "value": 0.22,
+    "holds_at_start": false,
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.714
+     },
+     "statistic": "fraction",
+     "items": [
+      "Object",
+      "Object_2",
+      "Object_3",
+      "Object_4",
+      "Object_5",
+      "Object_6",
+      "Object_7",
+      "Object_8"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.714 m = floor z -0.744 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Unattended scene-only twin: no robot routine or take. Camera intrinsics are supplied but camera poses and metric dimensions are absent. Hand-supported first-frame parts are lowered onto nearby support for rest stability. Keypad layer is treated as rigid moulded plastic; keypad_fit is an 8 N re-forming snap. Distance checks are geometric proxies, not proof of dirt removal, wiping coverage, or board inversion. Initial holds values await live readback.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "keypad_frame",
+    "b": "calculator_base"
+   },
+   "op": ">=",
+   "value": 0.27,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "/root/Objects/Object_6",
+    "b": "/root/Objects/Object_5",
+    "b_offset": [
+     0.0,
+     0.0,
+     0.0012
+    ]
+   },
+   "op": "<=",
+   "value": 0.003,
+   "note": "mated pose of keypad_fit: part origin at the mate point (rel_pose from manifest mechanism)"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/Object_6",
+    "b": "/root/Objects/Object_5"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of keypad_fit (z axes aligned)"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "circuit_board",
+    "b": "calculator_base"
+   },
+   "op": "<=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "note": "demoted: mate offset 0.05-0.066 m, start 0.066 m, so no threshold <=0.03 is feasible and a mate-band threshold cannot discriminate from the start",
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "white_wiper",
+    "b": "calculator_base"
+   },
+   "op": "<=",
+   "value": 0.16,
+   "units": "m",
+   "hold_s": 0.2,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "wipe effect",
+  "board turned component-side up (no orientation reference)",
+  "board turned back into base (start distance ~ seated distance)"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "membrane fitted (snap + mated pose), assembled keypad right of base, board back in base; wiper contact PROCESS",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

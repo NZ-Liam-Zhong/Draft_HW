@@ -1,0 +1,252 @@
+{
+ "scene_id": "reka__518f8e5f-67ac-406b-ae48-221379233d6f__t0555",
+ "clip_id": "reka:518f8e5f-67ac-406b-ae48-221379233d6f",
+ "instruction": "Take the circuit-breaker groups from the blue bin, align them on the workbench, and scrape their labeled top faces with the hand scraper.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.5,
+   "action": "grasp",
+   "description": "Take the first breaker group from the blue bin and place it on the clear work surface."
+  },
+  {
+   "t_start": 5.5,
+   "t_end": 18.5,
+   "action": "transfer",
+   "description": "Take the remaining groups from the blue bin and bring them together on the table."
+  },
+  {
+   "t_start": 18.5,
+   "t_end": 26.0,
+   "action": "align",
+   "description": "Use both hands to orient the breaker groups into a contiguous row with their labeled faces exposed."
+  },
+  {
+   "t_start": 26.0,
+   "t_end": 37.5,
+   "action": "drink",
+   "description": "Pick up the thermos, open its cap, drink, close it, and put it back on the rear shelf."
+  },
+  {
+   "t_start": 37.5,
+   "t_end": 41.0,
+   "action": "grasp",
+   "description": "Pick up the narrow scraper in the right hand while the left hand steadies the row."
+  },
+  {
+   "t_start": 41.0,
+   "t_end": 73.5,
+   "action": "scrape",
+   "description": "Scrape repeatedly over the top labeled faces, advancing along the row while holding it steady."
+  },
+  {
+   "t_start": 73.5,
+   "t_end": 75.0,
+   "action": "clear",
+   "description": "Move the removed small white material toward the label backing sheet; leave the breaker groups aligned."
+  }
+ ],
+ "objects": [
+  {
+   "name": "breaker_group_1",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_group_2",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_group_3",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_group_4",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "blue_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "scraper",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "thermos",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "tea_bottle",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "label_backing",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "wiping_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "neighbor_breakers",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "lower_blue_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "reserve_breakers_1",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "reserve_breakers_2",
+   "role": "fixture",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "Four six-module breaker groups rest separately in blue_bin.",
+  "The central work area and alignment_zone are empty.",
+  "scraper lies flat to the right of label_backing and wiping_cloth.",
+  "thermos stands closed on rear_shelf.",
+  "tea_bottle stands upright beside blue_bin."
+ ],
+ "final_state": [
+  "The four breaker groups form a contiguous row in alignment_zone, with the labeled faces exposed.",
+  "The top faces have been worked over with scraper while the opposite hand steadies the row.",
+  "thermos has been returned upright to rear_shelf.",
+  "Small removed white pieces have been brought toward label_backing."
+ ],
+ "success": {
+  "description": "All four groups have been removed from the bin and aligned side by side on the workbench, and the scraper has visibly worked over the exposed labeled faces while the row is held steady. The geometric checks score placement only; cleaning requires contact-history or visual assessment.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "alignment_zone"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "breaker_group_1",
+      "breaker_group_2",
+      "breaker_group_3",
+      "breaker_group_4"
+     ]
+    },
+    "op": ">=",
+    "value": 4
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "Asset_2",
+      "Asset_3",
+      "Asset_4",
+      "Asset_5",
+      "Asset_6",
+      "Asset_7",
+      "Asset_8",
+      "scraper",
+      "tea_bottle"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene is the start state, without a person or action routine. Four groups of six 18 mm modules are an assumed subdivision of the blurred stock; the full row appears approximately 22–24 modules long. Small labels are procedural surface graphics and do not peel or disappear. Switches have passive limited hinges. Thermos threads are approximated by a passive axial cap joint. The drink pause is contextual and is not scored. The grey card is interpreted as a paper label backing sheet. Each group begins outside alignment_zone; the initial adjacent root distances are approximately 0.150, 0.219, and 0.150 m, so every placement check is false at the start. No cleanliness score is inferred from rigid-body poses. Camera stays fixed at the first-frame viewpoint although the real head camera moves. Final local 100-step stability gate passes (maximum penetration 0.09 mm, drift 1.30 mm). The main tote was reduced to approximately 311 x 412 x 185 mm to match the first-frame silhouette. Final initial group root height is approximately 0.76608 m. All task and check names were verified on the live scene; detailed initial measurements are in run/initial_state.json.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "breaker_group_1",
+    "b": "breaker_group_2"
+   },
+   "op": "<=",
+   "value": 0.114,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "breaker_group_2",
+    "b": "breaker_group_3"
+   },
+   "op": "<=",
+   "value": 0.114,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "breaker_group_3",
+    "b": "breaker_group_4"
+   },
+   "op": "<=",
+   "value": 0.114,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "scrape effect"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "4 groups in alignment zone; spacing DETAIL; scraping not modelled",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

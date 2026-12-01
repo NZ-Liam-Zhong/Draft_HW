@@ -1,0 +1,282 @@
+{
+ "scene_id": "egoinfinity__Video_16889155b7e2",
+ "clip_id": "egoinfinity:Video_16889155b7e2",
+ "instruction": "Wake the printer and return it to sleep mode, load the A4 paper into drawer one, and replace the old black toner bottle with the replacement from the side cabinet, closing the drawer and service cover afterward.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 8,
+   "action": "wake",
+   "description": "Press the sleep/wake key to wake the printer."
+  },
+  {
+   "t_start": 8,
+   "t_end": 25,
+   "action": "wait",
+   "description": "Wait for the printer display to wake."
+  },
+  {
+   "t_start": 25,
+   "t_end": 30,
+   "action": "sleep",
+   "description": "Press the sleep/wake key again to return to sleep mode."
+  },
+  {
+   "t_start": 30,
+   "t_end": 40,
+   "action": "grasp",
+   "description": "Pick up A4 copy paper from the side cabinet."
+  },
+  {
+   "t_start": 40,
+   "t_end": 43,
+   "action": "open",
+   "description": "Pull drawer one out."
+  },
+  {
+   "t_start": 43,
+   "t_end": 47,
+   "action": "insert",
+   "description": "Place the paper flat inside drawer one."
+  },
+  {
+   "t_start": 47,
+   "t_end": 50,
+   "action": "close",
+   "description": "Push drawer one fully closed."
+  },
+  {
+   "t_start": 50,
+   "t_end": 64,
+   "action": "reach",
+   "description": "Approach the toner compartment."
+  },
+  {
+   "t_start": 64,
+   "t_end": 67,
+   "action": "open",
+   "description": "Fold the toner service cover downward."
+  },
+  {
+   "t_start": 67,
+   "t_end": 73,
+   "action": "remove",
+   "description": "Pull the old black toner bottle from the leftmost bay and put it aside."
+  },
+  {
+   "t_start": 73,
+   "t_end": 78,
+   "action": "grasp",
+   "description": "Pick up the replacement toner bottle from the side cabinet."
+  },
+  {
+   "t_start": 78,
+   "t_end": 87,
+   "action": "insert",
+   "description": "Slide the replacement black toner bottle into the leftmost bay."
+  },
+  {
+   "t_start": 87,
+   "t_end": 89.53,
+   "action": "close",
+   "description": "Close the toner service cover."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "sleep_wake",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "old_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "old_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "replacement_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "loading_paper",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "side_cabinet",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "telephone",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Printer is asleep; sleep_wake state is sleep.",
+  "Drawer one and toner cover are closed.",
+  "Old black toner is snapped into its bay; replacement toner is separate on the side cabinet.",
+  "A4 paper lies on the side cabinet."
+ ],
+ "final_state": [
+  "Sleep/wake mechanism has visited awake and returned to sleep.",
+  "Paper is inside the closed upper drawer.",
+  "Old toner is separate; replacement toner is snapped into the black toner bay.",
+  "Toner cover is closed."
+ ],
+ "success": {
+  "description": "Require all endpoint checks AND a sleep -> awake -> sleep transition sequence in sleep_wake mechanism events; initial sleep alone is insufficient.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "loading_paper",
+     "b": {
+      "ranges": [
+       -0.238,
+       -0.242,
+       0.235,
+       0.29
+      ],
+      "z_range": [
+       0.44,
+       0.52
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "units": "fraction"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "cartridge",
+      "cartridge_2",
+      "sleep_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Physical button state is sim.mechanisms[\"sleep_wake\"].state; its events must contain sleep -> awake and awake -> sleep, in order. The check vocabulary has no event-history measure, so the evaluator must enforce this temporal condition in addition to endpoint checks. Initial sleep and closed joints intentionally already hold, but cartridge exchange and paper containment are false as built. A single deformable A4 sheet represents the handful of paper. Drawer/cover joints are passive. Mechanism names are declared Scene entities. Dimensions, insertion force and camera calibration are estimated from the video. No robot routine is provided by batch instruction. task_checks.py:evaluate(sim) implements the endpoint predicates and the required history predicate without changing state; sample it over hold_s for a held success. In the initial scene its sleep_cycle_completed, paper_loaded, old_removed and replacement_seated predicates are all false.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "sleep_wake",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "drawer_slide"
+   },
+   "op": "<=",
+   "value": 0.006,
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "units": "m"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "cover_hinge"
+   },
+   "op": "<=",
+   "value": 0.06,
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "units": "rad"
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

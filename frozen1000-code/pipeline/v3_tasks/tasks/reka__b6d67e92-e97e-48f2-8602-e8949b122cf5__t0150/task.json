@@ -1,0 +1,392 @@
+{
+ "scene_id": "reka__b6d67e92-e97e-48f2-8602-e8949b122cf5__t0150",
+ "clip_id": "reka:b6d67e92-e97e-48f2-8602-e8949b122cf5",
+ "instruction": "Fit one white arc shield into each casing half, insert the brass pin, ring, metal contact and black toggle into the right half using tweezers as needed, and slide both halves to the right side of the tray.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "separate",
+   "description": "Lift, separate and orient the circuit-breaker casing halves, leaving both interiors facing upward on the metal tray."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 9.0,
+   "action": "insert",
+   "description": "Take two white arc shields from the middle bin and seat one in each casing half."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 12.0,
+   "action": "insert",
+   "description": "Take a brass pin from the burgundy pad and insert it into the right casing half."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 14.0,
+   "action": "place",
+   "description": "Take a small metal ring from the pad and place it in the right casing half."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 16.0,
+   "action": "adjust",
+   "description": "Use the tweezers to adjust the small ring while the other hand steadies the casing."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 20.0,
+   "action": "insert",
+   "description": "Take a metal contact and a black switch toggle from their bins and fit them into the right casing half."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 21.0,
+   "action": "slide",
+   "description": "Slide the populated casing halves to the right side of the metal tray."
+  }
+ ],
+ "objects": [
+  {
+   "name": "casing_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "casing_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "arc_shield_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "arc_shield_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "brass_pin",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "small_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_contact",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "switch_toggle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tweezers",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tray",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_pad",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "bin_0_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bin_1_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bin_2_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bin_3_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bin_4_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "completed_breaker_0",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "waiting_casing_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "completed_breaker_1",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "waiting_casing_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "back_breaker_0",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "back_breaker_1",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "back_breaker_2",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "back_breaker_3",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "inventory_slip",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "robot_mount",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Two separate, empty casing halves lie interior-up near the middle of the tray.",
+  "The two target arc shields are at the front of the middle blue bin.",
+  "The target brass pin and metal ring lie on the burgundy parts pad.",
+  "The metal contact and black toggle lie in their respective blue bins.",
+  "The tweezers rest flat between the bins and tray, to the right of the pad.",
+  "The named finished_area is empty of the two target casing halves."
+ ],
+ "final_state": [
+  "Each casing half contains one white arc shield.",
+  "The right casing half also contains the brass pin, adjusted metal ring, contact and black toggle.",
+  "Both populated halves remain interior-up, side by side in finished_area on the right side of the tray."
+ ],
+ "success": {
+  "description": "Both populated casing halves rest in the right-hand tray area, with an arc shield in each half and the four remaining components seated in the right half.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "arc_shield_left",
+     "b": "casing_left"
+    },
+    "op": "<=",
+    "value": 0.035,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "arc_shield_right",
+     "b": "casing_right"
+    },
+    "op": "<=",
+    "value": 0.035,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "brass_pin",
+     "b": "casing_right"
+    },
+    "op": "<=",
+    "value": 0.028,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "small_ring",
+     "b": "casing_right"
+    },
+    "op": "<=",
+    "value": 0.028,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "metal_contact",
+     "b": "casing_right"
+    },
+    "op": "<=",
+    "value": 0.032,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "switch_toggle",
+     "b": "casing_right"
+    },
+    "op": "<=",
+    "value": 0.032,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "casing_left",
+     "b": "finished_area"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "casing_right",
+     "b": "finished_area"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "left_shield_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "right_shield_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "right_pin_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "right_ring_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "right_contact_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "right_toggle_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.317
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.317 m = floor z -0.347 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is seconds 150–171 of the longer recording. The first image already shows separated open halves, so the initial state follows that image. Phase boundaries follow the supplied annotations and inspected stills. The two front arc shields and the separately named pad/bin parts are designated evaluation instances; stock_* and pad_* objects are loose distractor inventory. Bin names identify their floors; associated bin_i_front/back/left/right fixtures supply their walls. finished_area is a Scene RegionSpec attached to tray, with local xy_ranges [0.055,-0.054,0.225,0.054] and z_range [0,0.040] m. Distance checks are coarse seating proxies, not proof of a precise pin bore, spring preload, snap fit or electrical function. The ring has an open collision hole, while the pin uses a flat contact proxy and the shield perforations are visual detail. Tweezers are a single rigid tool without spring closure. Completed stock breakers have real passive limited toggle joints, but the loose assembly toggle has no pre-attached hinge. No screw-tightening action, robot routine or scripted object motion is included. All eight checks were measured false at the authored initial state; measurements are in run/initial_measures.json. No end-state execution was requested or tested. Retrofit: six separate-state snaps now model retention of the two arc shields and the four right-half inserts. The six mechanism_state checks require snapped seats as well as the original distance and tray-region checks; all start separate. Their mated poses are inferred within the existing casing collision geometry. Switch actuation, spring preload, precise bores and threads remain outside this retrofit. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "shields + 4 right-half parts seated (distance+snap), both halves in finished area",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

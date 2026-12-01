@@ -1,0 +1,463 @@
+{
+  "scene_id": "holoassist__R205-11Nov-CircuitBreaker",
+  "clip_id": "holoassist:R205-11Nov-CircuitBreaker",
+  "instruction": "Switch off the electrical cabinet, replace its plug-in circuit module using the shelf and toolbox, close and re-energize the panel, press the side reset plunger, and repeat the replacement and power-on sequence.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 13.5,
+      "action": "approach",
+      "description": "Approach and inspect the closed electrical cabinet."
+    },
+    {
+      "t_start": 13.5,
+      "t_end": 16,
+      "action": "switch_off",
+      "description": "Right hand rotates the main disconnect to OFF.",
+      "checks": [
+        {
+          "measure": "joint_position",
+          "args": {
+            "a": "panel_door",
+            "joint": "disconnect"
+          },
+          "op": ">=",
+          "value": 1.483529864,
+          "units": "rad",
+          "hold_s": 0.1,
+          "holds_at_start": false
+        }
+      ]
+    },
+    {
+      "t_start": 16,
+      "t_end": 22,
+      "action": "open",
+      "description": "Pull the metal handle and swing the panel door outward to the left."
+    },
+    {
+      "t_start": 22,
+      "t_end": 30,
+      "action": "inspect",
+      "description": "Look into the cabinet and approach the small clear plug-in circuit module below the power cables."
+    },
+    {
+      "t_start": 30,
+      "t_end": 34,
+      "action": "unplug",
+      "description": "Right thumb and fingers grip the small module and pull it forward out of its socket."
+    },
+    {
+      "t_start": 34,
+      "t_end": 37.5,
+      "action": "place",
+      "description": "Carry the removed module to the adjacent upper white shelf and set it down."
+    },
+    {
+      "t_start": 37.5,
+      "t_end": 42,
+      "action": "open_container",
+      "description": "Open the red toolbox on the floor by lifting its hinged lid."
+    },
+    {
+      "t_start": 42,
+      "t_end": 44.5,
+      "action": "grasp",
+      "description": "Pick a replacement module from the toolbox and lower the lid."
+    },
+    {
+      "t_start": 44.5,
+      "t_end": 49.5,
+      "action": "insert",
+      "description": "Align the replacement with the socket and press it inward."
+    },
+    {
+      "t_start": 49.5,
+      "t_end": 54,
+      "action": "close",
+      "description": "Withdraw the hand and swing the panel door closed."
+    },
+    {
+      "t_start": 54,
+      "t_end": 57,
+      "action": "switch_on",
+      "description": "Return the main disconnect to ON.",
+      "checks": [
+        {
+          "measure": "joint_position",
+          "args": {
+            "a": "panel_door",
+            "joint": "disconnect"
+          },
+          "op": "<=",
+          "value": 0.087266463,
+          "units": "rad",
+          "hold_s": 0.1,
+          "holds_at_start": true
+        }
+      ]
+    },
+    {
+      "t_start": 57,
+      "t_end": 65.5,
+      "action": "press_reset",
+      "description": "Press or hold the small side plunger near the cabinet hinge; inspect the illuminated red beacon.",
+      "checks": [
+        {
+          "measure": "joint_position",
+          "args": {
+            "a": "interlock_switch",
+            "joint": "side_reset"
+          },
+          "op": ">=",
+          "value": 0.0048,
+          "units": "m",
+          "hold_s": 0.1,
+          "holds_at_start": false
+        }
+      ]
+    },
+    {
+      "t_start": 65.5,
+      "t_end": 70.5,
+      "action": "switch_off",
+      "description": "Return to the disconnect and switch it off for another exchange.",
+      "checks": [
+        {
+          "measure": "joint_position",
+          "args": {
+            "a": "panel_door",
+            "joint": "disconnect"
+          },
+          "op": ">=",
+          "value": 1.483529864,
+          "units": "rad",
+          "hold_s": 0.1,
+          "holds_at_start": false
+        }
+      ]
+    },
+    {
+      "t_start": 70.5,
+      "t_end": 74,
+      "action": "open",
+      "description": "Pull the door open again."
+    },
+    {
+      "t_start": 74,
+      "t_end": 77.5,
+      "action": "unplug",
+      "description": "Pull the currently installed circuit module out of the same socket."
+    },
+    {
+      "t_start": 77.5,
+      "t_end": 79,
+      "action": "place",
+      "description": "Set the removed module on the white shelf beside the first one."
+    },
+    {
+      "t_start": 79,
+      "t_end": 82.5,
+      "action": "open_container",
+      "description": "Open the toolbox and take another module, then close the toolbox."
+    },
+    {
+      "t_start": 82.5,
+      "t_end": 88.5,
+      "action": "insert",
+      "description": "Carry the next module to the cabinet, align it, and press it into the socket."
+    },
+    {
+      "t_start": 88.5,
+      "t_end": 91.5,
+      "action": "close",
+      "description": "Close the cabinet panel door again."
+    },
+    {
+      "t_start": 91.5,
+      "t_end": 93.5,
+      "action": "switch_on",
+      "description": "Move the main disconnect back to ON.",
+      "checks": [
+        {
+          "measure": "joint_position",
+          "args": {
+            "a": "panel_door",
+            "joint": "disconnect"
+          },
+          "op": "<=",
+          "value": 0.087266463,
+          "units": "rad",
+          "hold_s": 0.1,
+          "holds_at_start": true
+        }
+      ]
+    },
+    {
+      "t_start": 93.5,
+      "t_end": 94.65,
+      "action": "withdraw",
+      "description": "Withdraw from the cabinet; the camera turns back toward the wall."
+    }
+  ],
+  "objects": [
+    {
+      "name": "installed_relay",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "replacement_relay",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "second_replacement_relay",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "panel_door",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "interlock_switch",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "relay_socket",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "toolbox",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "rack_shelf_2",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "main_breaker",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "abb_breaker",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "branch_breaker_bank",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "transformer",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "contactor",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "cabinet_back",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "beacon_lens",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "red_tool_bag",
+      "role": "fixture",
+      "material": "bag"
+    },
+    {
+      "name": "orange_safety_vest",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "toolbox_jumper",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "power_cable_0",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "power_cable_1",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "power_cable_2",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "power_loop_left_0",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "power_loop_left_1",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "power_loop_left_2",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "red_control_wire",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "blue_control_wire",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "control_harness_right",
+      "role": "fixture",
+      "material": "cable"
+    }
+  ],
+  "initial_state": [
+    "panel_door.door_hinge is 0 rad: the cabinet door is closed",
+    "panel_door.disconnect is 0 rad, designated ON; the beacon is initially unlit",
+    "installed_relay rests in the open guides of relay_socket, centred at (0.015, 0.144, 0.863) m",
+    "replacement_relay and second_replacement_relay lie inside the closed red toolbox",
+    "interlock_switch.side_reset is unpressed at 0 m; both robot hands are clear"
+  ],
+  "final_state": [
+    "second_replacement_relay is seated in relay_socket",
+    "installed_relay and replacement_relay have been set on the adjacent upper white shelf rack_shelf_2",
+    "panel_door is closed and its main disconnect has returned to ON",
+    "the side reset was pressed after the first exchange; the clip showed the red beacon illuminated",
+    "hands have withdrawn from the cabinet"
+  ],
+  "success": {
+    "description": "Complete both contact-driven module exchanges, leave the final replacement seated and the removed modules on the shelf, close the door, restore the main disconnect, and perform the observed side reset press.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "second_replacement_relay_plug"
+        },
+        "op": "==",
+        "value": "plugged",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "second_replacement_relay",
+          "b": "relay_socket"
+        },
+        "op": "<=",
+        "value": 0.045,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "installed_relay_plug"
+        },
+        "op": "==",
+        "value": "unplugged",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "installed_relay",
+          "b": "relay_socket"
+        },
+        "op": ">=",
+        "value": 0.25,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "The removable component visually resembles a clear plug-in relay although the dataset calls the task CircuitBreaker. Three similar modules are assumed: an original and two toolbox replacements; their identities and electrical condition cannot be resolved from the clip. The local file is 94.65 s, longer than the 91.1 s metadata. Phases are approximate visual intervals. The first frame is a wall view with the cabinet cropped at the right. Door hinge limits are [-2.094,0] rad; disconnect limits [0,1.571] rad (0=ON); side_reset travel [0,0.008] m. There is no electrical circuit, snap retention, electrical power feedback, beacon switching, or reset logic. Check distances use entity body origins; for the bodiless shelf use handle.xform[:3]. The seated relay origin is 0.0361 m from the socket origin. The endpoint distance checks alone do not prove door/switch/reset event order; an evaluator must log those joint events. Start flags are analytic results from authored positions, not live measurements: the live server crashed during an earlier rebuild and could not be restarted under the batch instruction. Final build, settling, rendered match, and check gate remain unverified. No robot routine or scripted object motion is provided. Targeted retrofit 2026-11-06: the controls already have asset joints, so scene.py and all assets are unchanged. Final joint_position checks require panel_door/disconnect within 5 degrees of ON and interlock_switch/side_reset released within 1 mm. The released final side-reset position is an assumption after hand withdrawal. Phase-local checks specify OFF, ON, and the transient side-reset press (at least 4.8 mm of its 8 mm travel); an evaluator must explicitly consume phase checks or log joint events, because final-state checks cannot prove either exchange order or a past reset press. Existing relay plug checks remain unchanged. Current validation and inherited geometry/cable failures are recorded in REPORT.md; the historical unverified-status statements above describe the original delivery.",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "replacement_relay",
+        "b": "rack_shelf_2"
+      },
+      "op": "<=",
+      "value": 0.26,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "replacement_relay_plug"
+      },
+      "op": "==",
+      "value": "unplugged",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "panel_door",
+        "joint": "disconnect"
+      },
+      "op": "<=",
+      "value": 0.087266463,
+      "units": "rad",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "interlock_switch",
+        "joint": "side_reset"
+      },
+      "op": "<=",
+      "value": 0.001,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    }
+  ],
+  "not_modelled": [
+    "power on/off, re-energize"
+  ],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "new relay plugged + seated at socket (state+distance); old relay unplugged and removed (replace); plunger press PROCESS; panel closed H0 -> DETAIL; relay on shelf DETAIL",
+  "v3_attention": "panel-closed check holds at start",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

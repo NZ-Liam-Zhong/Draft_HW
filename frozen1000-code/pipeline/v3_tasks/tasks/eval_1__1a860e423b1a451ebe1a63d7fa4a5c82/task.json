@@ -1,0 +1,271 @@
+{
+ "scene_id": "egoinfinity__1a860e423b1a451ebe1a63d7fa4a5c82",
+ "clip_id": "egoinfinity:1a860e423b1a451ebe1a63d7fa4a5c82",
+ "instruction": "Pick up the white power adapter from the desk and plug it into an available socket on the orange power strip.",
+ "phases": [
+  {
+   "t_start": 1.25,
+   "t_end": 3.25,
+   "action": "grasp_lift",
+   "description": "The right hand grasps white_charger on the desk and lifts it above power_strip."
+  },
+  {
+   "t_start": 3.25,
+   "t_end": 10.75,
+   "action": "insert_release",
+   "description": "The hand aligns the prongs of white_charger with the second socket from the left on power_strip, pushes it down until seated, and releases."
+  }
+ ],
+ "objects": [
+  {
+   "name": "white_charger",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_charger_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "usb_adapter",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_brick",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_cable",
+   "role": "support",
+   "material": "cable"
+  },
+  {
+   "name": "strip_cord",
+   "role": "support",
+   "material": "cable"
+  },
+  {
+   "name": "brick_cord",
+   "role": "support",
+   "material": "cable"
+  },
+  {
+   "name": "wall_cord",
+   "role": "support",
+   "material": "cable"
+  },
+  {
+   "name": "smartphone_and_cable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "remote_controls",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "remote_control_2",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "folded_garment",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "wifi_router",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "room_structure",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "back_wall",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "folded_garment_top_fold",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "folded_garment_collar",
+   "role": "support",
+   "material": "cloth"
+  }
+ ],
+ "initial_state": [
+  "white_charger lies on the desk in front of power_strip, prongs pointing left, unplugged (white_charger_plug unplugged)",
+  "usb_adapter plugged into socket 1 and black_brick plugged into socket 4 of power_strip",
+  "sockets 2 and 3 of power_strip are open"
+ ],
+ "final_state": [
+  "white_charger plugged upright into socket 2 of power_strip (white_charger_plug plugged)",
+  "the robot has released white_charger",
+  "usb_adapter and black_brick still plugged in; power_strip still on the desk"
+ ],
+ "success": {
+  "description": "white_charger is seated upright in an open socket of power_strip (its plug mechanism reads plugged), raised off the desk onto the strip, the robot has let go, and the two adapters already in the strip are still plugged in.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "white_charger_plug"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "white_charger",
+     "b": "power_strip"
+    },
+    "op": "<=",
+    "value": 0.08,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "black_brick",
+      "brick_cord",
+      "phone_cable",
+      "remote_control_2",
+      "remote_controls",
+      "smartphone_and_cable",
+      "strip_cord",
+      "usb_adapter",
+      "wall_cord",
+      "white_charger",
+      "white_charger_cable"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "power_strip is a static fixture; the sockets are not holes: a plug seats on the strip's top face and rss.plug (breakable joint, insert_axis +z out of the socket) holds it. white_charger_plug mated pose = socket 2 (second from left, x=-0.045 m in the strip frame), body upright (prongs = body -z down). Any open socket counts in reality; the model's mated pose is socket 2, the one the person used. Failure: white_charger_plug unplugged (charger on desk, fell off, or resting loose on the strip), or usb_adapter_plug / black_brick_plug unplugged. height is measured from the desk top (z=0.75 m); upright is the tilt of the charger's body +z from world +z.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "usb_adapter_plug"
+   },
+   "op": "==",
+   "value": "plugged",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "black_brick_plug"
+   },
+   "op": "==",
+   "value": "plugged",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "white_charger",
+    "b": "desk"
+   },
+   "op": ">=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "white_charger"
+   },
+   "op": "<=",
+   "value": 0.26,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "usb_adapter",
+    "b": "desk"
+   },
+   "op": ">=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "black_brick",
+    "b": "desk"
+   },
+   "op": ">=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

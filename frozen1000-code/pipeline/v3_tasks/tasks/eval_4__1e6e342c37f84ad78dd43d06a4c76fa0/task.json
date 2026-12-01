@@ -1,0 +1,185 @@
+{
+ "task": "Pick up the action camera from the glass table and adjust the position of the white ceramic bowl on the tabletop.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "/World/asset_0001/authored/base_link",
+     "b": {
+      "frame": "/World/asset_0002/authored/base_link",
+      "xy_ranges": [
+       -0.12,
+       -0.17,
+       0.04,
+       -0.01
+      ],
+      "z_range": [
+       0.3949,
+       0.4249
+      ],
+      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds) | tightened (eval2): 16 cm box around the goal position; start x is outside"
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "hold_s": 1.0,
+    "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+    "predicate": "OnTop",
+    "pred_args": [
+     "white_bowl",
+     "glass_table"
+    ]
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "level2_checks_fixer2": [
+  {
+   "predicate": "held_by",
+   "args": [
+    "action_camera",
+    "robot gripper"
+   ],
+   "kind": "hold",
+   "note": "certified by a Level 2 hold op (gripper contact/hold), never dropped; its clearance part (camera origin >= 0.8202 = 50 mm above the table top while held) is checked with it at Level 2 (coordinator decision by precedent, fixer2i)",
+   "clearance_check": {
+    "measure": "height",
+    "args": {
+     "a": "/World/asset_0000/authored/base_link"
+    },
+    "op": ">=",
+    "value": 0.8202,
+    "hold_s": 1.0,
+    "fx2": true,
+    "predicate": "ClearOf",
+    "pred_args": [
+     "action_camera",
+     "glass_table"
+    ],
+    "source": "coordinator decision: action_camera clear of glass_table, measured (origin >= 50 mm above the table top 0.7702); held_by(camera, gripper) is a Level 2 hold check",
+    "level2_fixer2i": "moved from Level 1: the clearance is part of the held clause"
+   }
+  }
+ ],
+ "native_coverage_fixer2": {
+  "OnTop(white_bowl,glass_table)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "Upright(white_bowl)": "1 check(s): upright(hold 1.0s)",
+  "clause: action_camera is held stably in a robot gripper clear of glass_table.": "Level 2 clause (fixer2f parse correction): held_by(action_camera, robot gripper) is a hold clause: certified by the Level 2 hold op (level2_checks_fixer2), never dropped; GX011070 precedent (fixer2h); coordinator decision by precedent: held/history clauses are Level 2; the clearance check belongs to the held clause (fixer2i)",
+  "clause: white_bowl rests upright and stably on top of glass_table in its adjusted position, with no gripper remaining in contact with white_bowl.": "excluded_actor_clause: robot/gripper contact or grasp state depends on the future embodiment; not scene geometry (Level 2 release)"
+ },
+ "parse_corrections_fixer2": {
+  "level2_clauses": [
+   {
+    "text": "action_camera is held stably in a robot gripper clear of glass_table.",
+    "reason": "held_by(action_camera, robot gripper) is a hold clause: certified by the Level 2 hold op (level2_checks_fixer2), never dropped; GX011070 precedent (fixer2h); coordinator decision by precedent: held/history clauses are Level 2; the clearance check belongs to the held clause (fixer2i)"
+   }
+  ]
+ },
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7699,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "white_bowl",
+    "glass_table"
+   ]
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.99619,
+   "hold_s": 1.0,
+   "source": "native_goal_state.py:419 tilt<=5deg (config.py:42)",
+   "predicate": "Upright",
+   "pred_args": [
+    "white_bowl"
+   ]
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0000/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0001/authored/base_link",
+     "xy_ranges": [
+      -0.1122,
+      -0.1122,
+      0.1122,
+      0.1122
+     ],
+     "z_range": [
+      -0.0349,
+      0.0899
+     ],
+     "convention": "offsets in the support BODY frame (frame pose applied)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "noton_fixer2": true,
+   "f2i": true,
+   "predicate": "not_in",
+   "pred_args": [
+    "action_camera",
+    "white_bowl"
+   ],
+   "source": "fixer2i: camera not in/on white_bowl (held clear by the gripper, so not left in the bowl): origin not in the bowl body-frame footprint from its base -5 mm to rim +60 mm; a176 precedent (Level 1 verifies the not_on parts of a held clause)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0000/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0004/authored/base_link",
+     "xy_ranges": [
+      -1.42,
+      -1.3,
+      1.42,
+      1.3
+     ],
+     "z_range": [
+      -1.095,
+      -1.03
+     ],
+     "convention": "offsets in the support BODY frame (frame pose applied)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "noton_fixer2": true,
+   "f2i": true,
+   "predicate": "not_on",
+   "pred_args": [
+    "action_camera",
+    "room_floor"
+   ],
+   "source": "fixer2i: camera not on the floor (room_shell floor, world z 0 to +60 mm); a176 precedent"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "instruction ambiguous: camera is picked up (no destination named) and the bowl position adjusted; only bowl-stays-on-tabletop gates; camera-off-table / not-in-bowl checks -> DETAIL",
+ "v3_attention": "AMBIGUOUS instruction (pick up camera, adjust bowl); camera end state unspecified",
+ "instruction": "Pick up the action camera from the glass table and adjust the position of the white ceramic bowl on the tabletop.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

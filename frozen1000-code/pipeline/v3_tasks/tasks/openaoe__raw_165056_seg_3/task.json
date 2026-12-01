@@ -1,0 +1,170 @@
+{
+ "scene_id": "openaoe__raw_165056_seg_3",
+ "clip_id": "openaoe:raw_165056_seg_3",
+ "instruction": "Pick up the safety glasses, fold both temples inward, and set them back on the white table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.6,
+   "action": "grasp",
+   "description": "The right hand grasps one end of the glasses while the left hand supports the frame."
+  },
+  {
+   "t_start": 0.6,
+   "t_end": 1.5,
+   "action": "lift",
+   "description": "Both hands lift and turn the glasses so the lens faces the camera."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 2.7,
+   "action": "unfold",
+   "description": "The temples swing outward while the frame remains supported."
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 4.0,
+   "action": "fold",
+   "description": "The temples swing inward behind the clear shield."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 28.8,
+   "action": "repeat",
+   "description": "The operator repeatedly opens and folds the temples, holding the frame with the left hand and manipulating it with the right."
+  },
+  {
+   "t_start": 28.8,
+   "t_end": 29.8,
+   "action": "fold",
+   "description": "Both temples are folded inward for the final placement."
+  },
+  {
+   "t_start": 29.8,
+   "t_end": 30.5,
+   "action": "place",
+   "description": "The right hand lowers the folded glasses onto the lower-right part of the visible white work area."
+  },
+  {
+   "t_start": 30.5,
+   "t_end": 30.93,
+   "action": "release",
+   "description": "The hands withdraw, leaving the folded glasses resting on the table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "safety_glasses",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "far_fixture",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "One pair of clear-lens safety glasses rests diagonally on the white table.",
+  "The temples are partially folded and overlap in the camera projection; the authored left and right hinge coordinates are 0.8332578 and 0.9326413 rad.",
+  "The glasses frame root is approximately 0.1575 m from the far fixture origin."
+ ],
+ "final_state": [
+  "Both temples are folded inward behind the lens.",
+  "The glasses rest on the table farther toward the lower-right of the image, with the brow approximately horizontal rather than vertical.",
+  "The hands are clear of the released glasses."
+ ],
+ "success": {
+  "description": "Both passive temple hinges are folded inward and the glasses have been returned to the table farther from the far fixture; visual review must also confirm stable support and release.",
+  "checks": [
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "safety_glasses",
+     "joint": "left_temple_hinge"
+    },
+    "op": ">=",
+    "value": 1.43,
+    "units": "rad",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "safety_glasses",
+     "joint": "right_temple_hinge"
+    },
+    "op": ">=",
+    "value": 1.43,
+    "units": "rad",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "on",
+    "args": {
+     "a": "safety_glasses",
+     "b": "table"
+    },
+    "op": ">=",
+    "value": 0.5,
+    "interim_permutation_tolerant": [
+     {
+      "measure": "distance",
+      "args": {
+       "a": "safety_glasses",
+       "b": "far_fixture"
+      },
+      "op": ">=",
+      "value": 0.17,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+     }
+    ]
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "Glasses"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip contains repeated opening/folding, not just one fold. Times are approximate visual phase boundaries. Positive hinge coordinates mean inward folding on both sides; zero is open and the upper limit is 94 degrees. Initial hinge coordinates, physical scale, and endpoint thresholds are inferred because monocular video does not settle depth or hinge angles. holds_at_start values follow the authored coordinates and analytic root-to-fixture distance, not a live measurement: the supplied page crashed with a native double-free error, and the batch prohibited restarting it. The final scene was therefore not rebuilt, stepped, or live-validated. No robot routine or take is supplied. Internal glasses self-collision is disabled, so sibling temples can overlap; successful contact manipulation is unverified. Joint checks address safety_glasses using the joint argument, which names an internal USD hinge rather than another scene object. A later evaluator must verify tabletop support, final orientation, release, and lack of motion separately; these conditions also hold at the start and were intentionally not included as false-at-start checks. No photographic texture is used.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "both temples folded; glasses set on table (support, 50% footprint); far_fixture distance interim",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "no_discriminating_core": true,
+ "no_discriminating_core_note": "every CORE check passes at the start (round-trip, round-trip-by-touch, goal==start, or already-satisfied state); not tightenable by meaning without inventing a different outcome; kept unchanged (FIX2 precedent)"
+}

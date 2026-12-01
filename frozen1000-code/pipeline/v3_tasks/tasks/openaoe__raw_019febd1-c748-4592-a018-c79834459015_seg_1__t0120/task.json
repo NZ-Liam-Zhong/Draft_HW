@@ -1,0 +1,2487 @@
+{
+ "scene_id": "openaoe__raw_019febd1-c748-4592-a018-c79834459015_seg_1__t0120",
+ "clip_id": "openaoe:raw_019febd1-c748-4592-a018-c79834459015_seg_1",
+ "instruction": "Close the filled tub with its screw lid, set it beside the other filled tubs, and remove the lid from a fresh tub.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.2,
+   "action": "grasp",
+   "description": "The right hand takes the loose lid while the left hand supports the filled black-part tub."
+  },
+  {
+   "t_start": 1.2,
+   "t_end": 12.8,
+   "action": "close",
+   "description": "Place the lid onto the filled tub and turn it repeatedly with both hands to close it."
+  },
+  {
+   "t_start": 12.8,
+   "t_end": 14.0,
+   "action": "place",
+   "description": "Set the closed tub beside the two filled tubs on the left."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 15.0,
+   "action": "grasp",
+   "description": "Take a fresh clear tub with a white lid sticker from the right-hand stock."
+  },
+  {
+   "t_start": 15.0,
+   "t_end": 17.5,
+   "action": "open",
+   "description": "Support the fresh tub with the left hand and turn and lift its lid with the right."
+  },
+  {
+   "t_start": 17.5,
+   "t_end": 18.2,
+   "action": "place",
+   "description": "Put the removed lid flat on the table to the right of the work area."
+  },
+  {
+   "t_start": 18.2,
+   "t_end": 20.46,
+   "action": "prepare_fill",
+   "description": "Keep the new tub open and begin handling black parts from the right tray."
+  }
+ ],
+ "objects": [
+  {
+   "name": "active_tub",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "active_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_black",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_black_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_blue",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_blue_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_0",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_0_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_1_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_2",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_2_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "new_tub",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "new_tub_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_4",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_4_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_5",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_5_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_6",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_tub_6_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_16",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_17",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_18",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_19",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_20",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_21",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_22",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_23",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_24",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_25",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_26",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_27",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_28",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_29",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_30",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_31",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_32",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_33",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_34",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_35",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_36",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_37",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_38",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_39",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_40",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_41",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_42",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_43",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "active_pen_44",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_16",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_17",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_18",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_19",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_20",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_21",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_22",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_23",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_24",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_25",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_26",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_27",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_28",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_29",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_30",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_31",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_32",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_33",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_34",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_35",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_36",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_37",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_38",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_39",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_40",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_41",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_42",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_43",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_pen_44",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_16",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_17",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_18",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_19",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_20",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_21",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_22",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_23",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_24",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_25",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_26",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_27",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_28",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_29",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_30",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_31",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_32",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_33",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_34",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_35",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_36",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_37",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_38",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_39",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_40",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_41",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_42",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_43",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_pen_44",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_000",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_001",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_002",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_003",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_004",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_005",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_006",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_007",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_008",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_009",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_010",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_011",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_012",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_013",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_014",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_015",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_016",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_017",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_018",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_019",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_020",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_021",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_022",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_023",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_024",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_025",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_026",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_027",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_028",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_029",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_030",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_031",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_032",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_033",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_034",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_035",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_036",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_037",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_038",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_039",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_040",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_041",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_042",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_043",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_044",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_045",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_046",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_047",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_048",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_049",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_050",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_051",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_052",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_053",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_054",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_055",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_056",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_057",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_058",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_059",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_060",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_061",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_062",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_063",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_064",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_065",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_066",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_067",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_068",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_069",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_070",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_071",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_072",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_073",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_074",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_075",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_076",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_077",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_078",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_079",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_080",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_081",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_082",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_083",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_084",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_085",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_086",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_087",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_088",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_089",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_090",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_091",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_092",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_093",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_094",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_095",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_096",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_097",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_098",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_099",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_100",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_101",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_102",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_103",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_104",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_105",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_106",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_107",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_108",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_109",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_110",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_111",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_112",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_113",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_114",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_115",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_116",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_117",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_118",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_119",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_120",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_121",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_122",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_123",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_124",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_125",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_126",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_127",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_128",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_129",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_130",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_131",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_132",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_133",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_134",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_135",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_136",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_137",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_138",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_139",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_140",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_141",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_142",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_143",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_144",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_145",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_146",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_147",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_148",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_149",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_tray_pen_150",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_000",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_001",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_002",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_003",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_004",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_005",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_006",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_007",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_008",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_009",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_010",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_011",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_012",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_013",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_014",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_015",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_016",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_017",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_018",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_019",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_020",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_021",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_022",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_023",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_024",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_025",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_026",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_027",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_028",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_029",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_030",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_031",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_032",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_033",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_034",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_035",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_036",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_037",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_038",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_039",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_040",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_041",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_042",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_043",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_044",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_045",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_046",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_047",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_048",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_049",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_050",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_051",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_052",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_053",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_054",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_055",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_056",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_057",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_058",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_059",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_060",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_061",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_062",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_063",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_064",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_065",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_066",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_067",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_068",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_069",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_070",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_071",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_072",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_073",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_074",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_075",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_076",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_077",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_078",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_079",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_080",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_081",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_082",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_083",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_084",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_085",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_086",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_087",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_088",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_089",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_090",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_091",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_092",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_093",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_094",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_095",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_096",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_097",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_098",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_099",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_100",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_101",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_102",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_103",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_104",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_105",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_106",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_107",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_108",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_109",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_110",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_111",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_112",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_113",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_114",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_115",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_116",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_117",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_118",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_119",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_120",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_121",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_122",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_123",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_124",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_125",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_126",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_127",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_128",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_129",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_130",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_131",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_132",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_133",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_134",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_135",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_136",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_137",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_138",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_139",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_140",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_141",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_142",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_143",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_144",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_145",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_146",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_147",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_148",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_149",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_150",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_151",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_152",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_153",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_154",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_155",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_156",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_tray_pen_157",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "active_tub is open and filled with upright black pen parts; its base is seated on the table beneath the hand-held reference position",
+  "active_lid lies separately on the worktop to the right",
+  "filled_black and filled_blue are filled and covered on the left",
+  "new_tub is empty and covered by new_tub_lid among the right-hand stock",
+  "blue_tray and black_tray contain loose rigid pen parts"
+ ],
+ "final_state": [
+  "active_lid covers active_tub",
+  "active_tub stands beside filled_blue and filled_black on the left",
+  "new_tub is open and new_tub_lid lies separately on the worktop",
+  "the newly opened tub is ready to receive black pen parts"
+ ],
+ "success": {
+  "description": "The first tub is covered and grouped with the filled tubs, and the fresh tub has its lid removed and set clear of its opening.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "active_lid",
+     "b": "active_tub"
+    },
+    "op": "<=",
+    "value": 0.085,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "active_lid_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "active_tub",
+     "b": "filled_blue"
+    },
+    "op": "<=",
+    "value": 0.12,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "new_tub_lid",
+     "b": "new_tub"
+    },
+    "op": ">=",
+    "value": 0.13,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only batch: no robot routine or demonstrated success trajectory. The first tub is lowered from the human hand onto the table for a stable unattended start. The removable lids are free rigid bodies with a recessed seating surface and approximate thread rings; active_lid_screw and new_tub_lid_screw now provide helical engagement and opening torque, and mechanism_state checks require the active lid seated and fresh lid loose. An airtight seal is not modeled. The camera uses the supplied iPhone intrinsics and an estimated first-frame pose: camera.json contains no extrinsics. The last phase is visible preparation for filling; no minimum new-tub fill count is scored. All success checks are intended to be false at the initial state; measured initial distances are saved in run/task_initial.json. Final strict live rest gate remains unresolved: blue_tray_pen_138 drifts 5.10 mm over 2.5 s against a 2 mm bar; see REPORT.md. No Isaac Sim rest result is claimed.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "new_tub_lid_screw"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

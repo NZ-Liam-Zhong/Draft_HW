@@ -1,0 +1,363 @@
+{
+ "scene_id": "egoinfinity__Video_2ae6b9e2dcfc",
+ "clip_id": "egoinfinity:Video_2ae6b9e2dcfc",
+ "instruction": "Lift off the white tray, unscrew the ring and frame fasteners with the Allen key, and lay the separated table components on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 6.0,
+   "action": "remove",
+   "description": "Lift the round tray off its support ring and place it to the right on the desk."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 10.0,
+   "action": "reorient",
+   "description": "Expose the frame and locate the ring fastener."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 31.0,
+   "action": "unscrew",
+   "description": "Hold the frame with the left hand and turn the first ring screw out with the Allen key."
+  },
+  {
+   "t_start": 31.0,
+   "t_end": 60.0,
+   "action": "unscrew",
+   "description": "Work the opposite ring screw out with repeated turns and set the loose screws on the desk."
+  },
+  {
+   "t_start": 60.0,
+   "t_end": 68.0,
+   "action": "remove",
+   "description": "Lift the released circular support ring away from the crossed frame."
+  },
+  {
+   "t_start": 68.0,
+   "t_end": 87.0,
+   "action": "unscrew",
+   "description": "Unscrew the lower crossing fastener and put it down."
+  },
+  {
+   "t_start": 87.0,
+   "t_end": 90.03,
+   "action": "unscrew",
+   "description": "Begin removing the remaining upper crossing fastener; the supplied clip ends during this operation."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_pivot_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lower_pivot_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Tray rests on the assembled white frame and circular support ring.",
+  "Two ring screws and two crossing screws are seated on 1 mm-pitch threads.",
+  "The frame eyelets and ring eyelets are physically retained beneath the screw heads.",
+  "Allen key lies on the desk to the right."
+ ],
+ "final_state": [
+  "Tray and support ring are separate on the desk.",
+  "All four screws are loose and the two frame sections are separated on the desk."
+ ],
+ "success": {
+  "description": "All four threaded fasteners are loose, the tray, support ring and two frame sections are separated, and the four main components rest in the desk placement region.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_left_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_right_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "upper_pivot_screw_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lower_pivot_screw_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "frame_b",
+     "b": "frame_a"
+    },
+    "op": ">",
+    "value": 0.25,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.55,
+         -0.36,
+         0.6,
+         0.1
+        ],
+        "z_range": [
+         0.72,
+         0.79
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "tray",
+      "support_ring",
+      "frame_a",
+      "frame_b"
+     ]
+    },
+    "op": ">=",
+    "value": 4,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "frame_a",
+      "frame_b",
+      "lower_pivot_screw",
+      "ring_screw_left",
+      "ring_screw_right",
+      "support_ring",
+      "tray",
+      "upper_pivot_screw"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The dataset describes full disassembly, but the 90 s excerpt ends during the upper pivot screw operation. Full separation is the intended task endpoint, extrapolated beyond the last visible frame. The native screw mechanisms use torque-triggered seated/threaded/loose states and a helical pitch constraint; unthreading is necessary. Ring and second-frame retention uses colliding clearance eyelets and bolt heads, without glued or static parts. Desk placement checks constrain the component body origins to a region just above the desk; they do not enforce the entire footprint or exact orientation. All distance and containment checks are false at the assembled start. No robot routine is supplied.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "tray",
+    "b": "support_ring"
+   },
+   "op": ">",
+   "value": 0.3,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "support_ring",
+    "b": "frame_a"
+   },
+   "op": ">",
+   "value": 0.3,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tray",
+    "b": {
+     "ranges": [
+      -0.55,
+      -0.36,
+      0.6,
+      0.1
+     ],
+     "z_range": [
+      0.72,
+      0.79
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "support_ring",
+    "b": {
+     "ranges": [
+      -0.55,
+      -0.36,
+      0.6,
+      0.1
+     ],
+     "z_range": [
+      0.72,
+      0.79
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "frame_a",
+    "b": {
+     "ranges": [
+      -0.55,
+      -0.36,
+      0.6,
+      0.1
+     ],
+     "z_range": [
+      0.72,
+      0.79
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "frame_b",
+    "b": {
+     "ranges": [
+      -0.55,
+      -0.36,
+      0.6,
+      0.1
+     ],
+     "z_range": [
+      0.72,
+      0.79
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,265 @@
+{
+ "scene_id": "egoinfinity__GX015699_8211947d119a",
+ "clip_id": "egoinfinity:GX015699_8211947d119a",
+ "instruction": "Place the fine paintbrush into the clear glass cup and release it.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "paint",
+   "description": "Finish a small painted mark on the pink horned ornament while supporting it with the other hand."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 3.0,
+   "action": "lower",
+   "description": "Lower the ornament toward the work mat while keeping the fine brush separate."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 8.5,
+   "action": "hold",
+   "description": "Pause with the brush above the work area and the other hand supporting the ornament."
+  },
+  {
+   "t_start": 8.5,
+   "t_end": 9.3,
+   "action": "transport",
+   "description": "Carry the brush diagonally toward the clear glass at the near left of the work area."
+  },
+  {
+   "t_start": 9.3,
+   "t_end": 10.4,
+   "action": "insert_and_release",
+   "description": "Insert the bristle end among the existing brushes and loosen the grip on the handle; full finger clearance is partly occluded at the cut."
+  }
+ ],
+ "objects": [
+  {
+   "name": "paintbrush",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_cup",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_ornament",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_pink_ornament",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_paint_pot",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_brush_handle",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "work_mat",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "stainless_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "drying_rack",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "colour_guide",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "spare_paper",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "wiping_rag",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "charging_cable",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The fine paintbrush is outside the clear glass cup, lying diagonally on the far left of the mat.",
+  "The pink ornament rests face up on the mat, with its long white handle pointing toward the near table edge.",
+  "The clear glass cup is upright near the left front of the mat and already has a separate background brush across its rim.",
+  "The bimanual robot is beyond the far edge of the table with its fingers clear of the task objects."
+ ],
+ "final_state": [
+  "The fine paintbrush's bristle end is inside the clear glass cup.",
+  "The brush is supported by the cup with its handle protruding and the robot has released it.",
+  "The cup remains upright on the table and the pink ornament remains outside the cup."
+ ],
+ "success": {
+  "description": "The fine brush is inserted bristle first into the clear glass and remains there after release for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paintbrush",
+     "b": "glass_cup",
+     "point_a": [
+      0.0,
+      0.0,
+      0.14
+     ],
+     "radius_b": 0.035,
+     "z_range_b": [
+      0.004,
+      0.088
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "Object",
+      "Object_2",
+      "Object_3",
+      "Object_4",
+      "Object_5",
+      "charging_cable_edge_body_0",
+      "charging_cable_edge_body_1",
+      "charging_cable_edge_body_10",
+      "charging_cable_edge_body_11",
+      "charging_cable_edge_body_12",
+      "charging_cable_edge_body_13",
+      "charging_cable_edge_body_14",
+      "charging_cable_edge_body_15",
+      "charging_cable_edge_body_16",
+      "charging_cable_edge_body_17",
+      "charging_cable_edge_body_2",
+      "charging_cable_edge_body_3",
+      "charging_cable_edge_body_4",
+      "charging_cable_edge_body_5",
+      "charging_cable_edge_body_6",
+      "charging_cable_edge_body_7",
+      "charging_cable_edge_body_8",
+      "charging_cable_edge_body_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The stable exported start replaces the video's hand-held brush and ornament with free rigid objects resting on the mat; it does not start with the task accomplished. Coordinate frame is cell=void, so work-surface coordinates equal world coordinates and the tabletop is z=0.75 m. The containment check transforms point_a (the bristle tip in brush-local coordinates) into the glass-local frame and returns 1 if its radial distance is below radius_b and its height lies in z_range_b, otherwise 0. The distance check uses object frame origins. These checks describe insertion; release should additionally be confirmed from the evaluation platform's gripper state and lack of brush-hand contact, because a hands_clear-only predicate would already be true at this stable start. The source is 10.4 s rather than exactly 10 s. Its last frame still partly occludes the red handle with fingers; a completely clear hand is not established by the final still. The glass is assumed empty of free liquid; blue paint is represented as a rigid dried coating, with no pouring or fluid phase. The fine bristles are a rigid visual tip because the evaluated task is placement, not brush deformation or paint transfer. No robot routine is supplied.",
+ "check_edits_tri2": [
+  {
+   "op": "edit_args",
+   "original_index": 0,
+   "old": {
+    "measure": "containment",
+    "args": {
+     "a": "paintbrush",
+     "b": "glass_cup",
+     "point_a": [
+      0.0,
+      0.0,
+      0.14
+     ],
+     "radius_b": 0.032,
+     "z_range_b": [
+      0.004,
+      0.088
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "new": {
+    "measure": "containment",
+    "args": {
+     "a": "paintbrush",
+     "b": "glass_cup",
+     "point_a": [
+      0.0,
+      0.0,
+      0.14
+     ],
+     "radius_b": 0.035,
+     "z_range_b": [
+      0.004,
+      0.088
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "minor region tweak (keeps intent 'bristle tip inside the glass'): radius_b 0.032 -> 0.035 = the glass's inner bore radius 0.0341 m (L1 agent measurement in Isaac) + 0.9 mm. A rigid 0.267 m brush leaning on the rim always pivots its tip out to the inner wall (r 0.03409, z 0.0061), so a 0.032 radius excluded the inside of the glass itself. z_range_b and point_a unchanged."
+  }
+ ],
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "paintbrush",
+    "b": "glass_cup"
+   },
+   "op": "<=",
+   "value": 0.17,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

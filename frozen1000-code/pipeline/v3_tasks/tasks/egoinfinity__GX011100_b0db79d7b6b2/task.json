@@ -1,0 +1,206 @@
+{
+ "scene_id": "egoinfinity__GX011100_b0db79d7b6b2",
+ "clip_id": "egoinfinity:GX011100_b0db79d7b6b2",
+ "instruction": "Remove the burger box from the paper bag, open the microwave, take out the clear food cover, put the burger box inside the microwave, close the door, and set the cover on the countertop.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "grasp",
+   "description": "Left hand grasps the upright paper bag and brings its mouth toward the right hand."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 3.8,
+   "action": "open",
+   "description": "Both hands spread the paper bag's folded mouth."
+  },
+  {
+   "t_start": 3.8,
+   "t_end": 5.3,
+   "action": "extract",
+   "description": "Right hand lifts the closed green burger carton out of the bag."
+  },
+  {
+   "t_start": 5.3,
+   "t_end": 7.6,
+   "action": "place",
+   "description": "Left hand lays the empty paper bag on the counter and receives the carton."
+  },
+  {
+   "t_start": 7.6,
+   "t_end": 9.4,
+   "action": "open",
+   "description": "Right hand pulls the microwave door outward about its left vertical hinge."
+  },
+  {
+   "t_start": 9.4,
+   "t_end": 10.7,
+   "action": "extract",
+   "description": "Right hand removes the transparent dome cover from the microwave while left hand holds the carton."
+  },
+  {
+   "t_start": 10.7,
+   "t_end": 12.4,
+   "action": "insert",
+   "description": "Left hand slides the burger carton into the microwave cavity onto the circular plate."
+  },
+  {
+   "t_start": 12.4,
+   "t_end": 14.8,
+   "action": "close",
+   "description": "Left hand swings the microwave door shut while the other hand holds the cover."
+  },
+  {
+   "t_start": 14.8,
+   "t_end": 19.8,
+   "action": "turn",
+   "description": "Right hand adjusts the microwave's lower rotary timer; the clear dome is brought toward the counter."
+  },
+  {
+   "t_start": 19.8,
+   "t_end": 21.2,
+   "action": "place",
+   "description": "The clear cover is released upright on the counter in front of the empty bag and left of the microwave."
+  }
+ ],
+ "objects": [
+  {
+   "name": "burger_box",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "food_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "microwave",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "countertop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "microwave_cloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "napkin",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "microwave_interior",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cover_landing",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Closed burger carton rests inside the upright open-top paper bag on the counter, left of the microwave.",
+  "Clear dome food cover rests on the microwave's interior circular plate.",
+  "Microwave door is closed and timer is at its initial setting.",
+  "Green cloth, wooden tea tray, porcelain tea set and black alarm clock sit above the microwave."
+ ],
+ "final_state": [
+  "Burger carton is entirely inside the microwave on its circular plate.",
+  "Microwave door is closed after the transfer.",
+  "Clear dome cover rests upright on the countertop left of the microwave and in front of the empty bag.",
+  "Empty paper bag lies on the counter left of the microwave.",
+  "Microwave timer has been turned from its initial setting."
+ ],
+ "success": {
+  "description": "The burger carton has been transferred from the bag into the microwave, and the clear dome cover has been transferred out to the counter; both remain at rest after the hands release them.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "burger_box",
+     "b": "microwave_interior"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "food_cover",
+     "b": "cover_landing"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "carton",
+      "dome"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The scene reconstructs the initial state only; there is no robot routine or simulated transfer. microwave_interior and cover_landing are named invisible evaluation volumes in scene.py and in the native USD package. Their coordinates use the void cell's world/work frame, whose origin is the floor; the counter top is z=0.86 m. Containment means the fraction of the object's bounding volume inside the named region. Both initial containment values measure 0.0 in the exported native geometry (run/task_initial.json); live ctl eval could not run because the first RTX render blocked the page. Door closure is already true at the start and is therefore described in final_state rather than used as a standalone success check. Timer rotation and the emptied bag's final shape are described phases, not separately scored. The closed carton is one rigid body; the bag is an unpinned self-colliding bag shell. No heating model is present. All sizes are estimates. Native entry points: scene.usdz and scene.usda. Native dependency and geometry checks pass, but the final live rebuild, 100-step rest test and Isaac 1.5-second rest test are unverified; REPORT.md records the renderer/cache blocker.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "microwave",
+    "joint": "door_hinge"
+   },
+   "op": ">=",
+   "value": -0.15,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE"
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

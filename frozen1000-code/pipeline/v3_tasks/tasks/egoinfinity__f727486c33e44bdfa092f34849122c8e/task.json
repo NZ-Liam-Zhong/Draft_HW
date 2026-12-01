@@ -1,0 +1,333 @@
+{
+ "scene_id": "egoinfinity__f727486c33e44bdfa092f34849122c8e",
+ "clip_id": "egoinfinity:f727486c33e44bdfa092f34849122c8e",
+ "instruction": "Wake the printer and return it to sleep, load the white paper from the side cabinet into Tray 1, and replace the installed black toner cartridge with the spare, leaving the removed cartridge on the cabinet.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2,
+   "action": "press",
+   "description": "Press the sleep/wake key to wake the printer."
+  },
+  {
+   "t_start": 2,
+   "t_end": 16,
+   "action": "inspect",
+   "description": "Wait for the screen to light and navigate the printer controls."
+  },
+  {
+   "t_start": 16,
+   "t_end": 20,
+   "action": "press",
+   "description": "Press the key again to return the printer to sleep."
+  },
+  {
+   "t_start": 20,
+   "t_end": 29,
+   "action": "grasp",
+   "description": "Pick up the white paper bundle from the right-side cabinet."
+  },
+  {
+   "t_start": 29,
+   "t_end": 37,
+   "action": "open",
+   "description": "Pull Tray 1 outward by its handle."
+  },
+  {
+   "t_start": 37,
+   "t_end": 44,
+   "action": "insert",
+   "description": "Lay the paper flat in Tray 1 and align it against its guides."
+  },
+  {
+   "t_start": 44,
+   "t_end": 47,
+   "action": "close",
+   "description": "Push Tray 1 fully closed."
+  },
+  {
+   "t_start": 47,
+   "t_end": 63,
+   "action": "inspect",
+   "description": "Look around and return to the printer front."
+  },
+  {
+   "t_start": 63,
+   "t_end": 68,
+   "action": "open",
+   "description": "Release and lower the front toner cover."
+  },
+  {
+   "t_start": 68,
+   "t_end": 84,
+   "action": "remove",
+   "description": "Release the black cartridge at the left end of the row and pull it forward."
+  },
+  {
+   "t_start": 84,
+   "t_end": 90.07,
+   "action": "place",
+   "description": "Lay the extracted cartridge beside the spare on the side cabinet; the cropped clip ends here."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "control_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "sleep_wake",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "cover_latch",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "toner_socket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "installed_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "replacement_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "paper_0",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "side_cabinet",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_notes",
+   "role": "fixture",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "Printer asleep; sleep/wake key released; zero button presses.",
+  "Tray 1 closed and empty; three representative sheets on the side cabinet.",
+  "Toner cover closed and latched; installed black cartridge snapped in its bay.",
+  "Spare black cartridge lies on the right-side cabinet, separate from its target seat."
+ ],
+ "final_state": [
+  "Printer asleep after an actual awake-to-sleep cycle.",
+  "Paper aligned inside Tray 1 and tray closed.",
+  "Removed black cartridge on the side cabinet; spare snapped into the black cartridge bay."
+ ],
+ "success": {
+  "description": "Require the ordered sleep -> awake -> sleep button history, paper in the closed Tray 1, installed cartridge removed to the cabinet, and spare seated in the vacated bay.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "spare_toner",
+     "b": {
+      "ranges": [
+       -0.23,
+       -0.155,
+       -0.15,
+       -0.075
+      ],
+      "z_range": [
+       0.918,
+       0.998
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "holds_at_start": false,
+    "note": "seated at the mated pose: origin within +-0.04 m of the mate point (-0.19,-0.115,0.958) = socket origin + snap mated rel_pose (world frame, cell void); the old check used the thin rear socket box, outside the mated pose"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tray1_interior"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "paper_0",
+      "paper_1",
+      "paper_2"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "installed_toner",
+     "b": "used_toner_area"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "cartridge",
+      "cartridge_2",
+      "sleep_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The 90 s crop visibly ends with both cartridges on the cabinet, with the cover open; insertion of the spare is the dataset-requested completion target, not an observed frame. Three deformable A4 paper sheets represent the thicker paper bundle. Device control is the physical spring-loaded sleep_wake button, states sleep/awake, with native press count and event history. IMPORTANT: the static sleep predicate is true at the start and must not by itself count as completing the wake/sleep phase: require maintenance_state(sim)[sleep_cycle_complete] (sleep and at least two registered presses), or the equivalent ordered awake then sleep events. All transfer/seat predicates are false at the start; the complete goal is false. Also require printer tray_slide joint within 0.005 m of closed after loading. The read-only evaluation.evaluate_task(sim), also imported into scene.py, requires the nontrivial sleep-cycle history in addition to all transfer conditions. A live 5 N physical force probe registered sleep -> awake -> sleep at two distinct presses and returned false/true for the completed-cycle predicate before/after. The sleep and closed-drawer endpoint predicates are honestly marked true at the start; the cycle, removal, replacement and paper predicates are false. No robot routine is included.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "installed_toner_seat"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "replacement_toner_seat"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "tray_slide"
+   },
+   "op": ">=",
+   "value": -0.005,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "tray_slide"
+   },
+   "op": "<=",
+   "value": 0.005,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "sleep_wake",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "PROCESS"
+  }
+ ],
+ "not_modelled": [
+  "printer_wake_sleep_power_state"
+ ],
+ "rubric": "v3",
+ "core_outcomes_missing_or_unmodelled": "wake/sleep power state not modelled",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

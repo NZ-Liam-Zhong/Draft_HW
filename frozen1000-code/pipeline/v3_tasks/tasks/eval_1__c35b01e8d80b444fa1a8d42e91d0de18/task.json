@@ -1,0 +1,292 @@
+{
+ "scene_id": "egoinfinity__c35b01e8d80b444fa1a8d42e91d0de18",
+ "clip_id": "egoinfinity:c35b01e8d80b444fa1a8d42e91d0de18",
+ "instruction": "Pick up the target clothing tags from the pile on the table one at a time to add them to the tag stack, then wrap the yellow rubber band around the stack to bundle it.",
+ "phases": [
+  {
+   "t_start": 1.0,
+   "t_end": 3.75,
+   "action": "pick_place",
+   "description": "grasp tag_1 from tag_pile_1 and place it onto tag_stack_1"
+  },
+  {
+   "t_start": 9.75,
+   "t_end": 12.5,
+   "action": "pick_place",
+   "description": "pick tag_2 from the pile and add it to tag_stack_1"
+  },
+  {
+   "t_start": 47.0,
+   "t_end": 49.0,
+   "action": "pick_place",
+   "description": "pick tag_3 (tangled with tag_4) and place it onto tag_stack_1"
+  },
+  {
+   "t_start": 47.0,
+   "t_end": 71.5,
+   "action": "untangle_place",
+   "description": "untangle tag_4 from tag_3 and add it to tag_stack_1"
+  },
+  {
+   "t_start": 78.25,
+   "t_end": 79.5,
+   "action": "pick_place",
+   "description": "pick tag_5 from the upper-left of the pile and add it to tag_stack_1"
+  },
+  {
+   "t_start": 94.0,
+   "t_end": 94.0,
+   "action": "grasp",
+   "description": "pick up rubber_band_1 from table_cover (clip time 01:34, as annotated)"
+  },
+  {
+   "t_start": 96.5,
+   "t_end": 98.0,
+   "action": "pick_place",
+   "description": "pick tag_6 from the pile and place it onto tag_stack_1"
+  },
+  {
+   "t_start": 101.5,
+   "t_end": 106.0,
+   "action": "wrap",
+   "description": "stretch rubber_band_1 and wrap it around tag_stack_1 to bundle it"
+  }
+ ],
+ "objects": [
+  {
+   "name": "tag_stack_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rubber_band_1",
+   "role": "tool",
+   "material": "rope"
+  },
+  {
+   "name": "tag_pile_1_00",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "table_cover",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "bundled_white_stack_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundled_white_stack_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundled_black_stack_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundled_black_stack_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_fan_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cardboard_box_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_packing_sheet",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "tag_1..tag_6 lie on top of the heap tag_pile_1 (tag_pile_1_00..tag_pile_1_109) in the middle of the blue-covered table",
+  "tag_stack_1 (about 15 tags, 15 mm thick) lies on the front-left of the table",
+  "rubber_band_1 lies loose and unstretched (50 mm rest diameter, 157 mm circumference) on a clear patch of the cover, right of the heap",
+  "four finished bundles stand on the left of the table"
+ ],
+ "final_state": [
+  "tag_1..tag_6 lie on tag_stack_1, aligned with it",
+  "rubber_band_1 is stretched around the stack's width, its loop encircling the stack and the six tags",
+  "the bundle rests on the table (table_cover), not on a finished bundle and not on the floor"
+ ],
+ "success": {
+  "description": "All six target tags are on tag_stack_1 (centres within 25 mm of the stack's centre and above its centre), rubber_band_1 is wrapped round the stack (the band loop's centroid within 20 mm of the stack's centre and low enough that it encircles rather than lies on top of the stack), and the bundle rests on the table.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tag_stack_1"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "tag_1",
+      "tag_2",
+      "tag_3",
+      "tag_4",
+      "tag_5",
+      "tag_6"
+     ]
+    },
+    "op": ">=",
+    "value": 6,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "encircles",
+    "args": {
+     "a": "rubber_band_1",
+     "b": "tag_stack_1",
+     "axis": "auto"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "note": "added 2026-11-13 (missing-34 agent): the band winds round the stack (isaac_doab encircles, RSS rod.band loop_winding)",
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Heights are in the work-surface frame (z=0 = table top; the blue cover is 1 mm). The band-around-stack binding is checked by two measures together: the band's centroid within 20 mm of the stack's centre (a band lying flat beside the stack is >= 40 mm off) AND the band's centroid at most 18 mm above the table (a band lying flat on top of the stack+tags sits ~24 mm up; one wrapped round it has its centroid at the stack's mid-height, ~12 mm). The exact topological test is robosimstudio_materials.rod.band.loop_winding(band nodes, stack centre, stack long axis) = +-1, which the task.json measure set cannot express. The six tags' 'incorporated' is measured as centre distance <= 25 mm to the stack centre (stack 85x50x15 mm). Wrong-destination failure (a tag on a finished bundle or off the table) makes the distance checks fail. Tag strings are not modelled. FIX 2026-11-13 (fixer r4, user band rule): the band is a closed loop authored at the card footprint's perimeter + 1.5 mm (no stretch in the inextensible Isaac capsule chain); encircles >= 0.9 against the gathered stack decides (a band flat on top fails).",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "rubber_band_1",
+    "b": "tag_stack_1"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "rubber_band_1"
+   },
+   "op": "<=",
+   "value": 0.018,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "tag_stack_1"
+   },
+   "op": "<=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "tag_stack_1"
+   },
+   "op": ">=",
+   "value": 0.0,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "speed",
+   "args": {
+    "a": "tag_stack_1"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m/s",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "PROCESS"
+  }
+ ],
+ "not_modelled": [
+  "band_tension"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

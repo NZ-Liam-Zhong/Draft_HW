@@ -1,0 +1,10 @@
+--- shipped/twin/scene.py	2026-11-02 18:13:26.000000000 +0000
++++ staged/twin/scene.py	2026-11-12 19:53:52.194123874 +0000
+@@ -108,6 +108,6 @@
+ 
+ # Success is evaluated in a central patch attached to the plate.
+ scene.add(rss.RegionSpec(name="plate_landing", frame="white_plate",
+-    xy_ranges=(-.055,-.055,.055,.055), z_range=(.003,.050)))
++    xy_ranges=(-.055,-.055,.055,.055), z_range=(.001,.050)))
+ scene.add(rss.CameraSpec(name="overview",width=960,height=720,fov_y=48,
+     eye=(-1.35,-1.50,1.80),look_at=(-.12,-.25,.75)))

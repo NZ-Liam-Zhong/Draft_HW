@@ -1,0 +1,199 @@
+{
+ "scene_id": "egoinfinity__GX011148_e15d985fd5a5",
+ "clip_id": "egoinfinity:GX011148_e15d985fd5a5",
+ "instruction": "Open the massage-gun box, unpack the gun, fit the flat attachment head, and test the power control by switching it on and off.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "open",
+   "description": "Grasp the retail box and fold its lid open."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 12.0,
+   "action": "unpack",
+   "description": "Remove the wrapped massage gun and unwrap it."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 19.5,
+   "action": "select",
+   "description": "Set down the gun, select and inspect the flat attachment."
+  },
+  {
+   "t_start": 19.5,
+   "t_end": 24.0,
+   "action": "insert",
+   "description": "Hold the gun and press the attachment stem into its receiver."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 36.37,
+   "action": "test",
+   "description": "Operate the power control and inspect the assembled gun, switching power on and off."
+  }
+ ],
+ "objects": [
+  {
+   "name": "retail_box",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "gun",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "flat_head",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "power_cap",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "bullet_head",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ball_head",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chair_seat",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wrapping",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "manual",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "charging_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "parts_bin_floor",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Retail box closed on the blue chair seat.",
+  "Gun and flat head packed separately inside the box; head_fit is separate.",
+  "Power control is off."
+ ],
+ "final_state": [
+  "Box is open and gun is outside it.",
+  "Flat head is snapped into the gun receiver.",
+  "Power has been toggled on and off while inspecting the assembled gun."
+ ],
+ "success": {
+  "description": "The head must become snapped, the gun must be unpacked, and the power mechanism must visit on and subsequently off. Evaluate the on check during the test phase; the ordered on-to-off transition is a required event-history condition described in notes.",
+  "checks": [
+   {
+    "measure": "joint_position",
+    "args": {
+     "a": "retail_box",
+     "joint": "lid_hinge"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "rad",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "note": "box opened; threshold meaning-based (open >= ~57 deg), sign from 149 open pose",
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "gun",
+     "b": "retail_box"
+    },
+    "op": ">",
+    "value": 0.15,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "head_fit"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Box",
+      "ball_head",
+      "bullet_head",
+      "charging_cable",
+      "flat_head",
+      "gun",
+      "power_cap"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is included, per batch scope. head_fit is a 12 N snap between free gun and flat_head, initially separate, with explicit mated pose. power is a real 1 mm, 2 N latching slide on the moving gun. All three checks were measured false at reset (run/initial_checks.json); initial gun-box distance is 0.023895 m. The allowed check schema cannot encode an ordered cycle: evaluate the on check DURING the testing phase, and require power.events to include off->on followed by on->off (presses >=2), ending off. Do not demand that all checks hold in the final frame; the on checkpoint is temporal. Physical load testing proved the button cycle. Motor vibration, electronic speed levels, battery and LEDs are not simulated. Carton panels are jointed rigid approximations of cardboard; manual and folded wrapping use rss.paper, charging cable uses rss.rod on SuperDex. Cloth contact coupling is one-way with particle contacts, so grasping thin paper by fingers has not been validated. Background fittings are stationary stock, simplified as cylinders with dark top recesses. No textures are extracted from the reference; the cover print and surface noise are authored. See REPORT.md for validation and remaining visual differences.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "power"
+   },
+   "op": "==",
+   "value": "on",
+   "hold_s": 0.2,
+   "holds_at_start": false,
+   "tier": "PROCESS"
+  }
+ ],
+ "not_modelled": [
+  "power_on_off_effect"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

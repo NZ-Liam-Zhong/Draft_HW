@@ -1,0 +1,11 @@
+--- /home/test/rss/rss_real2sim_pipeline/rss_isaac_export/usd_export.py	2026-11-07 18:09:28.000000000 +0000
++++ /home/test/rss/fixes/_exporter/film_cap05/rss_isaac_export/usd_export.py	2026-11-12 19:39:54.369573313 +0000
+@@ -220,7 +220,7 @@
+     sdf_resolution: int = 256
+     hold_start_pose: bool = True
+     """Drive targets = the exported joint positions (the stage starts at rest); the sim's targets go to the manifest."""
+-    max_depenetration_velocity: float | None = 0.05
++    max_depenetration_velocity: float | None = 0.5  # FILM VARIANT cap-0.5 (staged test only)
+     """Cap [m/s] on how fast PhysX pushes overlapping bodies apart (physxRigidBody:maxDepenetrationVelocity, PhysX
+     default 3). RoboSimStudio's MuJoCo rests piles and chainmail with sub-millimetre overlaps it tolerates; PhysX
+     resolved them at 3 m/s and threw parts (chainmail 2.4 m, stock parts 15 cm). At 0.05 they separate over a few

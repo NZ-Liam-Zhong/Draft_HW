@@ -1,0 +1,313 @@
+{
+ "scene_id": "openaoe__raw_019fefaf-fce5-4be5-991c-0d494d8c75c7_seg_1__t0218",
+ "clip_id": "openaoe:raw_019fefaf-fce5-4be5-991c-0d494d8c75c7_seg_1",
+ "instruction": "Wipe the folded black selfie-stick tripod, silver service bell, and black two-button key fob with the blue cloth, and return each to the left side of the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.4,
+   "action": "wipe",
+   "description": "Support the folded selfie stick in the left hand and rub the blue cloth along its length with the right hand; the first frame is already in contact."
+  },
+  {
+   "t_start": 4.4,
+   "t_end": 5.2,
+   "action": "place",
+   "description": "Lay the selfie stick lengthwise beside the cardboard box at the back left."
+  },
+  {
+   "t_start": 5.2,
+   "t_end": 6.4,
+   "action": "grasp",
+   "description": "Lift the service bell in the left hand and bring the blue cloth to its shell."
+  },
+  {
+   "t_start": 6.4,
+   "t_end": 11.0,
+   "action": "wipe",
+   "description": "Rotate the bell in the left hand and wipe its chrome dome, base, and underside."
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 11.8,
+   "action": "place",
+   "description": "Return the bell upright beside the selfie stick, left of its original location."
+  },
+  {
+   "t_start": 11.8,
+   "t_end": 16.6,
+   "action": "wipe",
+   "description": "Grasp the small two-button key fob and rub both faces and edges with the blue cloth."
+  },
+  {
+   "t_start": 16.6,
+   "t_end": 17.4,
+   "action": "place",
+   "description": "Put the key fob behind the bell on the left side."
+  },
+  {
+   "t_start": 17.4,
+   "t_end": 20.0,
+   "action": "wipe",
+   "description": "Begin handling and wiping the bundled black cable from the rear group; this additional operation is unfinished at the clip cut."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tripod_selfie_stick",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "service_bell",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "key_fob",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_wiping_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "green_tablecloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "folded_phone_stand",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "audio_mixer",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "mouse_rear",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "mouse_middle",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "mouse_front",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "small_remote",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "remote_black",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "remote_silver",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "electronic_base",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundled_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "small_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "packing_paper",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "storage_box_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "white_scissors",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "ribbed_plastic_case",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Tripod and blue cloth rest in the central work area instead of hovering in the omitted human hands.",
+  "Bell is upright at the back right of the clear working area.",
+  "Key fob is face up in front of the bell.",
+  "All three left-side return regions are empty."
+ ],
+ "final_state": [
+  "Tripod lies lengthwise at the back left next to the box.",
+  "Bell stands upright left of its original location beside the tripod.",
+  "Key fob lies face up behind the bell.",
+  "The person has started wiping the next cable; the clip ends before its return."
+ ],
+ "success": {
+  "description": "The three completed objects have been wiped by cloth contact and placed in their observed left-side return areas; the following cable operation need not finish.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "tripod_selfie_stick",
+     "b": "tripod_return_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "service_bell",
+     "b": "bell_return_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "key_fob",
+     "b": "fob_return_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.722
+     },
+     "statistic": "fraction",
+     "items": [
+      "bundled_cable_edge_body_0",
+      "bundled_cable_edge_body_1",
+      "bundled_cable_edge_body_10",
+      "bundled_cable_edge_body_11",
+      "bundled_cable_edge_body_12",
+      "bundled_cable_edge_body_13",
+      "bundled_cable_edge_body_14",
+      "bundled_cable_edge_body_15",
+      "bundled_cable_edge_body_16",
+      "bundled_cable_edge_body_17",
+      "bundled_cable_edge_body_18",
+      "bundled_cable_edge_body_19",
+      "bundled_cable_edge_body_2",
+      "bundled_cable_edge_body_20",
+      "bundled_cable_edge_body_21",
+      "bundled_cable_edge_body_22",
+      "bundled_cable_edge_body_23",
+      "bundled_cable_edge_body_24",
+      "bundled_cable_edge_body_25",
+      "bundled_cable_edge_body_26",
+      "bundled_cable_edge_body_27",
+      "bundled_cable_edge_body_28",
+      "bundled_cable_edge_body_29",
+      "bundled_cable_edge_body_3",
+      "bundled_cable_edge_body_30",
+      "bundled_cable_edge_body_31",
+      "bundled_cable_edge_body_32",
+      "bundled_cable_edge_body_33",
+      "bundled_cable_edge_body_34",
+      "bundled_cable_edge_body_35",
+      "bundled_cable_edge_body_36",
+      "bundled_cable_edge_body_37",
+      "bundled_cable_edge_body_4",
+      "bundled_cable_edge_body_5",
+      "bundled_cable_edge_body_6",
+      "bundled_cable_edge_body_7",
+      "bundled_cable_edge_body_8",
+      "bundled_cable_edge_body_9",
+      "key_fob",
+      "service_bell",
+      "small_lead_edge_body_0",
+      "small_lead_edge_body_1",
+      "small_lead_edge_body_10",
+      "small_lead_edge_body_11",
+      "small_lead_edge_body_12",
+      "small_lead_edge_body_13",
+      "small_lead_edge_body_14",
+      "small_lead_edge_body_15",
+      "small_lead_edge_body_16",
+      "small_lead_edge_body_17",
+      "small_lead_edge_body_18",
+      "small_lead_edge_body_19",
+      "small_lead_edge_body_2",
+      "small_lead_edge_body_3",
+      "small_lead_edge_body_4",
+      "small_lead_edge_body_5",
+      "small_lead_edge_body_6",
+      "small_lead_edge_body_7",
+      "small_lead_edge_body_8",
+      "small_lead_edge_body_9",
+      "tripod_selfie_stick"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.722 m = floor z -0.752 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Observed phase times supersede coarse dataset annotations. Return-region checks are placement proxies only: the permitted measures cannot establish wiping coverage or cleanliness; evaluate cloth/object contact history separately. No dirt-removal state or robot routine is simulated. The three target devices are free rigid bodies; both cloths, both cables, and packing paper are deformable. The camera uses supplied intrinsics and an estimated fixed pose. The supported start replaces the human-held first frame, and the green cover is trimmed to avoid an unstable overhang. The additional cable wipe after 17.4 s is unfinished and is not a completion requirement. Live evaluation confirms all three return checks are false at the start. Scene surface-frame origin is world (0,0,0.75) m; tabletop y spans -0.25 to 0.44 m. See REPORT.md for assumptions and independent validation. Final local rest and penetration checks pass; independent Isaac strict rest and USD validation both pass.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_NAME:blue cloth contact with tripod/bell/fob",
+   "args": {},
+   "op": "==",
+   "value": true
+  }
+ ],
+ "not_modelled": [
+  "wipe"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

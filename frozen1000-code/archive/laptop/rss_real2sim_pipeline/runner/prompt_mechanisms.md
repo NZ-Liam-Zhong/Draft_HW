@@ -1,0 +1,126 @@
+## Joins: snapped, glued, pressed-in parts (insert as step 4b of runner/prompt.md)
+
+4b. **Joined parts are joined, not glued to the world and not loose.** When the clip shows two parts held together by
+   a snap, clip, latch, press-fit, a lid pressed on, a keycap on its switch, a cover clicked into a frame, a battery
+   or module seated in its bay, a label or sticker pressed on, or glue, build both parts as free (dynamic) bodies and
+   join them:
+   - `rss.snap(name, a, b, break_force=<N>)` -- a joint that holds until pulled harder than `break_force`, and
+     re-forms when the parts are pushed back together within 2 mm / 0.05 rad (snap-fits, clips, press-fit lids,
+     keycaps, covers, seated batteries/modules/connectors).
+   - `rss.join(name, a, b, break_force=<N or None>)` -- glue: holds until broken (None = never), does not re-form
+     (glued or welded parts, a pressed-on label or sticker).
+   `a` and `b` are entity names (or `"entity/body"` for one body of a multi-body entity); a static part (a fixed
+   frame, a wall) may be one side. Place `b` exactly where it sits joined to `a` in the first frame: the joint is
+   formed at the pose the scene builds. Choose `break_force` from the clip: what pulls it apart by hand (a keycap
+   ~5-15 N, a phone back cover ~10-30 N, a lid pressed on ~5-20 N, a battery ~5-10 N); it must be at least 3x the
+   weight the joint holds up. Scenes with joins need `physics=rss.MUJOCO_500HZ` on the Scene. Read the parts'
+   masses once before choosing forces: `./ctl eval "m=sim.model; print({str(l): round(float(x),3) for l,x in
+   zip(m.body_label, m.body_mass.numpy()) if 'yam_' not in str(l) and x > 0})"`.
+   If the scene also has cables (`rss.rod`), paper/tissue or cloth, those cannot run on MuJoCo: route ALL of them
+   together to ONE vbd backend, `_soft = rss.backend("vbd", ...)`, `physics = rss.MUJOCO_500HZ.with_backend("rod",
+   _soft).with_backend("paper", _soft).with_backend("cloth", _soft)` (only the kinds present). Routing just one of
+   them fails ("owned by more than one coupled solver entry", or KeyError in solver_mujoco). A cable fixed by a
+   joint to a rigid part pulls that part onto vbd: a join on that part is a known limit (say so in REPORT.md).
+   After routing, run `./ctl check` with EVERY cable in `--object`: a cable attached or anchored to a rigid part can
+   blow up with rods on vbd beside MuJoCo (wires thrown hundreds of metres); if a cable moves more than a few cm,
+   build that scene without the join and note the limit.
+   If the task's start state has the parts apart (the clip assembles them), build them apart and still add the
+   `rss.snap` with `state="separate"` and `mated=(x, y, z, qx, qy, qz, qw)`: where `b` sits when
+   joined, as `b`'s pose in `a`'s body frame (from the clip's end state and the parts' sizes). Without `mated`
+   the joint forms where the parts stand as built, apart. Never build the sim in scene.py to patch it instead.
+   Join only what the task operates: a part the clip snaps on, pulls off, presses in or opens gets a mechanism;
+   parts that stay together the whole clip stay as they are (do not snap every pin, clip, panel or key of an
+   assembly -- a scene with dozens of joins is fragile: each is a stiff joint, and a light part pushed by a neighbour
+   at the start slips or breaks loose). More than ~10 joins in one scene needs a reason in REPORT.md.
+   A joined part must not overlap anything at the start (run `./ctl check --object <both parts and their
+   neighbours>`; penetration must PASS), and a join that holds through the task gets `break_force` at least
+   max(5x the weight it holds, 2 N): the first contacts push harder than the weight alone.
+   Never fake a join by making a part static, fixed or kinematic, by welding it to the world, or by giving it huge
+   friction or mass. Add each mechanism's task.json check IN THE SAME STEP as the mechanism, not at the end: a
+   session can hit its time limit, and a mechanism without its check leaves the task untested. Name every join in
+   REPORT.md and use its name in task.json: a check with
+   `"measure": "mechanism_state"`, `"args": {"a": "<join name>"}`, `"op": "=="`, `"value": "snapped"|"separate"|
+   "joined"|"broken"|"seated"|"threaded"|"loose"|"closed"|"open"|"stuck"|"peeled"` says whether it is together at the end.
+   **Screws, bolts and screw caps** (a jar's lid, a bottle cap, a bolt in a threaded hole): build the part as a
+   free body where it sits screwed in, and add `rss.screw(name, part, into, pitch=<m per turn>,
+   thread_len=<m>, crack_torque=<N m>)`. States: `"seated"` (screwed home), `"threaded"` (on its thread: turning
+   it moves it along the axis by `pitch` a turn) and `"loose"` (off). A loosening twist past `crack_torque` cracks a
+   seated screw; turned out past `thread_len` it comes free; a loose part brought back onto the axis at the thread
+   entry engages again and turned in it seats. `axis` (in `into`'s frame, pointing out of the hole) defaults to the
+   part's own +z as built: give it when that is not the screw axis. Typical: a jar lid pitch 3-4 mm, thread_len
+   4-8 mm (1-2 turns), crack_torque 0.3-1.5 N m; a bottle cap pitch 2.5-3.5 mm, 0.2-0.6 N m; an M3-M6 screw pitch
+   0.5-1 mm, thread_len its engaged length, 0.2-3 N m. If the clip starts with it off (beside the jar, on the table,
+   in a tray), build it there with `state="loose"` AND `mated=(x, y, z, qx, qy, qz, qw)`: its pose in `into`'s frame
+   when screwed home. The screw's hole and seat come from `mated`; without it they are wherever the part was built,
+   so a part built beside its hole can never seat (the task's "seated" check is then impossible). Check the seat
+   with `./ctl eval` (both bodies' poses): it must put the part on its hole/neck, not where it starts. If it starts
+   part-way on, `state="threaded", travel=<m out>` (built on its axis, no mated).
+   **Bag seals** (a zip-lock or press-seal bag, a pouch's adhesive flap, a mailer's strip): the bag is
+   `rss.bag(...)`; add `rss.seal(name, bag, break_force=<N per point>, points=3)`. States `"closed"` / `"open"`:
+   pulled apart past `break_force` at a point the mouth peels open there; pressed back together it closes. Build
+   the mouth as it is in the first frame (`state="open"` for an open bag: pressed together as built, it closes).
+   break_force per point ~1-3 N for a zip-lock, ~0.5-1.5 N for a press seal. A bag that holds a RIGID object while
+   sealed: check rest carefully -- if the object falls through the bag or is thrown out, leave the seal out, keep
+   the bag, and say so in REPORT.md as a known limit (soft contents -- paper, cloth, other bags -- are fine).
+   **Labels, stickers and tape stuck on something**: the label is a thin sheet (`rss.sheet(...)`, paper); add
+   `rss.stick(name, sheet, on=<body>, break_force=<N per bond>)`: every node of the sheet within a few mm of the
+   body's surface is bonded to it, each bond lets go past `break_force` (a peel goes bond by bond), and the stick is
+   `"stuck"` until none hold (`"peeled"`). break_force per bond ~0.02-0.1 N for a paper label. Scenes with a stick
+   or a seal need the sheet or bag on SuperDex: `physics=rss.SEAL_500HZ`.
+
+   **Connectors in their ports** (a USB / charger plug in a phone or laptop, a phone's flex (ribbon) cable on its
+   mainboard connector, a battery connector): build the plug as a free body seated where it sits and join it with
+   `rss.plug(name, plug, socket, break_force=<N>, insert_axis=(x, y, z))` -- a snap whose states are
+   `"plugged"` / `"unplugged"`: pulled out past `break_force` it is unplugged, pushed back home it is plugged
+   again. `insert_axis` is the direction the plug comes OUT of the port, in the socket's own frame (a port on the
+   socket's +x side: `(1, 0, 0)`); with it the plug only re-seats lined up on that axis. Leave it out for a
+   connector pressed straight down onto its pad (a flex cable's connector: it lifts off +z, and any approach
+   within 2 mm re-seats it). `break_force`: a USB-C plug ~10-20 N, micro-USB ~5-10 N, a flex connector ~1-3 N, a
+   battery connector ~5-10 N; at least 3x the plug's weight. Build the plug touching the socket, not overlapping
+   it (the port is not modelled as a hole). If the clip starts with it out, build it apart with
+   `state="unplugged"` and `mated=(x, y, z, qx, qy, qz, qw)` (where it sits plugged, in the socket's frame).
+
+   **Device controls** (a printer's power or sleep key, a machine's start / clamp button, a two-hand press's
+   buttons, a copier's keys, a drill press's on/off lever): build the button's cap (or the lever) as its own small
+   free body (`rss.box` / `rss.cylinder`, a few grams) where it stands at rest, on a STATIC device body, and add:
+   - `rss.button(name, cap, on=<device>, travel=<m>, press_force=<N>)` -- a real slide with a spring: pushed in
+     past 60 % of `travel` it is `"pressed"`, let out it is `"released"`. A push-on push-off key (a printer's
+     power key, a latching e-stop or mushroom button) is `latch=True`: each press toggles `"off"` / `"on"`.
+     `axis` is the way it is pushed in, in the cap's own frame (default `(0, 0, -1)`: pressed down; a key on a
+     front panel facing -y is pushed along +y: `axis=(0, 1, 0)`). Name the states the task speaks of with
+     `states=("idle", "clamping")` if `released`/`pressed` reads wrong. Travel: a tactile key 0.3-1 mm, a keyboard
+     or printer key 2-4 mm, a machine's mushroom button 4-6 mm. Press force: a tactile key 1.5-3 N, a printer key
+     3-5 N, an industrial button 5-15 N. Two-hand presses: two buttons, and the task checks both are pressed.
+   - `rss.switch(name, lever, on=<device>, throw=<rad>, flip_torque=<N m>, axis=<hinge>, pivot=<point>)` -- a
+     toggle lever (or rocker) on a real hinge between two stops with an over-centre spring: pushed past centre it
+     snaps to the other stop. Build it at the stop of its initial `state` (`"off"` default, or `"on"`). `axis` is
+     the hinge in the lever's own frame, pointing so that a right-hand turn goes off -> on; `pivot` the hinge's
+     point in the lever's frame (its root: for a lever standing up from the panel, `(0, 0, -half_height)`).
+     Throw ~0.4-0.7 rad; flip torque: a panel toggle ~0.02-0.05 N m, a machine's lever switch ~0.1-0.5 N m.
+   The device must be static (a machine, a printer, a wall panel; `on=None` is the world); a button on a phone or
+   any free body is not supported yet (say so in REPORT.md and fake nothing). Never make the cap or lever static,
+   kinematic or welded: the joint is the mechanism. The cap and lever pass into their device (their contacts with
+   it are off), so place them on its surface, not inside it. Needs `physics=rss.MUJOCO_500HZ`.
+   In task.json, check device states with the same measure: `"measure": "mechanism_state"`,
+   `"args": {"a": "<name>"}`, `"op": "=="`, `"value": "pressed"|"released"|"on"|"off"|"plugged"|"unplugged"`
+   (or the names given in `states=`). A momentary button is only `pressed` while held; a task that needs "the
+   machine was started" uses a latching button or a switch.
+   Still not available (describe them in REPORT.md as a known limit): tying knots; buttons or switches on a moving
+   body (a phone's side keys, a remote's buttons); rotary knobs and dials with detents; sliders; sheet-to-sheet
+   adhesion (a liner peeled off tape) and sticking a piece that starts away from its target (rss.stick bonds a sheet
+   built in place); a join on a part a cable is fixed to. Do not investigate these by reading library or solver
+   source (.venv, site-packages, newton): note the limit in REPORT.md and move on.
+
+## Retrofit repair prompt (for delivered scenes whose task operates a snap/press-fit/clip/glue join)
+
+RETROFIT SESSION. This twin was built and delivered before joins existed in RoboSimStudio. Its task operates a join
+that the scene fakes: {mechanisms_hint}. Task: "{instruction}".
+Add the mechanisms the task needs (`rss.snap`, `rss.join`, `rss.screw`, `rss.seal`, `rss.stick`, `rss.plug`, `rss.button`, `rss.switch`; rules below), and change nothing else: keep every thing's
+place, size, material and look, the camera and the task. If on reading scene.py and the clip you find the task does
+not operate any join after all, change nothing and say so in REPORT.md.
+Steps: `./ctl status --wait`; read REPORT.md, scene.py, task.json; add the joins (and `physics=rss.MUJOCO_500HZ` if
+missing); make any part a join holds a free body again if it was made static/fixed to fake the join; run
+`./ctl check --camera <name> --steps 100 --object <the joined parts>` until penetration, rest and finite_after PASS;
+add `mechanism_state` checks to task.json; add a "## Retrofit" section to REPORT.md (which mechanisms, why, their forces and torques).
+Rules: no removing or renaming things, no material changes, no making free things static, stay in this folder.
+Time: until {deadline} (about {minutes} minutes).

@@ -1,0 +1,281 @@
+{
+ "scene_id": "egoinfinity__GX011457_0be4ff013d04",
+ "clip_id": "egoinfinity:GX011457_0be4ff013d04",
+ "instruction": "Flip and reorient the cardboard box on the conveyor belt so that its shipping label faces upward.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.6,
+   "action": "grasp",
+   "description": "Both hands grasp opposite sides of the upright carton."
+  },
+  {
+   "t_start": 0.6,
+   "t_end": 1.5,
+   "action": "lift",
+   "description": "Lift the carton off the belt and tip it to expose a long face."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 3.3,
+   "action": "reorient",
+   "description": "Roll the carton until the white shipping label faces upward."
+  },
+  {
+   "t_start": 3.3,
+   "t_end": 5.0,
+   "action": "place",
+   "description": "Lower the label-up carton onto the belt and release it."
+  }
+ ],
+ "objects": [
+  {
+   "name": "cardboard_box_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "conveyor_belt",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "right_square_parcel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "long_narrow_parcel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "edge_parcel_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "edge_parcel_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "sorting_chute",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_00",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_08",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_09",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_10",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_11",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_12",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_13",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_14",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_15",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_16",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_parcel_17",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The sealed carton rests on its end face near the near edge of the stationary conveyor.",
+  "The shipping-label face normal (body local +z) is horizontal."
+ ],
+ "final_state": [
+  "The carton rests on a broad face on the conveyor, with the shipping label upward.",
+  "Both hands are clear of the carton."
+ ],
+ "success": {
+  "description": "The target carton is label-up and rests stably on the conveyor after release.",
+  "checks": [
+   {
+    "measure": "upright",
+    "args": {
+     "a": "cardboard_box_1",
+     "axis": [
+      0,
+      0,
+      1
+     ]
+    },
+    "op": ">=",
+    "value": 0.906,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "cardboard_box_1",
+      "edge_parcel_1",
+      "edge_parcel_2",
+      "long_narrow_parcel",
+      "rack_parcel_00",
+      "rack_parcel_01",
+      "rack_parcel_02",
+      "rack_parcel_03",
+      "rack_parcel_04",
+      "rack_parcel_05",
+      "rack_parcel_06",
+      "rack_parcel_07",
+      "rack_parcel_08",
+      "rack_parcel_09",
+      "rack_parcel_10",
+      "rack_parcel_11",
+      "rack_parcel_12",
+      "rack_parcel_13",
+      "rack_parcel_14",
+      "rack_parcel_15",
+      "rack_parcel_16",
+      "rack_parcel_17",
+      "right_square_parcel"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Corrected brief controls classification: cardboard_box_1 is rigid. Label and print remain attached throughout and are surface textures, not independently peeled parts. Body local +z is the label normal; upright is its dot product with world +z. Void cell uses world metres. No robot routine is requested. Dimensions and mass are estimated; see REPORT.md. Checks are conjunctive; orientation and final centre height are false initially. All 23 parcels are free rigid bodies. Background parcel count is inferred from occlusion; the rack shelves physically support them.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "cardboard_box_1"
+   },
+   "op": "<=",
+   "value": 0.9,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "cardboard_box_1",
+    "b": {
+     "ranges": [
+      -1.03,
+      -0.48,
+      1.47,
+      0.48
+     ],
+     "z_range": [
+      0.745,
+      1.2
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "label_seal"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

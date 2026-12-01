@@ -1,0 +1,224 @@
+{
+  "scene_id": "caryx__EM1-1300",
+  "clip_id": "caryx:EM1-1300",
+  "instruction": "Sweep the white paper scraps into the blue dustpan with the orange broom and leave the patterned mat clear.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 0.8,
+      "action": "prepare",
+      "description": "The empty blue dustpan and white paper scraps rest on the patterned mat; the broom is outside the camera view."
+    },
+    {
+      "t_start": 0.8,
+      "t_end": 1.33,
+      "action": "grasp",
+      "description": "The supporting hand takes the blue dustpan grip while the other hand holds the broom."
+    },
+    {
+      "t_start": 1.33,
+      "t_end": 2.6,
+      "action": "align",
+      "description": "Lift and reposition the dustpan, then lower its open lip onto the mat beyond the paper and bring the broom behind the scraps."
+    },
+    {
+      "t_start": 2.6,
+      "t_end": 3.53,
+      "action": "push",
+      "description": "Push the white paper across the mat and over the dustpan lip into its cavity with the orange bristles."
+    },
+    {
+      "t_start": 3.53,
+      "t_end": 4.13,
+      "action": "lift",
+      "description": "Lift and withdraw the broom from the filled dustpan while keeping the paper inside."
+    },
+    {
+      "t_start": 4.13,
+      "t_end": 4.87,
+      "action": "set_down",
+      "description": "Leave the filled dustpan upright on the mat and release its grip; the mat is clear of paper."
+    }
+  ],
+  "objects": [
+    {
+      "name": "paper_01",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_02",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "paper_03",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "dustpan",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "broom_handle",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "broom_bristles",
+      "role": "tool",
+      "material": "jointed"
+    },
+    {
+      "name": "cleaning_mat",
+      "role": "support",
+      "material": "cloth"
+    },
+    {
+      "name": "striped_runner",
+      "role": "support",
+      "material": "cloth"
+    },
+    {
+      "name": "wood_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "cabinet",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "chair_back",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "chair_seat",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "yam_bimanual",
+      "role": "fixture",
+      "material": "jointed"
+    }
+  ],
+  "initial_state": [
+    "Three separate, lightly crumpled white paper scraps lie together on the grey-and-white cleaning mat, outside the dustpan.",
+    "The blue dustpan rests upright on the mat with its open lip facing the paper; it contains no paper.",
+    "The orange broom is outside the first camera view; its otherwise unobserved initial pose is approximated by a stable floor-level resting pose.",
+    "The robot stands on the operator's side of the work area with open grippers and no tool attachments."
+  ],
+  "final_state": [
+    "All three white paper scraps are collected in the blue dustpan cavity.",
+    "The patterned mat is clear of paper.",
+    "The dustpan is upright on the mat and released; the broom has withdrawn from its cavity."
+  ],
+  "success": {
+    "description": "At least 95 percent of the particles of every paper scrap remain inside the dustpan cavity for one second, leaving the mat clear of the collected scraps.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "dustpan_inside"
+            },
+            "op": ">=",
+            "value": 0.8
+          },
+          "prefix": "paper_"
+        },
+        "op": ">=",
+        "value": 3
+      }
+    ]
+  },
+  "notes": "Times use the encoded 15 fps video clock: duration 4.87 s, last frame 4.80 s. The dataset calls this a 10 s clip and camera.json reports 9.601 s; these are retained as timing discrepancies rather than stretching the video annotations. Three scraps are assumed because overlapping folds hide their exact count. Paper uses rss.paper with plastic bending hinges; the mats use rss.sheet; broom_bristles uses the native rss.brush kind with 126 three-segment elastic bristles, represented by the schema's jointed category. For containment, transform each scrap's particle positions by the inverse of the CURRENT dustpan pose and compare them with dustpan_inside's local bounds. task_metrics(sim) in scene.py implements this read-only measurement; a translation-only world AABB is insufficient when the pan rotates. Measured initial containment is 0.0 for all three scraps. Containment checks are endpoint criteria: they do not independently certify broom contact, lifting, tool release or upright posture. The requested batch has no robot routine or demonstrated successful sweep. Native GENERIC proxy coupling is used; contact-driven tool pickup has not been validated. The floor uses a repeated crop of its own clean wood grain, never a projected reference frame; provenance is in assets/texture_provenance.json.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_01",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_02",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_03",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "interim_core_v2": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_01",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_02",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "paper_03",
+        "b": "dustpan_inside"
+      },
+      "op": ">=",
+      "value": 0.8,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

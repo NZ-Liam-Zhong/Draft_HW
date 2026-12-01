@@ -1,0 +1,28 @@
+112c112
+<         return None
+---
+>         return eval_candidate(sid, md5)
+117a118,137
+> def eval_candidate(sid, md5=gs_md5, cat=gs_cat):
+>     """s551: eval-package scenes (eval_1..4__*) are released FLAT: to_gcp/doability/<sid>/scene.usda (+ original/ sublayer
+>     usdz, deps/), no isaac/ or twin/ dir. Goal = the L1 requalify goal from_gcp/doability_level1/<sid>/doab/<goal>
+>     (result.json requalify.goal). md5 of scene.usda is still checked against the NAS release md5 by choose()."""
+>     d = f"{B}/to_gcp/doability/{sid}"
+>     m = md5(f"{d}/scene.usda")
+>     if m is None:
+>         return None
+>     L = f"{B}/from_gcp/doability_level1/{sid}"
+>     goal = None
+>     try:
+>         r = json.loads(cat(f"{L}/result.json") or "{}")
+>         goal = (r.get("requalify") or {}).get("goal")
+>     except Exception:
+>         goal = None
+>     return {"kind": "eval_package", "bundle_url": d, "twin_url": None, "scene_usda_md5": m,
+>             "twin_scene_py_md5": None, "goal_url": f"{L}/doab/{goal}" if goal else None, "goal_md5": None,
+>             "goal_note": None if goal else "no L1 requalify goal in from_gcp/doability_level1"}
+> 
+> 
+145a166,167
+>         if not url:  # s551 eval_package: no twin dir (doab_eval falls back to the bundle)
+>             continue

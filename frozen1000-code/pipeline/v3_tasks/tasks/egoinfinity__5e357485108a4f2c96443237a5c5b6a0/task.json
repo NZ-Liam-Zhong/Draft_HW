@@ -1,0 +1,293 @@
+{
+  "scene_id": "egoinfinity__5e357485108a4f2c96443237a5c5b6a0",
+  "clip_id": "egoinfinity:5e357485108a4f2c96443237a5c5b6a0",
+  "instruction": "Pack six black circular parts from the cardboard box into an aligned row in the third compartment of the yellow organizer bin, place one part in the fourth compartment, and leave the bin resting on the box.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 4.0,
+      "action": "lift",
+      "description": "Lift the yellow organizer from the open carton and support it across the lap."
+    },
+    {
+      "t_start": 4.0,
+      "t_end": 20.0,
+      "action": "align",
+      "description": "Inspect and straighten the two initially filled compartments."
+    },
+    {
+      "t_start": 20.0,
+      "t_end": 80.0,
+      "action": "pack",
+      "description": "Retrieve loose circular inserts from the box and progressively align six in the third compartment."
+    },
+    {
+      "t_start": 80.0,
+      "t_end": 90.0,
+      "action": "retrieve",
+      "description": "Retrieve and orient another insert; the supplied clip ends with a part still in the right hand."
+    }
+  ],
+  "objects": [
+    {
+      "name": "yellow_organizer_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "cardboard_box",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "black_part_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_part_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_part_3",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_part_4",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_part_5",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_part_6",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "black_part_7",
+      "role": "manipulated",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "Yellow organizer spans the top of the open cardboard box.",
+    "The first and second compartments each contain six circular inserts.",
+    "Compartments three, four and five are empty.",
+    "Seven named target inserts are among the loose parts inside the carton."
+  ],
+  "final_state": [
+    "Six target parts form an aligned row in compartment three.",
+    "One target part is inside compartment four.",
+    "Organizer is upright and stable across the box rim."
+  ],
+  "success": {
+    "description": "Six aligned inserts in the third compartment and one in the fourth, with the organizer resting stably on the carton.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "compartment_3"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "prefix": "black_part_"
+        },
+        "op": ">=",
+        "value": 6
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "compartment_4"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "prefix": "black_part_"
+        },
+        "op": ">=",
+        "value": 1
+      }
+    ]
+  },
+  "notes": "Fresh definition from the supplied clip. Compartment numbering runs left to right in the first frame. Regions are attached to the moving organizer. The 90-second crop does not show the final set-down: that goal follows the requested robot adaptation. No robot routine is supplied. The inserts are rigid molded components: no visible bending or snap operation is observed. Do not require a snap-fit mechanism merely from the dataset family label. Initial success is false because all seven target containment checks are false. The carton is a rigid stationary corrugated assembly. Dimensions and masses are inferred; detailed rest and visual validation are recorded in REPORT.md. Pairwise distance checks promote a row but do not alone establish orientation; containment and visual scoring should be considered together. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa | paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_part_1",
+        "b": "black_part_2"
+      },
+      "op": "<=",
+      "value": 0.025,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_part_2",
+        "b": "black_part_3"
+      },
+      "op": "<=",
+      "value": 0.025,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_part_3",
+        "b": "black_part_4"
+      },
+      "op": "<=",
+      "value": 0.025,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_part_4",
+        "b": "black_part_5"
+      },
+      "op": "<=",
+      "value": 0.025,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "black_part_5",
+        "b": "black_part_6"
+      },
+      "op": "<=",
+      "value": 0.025,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "yellow_organizer_bin",
+        "b": "box_top"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": true
+    }
+  ],
+  "interim_core_v2": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_part_1",
+        "b": "compartment_3"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_part_2",
+        "b": "compartment_3"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_part_3",
+        "b": "compartment_3"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_part_4",
+        "b": "compartment_3"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_part_5",
+        "b": "compartment_3"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_part_6",
+        "b": "compartment_3"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "black_part_7",
+        "b": "compartment_4"
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

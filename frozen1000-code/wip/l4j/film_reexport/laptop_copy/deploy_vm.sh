@@ -1,0 +1,6 @@
+#!/bin/bash
+# deploy_vm.sh <vm> <zone>: install the film pipeline tools + rebased pipe on a fleet VM (no workers started)
+VM=$1; Z=$2; T=/tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/film_reexport/tools
+timeout 90 gcloud compute ssh $VM --project domino-514406 --zone $Z --command 'mkdir -p ~/rss/film_reexport/tools ~/rss/film_reexport/pipe; ls ~/rss/robosimstudio/.venv/bin/python ~/rss/isaac/bin/python ~/rss/isaac_doab/level1.py > /dev/null && echo env-ok' 2>&1 | tail -1
+timeout 300 gcloud compute scp --project domino-514406 --zone $Z $T/fr_one.sh $T/fr_scene.sh $T/m34_yield.py $T/fr_fleet.sh $T/bag_test.py $T/bag_pairs.py $T/bag_family.py $T/held_notes.tsv $T/combo_rerun.sh $T/fixer_yield.py $T/isaac_latch_lane_test.py $T/rep_eval.sh $T/rep_verdict.py $T/soft_contact.patch $T/rebase_pipe.sh $T/stop_workers.sh $T/wait.txt $T/released.txt $T/q_all.txt $T/q_p23first.txt $VM:rss/film_reexport/tools/ 2>&1 | tail -1
+timeout 120 gcloud compute ssh $VM --project domino-514406 --zone $Z --command 'chmod +x ~/rss/film_reexport/tools/*.sh; [ -d ~/rss/film_reexport/pipe/rss_isaac_export ] || mkdir -p ~/rss/film_reexport/pipe/rss_isaac_export; bash ~/rss/film_reexport/tools/rebase_pipe.sh; nproc; nvidia-smi --query-gpu=memory.used --format=csv,noheader' 2>&1 | tail -3

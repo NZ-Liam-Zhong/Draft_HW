@@ -1,0 +1,63 @@
+--- ../solid/planner_lib.py	2026-11-15 11:52:23.206027498 +0000
++++ planner_lib.py	2026-11-15 12:58:58.252301561 +0000
+@@ -297,6 +297,43 @@
+     return out
+ 
+ 
++def _wedge_side(iu, iv, iw, v0, v1, width):
++    """l2d: True if a jaw meets the run only on faces steeper than the friction cone (see grasp_candidates)."""
++    amax = math.atan(_MU) - math.radians(5)
++    rs = _np.random.RandomState(7)
++    for side, sg in ((iv - v0 < min(0.5 * width, 0.03), -1.0), (v1 - iv < min(0.5 * width, 0.03), 1.0)):
++        Q = _np.c_[iu[side], iw[side], iv[side]]
++        n = len(Q)
++        if n < 4:
++            continue
++        touch = sg * Q[:, 2] >= float((sg * Q[:, 2]).max()) - 0.0015
++        # seated: the pad's first-contact patch (within 1.5 mm of the extreme) is 2-D in the pad plane = a face
++        # square to the jaw, or a round part at its widest. An oblique face only gives a 1-2 mm strip.
++        Tp = Q[touch, :2]
++        if len(Tp) >= 3:
++            ev = _np.linalg.eigvalsh(_np.cov((Tp - Tp.mean(0)).T))
++            if 4.0 * math.sqrt(max(float(ev[0]), 0.0)) >= 0.003:
++                continue
++        T = rs.randint(0, n, size=(120, 3))
++        nr = _np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]])
++        nn = _np.linalg.norm(nr, axis=1)
++        ok = nn > 1e-6
++        if not ok.any():
++            continue
++        nr, T = nr[ok] / nn[ok, None], T[ok]
++        d = _np.abs((Q[None, :, :] - Q[T[:, 0]][:, None, :]) @ nr[:, :, None])[:, :, 0] < 0.0015   # (K, n)
++        ang = _np.arccos(_np.minimum(1.0, _np.abs(nr[:, 2])))
++        big = 1e3
++        lo = _np.where(d[:, :, None], Q[None, :, :2], big).min(1)
++        hi = _np.where(d[:, :, None], Q[None, :, :2], -big).max(1)
++        good = (d.sum(1) >= 4) & (d & touch[None, :]).any(1) & (_np.linalg.norm(hi - lo, axis=1) >= 0.008) & \
++            (ang <= math.radians(80))   # a face along the closing axis (card top, box lid): the pad slides on it
++        best = float(ang[good].min()) if good.any() else None
++        if best is not None and best > amax:
++            return True
++    return False
++
++
+ def grasp_candidates(name):
+     """Parallel-jaw grasps on the object's collision points. For each gripper orientation and offset along the
+     jaw's X, the slice of points the pads sweep (everything beyond the fingertip line, within the pad width) is
+@@ -384,6 +421,16 @@
+                   if not flat:
+                       rej["not_antipodal"] = rej.get("not_antipodal", 0) + 1
+                       continue
++                  # l2d 2026-11-15 (GX010838 transfer_box corner wedges): a run that is narrow only because the slice
++                  # cuts across a CORNER of a large solid (box edge at 30-60 deg to the jaw) gives a pad a face oblique
++                  # to the closing axis -> outside the friction cone, the squeeze wedges the part away. Per jaw: planes
++                  # through the in-pad points (>= 4 within 1.5 mm, >= 8 mm long) that contain the point the pad meets
++                  # first; the pad seats on the one most square to the closing axis. If even that one is steeper than
++                  # the friction cone (mu, 5 deg margin) it is not a grip. Curved faces always offer a near-square
++                  # tangent plane at the touch point and thin parts have no 8 mm plane -> not judged.
++                  if _wedge_side(u[inpad], v[inpad], w[inpad], v0, v1, width):
++                      rej["wedge"] = rej.get("wedge", 0) + 1
++                      continue
+                   # oblique walls (l2op 2026-11-14, 1ddaa tray rim): when the gripped wall runs on past the pad
+                   # (in-pad points span > 15 mm along the pad), each jaw must touch it along at least half that
+                   # span; a jaw closing at an angle to a thin wall only touches a corner strip and slips.

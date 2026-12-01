@@ -1,0 +1,205 @@
+--- /home/test/rss/rss_real2sim_pipeline/rss_isaac_export/usd_export.py	2026-11-14 18:55:42.150363893 +0000
++++ deploy_band3/usd_export.py	2026-11-14 21:41:34.280862288 +0000
+@@ -2042,10 +2042,13 @@
+             self.body_path[b] for b in (ctx["parent"], ctx["child"]) if b in self.body_path)
+ 
+     def _cable_joint(self, joint_path: str, body0: str | None, body1: str, xp, xc, *,
+-                     bend: tuple[float, float], twist: tuple[float, float]):
++                     bend: tuple[float, float], twist: tuple[float, float],
++                     stretch: tuple[float, float, float] | None = None):
+         """The joint both rope kinds are exported with: a generic (D6) joint, translations locked, the three
+         rotations held by spring drives targeting the frames' rest pose (``xp``/``xc``: xyz + xyzw quaternion, the
+-        joint frame on each body). Bend about the frames' X and Y, twist about Z. Gains in N m/rad (-> per degree)."""
++        joint frame on each body). Bend about the frames' X and Y, twist about Z. Gains in N m/rad (-> per degree).
++        ``stretch`` = (k [N/m], damping [N s/m], target [m]): a pre-strained rod's along-rod translation (Z) is freed
++        and held by a linear spring drive instead of locked (_rod_chain, ``stress_free``)."""
+         from pxr import Gf, Sdf, UsdPhysics
+ 
+         joint = UsdPhysics.Joint.Define(self.stage, joint_path)
+@@ -2058,6 +2061,13 @@
+         joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, xc[:3])))
+         joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(xc[3:7]))
+         for tok in ("transX", "transY", "transZ"):
++            if tok == "transZ" and stretch is not None:
++                drive = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), tok)
++                drive.CreateTypeAttr("force")
++                drive.CreateStiffnessAttr(float(stretch[0]))
++                drive.CreateDampingAttr(float(stretch[1]))
++                drive.CreateTargetPositionAttr(float(stretch[2]))
++                continue
+             lim = UsdPhysics.LimitAPI.Apply(joint.GetPrim(), tok)
+             lim.CreateLowAttr(1.0)
+             lim.CreateHighAttr(-1.0)  # low > high: locked
+@@ -2581,13 +2591,25 @@
+         pairs = [(i, i + 1) for i in range(len(seg_paths) - 1)]
+         if closed:
+             pairs.append((len(seg_paths) - 1, 0))
++        # Pre-strain (2026-11-14): an entity whose SuperDex actor is built at a ``stress_free`` shape other than its
++        # start nodes (a band, ElasticLoopSpec: rest_scale) starts under axial strain. Each capsule keeps its natural
++        # length (the summed stress-free element lengths), and each joint between capsules frees its along-rod
++        # translation as a spring: k = EA / natural span, target = natural span - span now, so at the start pose it
++        # pulls with EA * strain, SuperDex's axial force. Rods without ``stress_free`` keep locked translations.
++        nat = self._rod_natural_lengths(self._entity_of(name), spec, nodes, closed, picks)
+         gains = []
+         for pa, pb in pairs:
+             span = 0.5 * float(seg_len[pa] + seg_len[pb])
+             bend, twist = ei / span, gj / span
+             xp, xc = joint_frames(pa, pb, a[pb])
++            stretch = None
++            if nat is not None:
++                now, free = nat[0][pa] + nat[0][pb], nat[1][pa] + nat[1][pb]  # polyline lengths, two half capsules
++                k_ax = young * area / (0.5 * free)
++                stretch = (k_ax, zeta * k_ax, -0.5 * (now - free))
++                self.counts["rod_prestrained_joints"] += 1
+             joint = self._cable_joint(f"{rod_path}/joint_{pa:03d}_{pb:03d}", seg_paths[pa], seg_paths[pb], xp, xc,
+-                                      bend=(bend, zeta * bend), twist=(twist, zeta * twist))
++                                      bend=(bend, zeta * bend), twist=(twist, zeta * twist), stretch=stretch)
+             if closed and pb == 0:
+                 joint.GetPrim().SetCustomDataByKey("rss:rod_loop", True)  # closes the cycle
+             gains.append((bend, twist))
+@@ -2615,6 +2637,8 @@
+             self.counts["rod_threaded_pairs_filtered"] += len(threaded.get(i, ()))
+             if others:
+                 UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(seg_paths[i])).CreateFilteredPairsRel().SetTargets(others)
++        if closed:
++            self._band_descriptor(name, spec, rod_path, seg_paths, ends, picks, mids, quats, nat)
+         self._rod_ties(name, spec, rod_path, seg_paths, mids, quats)
+         self.__dict__.setdefault("_rod_capsules", []).append((rod_path, list(seg_paths), a.copy(), b.copy(), radius))
+         if getattr(h, "_pins", None):
+@@ -2711,6 +2735,86 @@
+         cache[body] = out
+         return out
+ 
++    def _entity_of(self, name: str):
++        """The scene entity behind a spec name (``self.sim[name].entity``), or None."""
++        try:
++            return self.sim[name].entity
++        except Exception:  # noqa: BLE001
++            return None
++
++    def _rod_natural_lengths(self, ent, spec, nodes: np.ndarray, closed: bool, picks: np.ndarray):
++        """(polyline length now, stress-free length) of each capsule, or None when the rod is built unstrained.
++
++        The stress-free shape is the one the entity builds its SuperDex actor at (``host_actor().params
++        ["stress_free"]``, one point per node, a loop without its seam). None unless its element lengths differ
++        from the spec's start nodes' by more than 1e-6 relative (RodSpec.stress_free keeps the legs, so a library
++        rod never qualifies; a pre-stretched band such as ElasticLoopSpec does): every other rod is exported
++        exactly as before."""
++        try:
++            free = (ent.host_actor().params or {}).get("stress_free")
++        except Exception:
++            return None
++        if free is None:
++            return None
++        free = np.asarray(free, float).reshape(-1, 3)
++        if len(free) != len(nodes):
++            self.notes.append(f"rod stress_free: {len(free)} points for {len(nodes)} nodes; exported unstrained")
++            return None
++        def elems(p):
++            q = np.vstack([p, p[:1]]) if closed else p
++            return np.linalg.norm(np.diff(q, axis=0), axis=1)
++        start = np.asarray(getattr(spec, "nodes", None) or (), float).reshape(-1, 3)
++        if len(start) == len(free) + 1 and closed:
++            start = start[:-1]
++        if len(start) != len(free):
++            return None
++        e_start, e_free = elems(start), elems(free)
++        if np.all(np.abs(e_start - e_free) <= 1e-6 * np.maximum(e_free, 1e-9)):
++            return None
++        e_now = elems(np.asarray(nodes, float))
++        cap = lambda e: np.array([e[i:j].sum() for i, j in zip(picks[:-1], picks[1:])])
++        return cap(e_now), cap(e_free)
++
++    def _band_descriptor(self, name, spec, rod_path, seg_paths, ends, picks, mids, quats, nat) -> None:
++        """A closed loop (a rubber band, an O-ring; pre-strained or not) as a measured ``band`` mechanism: its state
++        (bound / loose) is no joint but a reading -- the loop round every leaf of the thing it binds, and stretched
++        -- that the twin computes in its measurements adapter (8b05e381 band_state: robosimstudio_materials.rod.band
++        ``encircles`` per leaf, strain = length / (spec.length * rest_scale) - 1). The descriptor gives an
++        evaluator what it needs from the stage: the loop's nodes in order, each fixed in the capsule that carries it
++        (capsules are rigid; the loop stretches at the joints), and the natural length. Nothing is driven."""
++        n_el = len(ends) - 1
++        nodes = []
++        for e in range(n_el):
++            i = int(np.searchsorted(picks, e, side="right") - 1)
++            loc = _quat_rotate(_quat_conj(quats[i]), ends[e] - mids[i])
++            nodes.append([seg_paths[i], [round(float(v), 7) for v in loc]])
++        rs = float(getattr(spec, "rest_scale", 1.0) or 1.0)
++        length = float(np.linalg.norm(np.diff(ends, axis=0), axis=1).sum())
++        free = float(np.sum(nat[1])) if nat is not None else length  # unstrained as built: free = now
++        natural = float(spec.length) * rs if getattr(spec, "length", None) else free
++        descriptor = {
++            "schema": "rss-mechanism/1", "name": name, "type": "band",
++            # rss-mechanism/1 consumers (isaac_check mech_rel, mech_runtime) read bodies as a PAIR: the loop's first
++            # and last capsule; every capsule is in params.segments (loop order)
++            "bodies": [seg_paths[0], seg_paths[-1]],
++            "initial_state": "loose", "states": {"bound": {"joints": []}, "loose": {"joints": []}},
++            "break": {"force": None, "torque": None, "from_state": None, "to_state": None}, "triggers": {},
++            "params": {
++                "mode": "measured", "closed": True, "segments": list(seg_paths), "nodes": nodes, "natural_length_m": natural,
++                "rest_scale": rs, "polyline_free_length_m": free,
++                "prestrained": nat is not None,
++                "length_at_export_m": length, "strain_at_export": length / natural - 1.0,
++                "bound": {"enclosed_fraction_min": 0.999, "strain_min": 0.003,
++                          "rule": "bound iff the loop encircles (robosimstudio_materials.rod.band.encircles, |turns| "
++                                  ">= 0.5, half the turn within the span) every leaf of the bound object -- each "
++                                  "connected component of its sheet mesh, axis its principal direction, span its "
++                                  "extent -- and strain = loop length / natural_length_m - 1 >= strain_min",
++                          "source": "twin measurements.band_metrics (egoinfinity 8b05e381)"},
++                "note": "measured only: no joints, nothing for the mechanism runtime to drive"}}
++        self.stage.GetPrimAtPath(rod_path).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.__dict__.setdefault("mechanism_descriptors", []).append(descriptor)
++        self.counts["band_descriptors"] += 1
++
+     def _rod_threaded(self, a: np.ndarray, b: np.ndarray) -> dict[int, list[str]]:
+         """Capsule -> moving bodies it is threaded through: a cord through a tag's hole, a band round a handle.
+ 
+@@ -2738,9 +2842,49 @@
+                 for eq in planes:
+                     inside |= (pts @ eq[:, :3].T + eq[:, 3]).max(axis=1) < 0.0
+                 if inside.any() and not inside.all():
++                    if self._solid_contains(body, pts[inside]).all():
++                        # every hull-overlapping sample is in the body's real solid: no hole is filled here, the
++                        # rod presses on the body (a band wrapped round a card stack) and keeps colliding
++                        self.counts["rod_solid_overlap_pairs_kept"] += 1
++                        continue
+                     out.setdefault(i, []).append(path)
+         return out
+ 
++    def _solid_contains(self, body: int, pts: np.ndarray) -> np.ndarray:
++        """Which body-frame points lie in the body's real solid (its box and mesh shapes as authored, not their
++        convex hulls), by box test and mesh winding number (> 0.5). Tells a rod pressing into a body from one
++        passing through a hole that PhysX's hull fills (f7e 2026-11-14: the threaded filter dropped all 28
++        band-card contacts of a banded card stack -- boxes have no hole -- and the band then held nothing)."""
++        pts = np.asarray(pts, float).reshape(-1, 3)
++        hit = np.zeros(len(pts), bool)
++        for s in np.flatnonzero(self.shape_body == body):
++            t, flags = int(self.shape_type[s]), int(self.shape_flags[s])
++            if not flags & _COLLIDE or flags & _SITE:
++                continue
++            sc = np.asarray(self.shape_scale[s], float)[:3]
++            xf = np.asarray(self.shape_xf[s], float)
++            loc = np.array([_quat_rotate(_quat_conj(xf[3:7]), p - xf[:3]) for p in pts])
++            if t == _GEO["BOX"]:
++                hit |= (np.abs(loc) <= sc).all(axis=1)
++            elif t in (_GEO["MESH"], _GEO["CONVEX_MESH"]):
++                src = self.shape_source[s] if s < len(self.shape_source) else None
++                if src is None or getattr(src, "vertices", None) is None or getattr(src, "indices", None) is None:
++                    continue
++                v = np.asarray(src.vertices, float).reshape(-1, 3) * sc
++                tri = v[np.asarray(src.indices, np.int64).reshape(-1, 3)]
++                for k, p in enumerate(loc):
++                    if hit[k]:
++                        continue
++                    r = tri - p
++                    n = np.linalg.norm(r, axis=2)
++                    num = np.einsum("ij,ij->i", r[:, 0], np.cross(r[:, 1], r[:, 2]))
++                    den = (n[:, 0] * n[:, 1] * n[:, 2] + np.einsum("ij,ij->i", r[:, 0], r[:, 1]) * n[:, 2]
++                           + np.einsum("ij,ij->i", r[:, 1], r[:, 2]) * n[:, 0]
++                           + np.einsum("ij,ij->i", r[:, 2], r[:, 0]) * n[:, 1])
++                    hit[k] = abs(np.arctan2(num, den).sum() / (2.0 * np.pi)) > 0.5
++            # analytic shapes have no hole: _rod_threaded never tests them
++        return hit
++
+     def _rod_in_statics(self, a: np.ndarray, b: np.ndarray, radius: float = 0.0) -> dict[int, list[str]]:
+         """Capsule -> static box colliders its centerline runs inside: a route authored through a fixture.
+ 

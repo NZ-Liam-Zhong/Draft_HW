@@ -1,0 +1,376 @@
+{
+ "scene_id": "reka__4cd5d709-8ad8-411a-a138-48bb895e083b__t0267",
+ "clip_id": "reka:4cd5d709-8ad8-411a-a138-48bb895e083b",
+ "instruction": "Separate the white breaker casing, fit an arc shield into each half, install the brass contact, spring, black lever and metal pin in the right half using the tweezers as needed, and slide both halves to the right end of the assembly channel.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 1,
+   "action": "grasp",
+   "description": "Pick one white breaker casing from the stock row."
+  },
+  {
+   "t_start": 1,
+   "t_end": 2,
+   "action": "separate",
+   "description": "Separate the casing and lay both halves open side up in the assembly channel."
+  },
+  {
+   "t_start": 2,
+   "t_end": 4,
+   "action": "grasp",
+   "description": "Take two white arc shields from the center blue bin."
+  },
+  {
+   "t_start": 4,
+   "t_end": 7,
+   "action": "insert",
+   "description": "Seat one arc shield in each casing half."
+  },
+  {
+   "t_start": 7,
+   "t_end": 9,
+   "action": "grasp",
+   "description": "Pick a small brass contact from the brown staging pad."
+  },
+  {
+   "t_start": 9,
+   "t_end": 11,
+   "action": "insert",
+   "description": "Fit the brass contact in the right casing terminal slot."
+  },
+  {
+   "t_start": 11,
+   "t_end": 13,
+   "action": "insert",
+   "description": "Take a spring from the pad and place it in the right casing."
+  },
+  {
+   "t_start": 13,
+   "t_end": 15,
+   "action": "adjust",
+   "description": "Use the tweezers to seat the spring while supporting the casing."
+  },
+  {
+   "t_start": 15,
+   "t_end": 17,
+   "action": "grasp",
+   "description": "Take a black lever from the second bin and a metal pin from the fourth bin."
+  },
+  {
+   "t_start": 17,
+   "t_end": 19,
+   "action": "insert",
+   "description": "Fit the lever and pin in the right casing half."
+  },
+  {
+   "t_start": 19,
+   "t_end": 20,
+   "action": "slide",
+   "description": "Slide the two populated halves to the right side of the channel; the operator begins the next cycle at the clip end."
+  }
+ ],
+ "objects": [
+  {
+   "name": "casing_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "casing_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "arc_shield_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "arc_shield_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "brass_contact",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_lever",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_pin",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tweezers",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "spring_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "lever_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "shield_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "pin_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "contact_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "assembly_channel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "staging_pad",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bench_top",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The two empty target casing halves stand together in the stock row, held by casing_snap.",
+  "The two designated arc shields are loose in the center blue bin.",
+  "The brass contact and rigid spring are loose on the brown staging pad.",
+  "The black lever and pin are loose in their respective blue bins; tweezers lie beside the pad.",
+  "Two previously assembled casing shells are at the far right of the channel; the finished_zone immediately to their left is empty."
+ ],
+ "final_state": [
+  "Both target casing halves lie flat, open side up, in finished_zone on the right side of the channel.",
+  "One arc shield is seated in the lower compartment of each half.",
+  "The brass contact, spring, lever and pin occupy the designated receiving slots in the right half.",
+  "The halves remain separate; closing the casing is outside this clip."
+ ],
+ "success": {
+  "description": "Both target halves remain in the right-side output zone with both shields installed and the right half populated with its brass contact, spring, lever and pin.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "arc_shield_left",
+     "b": "left_shield_slot"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "arc_shield_right",
+     "b": "right_shield_slot"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "brass_contact",
+     "b": "contact_slot"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "spring",
+     "b": "spring_seat"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "black_lever",
+     "b": "lever_seat"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "metal_pin",
+     "b": "pin_seat"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "casing_left",
+     "b": "finished_zone"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "casing_right",
+     "b": "finished_zone"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "casing_snap"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "left_shield_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "right_shield_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "contact_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "spring_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lever_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "pin_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is provided for this batch. This scene represents the initial workbench; success is not demonstrated. Regions are declared in scene.py: component receiving regions follow the casing body frames, and finished_zone is in the work-surface frame. Containment tests approximate assembly placement; mechanism_state checks require casing_snap to be separate and all six component snaps to be snapped. These do not prove electrical function or spring preload. Break forces are inferred, not measured. The spring is a single rigid wire loop, the pin has a rectangular cross-section, and microscopic moulding features are simplified. Absolute scale, mass and friction are inferred. Initial containment was measured on representative body origins where available; all target checks are false at reset, including the mechanism_state checks verified using sim.mechanisms[name].state. The head-mounted fisheye camera moves in the real clip; the simulated clip camera is fixed. The last fraction of the reference already begins the next assembly cycle, so the task end refers to the populated pair slid aside at about 19 seconds.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "casing separated, shields + 4 parts in seats (containment+snap), both halves in finished zone",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

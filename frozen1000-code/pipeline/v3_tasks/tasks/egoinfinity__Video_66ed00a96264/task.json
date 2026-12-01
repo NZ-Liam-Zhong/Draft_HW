@@ -1,0 +1,218 @@
+{
+  "scene_id": "egoinfinity__Video_66ed00a96264",
+  "clip_id": "egoinfinity:Video_66ed00a96264",
+  "instruction": "Wake the printer, return it to energy saver mode, and load the stack of paper from the document feeder into tray 4.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 6.0,
+      "action": "touch",
+      "description": "Touch the dark touchscreen to try to wake the printer."
+    },
+    {
+      "t_start": 6.0,
+      "t_end": 19.0,
+      "action": "press",
+      "description": "Press Start repeatedly, then press the illuminated energy-saver control."
+    },
+    {
+      "t_start": 19.0,
+      "t_end": 33.0,
+      "action": "wait",
+      "description": "Wait for the touchscreen to wake and display the service interface."
+    },
+    {
+      "t_start": 33.0,
+      "t_end": 46.7,
+      "action": "press",
+      "description": "Press Energy Saver and confirm the energy-saving choice on the touchscreen."
+    },
+    {
+      "t_start": 46.7,
+      "t_end": 54.0,
+      "action": "observe",
+      "description": "Wait until the screen is dark again."
+    },
+    {
+      "t_start": 54.0,
+      "t_end": 59.0,
+      "action": "grasp",
+      "description": "Pick up the paper from the document-feeder support."
+    },
+    {
+      "t_start": 59.0,
+      "t_end": 66.0,
+      "action": "inspect",
+      "description": "Hold the paper while trying the silver front-cover release handle."
+    },
+    {
+      "t_start": 66.0,
+      "t_end": 74.5,
+      "action": "open_close",
+      "description": "Pull out tray 1, inspect it, and push it closed."
+    },
+    {
+      "t_start": 74.5,
+      "t_end": 81.8,
+      "action": "place",
+      "description": "Open tray 2, align and place visible paper in it, then push the tray closed."
+    },
+    {
+      "t_start": 81.8,
+      "t_end": 86.5,
+      "action": "open",
+      "description": "Open and inspect the lower-left tray 3."
+    },
+    {
+      "t_start": 86.5,
+      "t_end": 90.0,
+      "action": "open",
+      "description": "Pull open lower-right tray 4; the clip ends before a completed loading into it is visible."
+    }
+  ],
+  "objects": [
+    {
+      "name": "paper_stack",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "start_button",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "energy_saver_button",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "tray_1",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "tray_2",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "tray_3",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "tray_4",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "document_feeder",
+      "role": "support",
+      "material": "jointed"
+    },
+    {
+      "name": "front_door",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "control_panel",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "printer",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "recycling_bin",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The printer screen is dark, corresponding to the initial energy-saver state.",
+    "paper_stack lies flat on top of document_feeder.",
+    "tray_1, tray_2, tray_3 and tray_4 are closed and the modeled tray interiors are empty.",
+    "front_door and document_feeder are closed; the robot is parked clear of the cabinet."
+  ],
+  "final_state": [
+    "The printer has returned to energy saver mode with a dark screen.",
+    "At the visible clip end, tray_1 and tray_2 are closed and tray_3 and tray_4 are open.",
+    "The annotated intended result is paper_stack inside tray_4; completed insertion into tray_4 is not visible before the clip ends."
+  ],
+  "success": {
+    "description": "After the wake-then-sleep sequence, the transferred paper is inside the open tray 4 and remains there below the upper drawer bank.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "paper_stack",
+          "b": "tray_4"
+        },
+        "op": ">=",
+        "value": 0.9,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "The dataset annotation names tray 4. The supplied 90 s clip visibly includes interim paper placement into tray 2, followed by opening trays 3 and 4; it ends while tray 4 is being opened. Completed tray-4 loading is therefore an intended-goal assumption, not a visually verified final state. Use the moving drawer part of tray_4, not its fixed rail, for containment: fraction of paper particles inside local x [-0.125,0.125], y [-0.227,0.108], z [-0.041,0.030] m. A4 paper must turn approximately 90 degrees from its initial orientation to fit. Height means the particle centroid above the floor upper face at world z=0.002 m. The slide coordinate is negative as the drawer opens, with range [-0.46,0] m. The paper stack is one freely deformable paper membrane representing three nominal sheets; individual sheets and pre-existing drawer supplies are not separate objects. The screen appearance is unchanged. start_control is a momentary spring-return button; energy_saver_control is a latching spring-return button with states energy_saver / awake, initially energy_saver. The mechanism_state checks require the final energy_saver state and a released Start cap. Both hold at reset, so the wake-then-sleep sequence still needs event/history evaluation: energy_saver_control must transition energy_saver -> awake -> energy_saver (two distinct presses with a release between them). Final state alone cannot prove the sequence. The touchscreen confirmation and display electronics remain outside the mechanism model. All three geometric checks were measured false at reset in run/initial_state_measurements.json. No robot routine or task execution was requested or performed. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "paper_stack",
+        "b": "floor"
+      },
+      "op": "<=",
+      "value": 0.21,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "joint_position",
+      "args": {
+        "a": "tray_4",
+        "joint": "slide"
+      },
+      "op": "<",
+      "value": -0.15,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "printer_power",
+        "sequence": [
+          "awake",
+          "asleep"
+        ],
+        "min_presses": 2
+      },
+      "op": "==",
+      "value": "asleep",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "not_modelled": [
+    "power_state"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

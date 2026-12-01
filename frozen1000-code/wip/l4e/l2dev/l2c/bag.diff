@@ -1,0 +1,72 @@
+336a337,351
+>     def _stage_z(self, x, y, z_top, z_low, quat, width, ignore=()):
+>         """Staging height above (x, y) for a straight vertical descent to z_low: z_top if that pose and the drop are
+>         clear, else the highest clear one below it (1 cm steps, e.g. under a scene robot arm hovering over the part;
+>         _travel reaches it from the side). Same gripper boxes / margins as _travel; z_top if nothing is clear."""
+>         w, P = self.world, self.P
+>         z = float(z_top)
+>         while z > float(z_low) + 0.005:
+>             if P._clear(w, (x, y, z), quat, width, ignore) and P._sweep_clear(w, (x, y, z), quat, (x, y, float(z_low)),
+>                                                                              quat, width, ignore):
+>                 if z != float(z_top):
+>                     self.ns["log"](f"bag_open_insert: staging lowered to z {z:.3f} (z {float(z_top):.3f} blocked)")
+>                 return z
+>             z -= 0.01
+>         return float(z_top)
+> 
+1197c1212,1213
+<             self._travel(gp, (pin[0], pin[1], zf + 0.15), yawq(yaw_d), 0.0, 0.3, ignore=(bag_path,))
+---
+>             zs = self._stage_z(pin[0], pin[1], zf + 0.15, zf + 0.025, yawq(yaw_d), 0.0, (bag_path,))
+>             self._travel(gp, (pin[0], pin[1], zs), yawq(yaw_d), 0.0, 0.3, ignore=(bag_path,))
+1202,1211c1218,1251
+<         if strips:
+<             x, y, z, ww = w.pose(f"/root/Mechanisms/{seal}/top_{side}")[1]
+<             strip_yaw = math.degrees(math.atan2(2 * (ww * z + x * y), 1 - 2 * (y * y + z * z)))
+<             Q1 = yawq(strip_yaw + 90.0)
+<             tip = sp[2] - 0.00075 - 0.0015
+<         else:
+<             Q1 = yawq(yaw_d - 90.0)
+<             tip = sp[2] - 0.002
+<         top = max(float(sp[2]) + 0.12, float(B[:, 2].max()) + 0.10)
+<         self._travel(g1, (sp[0], sp[1], top), Q1, 0.016, 0.3, ignore=(bag_path,))
+---
+>         def lip_pose(k):
+>             if strips:
+>                 x, y, z, ww = w.pose(f"/root/Mechanisms/{seal}/top_{k}")[1]
+>                 strip_yaw = math.degrees(math.atan2(2 * (ww * z + x * y), 1 - 2 * (y * y + z * z)))
+>                 return yawq(strip_yaw + 90.0), float(S[k][2]) - 0.00075 - 0.0015
+>             return yawq(yaw_d - 90.0), float(S[k][2]) - 0.002
+>         # pinch spot on the lip: the mouth's far end (as before) unless its approach column, the drop to the pinch or
+>         # the open-jaw pinch pose meets the scene (e.g. a scene robot arm resting at that end of the mouth); then the
+>         # other end, then other lip spots (>= 30 % out from the middle, 1 cm apart) - the first one fully clear
+>         pr = (S[:, :2] - M[:2]) @ perp
+>         order = [side, int(np.argmin(pr)) if pr[side] > 0 else int(np.argmax(pr))]
+>         for k in np.argsort(-np.abs(pr)):
+>             if abs(pr[k]) >= 0.3 * abs(pr[side]) and all(np.linalg.norm(S[k][:2] - S[j][:2]) > 0.01 for j in order):
+>                 order.append(int(k))
+>         pick = None
+>         for k in order[:16]:
+>             Qk, tk = lip_pose(k)
+>             topk = max(float(S[k][2]) + 0.12, float(B[:, 2].max()) + 0.10)
+>             zk = self._stage_z(S[k][0], S[k][1], topk, tk + 0.035, Qk, 0.016, (bag_path,))
+>             okk = (self.P._clear(w, (S[k][0], S[k][1], zk), Qk, 0.016, (bag_path,))
+>                    and self.P._sweep_clear(w, (S[k][0], S[k][1], tk + 0.035), Qk, (S[k][0], S[k][1], tk), Qk, 0.016,
+>                                            (bag_path,)))
+>             if okk:
+>                 pick = (k, Qk, tk, topk, zk)
+>                 break
+>         if pick is None:
+>             Qk, tk = lip_pose(side)
+>             topk = max(float(sp[2]) + 0.12, float(B[:, 2].max()) + 0.10)
+>             pick = (side, Qk, tk, topk, topk)
+>         elif pick[0] != side:
+>             self.ns["log"](f"bag_open_insert: lip pinch moved to {_r(S[pick[0]])} (end {_r(sp)} blocked)")
+>         side, Q1, tip, top, zs = pick
+>         sp = S[side]
+>         self._travel(g1, (sp[0], sp[1], zs), Q1, 0.016, 0.3, ignore=(bag_path,))
+1240c1280,1281
+<         self._travel(g0, (cc[0], cc[1], max(top, hi[2] + 0.1)), Q0, 0.08, 0.3, ignore=(bag_path, w.paths.get(CASE, CASE)))
+---
+>         zs = self._stage_z(cc[0], cc[1], max(top, hi[2] + 0.1), gz + 0.03, Q0, 0.08, (bag_path, w.paths.get(CASE, CASE)))
+>         self._travel(g0, (cc[0], cc[1], zs), Q0, 0.08, 0.3, ignore=(bag_path, w.paths.get(CASE, CASE)))

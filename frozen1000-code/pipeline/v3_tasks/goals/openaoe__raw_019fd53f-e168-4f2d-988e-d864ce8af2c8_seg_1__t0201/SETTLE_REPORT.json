@@ -1,0 +1,47 @@
+{
+ "sid": "openaoe__raw_019fd53f-e168-4f2d-988e-d864ce8af2c8_seg_1__t0201",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g2_00",
+ "owner": "v3g",
+ "change": "cotton_swab set down on the table beside the screwdriver, parallel to it (yaw -0.025 rad) at (0.136,0.101), 21 mm gap to the screwdriver handle, bottom 0.6 mm above table top (origin distance 0.030 m vs <=0.12); rest unchanged",
+ "presettle_goal_md5": "a9e313ab331ad64c74772e8f29df9659",
+ "settled_goal_md5": "947aebe246ca7a625b0efcecf57e2a63",
+ "core_hold_on_rested": true,
+ "L1_core": "1/1",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": null,
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "cleaning_wipe": "deformable: pose kept, rested points written",
+   "cotton_swab": {
+    "body": "/root/Objects/cotton_swab",
+    "moved_m": 0.0006,
+    "turned_deg": 0.022
+   }
+  },
+  "deformable_points": {
+   "cleaning_wipe": {
+    "n": 567,
+    "file": "cleaning_wipe_goal_points.npy"
+   }
+  },
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

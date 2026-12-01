@@ -1,0 +1,699 @@
+{
+ "scene_id": "reka__b29e3f7c-1857-4dd2-9e95-737fb7096744__t0072",
+ "clip_id": "reka:b29e3f7c-1857-4dd2-9e95-737fb7096744",
+ "instruction": "Fit the two remaining white covers, gather and test the circuit breakers in batches of five, five, and six by flipping their switches back and forth, and place the first two tested batches at the rear of the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.5,
+   "action": "cover",
+   "description": "The right hand seats the first white cover while the left hand supports the housing."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 8.0,
+   "action": "cover",
+   "description": "Seat the second remaining cover and return the covered units to the array."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 10.0,
+   "action": "gather",
+   "description": "Gather the first annotated batch of five breakers from the left side."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 14.0,
+   "action": "test",
+   "description": "Brace the first batch with the left hand and flip each switch back and forth with the right hand."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 15.0,
+   "action": "place",
+   "description": "Set the first tested batch at the rear of the worktop."
+  },
+  {
+   "t_start": 15.0,
+   "t_end": 18.0,
+   "action": "gather",
+   "description": "Gather the second annotated batch of five from the middle of the array."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 22.0,
+   "action": "test",
+   "description": "Hold the second batch together and cycle all of its switch levers."
+  },
+  {
+   "t_start": 22.0,
+   "t_end": 25.0,
+   "action": "place",
+   "description": "Place the second tested batch at the rear right of the worktop."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 29.0,
+   "action": "gather",
+   "description": "Gather the third annotated batch of six breakers from the right side."
+  },
+  {
+   "t_start": 29.0,
+   "t_end": 35.0,
+   "action": "test",
+   "description": "Hold the third batch upright near the front of the bench and cycle the switches; it remains held when the clip ends."
+  }
+ ],
+ "objects": [
+  {
+   "name": "breaker_01",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_02",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_03",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_04",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_05",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_06",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_07",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_08",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_09",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_10",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_11",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_12",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_13",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_14",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_15",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "breaker_16",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "loose_cover_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_cover_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "right_parts_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_parts_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "pencil",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "test_stand_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "control_box_0.345",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "control_box_-0.105",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_cart_shelf",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "breaker_01 through breaker_09 lie on their broad sides in the front row.",
+  "breaker_10 through breaker_16 form the middle row; breaker_10 and breaker_11 have exposed mechanisms and the other fourteen task units are covered.",
+  "loose_cover_1 and loose_cover_2 are independently movable on the clear rear-left worktop instead of being held by the absent person.",
+  "The target switch coordinates start at zero radians; each passive hinge has stops at -0.55 and +0.55 radians.",
+  "The named tested_left and tested_right regions contain none of the sixteen task units.",
+  "Twelve additional exposed assemblies and twenty-four stocked assemblies in the right bin are background inventory, outside the three target batches."
+ ],
+ "final_state": [
+  "loose_cover_1 is seated on breaker_10 and loose_cover_2 is seated on breaker_11.",
+  "breaker_01 through breaker_05 form a compact tested batch in tested_left.",
+  "breaker_06 through breaker_10 form a compact tested batch in tested_right.",
+  "breaker_11 through breaker_16 are gathered, raised onto their narrow edges, and held as a compact batch near the front of the table.",
+  "Every target switch has been flipped back and forth during its assigned testing phase; the third batch is not placed in the visible clip."
+ ],
+ "success": {
+  "description": "Seat both covers, mechanically cycle every target switch, leave the first two compact batches in their rear worktop regions, and finish holding the third batch together on its narrow edges.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "loose_cover_1",
+     "b": "breaker_10"
+    },
+    "op": "<=",
+    "value": 0.018,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "loose_cover_2",
+     "b": "breaker_11"
+    },
+    "op": "<=",
+    "value": 0.018,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tested_left"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "breaker_01",
+      "breaker_02",
+      "breaker_03",
+      "breaker_04",
+      "breaker_05"
+     ]
+    },
+    "op": ">=",
+    "value": 5
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tested_right"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "breaker_06",
+      "breaker_07",
+      "breaker_08",
+      "breaker_09",
+      "breaker_10"
+     ]
+    },
+    "op": ">=",
+    "value": 5
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.718
+     },
+     "statistic": "fraction",
+     "items": [
+      "bin_stock_01_assembly",
+      "bin_stock_02_assembly",
+      "bin_stock_03_assembly",
+      "bin_stock_04_assembly",
+      "bin_stock_05_assembly",
+      "bin_stock_06_assembly",
+      "bin_stock_07_assembly",
+      "bin_stock_08_assembly",
+      "bin_stock_09_assembly",
+      "bin_stock_10_assembly",
+      "bin_stock_11_assembly",
+      "bin_stock_12_assembly",
+      "bin_stock_13_assembly",
+      "bin_stock_14_assembly",
+      "bin_stock_15_assembly",
+      "bin_stock_16_assembly",
+      "bin_stock_17_assembly",
+      "bin_stock_18_assembly",
+      "bin_stock_19_assembly",
+      "bin_stock_20_assembly",
+      "bin_stock_21_assembly",
+      "bin_stock_22_assembly",
+      "bin_stock_23_assembly",
+      "bin_stock_24_assembly",
+      "breaker_01_assembly",
+      "breaker_02_assembly",
+      "breaker_03_assembly",
+      "breaker_04_assembly",
+      "breaker_05_assembly",
+      "breaker_06_assembly",
+      "breaker_07_assembly",
+      "breaker_08_assembly",
+      "breaker_09_assembly",
+      "breaker_10_assembly",
+      "breaker_11_assembly",
+      "breaker_12_assembly",
+      "breaker_13_assembly",
+      "breaker_14_assembly",
+      "breaker_15_assembly",
+      "breaker_16_assembly",
+      "exposed_01_assembly",
+      "exposed_02_assembly",
+      "exposed_03_assembly",
+      "exposed_04_assembly",
+      "exposed_05_assembly",
+      "exposed_06_assembly",
+      "exposed_07_assembly",
+      "exposed_08_assembly",
+      "exposed_09_assembly",
+      "exposed_10_assembly",
+      "exposed_11_assembly",
+      "exposed_12_assembly",
+      "loose_cover_1",
+      "loose_cover_2",
+      "pencil",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.718 m = floor z -0.748 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The batch sizes 5/5/6 follow the supplied annotations; overlapping hands and perspective make exact visual counting uncertain. Persistent target identities and the two rear destination regions are assumptions. The rear regions are clear physical worktop areas: tested_left x=[0.31,0.40], y=[0.29,0.44] m; tested_right x=[0.32,0.42], y=[-0.26,-0.10] m, with z=[0,0.15] m above the work surface. Height checks use world z; the worktop is at world z=0.75 m. Containment checks test each housing center. The original 21 positional checks and two existing cover mechanism checks are retained. Terminal checks include cover snap engagement and one joint_position endpoint per target switch. They do not prove back-and-forth cycling, cover orientation, or which hand supports the final batch. A temporal evaluator must additionally observe each named switch joint visiting both <=-0.35 and >=0.35 radians and reversing during its testing phase. No electrical continuity or internal trip mechanism is simulated; cover_1_snap and cover_2_snap provide snap-fit retention. Covers remain free bodies; switches are real unpowered revolute joints. No routine or take is supplied in this scene-only batch. The two initially hand-held covers are re-seated on the bench, and the person is replaced by the parked yam_bimanual. Targeted retrofit 2026-11-06: each breaker_01 through breaker_16 already exposes the articulated joint named switch (model labels breaker_01_switch through breaker_16_switch); scene geometry and physics are unchanged. The final aligned switch positions visible in ref/t034.96.jpg are represented by the negative stop, checked at <= -0.35 rad for 1 s. The sign and threshold are an assumed mapping because the reference provides no calibrated joint angle or legible on/off marking; the same return endpoint is assumed for the first two batches. All 16 added checks are false at the measured initial coordinate 0 rad. Endpoint checks alone cannot establish that each switch reversed: the existing temporal requirement to visit both <= -0.35 and >= 0.35 rad during the assigned test phase remains.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "breaker_11"
+   },
+   "op": ">=",
+   "value": 0.775,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "breaker_12"
+   },
+   "op": ">=",
+   "value": 0.775,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "breaker_13"
+   },
+   "op": ">=",
+   "value": 0.775,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "breaker_14"
+   },
+   "op": ">=",
+   "value": 0.775,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "breaker_15"
+   },
+   "op": ">=",
+   "value": 0.775,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "breaker_16"
+   },
+   "op": ">=",
+   "value": 0.775,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "breaker_01",
+    "b": "breaker_05"
+   },
+   "op": "<=",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "breaker_06",
+    "b": "breaker_10"
+   },
+   "op": "<=",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "breaker_11",
+    "b": "breaker_16"
+   },
+   "op": "<=",
+   "value": 0.11,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "count",
+   "args": {
+    "items": [
+     "cover_1_snap",
+     "cover_2_snap"
+    ],
+    "check": {
+     "measure": "mechanism_state",
+     "args": {},
+     "op": "==",
+     "value": "snapped"
+    }
+   },
+   "op": ">=",
+   "value": 2
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_01",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_02",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_03",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_04",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_05",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_06",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_07",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_08",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_09",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_10",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_11",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_12",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_13",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_14",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_15",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "breaker_16",
+    "joint": "switch"
+   },
+   "op": "<=",
+   "value": -0.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "2 covers fitted; first two tested batches (5+5) at rear; switch flips PROCESS; third batch heights/within-batch spacing DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

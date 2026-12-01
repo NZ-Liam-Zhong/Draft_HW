@@ -1,0 +1,356 @@
+{
+ "scene_id": "openaoe__raw_019feeb8-bb5f-461d-9e37-d5142da6923a_seg_1__t0235",
+ "clip_id": "openaoe:raw_019feeb8-bb5f-461d-9e37-d5142da6923a_seg_1",
+ "instruction": "Refit the five selected loose keycaps onto their exposed keyboard switches, aligning each cap and pressing it into place.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 18.0,
+   "action": "press",
+   "description": "The person aligns and presses the current keycap while the other hand steadies the keyboard."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 20.0,
+   "action": "inspect",
+   "description": "The person turns a keycap between the fingertips to inspect its underside and alignment."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 25.0,
+   "action": "grasp",
+   "description": "The right hand takes a keycap from the loose caps on the right and aligns it with an exposed switch."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 32.0,
+   "action": "press",
+   "description": "The person positions the keycap on its switch and presses it down."
+  },
+  {
+   "t_start": 32.0,
+   "t_end": 35.0,
+   "action": "grasp",
+   "description": "The right hand picks up another loose keycap and brings it over the keyboard."
+  },
+  {
+   "t_start": 35.0,
+   "t_end": 39.0,
+   "action": "place",
+   "description": "The person aligns and seats the next keycap on its exposed switch."
+  },
+  {
+   "t_start": 39.0,
+   "t_end": 42.0,
+   "action": "grasp",
+   "description": "The right hand takes another keycap from the right-hand pile and turns it for alignment."
+  },
+  {
+   "t_start": 42.0,
+   "t_end": 51.0,
+   "action": "press",
+   "description": "The person carefully aligns and presses this keycap onto the keyboard."
+  },
+  {
+   "t_start": 51.0,
+   "t_end": 55.0,
+   "action": "grasp",
+   "description": "The right hand picks up another keycap and brings it to the exposed switch."
+  },
+  {
+   "t_start": 55.0,
+   "t_end": 61.0,
+   "action": "press",
+   "description": "The person places and secures the keycap on the keyboard."
+  },
+  {
+   "t_start": 61.0,
+   "t_end": 64.0,
+   "action": "grasp",
+   "description": "The right hand takes the larger keycap from the loose group and aligns its underside."
+  },
+  {
+   "t_start": 64.0,
+   "t_end": 65.04,
+   "action": "press",
+   "description": "The person places and presses the larger keycap onto the keyboard."
+  }
+ ],
+ "objects": [
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_7",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_8",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_9",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap_10",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case_lid",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "usb_plug",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "green_curtain",
+   "role": "fixture",
+   "material": "cloth"
+  }
+ ],
+ "initial_state": [
+  "The partially assembled keyboard rests on the white worktable.",
+  "keycap_1 already rests upright at socket_1, representing the cap under the fingers at the start of the clip.",
+  "keycap_2, keycap_3, keycap_4 and keycap_5 rest on installed keys in the right-hand clusters; keycap_4 is upside down.",
+  "The larger keycap_6 rests loose on the rear-right bezel.",
+  "keycap_7 through keycap_10 are additional loose caps that are not selected for this segment.",
+  "The smartphone, bit tray, detached tray lid and USB plug remain on the desk."
+ ],
+ "final_state": [
+  "keycap_2 through keycap_6 are centered and seated in socket_2 through socket_6 respectively.",
+  "keycap_4 is upright, with its legend facing upward.",
+  "keycap_1 remains at socket_1; keycap_7 through keycap_10 may remain loose on the right.",
+  "The keyboard remains on the worktable."
+ ],
+ "success": {
+  "description": "Each of the five selected loose caps is inside its matching socket region and snapped onto the keyboard for one second, the initially inverted cap is upright, and the initially seated cap remains snapped.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "keycap_2",
+     "b": "socket_2"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "keycap_3",
+     "b": "socket_3"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "keycap_4",
+     "b": "socket_4"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "keycap_5",
+     "b": "socket_5"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "keycap_6",
+     "b": "socket_6"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "keycap_snap_2"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "keycap_snap_3"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "keycap_snap_4"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "keycap_snap_5"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "keycap_snap_6"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.696
+     },
+     "statistic": "fraction",
+     "items": [
+      "keyboard",
+      "keyboard_cable",
+      "keycap_1",
+      "keycap_10",
+      "keycap_2",
+      "keycap_3",
+      "keycap_4",
+      "keycap_5",
+      "keycap_6",
+      "keycap_7",
+      "keycap_8",
+      "keycap_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.696 m = floor z -0.726 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip is keycap reassembly despite its dataset disassembly category. Phases follow the supplied annotations and viewed contact frames; exact key identities are obscured, so the modeled P, O, semicolon, quote, right-bracket and Backspace assignment is assumed. keycap_1 is already inside socket_1 at the initial state (measured containment 1.0) and is intentionally excluded from start-false success checks. socket_1 through socket_10 are named RegionSpec objects attached to keyboard in scene.py; containment uses the cap body origin inside the region in the keyboard frame, including its height window. The upright measure is the angle in radians between keycap_4 local +z and keyboard local +z; initial measured angle is pi. The four extra caps correspond to caps still visible loose near the end, and need not be installed. The hollow caps and exposed socket contacts are physical geometry. keycap_snap_1 retains the initially seated cap; keycap_snap_2 through keycap_snap_6 start separate and retain each selected cap at its matching switch once aligned and seated. All six snaps have a 10 N break force. Success checks require snap retention as well as the original placement and orientation. Flexible clip deformation, scissor-switch travel and electrical actuation remain unmodeled. No robot routine or task replay is supplied.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "keycap_4",
+    "b": "keyboard"
+   },
+   "op": "<",
+   "value": 0.17453292519943295,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "keycap_snap_1"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

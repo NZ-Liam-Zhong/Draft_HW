@@ -1,0 +1,56 @@
+725,726c725,765
+<         """Swing / press a snap or latch part to its mated pose until the runtime reports joined."""
+<         return self._prim(self.P.snap(self._g(g), self.world, self._mech(mechanism)), f"snap {mechanism}")
+---
+>         """Swing / press a snap or latch part to its mated pose until the runtime reports joined. A free part that
+>         is not near its seat is first pick-placed just above the seat (pose from the mechanism's mated rel_pose)."""
+>         m = self._mech(mechanism)
+>         try:
+>             return self._prim(self.P.snap(self._g(g), self.world, m), f"snap {mechanism}")
+>         except OpFailure as exc:
+>             if "place it first" not in str(exc.detail) or not self._seat_place(m):
+>                 raise
+>         return self._prim(self.P.snap(self._g(g), self.world, m), f"snap {mechanism} (after seat place)")
+> 
+>     SEAT_LIFTS = (0.008, 0.02)
+> 
+>     def _seat_place(self, mech):
+>         """Pick-and-place a mechanism's free part (unit body b) to its mated pose in body a's frame, lifted a few mm
+>         (the snap's press closes the rest). True when placed. Contact only: the planner's normal pick-and-place."""
+>         P = self.P
+>         try:
+>             u = P._mech_def(self.world, mech)["units"][0]
+>         except Exception as e:  # noqa: BLE001
+>             self.ns["log"](f"seat_place {mech}: no mechanism unit ({e})")
+>             return False
+>         b = u.b
+>         name = next((n for n, p in self.world.paths.items() if p == b), None)
+>         if name is None:
+>             name = next((n for n, p in self.world.paths.items() if b.startswith(p + "/")), b)
+>         last = None
+>         for dz in self.SEAT_LIFTS:
+>             pa, qa = self.world.pose(u.a)
+>             tp = P._add(pa, P._rot(qa, tuple(u.rel["p"])))
+>             tq = P._qmul(qa, tuple(u.rel["q"]))
+>             goal = [tp[0], tp[1], tp[2] + dz] + [float(v) for v in tq]
+>             try:
+>                 self._pick_place(name, goal, None, "hold", 1, 0, 3, True)
+>                 self.ns["log"](f"seat_place {mech}: {name} placed {dz * 1000:.0f} mm above its seat")
+>                 return True
+>             except OpFailure as e:
+>                 last = e
+>                 self.ns["log"](f"seat_place {mech}: {name} at +{dz * 1000:.0f} mm: {e}")
+>         if last is not None and last.label == "grasp":
+>             raise last
+>         return False
+791a831,840
+>         if not ok and "place it first" in str(r.get("reason", "")) and nm:
+>             try:
+>                 placed = self._seat_place(self._mech(nm))
+>             except OpFailure:
+>                 placed = False
+>             if placed:
+>                 ok = self.P.run({"kind": "mechanism", "check": c, "goal_state": c.get("value")}, world=self.world,
+>                                 grippers=[self._g(g)] + [x for x in self.grippers if x is not self._g(g)],
+>                                 log=self.ns["log"])
+>                 r = dict(getattr(self.P.run, "last", None) or {})

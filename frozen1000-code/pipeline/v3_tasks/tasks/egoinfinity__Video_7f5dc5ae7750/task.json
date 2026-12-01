@@ -1,0 +1,580 @@
+{
+ "scene_id": "egoinfinity__Video_7f5dc5ae7750",
+ "clip_id": "egoinfinity:Video_7f5dc5ae7750",
+ "instruction": "Turn the white stool upside down, unscrew its four seat fasteners and central nut, and remove the spacers, washer and central bolt onto the desk to release the two leg frames.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 5,
+   "action": "flip",
+   "description": "Grasp the assembled stool and turn it upside down onto the desk."
+  },
+  {
+   "t_start": 5,
+   "t_end": 20,
+   "action": "unscrew",
+   "description": "Use the screwdriver to remove the first seat screw and spacer."
+  },
+  {
+   "t_start": 20,
+   "t_end": 41,
+   "action": "unscrew",
+   "description": "Remove the second seat screw and spacer while supporting the frame."
+  },
+  {
+   "t_start": 41,
+   "t_end": 58,
+   "action": "unscrew",
+   "description": "Remove the third seat screw and spacer."
+  },
+  {
+   "t_start": 58,
+   "t_end": 69,
+   "action": "unscrew",
+   "description": "Remove the fourth seat screw and spacer."
+  },
+  {
+   "t_start": 69,
+   "t_end": 80,
+   "action": "unscrew",
+   "description": "Use the wrench and fingers to loosen the central nut."
+  },
+  {
+   "t_start": 80,
+   "t_end": 88.53,
+   "action": "remove",
+   "description": "Remove the central nut, washer and bolt, placing the hardware beside the inverted stool."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spacer_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_nut",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "central_washer",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "power_cord",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "desk_cable",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "Stool is upright and fully assembled on the desk.",
+  "Four seat screws are seated in the seat; their heads physically retain the leg frames and spacers.",
+  "Central nut is seated on the bolt through both leg frames, with a captive washer.",
+  "Screwdriver and wrench lie on the desk."
+ ],
+ "final_state": [
+  "Stool seat is inverted on the desk.",
+  "All four seat screws and spacers are removed.",
+  "Central nut, washer and bolt are removed and placed beside the stool.",
+  "Two leg frames are released; they may still lie crossed across the seat, as in the last observed frame."
+ ],
+ "success": {
+  "description": "All five threaded mechanisms are loose, with the removed hardware away from the seat and resting on the desk.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_thread_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "central_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "desk_surface"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "seat",
+      "central_nut",
+      "central_washer",
+      "central_bolt",
+      "seat_screw_1",
+      "seat_screw_2",
+      "seat_screw_3",
+      "seat_screw_4",
+      "spacer_1",
+      "spacer_2",
+      "spacer_3",
+      "spacer_4"
+     ]
+    },
+    "op": ">=",
+    "value": 11,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "central_bolt",
+      "central_nut",
+      "central_washer",
+      "leg_frame_a",
+      "leg_frame_b",
+      "screwdriver",
+      "seat",
+      "seat_screw_1",
+      "seat_screw_2",
+      "seat_screw_3",
+      "seat_screw_4",
+      "spacer_1",
+      "spacer_2",
+      "spacer_3",
+      "spacer_4",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The observed clip ends with the released leg frames still crossed on the inverted seat; full spatial separation of the frames is not required. Frame retention uses real clearance holes and screw-head contact, with no supplemental weld or snap. M5/M6 pitches, engaged lengths, torque thresholds and dimensions are assumed. desk_surface is the scene region spanning the tabletop from -1 to 45 mm above its 0.750 m world height; containment reads rigid-body origins, and distance is between body origins; all are false initially. Mechanism state and rest validation are documented in REPORT.md. No robot action is scripted.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "seat_screw_1",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "seat_screw_2",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "seat_screw_3",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "seat_screw_4",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "central_nut",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "central_washer",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "central_bolt",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_1",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_2",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_3",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "spacer_4",
+    "b": "seat"
+   },
+   "op": ">",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "central_nut",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "central_washer",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "central_bolt",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_1",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_2",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_3",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "seat_screw_4",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "spacer_1",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "spacer_2",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "spacer_3",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "spacer_4",
+    "b": "desk_surface"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

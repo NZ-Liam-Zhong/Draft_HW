@@ -1,0 +1,57 @@
+{
+ "scene_id": "eval_4__e435986aead34191a0d732f735dc4512",
+ "instruction": "Pick up the green bottle from the table and place it upright inside the white bowl.",
+ "source": "task_definition.json (native package; no measure checks stored)",
+ "success": {
+  "description": "Pick up the green bottle from the table and place it upright inside the white bowl.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "green_bottle",
+     "b": "white_bowl"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "note": "rigid: whole object inside the cavity; grader tests origin only unless vertex mode"
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "green_bottle"
+    },
+    "op": ">=",
+    "value": 0.906,
+    "note": "tilt <= 25 deg (cos 25)"
+   }
+  ]
+ },
+ "detail_checks": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "white_bowl",
+    "b": "table"
+   },
+   "op": ">=",
+   "value": 0.5
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "green_bottle"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "note": "released/clear: generic settle rule"
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "native predicates rewritten; measure names from released vocabulary; NEEDS_MEASURE:on = support/footprint overlap",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,995 @@
+{
+ "scene_id": "egoinfinity__1f91e5be910744479d166cf9953f9c47",
+ "clip_id": "egoinfinity:1f91e5be910744479d166cf9953f9c47",
+ "instruction": "Pick the thirteen loose white hang tags one at a time, free their attached strings from any snags, and align the tags onto the target stack with their strings gathered clear of the cards.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 1.8,
+   "action": "grasp",
+   "description": "Pick a single white tag from the loose source pile while the left hand supports the accumulating tags."
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 8,
+   "action": "untangle",
+   "description": "Lift the selected tag and work its cord free from neighboring tags and strings."
+  },
+  {
+   "t_start": 8,
+   "t_end": 19.5,
+   "action": "pick_and_align",
+   "description": "Repeat single-tag selection, drawing each cord clear and aligning the card with the held stack."
+  },
+  {
+   "t_start": 19.5,
+   "t_end": 28,
+   "action": "untangle",
+   "description": "Lift and separate the visible cord loop, then bring the tag into the left-hand stack."
+  },
+  {
+   "t_start": 28,
+   "t_end": 42,
+   "action": "pick_and_stack",
+   "description": "Continue selecting one tag at a time and squaring its edges against the growing stack."
+  },
+  {
+   "t_start": 42,
+   "t_end": 57,
+   "action": "untangle_and_stack",
+   "description": "Separate more overlapping loops and align their attached tags into the stack."
+  },
+  {
+   "t_start": 57,
+   "t_end": 68,
+   "action": "pick_and_clear",
+   "description": "Pick further tags, straightening the hanging strings without detaching them."
+  },
+  {
+   "t_start": 68,
+   "t_end": 78,
+   "action": "untangle_and_align",
+   "description": "Lift the remaining selected tags, clear their cords, and add them to the stack."
+  },
+  {
+   "t_start": 78,
+   "t_end": 82.43,
+   "action": "align",
+   "description": "Square the final accumulated stack and gather its attached strings."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tag_01",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_02",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_03",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_04",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_05",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_06",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_07",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_08",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_09",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_10",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_11",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_12",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_13",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "string_01",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_02",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_03",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_04",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_05",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_06",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_07",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_08",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_09",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_10",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_11",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_12",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "string_13",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "bundle_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundle_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundle_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundle_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundle_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundle_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundle_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundle_08",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundle_09",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bundle_10",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "printed_worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_packaging",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "target_stack",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "packing_sack_left",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "packing_sack_right",
+   "role": "container",
+   "material": "bag"
+  }
+ ],
+ "initial_state": [
+  "Thirteen task tags lie at different orientations in the left source pile, with overlapping attached string loops.",
+  "The tag_stack_region and cord_clear_region are empty.",
+  "Ten banded inventory packets remain to the right; packing sacks border the work surface."
+ ],
+ "final_state": [
+  "All thirteen task tags form one aligned stack in tag_stack_region.",
+  "All corresponding strings remain fastened to their own tags and lie gathered in cord_clear_region without snags or inter-tag knots.",
+  "The surrounding inventory packets and packing sacks remain in place."
+ ],
+ "success": {
+  "description": "All thirteen tags are stacked, with their own strings retained and separated from snags; the containment checks cover placement, while cord topology and fastening integrity require the additional audit described in notes.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tag_stack_region"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "prefix": "tag_"
+    },
+    "op": ">=",
+    "value": 13
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "cord_clear_region"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "prefix": "string_"
+    },
+    "op": ">=",
+    "value": 12
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "string_01",
+      "string_02",
+      "string_03",
+      "string_04",
+      "string_05",
+      "string_06",
+      "string_07",
+      "string_08",
+      "string_09",
+      "string_10",
+      "string_11",
+      "string_12",
+      "string_13"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The human in-hand accumulation is adapted to a flat target support. Phase times delimit visible action groups; individual tag identities and all 13 exact pick instants are not recoverable from the occluded clip. Tag dimensions, cord length, and physical properties are assumptions in REPORT.md. Tags are elastic paper/cardstock sheets on SuperDex; strings are self-contacting Cosserat rods with two permanent endpoint-to-sheet fastenings per tag. These are intrinsic tag fastenings, not robot grasp latches. The permitted success-measure vocabulary cannot express knot/link topology: containment alone is NOT a sufficient test for untangled_and_stacked_on. An evaluator must additionally reject detached strings, strand pass-through, and inter-tag knots; run/strings_*.json records the available geometric/contact audit. No knot-tying operation is represented or claimed. Live generation-3 particle measurements found all 26 placement checks false at start (0% containment for every tag and string); see run/initial_success_readings.json. Contact refinement must be rechecked before final delivery.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_01",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_02",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_03",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_04",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_05",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_06",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_07",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_08",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_09",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_10",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_11",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_12",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_13",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_01",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_02",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_03",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_04",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_05",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_06",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_07",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_08",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_09",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_10",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_11",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_12",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_13",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_MEASURE:snag_freed",
+   "args": {
+    "a": "string_*"
+   },
+   "op": "==",
+   "value": true
+  }
+ ],
+ "interim_core_v2": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_01",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_02",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_03",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_04",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_05",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_06",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_07",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_08",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_09",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_10",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_11",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_12",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tag_13",
+    "b": "tag_stack_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_01",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_02",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_03",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_04",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_05",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_06",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_07",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_08",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_09",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_10",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_11",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_12",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "string_13",
+    "b": "cord_clear_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

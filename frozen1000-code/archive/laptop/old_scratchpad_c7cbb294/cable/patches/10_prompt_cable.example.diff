@@ -1,0 +1,41 @@
+--- prompt_mechanisms.md
++++ prompt_mechanisms.md (proposed)
+@@ -16,14 +16,21 @@
+    weight the joint holds up. Scenes with joins need `physics=rss.MUJOCO_500HZ` on the Scene. Read the parts'
+    masses once before choosing forces: `./ctl eval "m=sim.model; print({str(l): round(float(x),3) for l,x in
+    zip(m.body_label, m.body_mass.numpy()) if 'yam_' not in str(l) and x > 0})"`.
+-   If the scene also has cables (`rss.rod`), paper/tissue or cloth, those cannot run on MuJoCo: route ALL of them
+-   together to ONE vbd backend, `_soft = rss.backend("vbd", ...)`, `physics = rss.MUJOCO_500HZ.with_backend("rod",
+-   _soft).with_backend("paper", _soft).with_backend("cloth", _soft)` (only the kinds present). Routing just one of
+-   them fails ("owned by more than one coupled solver entry", or KeyError in solver_mujoco). A cable fixed by a
+-   joint to a rigid part pulls that part onto vbd: a join on that part is a known limit (say so in REPORT.md).
+-   After routing, run `./ctl check` with EVERY cable in `--object`: a cable attached or anchored to a rigid part can
+-   blow up with rods on vbd beside MuJoCo (wires thrown hundreds of metres); if a cable moves more than a few cm,
+-   build that scene without the join and note the limit.
++   Cables (`rss.rod`) run on MuJoCo WITH the rigid parts: under `physics=rss.MUJOCO_500HZ` a rod builds as a
++   ball-joint capsule chain in the parts' own island -- do not route `"rod"` to vbd (a rigid part resting on or
++   fixed to a vbd cable beside MuJoCo is thrown: wires and parts went hundreds of metres). Only paper/tissue and cloth
++   cannot run on MuJoCo: route those (only the kinds present) to ONE vbd backend, `_soft = rss.backend("vbd", ...)`,
++   `physics = rss.MUJOCO_500HZ.with_backend("paper", _soft).with_backend("cloth", _soft)`. A scene that had
++   `.with_backend("rod", _soft)` drops it (a rod with `dahl_eps_max` loses its plastic memory on MuJoCo; say so).
++   A cable fixed to a rigid part (a cord moulded into a charger or plug, a lead soldered to a board or chassis, a
++   cable into a connector head) is `rss.rod(..., attach=(("start", "<part>"),))` (or `"end"`, or both ends to two
++   parts): the end capsule is welded to that part where both were built, the cable's pull reaches the part and the
++   part may carry a mechanism (a plug into its socket, a screw, a snap). A hand-written fixed joint between a cable
++   capsule and a part (a scene's own `EntityRod` subclass with `add_joint_fixed`) also works on MuJoCo; prefer
++   `attach=`. An end tied to the room (a cable plugged into a wall or a fixture) is `anchors=("end",)`.
++   After switching, run `./ctl check` with EVERY cable and every part near one in `--object`, and check at rest: a
++   part laid out for vbd may sit inside a cable or another part, which MuJoCo pushes out hard; re-seat it (a part
++   that moves more than a few mm at rest), never drop the cable.
+    If the task's start state has the parts apart (the clip assembles them), build them apart and still add the
+    `rss.snap` with `state="separate"` and `mated=(x, y, z, qx, qy, qz, qw)`: where `b` sits when
+    joined, as `b`'s pose in `a`'s body frame (from the clip's end state and the parts' sizes). Without `mated`
+@@ -153,7 +160,7 @@
+    sequence=..., min_presses=...)` gives what it compares: `"pending"` until the presses happened). A task that
+    only wakes it: `"value": "awake"`. No hand-written state helpers in scene.py for this.
+    Still not available (describe them in REPORT.md as a known limit): tying knots; rotary knobs and dials with detents; sliders; sheet-to-sheet
+-   adhesion (a liner peeled off tape); a join on a part a cable is fixed to. Do not investigate these by reading library or solver
++   adhesion (a liner peeled off tape). Do not investigate these by reading library or solver
+    source (.venv, site-packages, newton): note the limit in REPORT.md and move on.
+ 
+ ### The scene linter (run it after your change, before finishing)

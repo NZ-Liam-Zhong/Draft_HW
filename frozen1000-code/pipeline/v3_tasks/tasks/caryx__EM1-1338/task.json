@@ -1,0 +1,260 @@
+{
+ "scene_id": "caryx__EM1-1338",
+ "clip_id": "caryx:EM1-1338",
+ "instruction": "Use the small brush to sweep all four crumpled paper scraps from the striped towel into the dustpan.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.9,
+   "action": "grasp",
+   "description": "The right hand takes the small brush while the left hand grasps the dustpan handle."
+  },
+  {
+   "t_start": 0.9,
+   "t_end": 1.45,
+   "action": "align",
+   "description": "The left hand aligns the dustpan mouth with the row of scraps and the right hand brings the bristles down."
+  },
+  {
+   "t_start": 1.45,
+   "t_end": 2.7,
+   "action": "push",
+   "description": "The brush pushes the nearest long scrap over the leading lip into the dustpan."
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 4.3,
+   "action": "sweep",
+   "description": "Repeated short brush strokes collect the remaining scraps while the left hand adjusts the pan mouth."
+  },
+  {
+   "t_start": 4.3,
+   "t_end": 5.4,
+   "action": "collect",
+   "description": "The last scraps are pushed fully into the pan, completing the first cleaning cycle."
+  }
+ ],
+ "objects": [
+  {
+   "name": "paper_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_4",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "dustpan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "brush_handle",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "brush",
+   "role": "tool",
+   "material": "soft"
+  },
+  {
+   "name": "striped_towel",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "tabletop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_door",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "robot_pedestal",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Four separate crumpled paper scraps lie in a loose row on the striped towel.",
+  "The empty dustpan rests near the lower end of the row with its open mouth facing the scraps.",
+  "The small brush is beyond the upper image edge; its exact initial position is assumed.",
+  "The towel lies on the marble tabletop and drapes over the near cabinet edge.",
+  "The cabinet door is closed."
+ ],
+ "final_state": [
+  "At the selected task endpoint, video time 5.4 seconds, all four original scraps have been collected in the dustpan.",
+  "The towel is clear of those four scraps and the left hand holds the pan ready to lift."
+ ],
+ "success": {
+  "description": "At the completed first collection, at least 95 percent of each paper scrap's material points are inside the dustpan interior for 0.3 seconds.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "dustpan_interior"
+      },
+      "op": ">=",
+      "value": 0.8
+     },
+     "prefix": "paper_"
+    },
+    "op": ">=",
+    "value": 4
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Episode selection is an explicit assumption: evaluate the first complete cleaning cycle, video 0.0-5.4 s. The supplied MP4 has 173 frames at 15 fps and lasts 11.53 s, while camera.json says 23.0025 s of source capture. All phase times above are MP4 times. After about 5.5 s the operator appears to tip the collected paper back onto the towel and begin another pass; the literal last frame at 11.46 s still shows paper on the towel and an empty pan. Therefore it is not a successful containment endpoint. Later continuation: about 5.5-6.6 s lift/restage, 6.6-9.6 s repeated alignment/sweeping, 9.6-11.46 s tools set down. The task endpoint is deliberately the earlier completed collection, not that restaged last frame. dustpan_interior is the actual scene RegionSpec attached to dustpan: local xy [-0.093,-0.077,0.093,0.090] m and z [0.002,0.065] m. Transform paper particle positions into the moving pan frame and count their share in this region; do not test against a fixed world box. Authored initial mesh vertices give containment 0.0 for every scrap, so all four holds_at_start flags are false. A final ctl eval was unavailable because the pre-existing live page aborted after a successful rebuild with a native allocator error; no restart was performed. The 95 percent threshold and 0.3-second hold are evaluation assumptions, not values measurable precisely from the video. Brush material soft denotes rss.brush's flexible articulated bristles; the handle is a separate free rigid body. No robot routine or demonstrated end-state rollout is supplied.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_1",
+    "b": "dustpan_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 0.3,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_2",
+    "b": "dustpan_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 0.3,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_3",
+    "b": "dustpan_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 0.3,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_4",
+    "b": "dustpan_interior"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 0.3,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "interim_core_v2": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_1",
+    "b": "dustpan_interior"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 0.3,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_2",
+    "b": "dustpan_interior"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 0.3,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_3",
+    "b": "dustpan_interior"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 0.3,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_4",
+    "b": "dustpan_interior"
+   },
+   "op": ">=",
+   "value": 0.8,
+   "units": "fraction",
+   "hold_s": 0.3,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,252 @@
+{
+  "scene_id": "openaoe__raw_019fe6be-88bb-48d2-a311-6e4a7cf398e1_seg_2__t0063",
+  "clip_id": "openaoe:raw_019fe6be-88bb-48d2-a311-6e4a7cf398e1_seg_2",
+  "instruction": "Loosen and remove the two central screws and the bottom-edge screw from the upside-down housing using the precision screwdriver.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 2,
+      "action": "remove_bit",
+      "description": "Remove or clear the bit from the precision screwdriver handle over the housing."
+    },
+    {
+      "t_start": 2,
+      "t_end": 3,
+      "action": "insert_bit",
+      "description": "Reinsert the bit into the handle and align it with the first central screw."
+    },
+    {
+      "t_start": 3,
+      "t_end": 16,
+      "action": "unscrew",
+      "description": "Hold the housing steady with the left hand while turning the first central screw counterclockwise and withdrawing it."
+    },
+    {
+      "t_start": 16,
+      "t_end": 18,
+      "action": "remove_bit",
+      "description": "Pull or clear the bit from the handle after the first screw."
+    },
+    {
+      "t_start": 18,
+      "t_end": 19,
+      "action": "insert_bit",
+      "description": "Reinsert the bit and move toward the next central screw."
+    },
+    {
+      "t_start": 19,
+      "t_end": 30,
+      "action": "unscrew",
+      "description": "Stabilize the housing and loosen and extract the second central screw."
+    },
+    {
+      "t_start": 30,
+      "t_end": 32,
+      "action": "remove_bit",
+      "description": "Remove or clear the screwdriver bit again near the loose screw pile."
+    },
+    {
+      "t_start": 32,
+      "t_end": 33,
+      "action": "insert_bit",
+      "description": "Reinsert the bit and align the driver with the bottom-edge screw."
+    },
+    {
+      "t_start": 33,
+      "t_end": 54.96,
+      "action": "unscrew",
+      "description": "Hold the near edge, repeatedly rotate the driver to loosen the bottom-edge screw, then withdraw the tool."
+    }
+  ],
+  "objects": [
+    {
+      "name": "chassis",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "screwdriver_handle",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "screwdriver_bit",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "screw_central_left",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "screw_central_right",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "screw_bottom",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "loose_screw_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "loose_screw_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "loose_screw_3",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "loose_screw_4",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "loose_screw_5",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "loose_screw_6",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "loose_screw_7",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "bit_tray",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "carpet_floor",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The long housing lies underside-up on the carpeted floor, with both fold-out feet closed.",
+    "Three target screws occupy their original central and bottom-edge seats.",
+    "Seven already-loose screws are grouped near the far central edge of the housing.",
+    "The 24-bit tray sits beyond the housing.",
+    "The unheld screwdriver handle and separate bit rest immediately in front of the housing; the human operator is omitted."
+  ],
+  "final_state": [
+    "The two central target screws have been loosened and withdrawn from their original seats.",
+    "The bottom-edge target screw has been loosened and withdrawn; its exact release point is obscured at the end of the clip.",
+    "The housing remains underside-up on the support; no lid or shell separation occurs during this segment."
+  ],
+  "success": {
+    "description": "All three target screws have cleared their original seat neighborhoods by more than 12 mm for at least one second; the housing is assumed to remain near its initial pose.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "mechanism_state",
+            "args": {},
+            "op": "==",
+            "value": "loose"
+          },
+          "items": [
+            "screw_central_left_joint",
+            "screw_central_right_joint",
+            "screw_bottom_joint"
+          ]
+        },
+        "op": ">=",
+        "value": 3,
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "The dataset calls this a laptop chassis, but the visible long narrow underside has keyboard-style flip feet; geometry follows that appearance. The three target screw identities and extraction endpoints are inferred from hand/tool contact and the action annotations; the last release is occluded. The success regions use the same work-surface frame as scene.py (cell void), with z in metres above the floor origin. For distance with region b, use Euclidean point-to-axis-aligned-box distance, zero inside, using ranges as [x0,y0,x1,y1] and z_range. These fixed seat boxes presume the housing stays within a few millimetres of its start; moving the housing wholesale can otherwise satisfy this proxy. Screws have free rigid heads and visual shafts, with no thread retention, helical coupling, magnetic bit retention, or torque/rotation scoring. Clearing a seat is a geometric proxy, not proof of unscrewing. No robot routine or take is supplied. Live status confirmed the initial target coordinates before a native USD-parser crash; initial region distances were calculated from those coordinates, rather than measured in a final live eval. The restored source is the last successfully built and rendered version (bb6ab4b26d), but the page could not be restarted under the batch instructions, so final live gate verification is unavailable.",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "screw_central_left",
+        "b": {
+          "ranges": [
+            -0.107,
+            0.000767,
+            -0.103,
+            0.004767
+          ],
+          "z_range": [
+            0.0243,
+            0.0297
+          ]
+        }
+      },
+      "op": ">",
+      "value": 0.012,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "screw_central_right",
+        "b": {
+          "ranges": [
+            -0.019,
+            -0.0010777,
+            -0.015,
+            0.0029223
+          ],
+          "z_range": [
+            0.0243,
+            0.0297
+          ]
+        }
+      },
+      "op": ">",
+      "value": 0.012,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "screw_bottom",
+        "b": {
+          "ranges": [
+            0.008,
+            -0.0610299,
+            0.012,
+            -0.0570299
+          ],
+          "z_range": [
+            0.0243,
+            0.0297
+          ]
+        }
+      },
+      "op": ">",
+      "value": 0.012,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

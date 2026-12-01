@@ -1,0 +1,230 @@
+--- ../../../../base/rss/isaac_doab/level2gap/gap_connector.py	2026-11-14 00:00:00.000000000 +0000
++++ gap_connector.py	2026-11-14 23:39:03.301067707 +0000
+@@ -647,11 +647,15 @@
+         try:
+             return self._pick_place(object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow)
+         except OpFailure as exc:
+-            if exc.label != "grasp" or clear_blockers <= 0:
++            if exc.label != "grasp":
+                 raise
++            if clear_blockers <= 0:
++                return self._slide_free_retry(object, exc, goal, check_indices, grip_mode, margin_level, skip_grasps,
++                                              attempts, slow)
+             blockers = self._blockers(object, exc.detail)[:int(clear_blockers)]
+             if not blockers:
+-                raise
++                return self._slide_free_retry(object, exc, goal, check_indices, grip_mode, margin_level, skip_grasps,
++                                              attempts, slow)
+             moved = []
+             for bname in blockers:
+                 chk = {"measure": "distance", "args": {"a": bname, "b": self._name(object)}, "op": ">=", "value": 0.12}
+@@ -661,12 +665,142 @@
+                 except OpFailure as e2:
+                     self.ns["log"](f"clear_blockers: could not move {bname}: {e2}")
+             if not moved:
+-                raise
++                return self._slide_free_retry(object, exc, goal, check_indices, grip_mode, margin_level, skip_grasps,
++                                              attempts, slow)
+             self.ns["log"](f"clear_blockers: moved {moved} aside; retrying {object}")
+             r = self._pick_place(object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow)
+             r["detail"] = json.dumps({"moved_aside": moved, **json.loads(r.get("detail") or "{}")})
+             return r
+ 
++    def _slide_free_retry(self, object, exc, *pp_args):
++        """No collision-free grasp: slide-to-free (l2c; coordinator DECISION A 2026-11-14T23:31Z) -- press-drag the part
++        over its support to the nearest spot where a grasp approach is clear, then plan the pick again. Only when the
++        planner found geometric grasps that all collide; if no free slide exists the original failure stands."""
++        if "all collide" not in exc.detail:
++            raise exc
++        try:
++            how = self._slide_free(object)
++        except OpFailure as e2:
++            self.ns["log"](f"slide_free: {e2}")
++            raise exc
++        self.ns["log"](f"slide_free: {how}; retrying {object}")
++        r = self._pick_place(object, *pp_args)
++        r["detail"] = json.dumps({"slid_free": how, **json.loads(r.get("detail") or "{}")})
++        return r
++
++    def _slide_free(self, object, g=0, force=8.0, dmax=0.20):
++        """Plan + run one press-drag (mech_prims.press_drag, the slide_to_edge contact) that frees `object` for a grasp:
++        directions along / across the part's long axis and the diagonals, 1 cm steps up to `dmax`; a move is taken
++        when (1) the part's box swept to the spot is clear of every other collider (no pushing neighbours or walls),
++        (2) a geometric grasp at the moved part has its approach clear (same gripper boxes / margins as the planner),
++        (3) a closed-fingertip spot on the part's top touches only this part, its pads and palm stay clear of the
++        scene over the whole drag. Returns a description; OpFailure('grasp') if no such move or the drag stalls."""
++        import numpy as np
++        import mech_prims as MP
++        ns, W = self.ns, self.world
++        n = self._name(object)
++        gr = self._g(g)
++        own = W.paths.get(n, n)
++        ign = ("/World/Doab", own)
++        P = np.asarray(ns["world_points"](n))
++        lo, hi = P.min(0), P.max(0)
++        ctr = 0.5 * (lo + hi)
++        half = np.maximum(1e-3, (hi - lo) / 2 - 0.001)
++        xy = P[:, :2] - P[:, :2].mean(0)
++        ev = np.linalg.eigh(xy.T @ xy)[1][:, -1]
++        a = np.array((float(ev[0]), float(ev[1])))
++        b = np.array((-a[1], a[0]))
++        L = float(np.ptp(P[:, :2] @ a))
++        top = float(hi[2])
++        Ptop = P[P[:, 2] > top - 0.002]
++        PW = np.asarray(W.points(n))
++        ctrW = 0.5 * (PW.min(0) + PW.max(0))       # press_drag's reference (re-read each step from W.points)
++        seen, C = set(), []
++        for c in ns["grasp_candidates"](n):
++            k = (c["kind"], round(c["yaw"]), round(c["tcp"][0], 3), round(c["tcp"][1], 3), round(c["tcp"][2], 3))
++            if k not in seen:
++                seen.add(k)
++                C.append(c)
++            if len(C) >= 120:
++                break
++        if not C:
++            raise OpFailure("grasp", f"{n}: slide-to-free: no geometric grasp")
++        hg = ns["hits_gripper"]
++
++        def grasp_clear(off):
++            for c in C:
++                tq, tp, ap = c["q"], np.asarray(c["tcp"]) + off, np.asarray(c["approach"])
++                if any(hg(tuple(tp + ap * 0.02 * k), tq, c["w_open"], ign) for k in range(5)):
++                    continue
++                pre = tp + ap * 0.08
++                if any(hg((pre[0], pre[1], float(z)), tq, c["w_open"], ign)
++                       for z in np.arange(pre[2], max(pre[2], tp[2] + 0.10) + 1e-6, 0.03)):
++                    continue
++                return c
++            return None
++
++        def fingertip_clear(tcp, q, e, d):
++            for s in list(np.arange(0.0, d, 0.01)) + [d]:
++                for dz in ((0.0, 0.02, 0.04) if s == 0.0 else (0.0, 0.01)):
++                    p = (tcp[0] + e[0] * s, tcp[1] + e[1] * s, tcp[2] + dz)
++                    for i, (cc, hh, qq) in enumerate(ns["gripper_boxes"](p, q, 0.0)):
++                        if i == 0 and W.overlap(cc, tuple(x + 0.003 for x in hh), qq, ignore=("/World/Doab",)):
++                            return False
++                        if i and W.overlap(cc, tuple(x + 0.001 for x in hh), qq, ignore=ign):
++                            return False
++            return True
++
++        def press_spot(e, d):
++            ang = math.degrees(math.atan2(e[1], e[0]))
++            best = None
++            for yaw in (ang, ang + 90.0):
++                q = MP._G().yaw_quat(yaw)
++                R = ns["Rm"](q)
++                for al in sorted(np.linspace(-0.4, 0.4, 9) * L, key=abs):
++                    for be in sorted(np.arange(-0.015, 0.0151, 0.003), key=abs):
++                        p2 = ctr[:2] + al * a + be * b
++                        tcp = (float(p2[0]), float(p2[1]), top + 0.015 - 0.0005)
++                        uv = (Ptop - np.asarray(tcp)) @ R
++                        if int(((np.abs(uv[:, 0]) < 0.011) & (np.abs(uv[:, 1]) < 0.012)).sum()) < 6:
++                            continue
++                        sc = abs(al) + 2 * abs(be) + (0.0 if yaw == ang else 0.001)
++                        if best is not None and sc >= best[0]:
++                            continue
++                        if fingertip_clear(tcp, q, e, d):
++                            best = (sc, yaw, (float(p2[0] - ctrW[0]), float(p2[1] - ctrW[1])))
++            return best
++
++        dirs = [tuple(v) for v in (b, -b, a, -a)]
++        r2 = math.sqrt(0.5)
++        dirs += [tuple(r2 * (s1 * a + s2 * b)) for s1 in (1, -1) for s2 in (1, -1)]
++        alive = set(range(len(dirs)))
++        tried = 0
++        for d in np.arange(0.01, dmax + 1e-6, 0.01):
++            for i in sorted(alive):
++                e = dirs[i]
++                off = np.array((e[0] * d, e[1] * d, 0.0))
++                if W.overlap(tuple(ctr + off), tuple(half), ignore=ign):
++                    alive.discard(i)          # the part's way is blocked here: no farther spot this way
++                    continue
++                c = grasp_clear(off)
++                if c is None:
++                    continue
++                tried += 1
++                spot = press_spot(e, float(d) + 0.005)
++                if spot is None:
++                    continue
++                _, yaw, rel = spot
++                r = MP.press_drag(gr, W, n, e, float(d) + 0.005, rel, yaw, force=force)
++                if not r.get("ok"):
++                    raise OpFailure("grasp", f"{n}: slide-to-free drag {d:.2f} m along ({e[0]:.2f}, {e[1]:.2f}): "
++                                    f"{r.get('status')} {r.get('reason')}")
++                return (f"press-dragged {r.get('moved')} m along ({e[0]:.2f}, {e[1]:.2f}) to free a {c['kind']} "
++                        f"grasp (fingertip yaw {yaw:.0f}, offset {rel[0]:.3f},{rel[1]:.3f})")
++            if not alive:
++                break
++        raise OpFailure("grasp", f"{n}: slide-to-free: no clear slide to a graspable spot within {dmax:.2f} m "
++                        f"({tried} spots with a grasp had no clean fingertip press)")
++
+     def _blockers(self, object, detail):
+         """Named loose objects that block the grasps, most frequent first, from the planner's reject list."""
+         import re
+--- ../../../../base/rss/isaac_doab/level2gap/mech_prims.py	2026-11-14 00:00:00.000000000 +0000
++++ mech_prims.py	2026-11-14 23:37:37.820662940 +0000
+@@ -683,6 +683,63 @@
+                   f"slid {obj} {moved:.3f} m toward the {['x', 'y'][ax]}{'+' if sgn > 0 else '-'} edge of "
+                   f"{sup.split('/')[-1]} (overhang target {overhang:.3f} m)", moved=round(moved, 4), steps=n)
+ 
++def press_drag(g, world, obj, e, dist, rel, yaw_deg, force=8.0, step=0.01, max_t=90.0):
++    """slide_to_edge's press-drag toward a planned free spot (l2c slide-to-free): the closed fingertip (force-limited
++    g.press, friction) is pressed on the part at `rel` (xy offset from the part's box centre, a spot planned so the
++    fingertip touches only this part) and dragged `dist` m along the horizontal unit `e`, re-pressing each `step`;
++    lifts off at the end. Contact only; stops `stalled` if the part does not follow, guard:* on palm contact."""
++    import numpy as np
++    P = _P()
++    t0 = world.t
++    path = world.paths.get(obj, obj)
++    e = (float(e[0]), float(e[1]), 0.0)
++    q = _G().yaw_quat(float(yaw_deg))
++    guard = P._Guard(g, world)
++    g.close(force=5, wait=0.3)
++    moved, n = 0.0, 0
++    while moved < dist - 1e-4 and world.t - t0 < max_t:
++        pts = np.asarray(world.points(obj))
++        lo, hi = pts.min(0), pts.max(0)
++        ctr = 0.5 * (lo + hi)
++        xy = np.array((ctr[0] + rel[0], ctr[1] + rel[1]))
++        near = np.linalg.norm(pts[:, :2] - xy, axis=1) < 0.01
++        top = float(pts[near][:, 2].max()) if near.any() else float(hi[2])
++        tcp = (float(xy[0]), float(xy[1]), top + 0.015 + 0.004)
++        if n == 0:
++            if not P._travel(g, world, (tcp[0], tcp[1], tcp[2] + 0.04), q, 0.0, (path,)):
++                return P._res(world, t0, "no_engage", f"{obj}: no clear path above the press spot")
++        g.move_to(tcp, q, speed=0.02)
++        g.press((0.0, 0.0, -1.0), float(force), max_travel=0.008, speed=0.004)
++        world.wait(0.1)
++        c0 = ctr.copy()
++        d = min(step, dist - moved)
++        p_ = g.target_pos
++        g.move_to((p_[0] + e[0] * d, p_[1] + e[1] * d, p_[2]), q, speed=0.01)
++        world.wait(0.1)
++        pts2 = np.asarray(world.points(obj))
++        c1 = 0.5 * (pts2.min(0) + pts2.max(0))
++        follow = float((c1 - c0)[0] * e[0] + (c1 - c0)[1] * e[1])
++        moved += max(0.0, follow)
++        n += 1
++        why = guard.check()
++        if why:
++            P._retreat(g, 0.04)
++            return P._res(world, t0, "guard:" + why, f"press-dragging {obj} after {moved:.3f} m")
++        if follow < 0.3 * d:
++            p_ = g.target_pos
++            g.move_to((p_[0], p_[1], p_[2] + 0.03), q, speed=0.02)
++            return P._res(world, t0, "stalled", f"{obj} does not follow the finger (moved {follow * 1000:.1f} mm of "
++                          f"{d * 1000:.0f}); dragged {moved:.3f} of {dist:.3f} m", moved=round(moved, 4))
++        p_ = g.target_pos
++        g.move_to((p_[0], p_[1], p_[2] + 0.01), q, speed=0.02)    # lift off before re-placing the finger
++    p_ = g.target_pos
++    g.move_to((p_[0], p_[1], p_[2] + 0.04), q, speed=0.03)
++    ok = moved >= dist - 0.003
++    return P._res(world, t0, "engaged" if ok else "stalled",
++                  f"press-dragged {obj} {moved:.3f} of {dist:.3f} m along ({e[0]:.2f}, {e[1]:.2f})",
++                  moved=round(moved, 4), steps=n)
++
++
+ # ---- helpers for fence_scoop (from the edge_push lineage d5456995/efdae8dc; L2g port 2026-11-14)
+ def world_aabb(world, path):
+     """World AABB of any prim (a collider prim's own transform and scale included). world.bbox(<collider path>)

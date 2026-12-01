@@ -1,0 +1,77 @@
+--- /tmp/l2b_tk6d/rss/isaac_doab/level2gap/gap_connector.py	2026-11-14 00:00:00.000000000 +0000
++++ rb/gap_connector.py	2026-11-15 09:24:31.616790755 +0000
+@@ -692,6 +692,10 @@
+         try:
+             return self._pick_place(object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow)
+         except OpFailure as exc:
++            if exc.label == "path" and not goal and "no free spot" in str(exc.detail):
++                r = self._screw_seat_route(object, check_indices, exc, grip_mode, margin_level, skip_grasps, attempts)
++                if r is not None:
++                    return r
+             if exc.label != "grasp" or clear_blockers <= 0:
+                 raise
+             blockers = self._blockers(object, exc.detail)[:int(clear_blockers)]
+@@ -712,6 +716,63 @@
+             r["detail"] = json.dumps({"moved_aside": moved, **json.loads(r.get("detail") or "{}")})
+             return r
+ 
++    def _screw_seat_route(self, object, check_indices, exc, grip_mode, margin_level, skip_grasps, attempts):
++        """level2gap l2b: a loose screw / bolt / nut of a modelled screw mechanism, placed by a distance / containment
++        check at its seat: its shank fills the bore, so no collision-free resting pose exists there and the spot search
++        fails ("no free spot", mate_hit on the host's colliders; 13 groups of the all5 run). Do what the mechanism
++        models instead: place.to_thread_start (hole axis, thread start, contact-only pick-and-place) then
++        mech.screw_in (turns it along the pitch until the runtime reports seated). The check itself is still judged
++        by verify.check. None (caller re-raises the original failure) when the object is not such a screw or its
++        seat is not at the check's target."""
++        n = self._name(object)
++        path = self.world.paths.get(n, n)
++        idx = check_indices if check_indices else self.group_checks
++        tgts = [(self.task[i].get("args") or {}).get("b") for i in idx if 0 <= i < len(self.task)
++                and (self.task[i].get("args") or {}).get("a") == n
++                and self.task[i].get("measure") in ("containment", "distance")]
++        if not tgts:
++            return None
++        np_ = self.ns["_np"]
++        best = None
++        for nm, (typ, st) in self._mechs().items():
++            if typ != "screw" or st not in ("loose", "threaded"):
++                continue
++            try:
++                sc = self.P.find_screw(self.world, nm)
++            except Exception:  # noqa: BLE001
++                continue
++            if sc.b != path and sc.b.split("/")[-1] != n:
++                continue
++            pa, qa = self.world.pose(sc.a)
++            seat = np_.asarray(self.ns["tf"](pa, qa, tuple(sc.rel["p"])), float)
++            dmin = None
++            for b in tgts:
++                try:   # a named body / site: the seat must be at it; a region (no pose) is judged by verify.check
++                    pb = np_.asarray(self.world.pose(b)[0], float)
++                except Exception:  # noqa: BLE001
++                    continue
++                d = float(np_.linalg.norm(seat - pb))
++                dmin = d if dmin is None else min(dmin, d)
++            if dmin is not None and dmin > 0.03:
++                self.ns["log"](f"screw_seat_route {n}: {nm} seat is {dmin * 1000:.0f} mm from {tgts}: not this check")
++                continue
++            if best is None or (dmin or 0.0) < best[0]:
++                best = (dmin or 0.0, nm)
++        if best is None:
++            return None
++        nm = best[1]
++        self.ns["log"](f"screw_seat_route {n}: no free spot in the bore ({str(exc.detail)[:80]}); "
++                       f"to_thread_start + screw_in via {nm}")
++        r = self.to_thread_start(None, nm, grip_mode=grip_mode, margin_level=max(1, int(margin_level)),
++                                 skip_grasps=skip_grasps, attempts=attempts)
++        gr = self._g(0)
++        r2 = self._prim(self._twist_fallback(self.P.screw_in(gr, self.world, nm), gr, nm, "seated",
++                                             f"screw_in {nm}"), f"screw_in {nm}")
++        r = dict(r)
++        r["detail"] = json.dumps({"screw_seat_route": nm, "screw_in": r2.get("status"),
++                                  "place": r.get("detail")}, default=str)[:600]
++        return r
++
+     def _blockers(self, object, detail):
+         """Named loose objects that block the grasps, most frequent first, from the planner's reject list."""
+         import re

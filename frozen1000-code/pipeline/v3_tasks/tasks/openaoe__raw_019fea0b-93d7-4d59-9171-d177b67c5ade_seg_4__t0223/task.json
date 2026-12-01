@@ -1,0 +1,170 @@
+{
+ "scene_id": "openaoe__raw_019fea0b-93d7-4d59-9171-d177b67c5ade_seg_4__t0223",
+ "clip_id": "openaoe:raw_019fea0b-93d7-4d59-9171-d177b67c5ade_seg_4",
+ "instruction": "Lift the flexible circuit membrane from the window sill, align it over the keyboard assembly, and press it into its retaining features.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "grasp",
+   "description": "Reach to the sill and lift the membrane by its two edges."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 5.0,
+   "action": "align",
+   "description": "Hold the flexible membrane above the exposed keyboard and align its holes and edges."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 9.0,
+   "action": "insert",
+   "description": "Lower the membrane onto the keyboard and seat its perimeter."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 25.96,
+   "action": "press",
+   "description": "Stabilize the keyboard with one hand while pressing the membrane and retaining features with the other."
+  }
+ ],
+ "objects": [
+  {
+   "name": "circuit_membrane",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "keyboard",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "rubber_domes",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "rear_shell",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "window_sill",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Circuit membrane lies separately on the window sill.",
+  "Keyboard lies open on the desk, rubber domes upward.",
+  "Detached rear shell lies behind the keyboard, open side upward.",
+  "membrane_seat is separate."
+ ],
+ "final_state": [
+  "Circuit membrane is seated flat in the keyboard retaining features.",
+  "membrane_seat is snapped."
+ ],
+ "success": {
+  "description": "The membrane is retained in its intended seat over the keyboard.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "membrane_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Deformables/circuit_membrane",
+     "b": "/root/Objects/keyboard",
+     "b_offset": [
+      0.0,
+      0.0,
+      0.015
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of membrane_seat: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "drink_cup",
+      "drinking_glass",
+      "driver_set",
+      "keyboard",
+      "left_phone",
+      "rear_shell",
+      "right_phone",
+      "screw_00",
+      "screw_01",
+      "screw_02",
+      "screw_03",
+      "screw_04",
+      "screw_05",
+      "screw_06",
+      "screw_07",
+      "screw_08",
+      "screw_09"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The visually flexible, translucent printed part is represented by a PET-like shell, despite the dataset calling it a metal plate. No robot routine is requested. Electrical operation is not scored. Dimensions and hidden dome layout are inferred. The task starts before insertion. One effective laminate replaces unresolved PET layers; 100 silicone dome sites are inferred behind the hands. Water is not simulated because the Genesis water backend is unavailable and liquid export is unsupported.",
+ "detail_checks": [
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Deformables/circuit_membrane",
+    "b": "/root/Objects/keyboard"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of membrane_seat (z axes aligned)"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

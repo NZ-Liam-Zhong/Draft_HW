@@ -1,0 +1,476 @@
+{
+ "scene_id": "egoinfinity__6b7b60be446f43f69a50cc707ad167d9",
+ "clip_id": "egoinfinity:6b7b60be446f43f69a50cc707ad167d9",
+ "instruction": "Wake the printer and return it to sleep with the blue key, load the A4 stack into the first tray and close it, then replace the black toner cartridge with the spare, place the old cartridge on the cabinet, and close the toner cover.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3,
+   "action": "press",
+   "description": "Press the blue key to wake the printer."
+  },
+  {
+   "t_start": 3,
+   "t_end": 11,
+   "action": "wait",
+   "description": "Wait for the touchscreen to wake."
+  },
+  {
+   "t_start": 11,
+   "t_end": 20,
+   "action": "press",
+   "description": "Press the key again to return to sleep."
+  },
+  {
+   "t_start": 20,
+   "t_end": 35,
+   "action": "grasp",
+   "description": "Lift and jog the A4 stack on the side cabinet."
+  },
+  {
+   "t_start": 35,
+   "t_end": 43,
+   "action": "open",
+   "description": "Pull open the first paper tray."
+  },
+  {
+   "t_start": 43,
+   "t_end": 62,
+   "action": "insert",
+   "description": "Place and align the paper between the tray guides."
+  },
+  {
+   "t_start": 62,
+   "t_end": 69,
+   "action": "close",
+   "description": "Close the paper tray."
+  },
+  {
+   "t_start": 69,
+   "t_end": 78,
+   "action": "open",
+   "description": "Release and lower the front toner cover."
+  },
+  {
+   "t_start": 78,
+   "t_end": 87,
+   "action": "remove",
+   "description": "Pull the installed black toner cartridge out of its seat."
+  },
+  {
+   "t_start": 87,
+   "t_end": 90,
+   "action": "place",
+   "description": "Lay the removed cartridge next to the spare on the cabinet."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "installed_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "side_cabinet",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "telephone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_dish",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_00",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_01",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_02",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_03",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_04",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_05",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_06",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_07",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_08",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_09",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_10",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_11",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_12",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_13",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_14",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_15",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "document_0",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "document_1",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "document_2",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "document_3",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "telephone_cord",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "Printer asleep; tray and toner cover closed.",
+  "Installed black toner snapped into its bay; spare lies on cabinet.",
+  "A4 stack on right side of cabinet."
+ ],
+ "final_state": [
+  "Printer has woken and returned to sleep.",
+  "A4 paper in first tray, tray closed.",
+  "Old toner on cabinet; spare snapped into black bay; cover closed."
+ ],
+ "success": {
+  "description": "All transfers complete and controls restored after the required wake/sleep history.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "installed_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "spare_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "installed_toner",
+     "b": {
+      "ranges": [
+       0.32,
+       -0.38,
+       0.79,
+       0.32
+      ],
+      "z_range": [
+       0.9,
+       1.04
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "holds_at_start": false,
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.11,
+         -0.21,
+         0.11,
+         0.125
+        ],
+        "z_range": [
+         0.565,
+         0.625
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "paper_00",
+      "paper_01",
+      "paper_02",
+      "paper_03",
+      "paper_04",
+      "paper_05",
+      "paper_06",
+      "paper_07",
+      "paper_08",
+      "paper_09",
+      "paper_10",
+      "paper_11",
+      "paper_12",
+      "paper_13",
+      "paper_14",
+      "paper_15"
+     ]
+    },
+    "op": ">=",
+    "value": 16,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/cartridge_2",
+     "b": "/root/Robots/Asset/chassis",
+     "b_offset": [
+      -0.183,
+      -0.036,
+      0.817
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of spare_toner_seat: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "cartridge",
+      "cartridge_2",
+      "dish",
+      "sleep_key",
+      "telephone",
+      "telephone_cord_edge_body_0",
+      "telephone_cord_edge_body_1",
+      "telephone_cord_edge_body_10",
+      "telephone_cord_edge_body_11",
+      "telephone_cord_edge_body_12",
+      "telephone_cord_edge_body_13",
+      "telephone_cord_edge_body_14",
+      "telephone_cord_edge_body_15",
+      "telephone_cord_edge_body_2",
+      "telephone_cord_edge_body_3",
+      "telephone_cord_edge_body_4",
+      "telephone_cord_edge_body_5",
+      "telephone_cord_edge_body_6",
+      "telephone_cord_edge_body_7",
+      "telephone_cord_edge_body_8",
+      "telephone_cord_edge_body_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Clip ends with the removed cartridge beside the spare at 90 s; replacement insertion and cover closure are specified by dataset notes but not visible in this cropped clip. Restoration checks legitimately hold at start, but history, transfer and cartridge-identity checks do not. Paper count cannot be resolved: 16 independently deformable sheets approximate the visible stack. Dimensions inferred from A4 paper; no routine is provided for this batch. Spare cartridge rests directly on cabinet, forward of the paperwork, to avoid unstable paper-supported rolling. Telephone cord is a MuJoCo capsule-chain rod attached to phone. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "printer_power",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "cover_latch"
+   },
+   "op": "==",
+   "value": "snapped",
+   "holds_at_start": true
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "tray_slide"
+   },
+   "op": ">=",
+   "value": -0.008,
+   "units": "m",
+   "holds_at_start": true
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "distance",
+   "args": {
+    "a": "/root/Robots/Asset/front_cover",
+    "b": "/root/Robots/Asset/chassis",
+    "b_offset": [
+     0.0,
+     -0.34,
+     0.705
+    ]
+   },
+   "op": "<=",
+   "value": 0.005,
+   "note": "mated pose of cover_latch: part origin at the mate point (rel_pose from manifest mechanism)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Robots/Asset/front_cover",
+    "b": "/root/Robots/Asset/chassis"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of cover_latch (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/cartridge_2",
+    "b": "/root/Robots/Asset/chassis"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of spare_toner_seat (z axes aligned)"
+  }
+ ],
+ "settle_rule_folded": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "sleep_button"
+   }
+  }
+ ],
+ "not_modelled": [
+  "power_state"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "Wake/sleep = button presses -> PROCESS (power state not modelled). Tray closed (joint) + toner cover latch are named closures (hold at start: qualifiers for paper/toner changes).",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

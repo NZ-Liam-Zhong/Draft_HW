@@ -1,0 +1,21 @@
+--- /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/grainl1/level1.b0e907d6.py	2026-11-13 03:07:02.404088618 -0500
++++ /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/grainl1/level1.py	2026-11-13 03:07:09.540194203 -0500
+@@ -675,6 +675,18 @@
+             result["deformable_goal_ok"] = bool(drift_ok and pen_ok)
+             result["stable"] = result["stable"] and drift_ok
+         result["pass"] = bool(result["checks_pass"]) and result["stable"] and result.get("deformable_goal_ok", True)
++        if mode == "level1" and goal and goal.get("grain_points") and os.environ.get("DOAB_NEWTON_GRAIN") == "1":
++            # granular fill_fraction checks: PhysX ignores the Newton MPM grains, so newton_level1.py (grain-L1 agent)
++            # poses goal["grain_points"] with the bodies at their FINAL PhysX poses, settles them in Newton and
++            # replaces those checks' records (Isaac's kept under "isaac"); result["granular"], verdict merged.
++            import newton_level1 as nl1
++
++            final = {}
++            for b in bodies:
++                got = physx.get_rigidbody_transformation(b)
++                if got and got.get("ret_val"):
++                    final[b] = [*map(float, got["position"]), *map(float, got["rotation"])]
++            nl1.merge_into(result, nl1.run_subprocess(bundle, twin, goal, out, final, eval_spec=eval_spec))
+         deferred = [{"i": i, "measure": r["check"].get("measure"), "deferred": (r.get("detail") or {}).get("history_deferred")}
+                     for i, r in enumerate(rec) if (r.get("detail") or {}).get("history_deferred")]
+         if deferred:

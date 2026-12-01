@@ -1,0 +1,177 @@
+{
+ "scene_id": "openaoe__raw_019ff185-3656-4f8a-984e-3c1a16f347f4_seg_1__t0000",
+ "clip_id": "openaoe:raw_019ff185-3656-4f8a-984e-3c1a16f347f4_seg_1",
+ "instruction": "Unfold the white wipe, lift the blue drawing set from the shelf, and wipe its front and edges while turning it over.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.8,
+   "action": "wait",
+   "description": "Both hands rest away from the shelf stock."
+  },
+  {
+   "t_start": 3.8,
+   "t_end": 5.5,
+   "action": "grasp",
+   "description": "Both hands reach to the right-hand stationery stack and pick up the folded white wipe."
+  },
+  {
+   "t_start": 5.5,
+   "t_end": 7.9,
+   "action": "unfold",
+   "description": "Both hands open and arrange the white wipe for cleaning."
+  },
+  {
+   "t_start": 7.9,
+   "t_end": 10.3,
+   "action": "lift",
+   "description": "The left hand takes the blue drawing set from the mint geometry-kit stack while the right hand retains the wipe."
+  },
+  {
+   "t_start": 10.3,
+   "t_end": 18.5,
+   "action": "wipe",
+   "description": "The left hand supports the package upright while the right hand rubs the wipe across its front."
+  },
+  {
+   "t_start": 18.5,
+   "t_end": 21.8,
+   "action": "wipe",
+   "description": "The hands reorient the drawing set and wipe around the edges and handhold."
+  },
+  {
+   "t_start": 21.8,
+   "t_end": 23.0,
+   "action": "turn",
+   "description": "The package begins turning toward its reverse side, with the wipe still in the right hand."
+  }
+ ],
+ "objects": [
+  {
+   "name": "drawing_set",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_wipe",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "geometry_set_2",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wipe_support_package",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "work_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "shelf_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glove_pack_6",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_retail_sleeve",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "upper_retail_sleeve",
+   "role": "container",
+   "material": "bag"
+  }
+ ],
+ "initial_state": [
+  "drawing_set lies flat on the mint geometry-kit stack above work_shelf",
+  "white_wipe is folded once on wipe_support_package to the right of drawing_set",
+  "The shelf stock and hanging packages are stationary, and both robot hands are clear of the handled objects"
+ ],
+ "final_state": [
+  "drawing_set is lifted away from geometry_set_2 and supported by the left hand",
+  "white_wipe is unfolded and held by the right hand close to drawing_set",
+  "The package front and edges have been wiped, and the package begins turning toward its back",
+  "No placement or hanging action is completed within this 23-second clip"
+ ],
+ "success": {
+  "description": "Lift the drawing set free of its initial stack and use the unfolded wipe to clean its front and edges, then begin turning it over; evaluate the wiping sequence in addition to the positional proxies below.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "drawing_set"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This segment shows cleaning a blue drawing set, despite the stacking_palletizing family tag and the longer-recording notes about hanging yellow glove packages. The clip ends during a turn, before replacement or hanging. Positional checks use the rigid package origin, the stationary geometry_set_2 support centre, and the wipe's particle centroid. They are lift/proximity proxies and do not establish cleaning coverage, force, dirt removal, or successful unfolding; a temporal contact/coverage evaluator is needed for those. No robot routine or take is supplied, as required for this batch. Surrounding unmoved stock is static geometry, the package is a free rigid body, the wipe is deformable cloth, and clear retail sleeves use the bag material kind. Intrinsics are supplied but camera poses and metric sizes are not; first-frame extrinsics and sizes are estimated. Reset-state measured distances are 0.067469 m from drawing_set to geometry_set_2 and 0.529273 m from the wipe centroid to drawing_set; both success checks are false initially. The visible handhold is filled by the package box collision proxy, so contact manipulation should use the package edges. Surface labels use authored material-colour polygons; no photographed frame pixels or active image textures are used.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "drawing_set",
+    "b": "geometry_set_2"
+   },
+   "op": ">=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "white_wipe",
+    "b": "drawing_set"
+   },
+   "op": "<=",
+   "value": 0.22,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "wipe",
+  "unfold_cloth"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

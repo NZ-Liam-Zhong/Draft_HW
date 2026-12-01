@@ -1,0 +1,203 @@
+{
+  "task": "Arrange mini handheld fan boxes into an aligned row along the top inner wall of a cardboard shipping box.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/scene_0/asset_fan_box_7/base_link",
+            "/World/scene_0/asset_fan_box_5/base_link",
+            "/World/scene_0/asset_fan_box_6/base_link",
+            "/World/scene_0/asset_fan_box_4/base_link",
+            "/World/scene_0/asset_fan_box_3/base_link",
+            "/World/scene_0/asset_fan_box_1/base_link",
+            "/World/scene_0/asset_fan_box_2/base_link"
+          ],
+          "check": {
+            "args": {
+              "b": [
+                {
+                  "frame": "/World/scene_0/asset_shipping_box/base_link",
+                  "xy_ranges": [
+                    -0.158,
+                    -0.12,
+                    0.158,
+                    0.12
+                  ],
+                  "z_range": [
+                    -0.1875,
+                    -0.1034
+                  ]
+                },
+                {
+                  "frame": "/World/scene_0/asset_shipping_box/base_link",
+                  "xy_ranges": [
+                    -0.1897,
+                    -0.1517,
+                    0.1897,
+                    0.1517
+                  ],
+                  "z_range": [
+                    -0.1875,
+                    -0.1102
+                  ]
+                },
+                {
+                  "frame": "/World/scene_0/asset_shipping_box/base_link",
+                  "xy_ranges": [
+                    -0.1602,
+                    -0.1222,
+                    0.1602,
+                    0.1222
+                  ],
+                  "z_range": [
+                    -0.1875,
+                    -0.1039
+                  ]
+                },
+                {
+                  "frame": "/World/scene_0/asset_shipping_box/base_link",
+                  "xy_ranges": [
+                    -0.2013,
+                    -0.1633,
+                    0.2013,
+                    0.1633
+                  ],
+                  "z_range": [
+                    -0.1857,
+                    -0.1145
+                  ]
+                },
+                {
+                  "frame": "/World/scene_0/asset_shipping_box/base_link",
+                  "xy_ranges": [
+                    -0.2013,
+                    -0.1633,
+                    0.2013,
+                    0.1633
+                  ],
+                  "z_range": [
+                    -0.1851,
+                    -0.1145
+                  ]
+                },
+                {
+                  "frame": "/World/scene_0/asset_shipping_box/base_link",
+                  "xy_ranges": [
+                    -0.23,
+                    -0.195,
+                    0.23,
+                    0.195
+                  ],
+                  "z_range": [
+                    -0.1857,
+                    -0.0975
+                  ]
+                }
+              ]
+            },
+            "measure": "containment",
+            "op": ">=",
+            "value": 1.0
+          }
+        },
+        "op": ">=",
+        "value": 7
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "native_coverage_fixer2": {
+    "inside(fan_box_{7,5,6,4,3}, shipping_box)": "5 containment checks (converter)",
+    "nextto(...) x4": "4 measured distance checks (round 4)",
+    "inside(fan_box_1, shipping_box), inside(fan_box_2, shipping_box)": "2 containment checks (added)",
+    "not grasped(task_robot, fan_box_{7,5,6,4,3})": "excluded_actor_clause: a robot-grasp state, not scene geometry; a goal-state check cannot measure it (Level 2 checks release)"
+  },
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "/World/scene_0/asset_fan_box_7/base_link",
+        "b": "/World/scene_0/asset_fan_box_5/base_link"
+      },
+      "op": "<=",
+      "value": 0.2104,
+      "units": "m",
+      "hold_s": 1.0,
+      "predicate": "NextTo",
+      "pred_args": [
+        "fan_box_7",
+        "fan_box_5"
+      ],
+      "source": "native goal next_to (voter-only before): origin distance <= half extents 0.1011 + 0.0943 + 0.015 m gap"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "/World/scene_0/asset_fan_box_5/base_link",
+        "b": "/World/scene_0/asset_fan_box_6/base_link"
+      },
+      "op": "<=",
+      "value": 0.2099,
+      "units": "m",
+      "hold_s": 1.0,
+      "predicate": "NextTo",
+      "pred_args": [
+        "fan_box_5",
+        "fan_box_6"
+      ],
+      "source": "native goal next_to (voter-only before): origin distance <= half extents 0.0943 + 0.1006 + 0.015 m gap"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "/World/scene_0/asset_fan_box_6/base_link",
+        "b": "/World/scene_0/asset_fan_box_4/base_link"
+      },
+      "op": "<=",
+      "value": 0.1628,
+      "units": "m",
+      "hold_s": 1.0,
+      "predicate": "NextTo",
+      "pred_args": [
+        "fan_box_6",
+        "fan_box_4"
+      ],
+      "source": "native goal next_to (voter-only before): origin distance <= half extents 0.1006 + 0.0472 + 0.015 m gap"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "/World/scene_0/asset_fan_box_4/base_link",
+        "b": "/World/scene_0/asset_fan_box_3/base_link"
+      },
+      "op": "<=",
+      "value": 0.1099,
+      "units": "m",
+      "hold_s": 1.0,
+      "predicate": "NextTo",
+      "pred_args": [
+        "fan_box_4",
+        "fan_box_3"
+      ],
+      "source": "native goal next_to (voter-only before): origin distance <= half extents 0.0472 + 0.0476 + 0.015 m gap"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "7 fan boxes in shipping box; \"aligned row along top inner wall\" spacing/straightness = DETAIL (distance chain); wall-side placement not separately measurable (NEEDS_MEASURE:side_of if required)",
+  "instruction": "Arrange mini handheld fan boxes into an aligned row along the top inner wall of a cardboard shipping box.",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "from interim template (target shipping box /World/scene_0/asset)"
+  ]
+}

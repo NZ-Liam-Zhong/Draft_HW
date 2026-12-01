@@ -1,0 +1,64 @@
+# Scenes that need you (weekend 2026-11-07 on)
+
+Each failed its builds/attempts AND E's automatic fix (or could not be tried). Newest last. Details: scratchpad/aux1/aux1_digest.txt and aux_lane.log.
+
+- 2026-11-07 04:13 UTC  egoinfinity__d36f1be5804145b081c2581117c527a6: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 04:13 UTC  egoinfinity__166308eb6c814cf5ac240ff20cc8b245: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 04:13 UTC  egoinfinity__GX011426_42c6b94cbb7d: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 04:13 UTC  egoinfinity__2995586ea7d4433388afed79d43503d5: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 04:13 UTC  egoinfinity__70f7ad1db4b34c9da0b4b1f65110c65f: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 04:13 UTC  egoinfinity__91adbb59014b4e50b6999a52f0098a4f: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 04:13 UTC  egoinfinity__6a55d63c76624e40af8963df00c058db: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 04:13 UTC  egoinfinity__GX011491_40b64023f663: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 04:13 UTC  egoinfinity__GX011488_17c638e3085a: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 04:13 UTC  egoinfinity__GX011521_e7f04f4b3157: eval rebuild never built on C (the agent did not run: likely the Azure content filter)
+- 2026-11-07 05:55 UTC  openaoe__raw_019fd649-46b3-48d4-bbff-b9223f232042_seg_1__t0078: hand fix on E (Claude Opus) still fails Isaac (1 of 44 bodies off its start pose); NAS untouched
+- 2026-11-07 05:55 UTC  egoinfinity__043d8f038e09404986999e99d6b45312: hand fix on E still fails Isaac (pouch seals slip); waiting on the seal-coupling library work running on E
+- 2026-11-07 06:12 UTC  egoinfinity__GX011423_fef5ed14b963: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 06:12 UTC  egoinfinity__GX011425_75700f0f7e89: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 06:12 UTC  egoinfinity__GX011521_ecf57f9149ae: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 08:02 UTC  egoinfinity__GX011070_e78fc0e1: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 08:17 UTC  egoinfinity__GX011266_ef53a10a0649: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 08:59 UTC  egoinfinity__GX011555_e658b8070976: D's Codex build failed after all its attempts: 0 of 76 bodies and 0 of 19 deformables failed -- AND E's fix failed: verdict local: 0 of 76 bodies and 1 of 18 deformables failed; isaac_check False
+- 2026-11-07 10:46 UTC  egoinfinity__GX011260_37a765c3d7bc: C's Codex build failed after all its attempts: 221 of 561 bodies failed -- AND E's fix failed: verdict None: ; isaac_check None
+- 2026-11-07 11:50 UTC  egoinfinity__3386272c5fac4076ba7b9a1082f1a222: eval rebuild never built on D (the agent did not run: likely the Azure content filter)
+- 2026-11-07 12:01 UTC  egoinfinity__GX011291_250af3881722: D's Codex build failed after all its attempts: 7 of 56 bodies and 0 of 16 deformables failed -- AND E's fix failed: verdict local: 4 of 56 bodies and 4 of 16 deformables failed; isaac_check False
+- 2026-11-07 13:20 UTC  egoinfinity__GX011275_80efd5b18d20: E's fix passes, but a scene appeared on the NAS meanwhile; not overwritten
+- 2026-11-07 13:41 UTC  egoinfinity__cc8adac0-60bb-47e0-872a-bc5f8594cbc2_b6f7cacf3c76: eval rebuild never built on C (the agent did not run: likely the Azure content filter)
+- 2026-11-07 15:22 UTC  egoinfinity__GX011263_a4db7fe8ae61: D's Codex build failed after all its attempts: 0 of 2744 bodies and 0 of 6 deformables failed -- AND E's fix failed: verdict None: ; isaac_check None
+- 2026-11-07 16:50 UTC  egoinfinity__aa15d8ed-88f3-4444-8ad6-ab94eaadcd96_ebcc45971e2b: D's Codex build failed after all its attempts: 0 of 260 bodies and 1 of 5 deformables failed -- AND E's fix failed: verdict local: 0 of 260 bodies and 1 of 5 deformables failed; isaac_check False
+- 2026-11-07 17:50 UTC  egoinfinity__GX011402_b2e200f47a09: C's Codex build failed after all its attempts: the state went non-finite; a body moved 2797120.69 m; 329 of 367 bodies failed -- AND E's fix failed: verdict scene_wide: a body moved 15408.79 m; 327 of 367 bodies failed; isaac_check False
+- 2026-11-07 18:12 UTC  egoinfinity__6fbc685afb674a088a8cd67298063d75: D's Codex build failed after all its attempts: 47 of 1212 bodies failed -- AND E's fix failed: verdict local: 18 of 1212 bodies and 0 of 45 deformables failed; isaac_check False
+- 2026-11-07 18:44 UTC  egoinfinity__Video_3292c0be13c6: E's fix (isaac) passed Isaac but autodeliver held it (fix_rules bounds); see handfix/
+- 2026-11-07 19:26 UTC  egoinfinity__8534d373e7164ffabf3a277c00df276c: C's Codex build failed after all its attempts: 1 of 221 bodies and 0 of 8 deformables failed -- AND E's fix failed: the fix changed no scene file
+- 2026-11-07 20:27 UTC  openaoe__raw_019fe9aa-d7a3-4ee0-915f-fee8d7ee403b_seg_2__t0000: LAYOUT FIX requested by the user (2026-11-07). Library development (foam lane) found this scene's foam pad stacks fail in Isaac because of the layout: (1) the pads are authored on an 8.2 mm pitch with ~2.2-2.3 mm gaps per layer, so each pad drops ~2.2 mm per layer at start and pads can tunnel into e -- AND E's fix failed: verdict local: 0 of 19 bodies and 2 of 46 deformables failed; isaac_check False
+- 2026-11-07 22:32 UTC  egoinfinity__GX011177_29da64b482ee: E's fix (stalefail) passed Isaac but autodeliver held it (fix_rules bounds); see handfix/
+- 2026-11-07 22:53 UTC  egoinfinity__347354e9644a4dc1b9c3da23c5a4ba88: This delivered scene FAILS Isaac when re-exported today with the current library and gates (its old report said pass): no Isaac report; -. Fix the scene so it passes: soft pieces must not move more than 100 mm at rest (strict), nothing overlapping or starting in the air, >= 1 mm between resting part -- AND E's fix failed: verdict None: ; isaac_check None
+- 2026-11-07 23:26 UTC  openaoe__raw_019fe10c-9712-4475-8001-824a36038e3f_seg_3__t0000: This delivered scene FAILS Isaac when re-exported today with the current library and gates (its old report said pass): fail; worst soft stock_0_06 99 mm. Fix the scene so it passes: soft pieces must not move more than 100 mm at rest (strict), nothing overlapping or starting in the air, >= 1 mm betwe -- AND E's fix failed: verdict local: 0 of 18 bodies and 1 of 69 deformables failed; isaac_check False
+- 2026-11-08 01:36 UTC  openaoe__raw_019fe0f5-d399-4577-ab49-99d2764df342_seg_1__t0277: delivered scene fails the Isaac check -- AND E's fix failed: verdict local: 9 of 571 bodies and 0 of 2 deformables failed; isaac_check False
+- 2026-11-08 02:46 UTC  openaoe__raw_019fd7c0-c647-42f6-bc8c-c9d4fe96fc6c_seg_2__t0120: delivered scene fails the Isaac check -- AND E's fix failed: verdict scene_wide: 31 of 147 bodies failed; isaac_check False
+- 2026-11-08 02:56 UTC  egoinfinity__raw_88c2fac5e1f3: delivered scene fails the Isaac check -- AND E's fix failed: verdict local: 9 of 135 bodies and 0 of 3 deformables failed; isaac_check False
+- 2026-11-08 10:28 UTC  egoinfinity__f39919f5c7924490aba3a6c7df0a9244: delivered scene fails the Isaac check -- AND E's fix failed: verdict None: ; isaac_check None
+- 2026-11-08 11:32 UTC  egoinfinity__Video_d76ec4df9960: delivered scene fails the Isaac check -- AND E's fix failed: verdict local: 0 of 34 bodies and 0 of 0 deformables failed; isaac_check False
+- 2026-11-08 13:08 UTC  egoinfinity__GX011143_dea20bf3cb11: delivered scene has no Isaac export (the export failed: no Isaac check report (the export or the check failed)). Fix the scene so it exports and passes Isaac. -- AND E's fix failed: verdict None: ; isaac_check None
+- 2026-11-08 15:36 UTC  egoinfinity__raw_ac17d4a21866: delivered scene has no Isaac export (the export failed: the export failed: ValueError: rod 'black_fastener_00': nodes has a zero-length leg (a closed rod's first node is not repeated) (at File "/autodl-fs/data/rss/shared/robosimstudio/examples/live/twins/egoinfinity__raw_ac17d4a21866__codex/scene.py -- AND E's fix failed: verdict no_export: no Isaac check report (the export or the check failed); isaac_check None
+- 2026-11-08 18:27 UTC  egoinfinity__Video_8387aa503704: delivered scene fails the Isaac check -- AND E's fix failed: verdict local: 0 of 36 bodies and 0 of 3 deformables failed; isaac_check False
+- 2026-11-08 19:09 UTC  egoinfinity__GX011530_8ded1bc9c9ca: delivered scene fails the Isaac check -- AND E's fix failed: verdict None: ; isaac_check None
+- 2026-11-08 19:45 UTC  egoinfinity__Video_7c6f0c7f62c6: E's fix (isaac) passed Isaac on E but failed the re-check on C; see handfix/ and diag_egoinfinity__Video_7c6f0c7f62c6.log
+- 2026-11-08 21:47 UTC  egoinfinity__5777bc4d4bdd448f80835976b60e7c20: delivered scene has no Isaac export (the export failed: no Isaac check report (the export or the check failed)). Fix the scene so it exports and passes Isaac. -- AND E's fix failed: verdict None: ; isaac_check None
+- 2026-11-08 22:33 UTC  openaoe__raw_019fe632-3398-43bd-8ac4-cd3281a175ca_seg_1__t0000: delivered scene fails the Isaac check -- AND E's fix failed: verdict None: ; isaac_check None
+- 2026-11-09 01:13 UTC  egoinfinity__raw_66fe32745657: delivered scene has no Isaac export (the export failed: no Isaac check report (the export or the check failed)). Fix the scene so it exports and passes Isaac. -- AND E's fix failed: verdict None: ; isaac_check None
+
+## Resolved by the user, 2026-11-09 ~02:30 UTC
+- The 17 content-blocked eval rebuilds (list: evalfail17.txt) were released for one more Codex build on D/C with an image note in previous_attempts.md (backup .bak_cfretry). A test on 2026-11-09 showed Azure now accepts these clips' frames. If one is blocked again: drop it and remove it from the eval set.
+- The 12 delivered scenes that fail Isaac and that E could not fix (evalfix/drop_isaacfail.txt) were DROPPED. They moved to NAS rss/_dropped_isaacfail_20261109/; host results are in results_dropped/; job.json was renamed job.json.dropped. None is an eval scene.
+- 2026-11-09: 5 of the 17 retried evals were blocked again (GX011491, GX011488, GX011070, GX011266, 3386272c). They were dropped and removed from the eval set (now 117), per the user's rule. The other 12 are still building.
+- 2026-11-09: Video_3292c0be13c6 and GX011177 held fixes approved by the user and delivered after a fresh Isaac re-check on C. Their edits are recorded in fix_rules_overrides.md.
+- 2026-11-09: 35 never-certified eval scenes (old packager validation failed) queued as RSS eval rebuilds at the user's request; the eval set is now 152.
+- 2026-11-09 03:30 UTC: 10 more of the 17 retried evals were content-blocked again within 7-10 min of starting and were dropped from the eval set (15 of 17 dropped in all).
+- 2026-11-09 (user decisions):
+  - The 8 evals where every build failed were dropped from the eval set (now 131).
+  - The 2 outdated-pass scenes (347354, 019fe10c) were dropped to _dropped_isaacfail_20261109.
+  - The puller fix (never copy content-blocked or empty builds) is applied and the pullers were restarted.
+  - 18 empty builds were moved from rss/ to rss/_incomplete/.
+- 2026-11-09: 019fd649 sent back to E's clean-up lane for a second, targeted fix (user OK); the first E attempt was kept as results_prev_*.20261109 on E.

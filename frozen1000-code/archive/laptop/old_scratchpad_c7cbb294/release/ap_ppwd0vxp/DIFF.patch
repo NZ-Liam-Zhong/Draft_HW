@@ -1,0 +1,13 @@
+--- twin/scene.py	2026-11-07 03:05:00.000000000 +0000
++++ twin_sewn/scene.py	2026-11-13 19:14:43.924965607 +0000
+@@ -29,7 +29,9 @@
+  scene.add(CompoundSpec(name=name,parts=parts,visual_mesh=str(A/'bracket.obj'),pose=(x,y,Z+.0054+layer*.0129),quat=(0,0,np.sin(yaw/2),np.cos(yaw/2)),mass=.009,friction=.45,contact_gap=.0004,color=(.64,.66,.68),finish=steel))
+ # The destination is a bag, with an open irregular sewn shell, not a rigid proxy.
+ poly=ClothMaterialSpec(thickness=.000065,areal_density=.060,shell_young=2.0e8,shell_poisson=.42,tri_ke=4577.,tri_ka=23944.,edge_ke=.000006,edge_kd=.000001,particle_radius=.0011,friction=.32,zero_rest_angle=False)
+-scene.add(rss.bag(name='plastic_bag',size=(.19,.23),cells=(16,20),at=(-.205,-.015,Z+.0018),entity='vbd_open_bag',mesh='mesh',asset=AssetSpec(path=str(A/'bag_open.obj')),lip=.047,material=poly,color=(.91,.95,.98),opacity=.22,finish=Finish(roughness=.16,opacity=.22,ior=1.48),settle_frames=240,settle_substeps=16))
++# user decision 2026-11-13 (fixer 1c, a1 packed bags): a standard sewn rss.bag of the same size, in place of the
++# open-walled vbd_open_bag mesh (no top film, so no pocket for bag_pocket); task unchanged
++scene.add(rss.bag(name='plastic_bag',size=(.19,.23),cells=(16,20),at=(-.205,-.015,Z+.0018),lip=.047,material=poly,color=(.91,.95,.98),opacity=.22,finish=Finish(roughness=.16,opacity=.22,ior=1.48),settle_frames=240,settle_substeps=16))
+ for k in range(12):
+  layer=k//6; row=k%6//2; col=k%2
+  scene.add(CompoundSpec(name=f'bag_bracket_{k+1:03d}',parts=parts,visual_mesh=str(A/'bracket.obj'),pose=(-.205+(col-.5)*.05,-.015+(row-1)*.045,Z+.0038+layer*.0129),mass=.009,friction=.45,contact_gap=.0004,color=(.64,.66,.68),finish=steel))

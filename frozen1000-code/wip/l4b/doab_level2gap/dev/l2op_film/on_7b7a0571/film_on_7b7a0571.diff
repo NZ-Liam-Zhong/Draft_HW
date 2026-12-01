@@ -1,0 +1,85 @@
+--- live.py	2026-11-16 00:17:10.043455698 +0000
++++ merged.py	2026-11-16 00:17:10.053456697 +0000
+@@ -669,14 +669,26 @@
+     q = (0.0, 0.0, 0.0, 1.0) if ax == 0 else _G().yaw_quat(90.0)
+     g.close(force=5, wait=0.3)
+     moved, n = 0.0, 0
++    weak = 0
++    lead0 = None
++    # a thin sheet (film, membrane: < 3 mm thick) buckles when pushed from behind: drag it from its LEADING part
++    # (tension carries the rest along) and, after one stalled long stroke, retry in short 1 cm strokes before giving
++    # up (019fea70 released bundle: membrane pushed from the back half followed 6.0 mm of a 25 mm stroke).
++    sheet = float(hi[2] - lo[2]) < 0.003
++    short = False
+     t_cap = max(60.0, 30.0 + 1000.0 * need)   # ~1 mm/s on a sheet (019fea70 membrane: 62 mm in 60 s)
+     while moved < need - 1e-4 and world.t - t0 < t_cap:
+         pts = np.asarray(world.points(obj))
+         lo, hi = pts.min(0), pts.max(0)
+         ctr = 0.5 * (lo + hi)
+-        # finger on the back half (opposite the edge), 1/4 of the part's length from its centre
+         back = [float(ctr[0]), float(ctr[1])]
+-        back[ax] -= sgn * 0.25 * float(hi[ax] - lo[ax])
++        if sheet:
++            # finger 1/4 of the length (>= 3 cm) behind the leading edge
++            lead = float(hi[ax] if sgn > 0 else lo[ax])
++            back[ax] = lead - sgn * max(0.03, 0.25 * float(hi[ax] - lo[ax]))
++        else:
++            # finger on the back half (opposite the edge), 1/4 of the part's length from its centre
++            back[ax] -= sgn * 0.25 * float(hi[ax] - lo[ax])
+         top = float(pts[np.linalg.norm(pts[:, :2] - np.array(back), axis=1) < 0.01][:, 2].max()) if \
+             (np.linalg.norm(pts[:, :2] - np.array(back), axis=1) < 0.01).any() else float(hi[2])
+         tcp = (back[0], back[1], top + 0.015 + 0.004)
+@@ -687,20 +699,50 @@
+         g.press((0.0, 0.0, -1.0), float(force), max_travel=0.008, speed=0.004)
+         world.wait(0.1)
+         c0 = ctr.copy()
++        # a stretching sheet's centre lags its leading edge: measure the edge that must reach the overhang
++        # (97th/3rd percentile along the slide axis, robust to single points)
++        l0 = float(np.percentile(pts[:, ax], 97 if sgn > 0 else 3))
++        if lead0 is None:
++            lead0 = l0
+         # longer drags while the edge is far (each re-press costs ~2 s of sim time), 1 cm near it
+-        d = min(step * (2.5 if need - moved > 0.06 else 1.0), need - moved)
++        d = min(step * (2.5 if (need - moved > 0.06 and not short) else 1.0), need - moved)
++        if sheet:
++            # a sheet creeps ~half the finger travel near the edge: never drag it less than 1 cm (the lead is
++            # measured, so overshooting the finger is harmless; 019fea70: a 7 mm last stroke moved it 1.6 mm)
++            d = max(d, step)
+         p_ = g.target_pos
+         g.move_to((p_[0] + e[0] * d, p_[1] + e[1] * d, p_[2]), q, speed=0.01)
+         world.wait(0.1)
+         pts2 = np.asarray(world.points(obj))
+         c1 = 0.5 * (pts2.min(0) + pts2.max(0))
+-        follow = float((c1 - c0)[ax] * sgn)
+-        moved += max(0.0, follow)
++        if sheet:
++            l1 = float(np.percentile(pts2[:, ax], 97 if sgn > 0 else 3))
++            follow = (l1 - l0) * sgn
++            moved = max(moved, (l1 - lead0) * sgn)
++            print(f"[routine] slide_to_edge {obj}: stroke {n} {d * 1000:.0f} mm, lead {follow * 1000:.1f} mm, "
++                  f"centre {float((c1 - c0)[ax] * sgn) * 1000:.1f} mm, total {moved * 1000:.1f} mm", flush=True)
++        else:
++            follow = float((c1 - c0)[ax] * sgn)
++            moved += max(0.0, follow)
+         n += 1
+         why = guard.check()
+         if why:
+             P._retreat(g, 0.04)
+             return P._res(world, t0, "guard:" + why, f"sliding {obj} after {moved:.3f} m")
++        if follow < 0.3 * d and sheet and not short and d > step + 1e-6:
++            short = True
++            print(f"[routine] slide_to_edge {obj}: sheet followed {follow * 1000:.1f} mm of {d * 1000:.0f}, "
++                  f"retrying in {step * 1000:.0f} mm strokes", flush=True)
++            p_ = g.target_pos
++            g.move_to((p_[0], p_[1], p_[2] + 0.01), q, speed=0.02)
++            continue
++        weak = weak + 1 if follow < 0.3 * d else 0
++        if sheet and 0 < weak < 3:
++            # a sheet creeps unevenly: give up only after 3 weak strokes in a row (also when the long-stroke phase
++            # ended by distance, not by a stall: 019fea70 stalled at 175 of 180 mm on one weak stroke)
++            p_ = g.target_pos
++            g.move_to((p_[0], p_[1], p_[2] + 0.01), q, speed=0.02)
++            continue
+         if follow < 0.3 * d:
+             p_ = g.target_pos
+             g.move_to((p_[0], p_[1], p_[2] + 0.03), q, speed=0.02)

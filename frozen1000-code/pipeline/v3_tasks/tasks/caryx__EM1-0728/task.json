@@ -1,0 +1,213 @@
+{
+ "scene_id": "caryx__EM1-0728",
+ "clip_id": "caryx:EM1-0728",
+ "instruction": "Unscrew the beige lid from the glass jar and set it upright on the tabletop beside the jar.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.07,
+   "action": "approach",
+   "description": "The right hand approaches the lid and the left approaches the lower glass body."
+  },
+  {
+   "t_start": 1.07,
+   "t_end": 1.73,
+   "action": "grasp",
+   "description": "The right hand grips the lid rim and top while the left steadies the jar body."
+  },
+  {
+   "t_start": 1.73,
+   "t_end": 4.93,
+   "action": "unscrew",
+   "description": "The right hand repeatedly twists the lid loose while the left prevents the jar from turning."
+  },
+  {
+   "t_start": 4.93,
+   "t_end": 5.53,
+   "action": "remove",
+   "description": "The right hand lifts the released lid clear of the threaded mouth."
+  },
+  {
+   "t_start": 5.53,
+   "t_end": 6.73,
+   "action": "place",
+   "description": "The right hand carries the lid toward the image upper left and sets it top side up on the tabletop beside the jar."
+  },
+  {
+   "t_start": 6.73,
+   "t_end": 8.4,
+   "action": "release",
+   "description": "Both hands withdraw, leaving the jar upright and open and the lid resting separately on the tabletop."
+  }
+ ],
+ "objects": [
+  {
+   "name": "jar",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tabletop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "baseboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The glass jar rests upright on the tabletop.",
+  "The beige lid covers the jar mouth, with the male and female thread geometry engaged.",
+  "The lid and jar share the same horizontal centre.",
+  "The jar is modeled empty because no contents remain visible when the hands leave the reference."
+ ],
+ "final_state": [
+  "The lid rests separately on the tabletop, top side up, toward the image upper left of the jar.",
+  "The jar remains upright on the tabletop with its mouth unobstructed.",
+  "Both hands have released the objects and withdrawn."
+ ],
+ "success": {
+  "description": "Leave the jar upright and open, with the removed lid resting top side up in the adjacent tabletop landing area, clear of the mouth, after both hands release it.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "lid",
+     "b": "lid_landing"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lid_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "jar",
+      "lid"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only reconstruction: no routine or task execution was made. The removable cap is a free rigid body constrained by contacting helical ridges, not a permanent joint. lid_landing is the invisible RegionSpec in scene.py, attached to tabletop: world x=[0.046,0.166], y=[0.434,0.554], z=[0.7495,0.779] m. Containment means the fraction of lid mesh points inside that volume. Distance uses horizontal XY separation of body origins; height is the lid origin at its lower rim above the tabletop top at world z=0.75 m. All three checks were measured false at reset: containment=0, XY distance=0 m, height=0.1110989 m. At the reference-derived endpoint (0.1062268,0.4944224,0.7503) m, analytical values are 1, 0.1068915 m and 0.0003 m; no body was moved to obtain these predictions. The checks establish endpoint placement and mouth clearance but do not measure unscrewing history, contact forces, hand withdrawal, or distinguish an upside-down cap; these remain qualitative conditions. The dataset notes mention pink tablets; the visible pink patches track the supporting fingers and disappear in the final frame, so the jar is modeled empty. Glass fracture is not modeled.",
+ "check_edits_tri2": [
+  {
+   "op": "edit_args",
+   "original_index": 2,
+   "old": {
+    "measure": "height",
+    "args": {
+     "a": "lid",
+     "b": "tabletop",
+     "reference": "top_surface"
+    },
+    "op": "<=",
+    "value": 0.025,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "new": {
+    "measure": "height",
+    "args": {
+     "a": "lid",
+     "b": "tabletop"
+    },
+    "op": "<=",
+    "value": 0.025,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "doab_eval refuses height args feature/method/reference; the task notes define it as \"the lid origin at its lower rim above the tabletop top at world z=0.75 m\", which is exactly doab_eval height(a, b) with b a support slab (a origin z - b top). Arg removed, threshold and intent unchanged."
+  }
+ ],
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "lid",
+    "b": "jar",
+    "axes": "xy"
+   },
+   "op": ">=",
+   "value": 0.085,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "lid",
+    "b": "tabletop"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "lid"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

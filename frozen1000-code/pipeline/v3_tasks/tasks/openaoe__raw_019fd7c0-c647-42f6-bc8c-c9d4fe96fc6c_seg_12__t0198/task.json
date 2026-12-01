@@ -1,0 +1,558 @@
+{
+ "scene_id": "openaoe__raw_019fd7c0-c647-42f6-bc8c-c9d4fe96fc6c_seg_12__t0198",
+ "clip_id": "openaoe:raw_019fd7c0-c647-42f6-bc8c-c9d4fe96fc6c_seg_12",
+ "instruction": "Stack the filled yellow tray on the trays to the left, fold and press the cardboard box closed, and push it away into the floor area on the right.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.4,
+   "action": "lift_and_stack",
+   "description": "Both hands lift the long filled yellow tray, turn it to match the left trays, and place it on their stack."
+  },
+  {
+   "t_start": 3.4,
+   "t_end": 10.6,
+   "action": "fold",
+   "description": "Both hands grasp the open cardboard carton and fold the short flaps inward while supporting the carton."
+  },
+  {
+   "t_start": 10.6,
+   "t_end": 16.5,
+   "action": "fold",
+   "description": "The hands fold the remaining long flaps over the opening to close the carton."
+  },
+  {
+   "t_start": 16.5,
+   "t_end": 19.0,
+   "action": "reorient",
+   "description": "The hands turn the closed carton so its taped, labeled face is visible and bring the panels together."
+  },
+  {
+   "t_start": 19.0,
+   "t_end": 29.0,
+   "action": "press",
+   "description": "Both hands repeatedly press and hold the closed carton to flatten and secure its flaps."
+  },
+  {
+   "t_start": 29.0,
+   "t_end": 33.36,
+   "action": "push_away",
+   "description": "The closed carton is moved away from the lap into the right-hand floor area as the head-mounted camera turns."
+  }
+ ],
+ "objects": [
+  {
+   "name": "yellow_tray",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "carton",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "tray_stack_lower",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_stack_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "empty_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "open_storage_carton",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "phone_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "filled_pulley_1_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_1_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_1_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_1_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_1_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_1_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_1_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_2_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_2_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_2_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_2_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_2_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_2_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_2_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_3_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_3_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_3_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_3_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_3_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_3_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_3_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_4_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_4_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_4_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "filled_pulley_4_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_1_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_1_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_1_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_1_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_1_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_1_6",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_1_7",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_2_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_2_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_2_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_2_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_2_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_2_6",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_2_7",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_3_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_3_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_3_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_3_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_3_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_3_6",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_3_7",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_4_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_4_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_4_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stack_pulley_4_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "lap_replacement_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "white_stool",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "right_tray_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "orange_chair_seat",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "destination_carton",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "yellow_tray is crosswise on lap_replacement_support at root position (0, 0, 0.630) m",
+  "The five bays of yellow_tray contain 7, 7, 7, 4, and 0 separate black rigid pulley-shaped parts, respectively",
+  "tray_stack_lower and tray_stack_top are on white_stool to the left, with their long axes perpendicular to yellow_tray",
+  "carton is supported at root position (0.320, -0.210, 0.625) m with all four flap joints at -0.15 rad, upright and slightly outward",
+  "empty_tray is on the right shelf; destination_carton is an existing low support in the right-hand floor area"
+ ],
+ "final_state": [
+  "yellow_tray is aligned with and resting on tray_stack_top on the left, with the black parts retained in their bays",
+  "All four carton flaps are folded inward to approximately pi/2 rad and remain closed after pressing",
+  "carton is released into carton_floor_region, normally on destination_carton, with its root below 0.30 m"
+ ],
+ "success": {
+  "description": "The filled tray rests on the left stack without losing its parts, and the closed carton remains in the right-hand floor area after release.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "yellow_tray",
+     "b": "tray_stack_top"
+    },
+    "op": "<=",
+    "value": 0.11,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "carton",
+     "b": "carton_floor_region"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.036
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "Asset_2",
+      "filled_pulley_1_1",
+      "filled_pulley_1_2",
+      "filled_pulley_1_3",
+      "filled_pulley_1_4",
+      "filled_pulley_1_5",
+      "filled_pulley_1_6",
+      "filled_pulley_1_7",
+      "filled_pulley_2_1",
+      "filled_pulley_2_2",
+      "filled_pulley_2_3",
+      "filled_pulley_2_4",
+      "filled_pulley_2_5",
+      "filled_pulley_2_6",
+      "filled_pulley_2_7",
+      "filled_pulley_3_1",
+      "filled_pulley_3_2",
+      "filled_pulley_3_3",
+      "filled_pulley_3_4",
+      "filled_pulley_3_5",
+      "filled_pulley_3_6",
+      "filled_pulley_3_7",
+      "filled_pulley_4_1",
+      "filled_pulley_4_2",
+      "filled_pulley_4_3",
+      "filled_pulley_4_4",
+      "phone_cable",
+      "stack_pulley_1_1",
+      "stack_pulley_1_2",
+      "stack_pulley_1_3",
+      "stack_pulley_1_4",
+      "stack_pulley_1_5",
+      "stack_pulley_1_6",
+      "stack_pulley_1_7",
+      "stack_pulley_2_1",
+      "stack_pulley_2_2",
+      "stack_pulley_2_3",
+      "stack_pulley_2_4",
+      "stack_pulley_2_5",
+      "stack_pulley_2_6",
+      "stack_pulley_2_7",
+      "stack_pulley_3_1",
+      "stack_pulley_3_2",
+      "stack_pulley_3_3",
+      "stack_pulley_3_4",
+      "stack_pulley_3_5",
+      "stack_pulley_3_6",
+      "stack_pulley_3_7",
+      "stack_pulley_4_1",
+      "stack_pulley_4_2",
+      "stack_pulley_4_3",
+      "stack_pulley_4_4",
+      "tray",
+      "tray_2",
+      "tray_3",
+      "tray_4"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.036 m = floor z 0.006 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only batch reconstruction: no robot routine or demonstrated success is supplied. The live page became unavailable after its initial starter status; ctl eval could not measure start conditions. holds_at_start values are analytical from the declared initial state, not live measurements: tray-root distance 0.492733 m, carton root height 0.625 m, flap coordinates -0.15 rad, and zero carton overlap with the low destination region. For joint_position, args.joint selects one of the four named passive joints inside the carton entity; 0 rad is upright/open and pi/2 rad is closed. Height reads the carton root above floor top. carton_floor_region is a RegionSpec in the void work-surface/world frame: xy (0.16,-0.81,0.60,-0.43) m, z (0.006,0.55) m. Containment is the share of carton geometry in that region. The notes call the destination the floor; the last frame shows a low carton pile, whose height is occluded. destination_carton is assumed 0.20 m tall, so the height check permits a root up to 0.30 m. The person is excluded and rigid supports replace the lap. Corrugated panels are rigid with real passive creases; crumpling, adhesive sealing and force-history verification of pressing are not modeled. Part retention and tray yaw alignment are stated success requirements but are not captured by the simple root-distance check. No physical stability, reachability, success, or final-state threshold has been verified by a live build.",
+ "detail_checks": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "flap_front"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "flap_back"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "flap_left"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "flap_right"
+   },
+   "op": ">=",
+   "value": 1.45,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "carton",
+    "b": "floor"
+   },
+   "op": "<=",
+   "value": 0.3,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "fold/press carton flaps closed"
+ ],
+ "rubric": "v3",
+ "v3_notes": "flap joint_position checks DETAIL (fold not modelled); push carton to floor region CORE",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

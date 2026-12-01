@@ -1,0 +1,221 @@
+{
+ "scene_id": "openaoe__raw_019fd540-518d-481e-8e98-8b69ceb4f2d6_seg_1__t0000",
+ "clip_id": "openaoe:raw_019fd540-518d-481e-8e98-8b69ceb4f2d6_seg_1",
+ "instruction": "Unfold, fold and roll the grey towel, place it on the upper ledge to the left of the keyboard, then separate the blue base panel from the stack and turn it over on the counter.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "unfold",
+   "description": "Both hands lift and spread the rumpled grey towel."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 7.0,
+   "action": "fold",
+   "description": "Fold the lower edge of the towel upward."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 10.0,
+   "action": "fold",
+   "description": "Fold the right side across to the left."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 14.0,
+   "action": "roll",
+   "description": "Roll the folded towel into a compact bundle."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 17.0,
+   "action": "place",
+   "description": "Lift and set the bundle on the upper ledge, left of the keyboard."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 20.0,
+   "action": "separate",
+   "description": "Lift the top blue base panel away from the other loose rack parts and place it to the right."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 24.0,
+   "action": "turn_over",
+   "description": "Inspect and turn over the blue panel so its rear ribs face upward."
+  }
+ ],
+ "objects": [
+  {
+   "name": "grey_towel",
+   "role": "manipulated",
+   "material": "cloth"
+  },
+  {
+   "name": "blue_base",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "back_grid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "label_rail",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "counter",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_ledge",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The rumpled grey towel is folded loosely on the counter, to the right and nearer the operator than the blue parts.",
+  "The blue base is face-up on a stack of loose blue file-organiser parts.",
+  "The upper ledge left of the keyboard is clear."
+ ],
+ "final_state": [
+  "The towel is rolled and placed on the upper ledge left of the keyboard.",
+  "The blue base is separated to the right of the remaining parts, with its reverse ribs facing upward.",
+  "No blue parts have been snapped together within this 24-second segment."
+ ],
+ "success": {
+  "description": "Move the compact towel bundle to the ledge and separate the blue base into the right-hand work area. Folding topology and turning the panel over also require visual review.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "grey_towel",
+     "b": "towel_on_ledge"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "blue_base",
+     "b": "panel_work_area"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "blue_base",
+     "local_axis": [
+      0,
+      0,
+      -1
+     ]
+    },
+    "op": ">=",
+    "value": 0.906,
+    "note": "turned over; axis assumed -z, verify | axis check: start pose is the seated pose (identity quat, local +z up), so turned over = local -z up"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "back_grid",
+      "blue_base",
+      "divider_0",
+      "divider_1",
+      "divider_2",
+      "divider_3",
+      "divider_4",
+      "label_rail"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The dataset family names snap-fit assembly, but this segment only folds/stows the towel and separates/turns a panel; no snap action or joined initial pair is visible. No mechanisms are therefore invented. Five hidden divider pieces are an explicit count assumption for a four-bay organiser. Camera K is supplied; its metadata explicitly says per-frame camera poses are unavailable. Camera pose and metric scale are estimated from a 320 x 340 mm panel. No robot routine or take is supplied, per batch instructions. Success checks do not establish the towel folding topology or the panel face orientation.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "blue_base",
+    "b": "back_grid"
+   },
+   "op": ">=",
+   "value": 0.3,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "fold/roll towel"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "towel on ledge (cloth>=0.9) + base panel in work area + flipped; distance>=0.3 DETAIL",
+ "v3_attention": "flip axis assumed",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

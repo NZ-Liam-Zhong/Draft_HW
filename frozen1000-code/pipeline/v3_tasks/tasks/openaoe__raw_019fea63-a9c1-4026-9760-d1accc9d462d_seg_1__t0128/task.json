@@ -1,0 +1,307 @@
+{
+ "scene_id": "openaoe__raw_019fea63-a9c1-4026-9760-d1accc9d462d_seg_1__t0128",
+ "clip_id": "openaoe:raw_019fea63-a9c1-4026-9760-d1accc9d462d_seg_1",
+ "instruction": "Lift the spindle-clamp bridge out of the open drive and set it behind the enclosure, then use the screwdriver to remove the first two carrier screws and begin loosening the remaining screw.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "grasp",
+   "description": "Free the spindle-clamp bridge over the blue spindle with both hands."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 6.0,
+   "action": "lift",
+   "description": "Lift the small metal bridge and its circular clamp out of the drive."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 9.0,
+   "action": "place",
+   "description": "Set the clamp behind the enclosure near the already detached rear PCB."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 12.0,
+   "action": "pick_tool",
+   "description": "Pick up the precision screwdriver with the right hand and position it at a carrier screw."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 19.0,
+   "action": "unscrew",
+   "description": "Use both hands on the screwdriver to loosen the first right-side carrier screw."
+  },
+  {
+   "t_start": 19.0,
+   "t_end": 20.0,
+   "action": "extract_screw",
+   "description": "Pick up the loosened first screw with the right hand and set it aside."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 34.0,
+   "action": "unscrew",
+   "description": "Use the screwdriver with both hands to loosen the next carrier screw."
+  },
+  {
+   "t_start": 34.0,
+   "t_end": 38.0,
+   "action": "unscrew",
+   "description": "Continue turning the screwdriver to free the second screw."
+  },
+  {
+   "t_start": 38.0,
+   "t_end": 40.0,
+   "action": "extract_screw",
+   "description": "Pick up the loosened second screw with the right hand and place it beside the device."
+  },
+  {
+   "t_start": 40.0,
+   "t_end": 42.0,
+   "action": "unscrew",
+   "description": "Use the screwdriver in the left hand to begin loosening the remaining screw while the right hand steadies the device."
+  }
+ ],
+ "objects": [
+  {
+   "name": "device_enclosure",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "motor_carrier",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spindle_clamp",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_pcb",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "controller_pcb",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "mobile_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_latch",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "main_ribbon",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "rear_ribbon",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "green_curtain",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "back_wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "beige_board",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The open device_enclosure rests on worktable with motor_carrier seated inside it.",
+  "spindle_clamp is supported over the blue hub inside device_enclosure.",
+  "screw_1, screw_2 and screw_3 are seated in the carrier mounting holes.",
+  "rear_pcb is already detached and lies behind the enclosure; controller_pcb remains across its rear interior.",
+  "metal_cover lies diagonally to the right, bit_tray is beside the right front of the enclosure, and screwdriver rests on metal_cover.",
+  "mobile_phone is farther right and loose_latch is on the left side of the table.",
+  "Both ribbon cables remain connected at their ends."
+ ],
+ "final_state": [
+  "spindle_clamp is on the table behind device_enclosure near rear_pcb.",
+  "screw_1 and screw_2 have been extracted and placed on the table beside the enclosure.",
+  "motor_carrier remains inside the enclosure and screw_3 is still seated or being loosened when this segment ends.",
+  "The screwdriver is being used in the left hand for the last fastener; the device is steadied with the right hand.",
+  "The detached cover, rear PCB, bit tray and phone remain on the table."
+ ],
+ "success": {
+  "description": "The spindle clamp is clear of the housing and placed near the rear PCB, and the first two carrier screws are removed and set beside the device; complete removal of the last screw is outside this clip.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "spindle_clamp",
+     "b": "device_enclosure"
+    },
+    "op": ">",
+    "value": 0.13,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "spindle_clamp",
+     "b": "rear_pcb"
+    },
+    "op": "<",
+    "value": 0.12,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "loose"
+     },
+     "items": [
+      "carrier_screw_1",
+      "carrier_screw_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "carrier_screw_3"
+    },
+    "op": "==",
+    "value": "threaded",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "bit_tray",
+      "controller_pcb",
+      "device_enclosure",
+      "loose_latch",
+      "metal_cover",
+      "mobile_phone",
+      "motor_carrier",
+      "rear_pcb",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screwdriver",
+      "spindle_clamp"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The dataset calls the initial lifted part a PCB. At 5.5 s the lifted part visibly has a round spindle clamp on a metal bridge, while the large rear PCB is already on the table, so this task follows the visible part. Screw identities and mounting positions are inferred under hand occlusion. Fasteners are extractable seated rigid pins without helical threads; the checks measure part separation and placement and do not verify screwdriver turns, thread disengagement, hand contact, or exact table contact. The clip ends during the final screw operation. Wide flat flex cables use clamped membrane cloth, and the distant curtain is fully supported cloth. Camera intrinsics are provided; pose and metric scale are estimated. No robot routine or simulated end state is supplied in this batch.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_1",
+    "b": "device_enclosure"
+   },
+   "op": ">",
+   "value": 0.12,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_2",
+    "b": "device_enclosure"
+   },
+   "op": ">",
+   "value": 0.12,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,216 @@
+{
+ "scene_id": "egoinfinity__GX011134_7a49fcbe110c",
+ "clip_id": "egoinfinity:GX011134_7a49fcbe110c",
+ "instruction": "Unpack the blue hand grip ring, inspect and squeeze the blue, pink, and grey grip rings, and arrange the three rings separately on the table with the empty sleeve to the right.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.2,
+   "action": "approach",
+   "description": "Reach toward the blue ring in its clear sleeve."
+  },
+  {
+   "t_start": 1.2,
+   "t_end": 5.8,
+   "action": "unpack",
+   "description": "Hold the sleeve with one hand, open its mouth, remove the blue ring, and put the empty sleeve to the right."
+  },
+  {
+   "t_start": 5.8,
+   "t_end": 21.0,
+   "action": "inspect",
+   "description": "Turn the blue ring and examine its opening and moulded markings."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 34.0,
+   "action": "squeeze",
+   "description": "Compress the blue ring in each palm, release it, and compare its recovered shape."
+  },
+  {
+   "t_start": 34.0,
+   "t_end": 38.7,
+   "action": "inspect",
+   "description": "Lift, turn, and flex the pink ring, then return it farther back on the counter."
+  },
+  {
+   "t_start": 38.7,
+   "t_end": 45.5,
+   "action": "squeeze",
+   "description": "Inspect and squeeze the grey ring, allowing it to recover."
+  },
+  {
+   "t_start": 45.5,
+   "t_end": 49.7,
+   "action": "compare",
+   "description": "Hold grey in the left hand and blue in the right, squeezing and releasing the two rings."
+  },
+  {
+   "t_start": 49.7,
+   "t_end": 50.77,
+   "action": "place",
+   "description": "Set grey near the front left, blue near the front right, and leave pink farther back; leave the empty sleeve to the right."
+  }
+ ],
+ "objects": [
+  {
+   "name": "blue_grip_ring",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "pink_grip_ring",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "grey_grip_ring",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "blue_ring_sleeve",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_mailer",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "white_wrapping",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "left_white_pouch",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "right_pink_pouch",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "mailer_tag",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The blue soft ring lies in its clear flexible sleeve near the front centre of the table.",
+  "The pink and grey soft rings lie flat side by side farther back, pink on the viewer's left, with centres about 0.10 m apart.",
+  "The robot's fingers are open and clear of the rings."
+ ],
+ "final_state": [
+  "The blue ring is outside its sleeve; the empty sleeve lies to the right.",
+  "All three rings have been inspected, deformed under squeezing, and released.",
+  "The recovered rings lie separately and flat on the table, pink farther back, grey toward the front left, and blue toward the front right."
+ ],
+ "success": {
+  "description": "The blue ring is unpacked, all three rings have visibly deformed and recovered during testing, and the recovered rings are placed separately in the final triangular arrangement with the sleeve clear to the right.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "blue_grip_ring",
+     "b": "blue_ring_sleeve"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "grey_grip_ring",
+     "b": "pink_grip_ring"
+    },
+    "op": ">",
+    "value": 0.12,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "side_of",
+    "args": {
+     "a": "blue_ring_sleeve",
+     "b": "blue_grip_ring",
+     "side": "right",
+     "view_right_world": [
+      0,
+      -1,
+      0
+     ]
+    },
+    "op": ">",
+    "value": 0.0,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "phone"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Distances refer to deformable particle centroids. The allowed scalar checks cover unpacking separation and rearrangement, but do not certify the inspection or squeeze history: the evaluator must additionally observe a transient intrinsic in-plane width reduction of each ring (at least 10 percent as an assumed evaluation threshold, after removing rigid motion; a projected silhouette or world-axis bounding box is insufficient), recovery after release, and final supported placement with hands clear. This is a Newton/SuperDex twin with genuine unanchored tetrahedral FEM rings, not rigid ring proxies. Elastic parameters and metric dimensions are inferred rather than measured from calibrated footage. No robot routine or take is supplied under the batch instructions. The wrapper starts as an open-mouth bag fitted over the blue ring; the retail closure and any tearing are approximated by opening/removing that bag. Isaac Sim conversion and constitutive parity are not verified by the live-page runtime. Do not award success to rigid or frozen substitutes based only on the final distances. Newton particle inactivity for hosted SuperDex bodies denotes solver ownership, not kinematic geometry; any export must preserve dynamic tetrahedral FEM, gravity, inertia, and elastic response. Final-save live-page validation was still pending when the report was written; the most recent completed all-object native gate passed with 0.00 mm reported penetration and 0.66 mm maximum drift over 100 steps, on the preceding 90-frame construction-settle revision. The last save uses a 60-frame construction settle and preserves phone material colours. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "blue_grip_ring",
+    "b": "grey_grip_ring"
+   },
+   "op": "<",
+   "value": 0.17,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

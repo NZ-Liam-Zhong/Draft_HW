@@ -1,0 +1,354 @@
+{
+ "scene_id": "egoinfinity__Video_601d783c558e",
+ "clip_id": "egoinfinity:Video_601d783c558e",
+ "instruction": "Lift off the white tray, use the hex key to unscrew and remove the four fasteners, separate the support ring and two leg frames, and lay every component on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.5,
+   "action": "remove",
+   "description": "Lift the tray off the base and place it on the desk; take the hex key."
+  },
+  {
+   "t_start": 5.5,
+   "t_end": 14.0,
+   "action": "unscrew",
+   "description": "Hold the frame with one hand and loosen the first ring fastener with the hex key."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 32.0,
+   "action": "unscrew",
+   "description": "Work the upper fastening points, turning the key and then the loosened screws by hand."
+  },
+  {
+   "t_start": 32.0,
+   "t_end": 43.0,
+   "action": "remove",
+   "description": "Remove the remaining ring attachment and free the circular support ring."
+  },
+  {
+   "t_start": 43.0,
+   "t_end": 64.0,
+   "action": "unscrew",
+   "description": "Reorient the base and undo the lower crossing fastener."
+  },
+  {
+   "t_start": 64.0,
+   "t_end": 80.0,
+   "action": "unscrew",
+   "description": "Undo the final crossing screw and separate the two leg frames."
+  },
+  {
+   "t_start": 80.0,
+   "t_end": 88.57,
+   "action": "place",
+   "description": "Lay the frames, ring, tray, four screws and key on the desk."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_right",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cross_screw_upper",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cross_screw_lower",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hex_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Tray rests on the assembled upright white metal base, with the hex key on the tray.",
+  "Four socket screws are seated in leg_frame_a; their heads retain the ring tabs and the pierced crossing plates of leg_frame_b.",
+  "All manipulated parts are dynamic; no disassembly goal is initially achieved."
+ ],
+ "final_state": [
+  "Tray and circular support ring lie separately on the desk.",
+  "The two rectangular leg frames are separated and laid down.",
+  "All four screws are fully unthreaded and collected on the desk with the hex key."
+ ],
+ "success": {
+  "description": "All four screws are fully loose, the two leg frames are separated, and the centres of every handled component and the hex key lie on the desktop in desk_parts.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_left_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_right_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "cross_screw_upper_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "cross_screw_lower_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "leg_frame_b"
+    },
+    "op": ">",
+    "value": 0.12,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "desk_parts"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "tray",
+      "support_ring",
+      "leg_frame_a",
+      "leg_frame_b",
+      "hex_key",
+      "ring_screw_left",
+      "ring_screw_right",
+      "cross_screw_upper",
+      "cross_screw_lower"
+     ]
+    },
+    "op": ">=",
+    "value": 9,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "cross_screw_lower",
+      "cross_screw_upper",
+      "hex_key",
+      "leg_frame_a",
+      "leg_frame_b",
+      "ring_screw_left",
+      "ring_screw_right",
+      "support_ring",
+      "tray"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Fixed first-frame ego camera; source camera moves. Native screw helices: pitch 0.8 mm, engagement 8 mm, breakaway torque 0.25 N m (assumed). Two ring and two crossing screws reconstruct the four loose screws observed at the end; hidden thread geometry is unresolved. Physical heads and clearance holes retain the third parts. No robot routine. Region desk_parts is in the void cell world/work-surface frame: x [-0.80,0.80], y [-0.49,0.49], z [0.745,0.790] m; desk top is 0.75 m. Rigid containment tests body origins, near geometric centres for the frames/ring and at the screw head or tray underside for those parts, not all vertices. Thus region checks rule out components remaining assembled upright or falling to the floor, but do not certify complete-footprint containment. A fully unthreaded screw must be lifted out of its clearance hole and placed aside; the native mechanism intentionally re-engages if a loose screw is returned onto its thread entry.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "tray",
+    "b": "desk_parts"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "support_ring",
+    "b": "desk_parts"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "leg_frame_a",
+    "b": "desk_parts"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "leg_frame_b",
+    "b": "desk_parts"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hex_key",
+    "b": "desk_parts"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_screw_left",
+    "b": "desk_parts"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "ring_screw_right",
+    "b": "desk_parts"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "cross_screw_upper",
+    "b": "desk_parts"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "cross_screw_lower",
+    "b": "desk_parts"
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

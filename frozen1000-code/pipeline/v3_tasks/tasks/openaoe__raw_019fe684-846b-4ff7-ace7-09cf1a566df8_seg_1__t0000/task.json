@@ -1,0 +1,212 @@
+{
+ "scene_id": "openaoe__raw_019fe684-846b-4ff7-ace7-09cf1a566df8_seg_1__t0000",
+ "clip_id": "openaoe:raw_019fe684-846b-4ff7-ace7-09cf1a566df8_seg_1",
+ "instruction": "Press the phone's internal parts into place, inspect and set the screen frame beside it, then take the small connector from the parts tray and seat it in the bottom of the chassis.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "press",
+   "description": "The right fingertips press the exposed internal components while the left hand steadies the open phone chassis."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 10.0,
+   "action": "lift",
+   "description": "The left hand lifts the separate white and silver screen frame and both hands inspect and orient it."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 13.0,
+   "action": "place",
+   "description": "The screen frame is placed face up on the desk, immediately left of the open chassis."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 15.5,
+   "action": "reach",
+   "description": "The hands reach left and draw the parts tray closer to the phone."
+  },
+  {
+   "t_start": 15.5,
+   "t_end": 19.0,
+   "action": "grasp",
+   "description": "The fingers select a small dark connector from the tray and orient it between both hands."
+  },
+  {
+   "t_start": 19.0,
+   "t_end": 22.0,
+   "action": "align",
+   "description": "The connector is carried to and aligned with the receiving area at the bottom of the chassis."
+  },
+  {
+   "t_start": 22.0,
+   "t_end": 32.0,
+   "action": "insert",
+   "description": "The right fingertips press and seat the small component while the left fingers stabilize the lower phone chassis."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_chassis",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screen_frame",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "connector_module",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "speaker_module",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_holder",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tablet",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "drink_cup",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "repair_desk",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "phone_chassis lies open on repair_desk, with its battery and circuit board facing up.",
+  "screen_frame lies separately beyond and to the left of phone_chassis, diagonally oriented.",
+  "connector_module is supported in the near compartment of parts_tray, away from the phone.",
+  "parts_tray is at the far left of the work area, mostly outside the initial camera view.",
+  "spare_display and speaker_module rest separately to the left; the other fixtures remain stationary."
+ ],
+ "final_state": [
+  "connector_module is seated in the lower receiving pocket of phone_chassis.",
+  "screen_frame rests immediately left of and approximately parallel to the open phone_chassis.",
+  "parts_tray has been pulled close to phone_chassis.",
+  "The phone remains open and the screen frame remains separate; the segment ends during fingertip pressing."
+ ],
+ "success": {
+  "description": "Seat the small connector in the lower chassis pocket, leave the inspected screen frame beside the chassis on its left, and draw the parts tray within reach.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "connector_seat_plug"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "connector_module",
+     "b": "connector_seat"
+    },
+    "op": "<=",
+    "value": 0.006,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "connector_module",
+      "keyboard_cable",
+      "parts_tray",
+      "phone_chassis",
+      "screen_frame"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is a partial 0-32 second repair segment, not the completed screen assembly described for the longer recording. connector_module is a free rigid surrogate for an obscured small black connector/component that may include a flex ribbon. The internal battery, board, tray scrap and small shielding details are integral rigid geometry; the initial pressing phase produces no separate internal joint state. connector_seat and screen_frame_rest are named RegionSpec regions attached to the free phone_chassis; distance checks use region centers in the current chassis pose. Their local centers are (0.0025,-0.058,0.0035) m and (-0.0675,0,0.001) m. The checks are geometric proxies and do not establish electrical continuity, snap-latch retention, fracture resistance, insertion force or frame orientation. All three checks were measured false at step 0 using ctl eval; initial distances are 0.481010 m, 0.136217 m and 0.531588 m respectively. Final target locations are inferred from the video; no robot routine or successful manipulation take was run in this scene-only batch. The provided camera file has intrinsics only, despite the batch description mentioning poses; the fixed initial camera pose and metric scale are estimated from a 138 by 67 mm chassis.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screen_frame",
+    "b": "screen_frame_rest"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "parts_tray",
+    "b": "phone_chassis"
+   },
+   "op": "<=",
+   "value": 0.25,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

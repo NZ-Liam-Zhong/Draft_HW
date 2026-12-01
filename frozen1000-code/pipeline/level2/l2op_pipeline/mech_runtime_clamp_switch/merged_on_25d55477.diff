@@ -1,0 +1,184 @@
+--- ../mech_runtime.25d55477.py	2026-11-17 01:36:54.744810094 +0000
++++ mech_runtime.py	2026-11-17 02:44:52.719343324 +0000
+@@ -128,6 +128,10 @@
+         self.th_release = float(th.get("release_pos_tol_m") or 0.004)
+         st = d.get("states") or {}
+         self.j_seated = (st.get("seated") or {}).get("joints") or []
++        # a clamping screw's clamp joints (rss.screw clamps=): with the seated state, but not the bolt's weld
++        self.j_clamp = [j for j in self.j_seated
++                        if stage.GetPrimAtPath(j) and stage.GetPrimAtPath(j).GetCustomDataByKey("rss:screw_clamp")]
++        self.j_seated = [j for j in self.j_seated if j not in self.j_clamp]
+         self.j_thread = (st.get("threaded") or {}).get("joints") or []
+         self._J = lambda p: UsdPhysics.Joint(stage.GetPrimAtPath(p))
+         en = lambda js: bool(js) and all(bool(self._J(j).GetJointEnabledAttr().Get()) if self._J(j).GetJointEnabledAttr().HasAuthoredValue() else True for j in js)
+@@ -199,6 +203,31 @@
+         if joints is self.j_thread:
+             self._slide_hold(not on)
+ 
++    def _clamps(self, on, pose=None):
++        """A clamping screw's clamp joints: off; or on, each only if its part stands at its hole (its two frames
++        within the thread's pos_tol, their X axes -- the screw axis -- within rot_tol; any turn about it)."""
++        from pxr import Gf
++        for j in self.j_clamp:
++            J = self._J(j)
++            ok = bool(on)
++            if ok and pose is not None:
++                def world(rel, frame_p, frame_r):
++                    p = frame_p.Get() or Gf.Vec3f(0, 0, 0)
++                    r = frame_r.Get() or Gf.Quatf(1, 0, 0, 0)
++                    q = (r.GetImaginary()[0], r.GetImaginary()[1], r.GetImaginary()[2], r.GetReal())
++                    tg = rel.GetTargets()
++                    if not tg:
++                        return tuple(p), q
++                    bp, bq = pose(str(tg[0]))
++                    return tuple(x + y for x, y in zip(bp, _rot(bq, tuple(p)))), _qmul(bq, q)
++                p0, q0 = world(J.GetBody0Rel(), J.GetLocalPos0Attr(), J.GetLocalRot0Attr())
++                p1, q1 = world(J.GetBody1Rel(), J.GetLocalPos1Attr(), J.GetLocalRot1Attr())
++                x0, x1 = _rot(q0, (1.0, 0.0, 0.0)), _rot(q1, (1.0, 0.0, 0.0))
++                tilt = math.acos(max(-1.0, min(1.0, sum(u * v for u, v in zip(x0, x1)))))
++                ok = math.dist(p0, p1) <= self.th_pos and tilt <= self.th_rot
++            J.GetJointEnabledAttr().Set(ok)
++            self.events.append({"event": "clamp_on" if ok else "clamp_off", "joint": j})
++
+     def _thread_on(self):
+         return bool(self.j_thread) and all(bool(self._J(j).GetJointEnabledAttr().Get()) for j in self.j_thread)
+ 
+@@ -332,6 +361,8 @@
+                     self.tight_sign = 1.0 if self._net_twist - self._twist_at_hi > 0 else -1.0
+                 self._reframe_weld(pb, qb, pa, qa)
+                 self._set(self.j_seated, True)
++                if self.j_clamp:
++                    self._clamps(True, pose)
+                 self.weld_target = (rp, rq)
+                 self.seat_q = rq
+                 self.weld_broken = False
+@@ -377,6 +408,8 @@
+                     self.events.append({"t": round(t, 4), "event": "reweld_overtighten", **self.last})
+             if broke:  # PhysX broke the weld at its breakTorque in the loosening direction (crack)
+                 self._set(self.j_seated, False)
++                if self.j_clamp:
++                    self._clamps(False)
+                 if not self._thread_on():   # the thread was off (the screw started seated): engage it from here
+                     self._reframe_thread(pb, qb)
+                 self._set(self.j_thread, True)
+@@ -1138,11 +1171,80 @@
+             (2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)))
+ 
+ 
++class _Switch:
++    """Over-centre rocker switch. The exporter models its bistable spring as an angular drive on the switch joint
++    whose target the CONTROLLER retargets (usd_export: target_on_rad while on, target_off_rad while off, stiff enough
++    that flip_torque takes it from its stop to centre + hysteresis). This is that controller: the joint angle
++    (b relative to a, from rel_pose about params.axis) past centre + hysteresis toward on -> state on, drive target
++    target_on_rad; past centre - hysteresis toward off -> off, target_off_rad. Nothing else is touched."""
++
++    def __init__(self, stage, d):
++        self.name = d["name"]
++        self.a, self.b = d["bodies"]
++        pr = d.get("params") or {}
++        iz = pr.get("isaac") or {}
++        self.rel = pr["rel_pose"]
++        ax = pr.get("axis") or [0, 0, 1]
++        n = math.sqrt(sum(v * v for v in ax)) or 1.0
++        self.axis = [v / n for v in ax]
++        trig = next(iter((d.get("triggers") or {}).values()), {}) or {}
++        self.on_rad, self.off_rad = float(pr.get("on_rad", 0.0)), float(pr.get("off_rad", 0.0))
++        self.centre = float(trig.get("centre_rad", 0.5 * (self.on_rad + self.off_rad)))
++        self.hyst = float(trig.get("hysteresis_rad", 0.0))
++        self.sign = 1.0 if self.on_rad >= self.off_rad else -1.0
++        self.t_on, self.t_off = float(iz["target_on_rad"]), float(iz["target_off_rad"])
++        joints = pr.get("joint") or []
++        joints = [joints] if isinstance(joints, str) else list(joints)
++        prim = stage.GetPrimAtPath(joints[0]) if joints else None
++        self.attr = None
++        if prim:
++            for tok in ("angular", "rotX", "rotY", "rotZ"):
++                at = prim.GetAttribute(f"drive:{tok}:physics:targetPosition")
++                if at and at.IsValid():
++                    self.attr = at
++                    break
++        if self.attr is None:
++            raise ValueError("switch joint has no angular drive target")
++        self.state = d.get("initial_state") or "off"
++        self.flips, self.events, self.last = 0, [], {}
++        self._synced = False
++
++    def angle(self, pose):
++        (_, qa), (_, qb) = pose(self.a), pose(self.b)
++        rq = _qmul(_conj(tuple(self.rel["q"])), _qmul(_conj(qa), qb))
++        return 2 * math.atan2(sum(x * y for x, y in zip(rq[:3], self.axis)), rq[3])
++
++    def _set(self, st, t, x):
++        self.state = st
++        self.attr.Set(math.degrees(self.t_on if st == "on" else self.t_off))
++        self.flips += 1
++        self.events.append({"t": round(t, 4), "event": st, "rad": round(x, 4)})
++
++    def step(self, pose, t):
++        x = self.angle(pose)
++        s = (x - self.centre) * self.sign
++        self.last = {"rad": round(x, 4)}
++        if not self._synced:   # a start state may have posed it on (or off): the drive follows the pose it starts in
++            self._synced = True
++            want = "on" if s > 0 else "off"
++            self.state = want
++            self.attr.Set(math.degrees(self.t_on if want == "on" else self.t_off))
++            return
++        if self.state != "on" and s > self.hyst:
++            self._set("on", t, x)
++        elif self.state != "off" and s < -self.hyst:
++            self._set("off", t, x)
++
++    def report(self):
++        return {"type": "switch", "state": self.state, "flips": self.flips, "events": self.events[-10:], **self.last}
++
++
+ class MechanismRuntime:
+     def __init__(self, stage, manifest, physx, exporter_dir=None, bundle_dir=None):
+         self.stage, self.physx = stage, physx
+         self.mechs, self.unsupported, self.latches = {}, {}, None
+         self.screws = {}
++        self.switches = {}
+         self.sticks = {}
+         self.broken = set()  # joints PhysX reported broken (JOINT_BREAK events, fed by level2.py)
+         self._is_body, self._static_pose = {}, {}
+@@ -1157,6 +1259,12 @@
+             joined_state = br.get("from_state") or trig.get("to_state")
+             free_state = br.get("to_state") or trig.get("from_state")
+             params = d.get("params") or {}
++            if typ == "switch":
++                try:
++                    self.switches[name] = _Switch(stage, d)
++                except Exception as exc:  # noqa: BLE001
++                    self.unsupported[name] = f"switch: {type(exc).__name__}: {exc}"
++                continue
+             if typ == "screw":
+                 try:
+                     self.screws[name] = _Screw(stage, d)
+@@ -1254,6 +1362,8 @@
+             sc.step(self._pose, t)
+         for sk in self.sticks.values():
+             sk.step(self._pose, t)
++        for sw in self.switches.values():
++            sw.step(self._pose, t)
+         if self.host_filters:
+             self.host_filters.step(t)
+         if self.latches:
+@@ -1264,6 +1374,8 @@
+             return self.latches.state(name)
+         if name in self.screws:
+             return self.screws[name].state
++        if name in self.switches:
++            return self.switches[name].state
+         if name in self.sticks:
+             return self.sticks[name].state
+         m = self.mechs[name]
+@@ -1273,6 +1385,8 @@
+         out = {n: {"type": m["type"], "state": self.state(n), "units_joined": sum(u.joined for u in m["units"]),
+                    "units": len(m["units"]), "events": [e for u in m["units"] for e in u.events]}
+                for n, m in self.mechs.items()}
++        for n, sw in self.switches.items():
++            out[n] = sw.report()
+         for n, sc in self.screws.items():
+             out[n] = {"type": "screw", "state": sc.state, "events": sc.events, "rewelds": sc.rewelds, **sc.last}
+         for n, sk in self.sticks.items():

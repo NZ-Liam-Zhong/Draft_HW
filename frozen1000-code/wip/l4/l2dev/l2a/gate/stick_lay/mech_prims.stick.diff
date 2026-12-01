@@ -1,0 +1,124 @@
+--- a/level2gap/mech_prims.py
++++ b/level2gap/mech_prims.py
+@@ -1369,3 +1369,121 @@
+             return P._res(world, t0, "stalled", f"{name} {free} but the part slipped out of the grasp")
+     return P._res(world, t0, "no_engage", f"{obj}: no grasp clear at the pulled-out pose with a free approach "
+                   f"({len(tried)} tried)")
++
++
++# -------------------------------------------------------------------------------------------------- stick (lay)
++STICK_CLEAR = 0.0015   # place the body this far above the sheet's top, then press it down (m)
++
++
++def _stick_geo(world, name):
++    """(stick runtime object, sheet path, body path, sheet points Nx3) for a stick mechanism."""
++    import numpy as np
++    rt = _P()._runtime(world)
++    sk = rt.sticks.get(name)
++    if sk is None:
++        raise KeyError(f"no stick mechanism {name!r}")
++    sheet, body = str(sk.sheet), str(sk.body)
++    pts = None
++    for nm in (_body_obj(world, sheet), sheet.split("/")[-1], sheet):
++        try:
++            pts = np.asarray(world.points(nm), float).reshape(-1, 3)
++            break
++        except Exception:  # noqa: BLE001
++            continue
++    if pts is None or not len(pts):
++        raise KeyError(f"stick {name}: no points for sheet {sheet}")
++    return sk, sheet, body, pts
++
++
++def stick_lay(op, name, g=0, force=5.0, presses=3, grip_mode="hold", margin_level=1, skip_grasps=0):
++    """Stick a free sheet (label / tape lying flat) onto its body (stick mechanism, joined state 'stuck', restick):
++    the planner picks the BODY and sets it down flat on the sheet (body centred over the sheet, its underside
++    STICK_CLEAR above the sheet's top, current orientation kept), then the closed fingertips press the body's top
++    down force-limited (harness press, ``force`` N) over the sheet's long axis until the runtime bonds the sheet's
++    nodes to the body's surface. Contact only: the sheet is never held, it is pressed between body and support."""
++    import numpy as np
++    P, world, ns = _P(), op.world, op.ns
++    t0 = world.t
++    rt = P._runtime(world)
++    sk, sheet, body, S = _stick_geo(world, name)
++    joined = sk.joined_state
++    if rt.state(name) == joined:
++        return P._res(world, t0, "engaged", f"already {joined}")
++    if not getattr(sk, "restick", False):
++        return P._res(world, t0, "no_engage", f"stick {name}: no restick (a peeled bond cannot re-form)")
++    if float(np.ptp(S[:, 2])) > 0.006:
++        return P._res(world, t0, "no_engage", f"stick {name}: sheet not lying flat (z spread {np.ptp(S[:, 2]) * 1000:.1f} mm)")
++    obj = _body_obj(world, body)
++    q_now = tuple(float(v) for v in world.pose(body)[1])
++    L = np.asarray(ns["local_points"](obj), float)
++    Lw = L @ np.asarray(ns["Rm"](q_now)).T
++    sc = S.mean(0)
++    top = float(S[:, 2].max())
++    gp = (float(sc[0] - Lw[:, 0].mean()), float(sc[1] - Lw[:, 1].mean()), float(top + STICK_CLEAR - Lw[:, 2].min()))
++    # sheet footprint in the body's frame vs the body's underside footprint (log only)
++    Rb = np.asarray(ns["Rm"](q_now))
++    Sb = (S - np.asarray(gp)) @ Rb
++    cover = bool(np.all(Sb[:, :2].min(0) >= L[:, :2].min(0) - 1e-3) and np.all(Sb[:, :2].max(0) <= L[:, :2].max(0) + 1e-3))
++    ns["log"](f"stick_lay {name}: sheet {sheet} c {np.round(sc, 4).tolist()} top {top:.4f}; body {obj} goal {np.round(gp, 4).tolist()} covers_sheet {cover}")
++    goal = list(gp) + list(q_now)
++    orig = {k: ns[k] for k in ("goal_object_pose",)}
++
++    def gop(nm, q, gl, exact=False, flip=False, drop=0.0):
++        if nm == obj:     # flat, as it is now: no flip, no drop
++            return orig["goal_object_pose"](nm, q, gl, exact=True, flip=False, drop=0.0)
++        return orig["goal_object_pose"](nm, q, gl, exact=exact, flip=flip, drop=drop)
++
++    ns["goal_object_pose"] = gop
++    try:
++        pr = op._pick_place(obj, goal, None, grip_mode, int(margin_level), int(skip_grasps), 3, True)
++    finally:
++        ns.update(orig)
++    world.wait(0.5)
++    rep = sk.report()
++    ns["log"](f"stick_lay {name}: placed ({pr.get('status')}), body at {np.round(world.pose(body)[0], 4).tolist()}, "
++              f"state {rt.state(name)}, nearest {getattr(sk, 'last', {}).get('nearest_surface_m')}, bonds {rep.get('bonds')}")
++    if rt.state(name) == joined:
++        return P._res(world, t0, "engaged", f"{name} {joined} after placing {obj} on the sheet", bonds=rep.get("bonds"))
++    # force-limited fingertip presses on the body's top, over the sheet's long axis
++    gr = op._g(g)
++    guard = P._Guard(gr, world)
++    S2 = _stick_geo(world, name)[3]
++    c2 = S2.mean(0)
++    u, s_, vt = np.linalg.svd(S2[:, :2] - c2[:2], full_matrices=False)
++    ax = vt[0]
++    half = float(np.abs((S2[:, :2] - c2[:2]) @ ax).max())
++    offs = [0.0, 0.5 * half, -0.5 * half][:max(1, int(presses))]
++    gr.close(force=5.0, wait=0.3)
++    qd = gr.tcp()[1]
++    info = []
++    for o in offs:
++        x, y = float(c2[0] + ax[0] * o), float(c2[1] + ax[1] * o)
++        Pb = np.asarray(world.points(obj), float)
++        near = Pb[np.hypot(Pb[:, 0] - x, Pb[:, 1] - y) < 0.01]
++        zt = float((near if len(near) else Pb)[:, 2].max())
++        above = (x, y, zt + 0.075)          # tips ~15 mm under the TCP: start ~6 cm above the top
++        if not P._travel(gr, world, above, tuple(qd), 0.0, ignore=(), speed=0.15):
++            info.append({"at": [round(x, 4), round(y, 4)], "skip": "no clear path above the press point"})
++            continue
++        # come down slowly to tips ~12 mm over the top (TCP ~27 mm), then a short force-limited press whose
++        # travel fits the press timeout (st3: 8 cm at 1 cm/s never reached the body within 4 s -> F 0)
++        gr.move_to((x, y, zt + 0.027), speed=0.03)
++        why = guard.check()
++        if why:
++            return P._res(world, t0, "guard:" + why, f"descending to press {obj} onto {sheet}", presses=info)
++        F = gr.press((0.0, 0.0, -1.0), float(force), max_travel=0.03, speed=0.01, timeout=4.5)
++        world.wait(0.4)
++        gr.stop()
++        why = guard.check()
++        p2 = gr.tcp()[0]
++        gr.move_to((p2[0], p2[1], zt + 0.075), speed=0.05)
++        info.append({"at": [round(x, 4), round(y, 4)], "F": round(float(F or 0.0), 2), "state": rt.state(name),
++                     "bonds": sk.report().get("bonds")})
++        if why:
++            return P._res(world, t0, "guard:" + why, f"pressing {obj} onto {sheet}", presses=info)
++        if rt.state(name) == joined:
++            break
++    st = rt.state(name)
++    ok = st == joined
++    return P._res(world, t0, "engaged" if ok else "stalled",
++                  f"{name} {st}; {obj} placed on the sheet ({pr.get('status')}), presses {info}", presses=info)

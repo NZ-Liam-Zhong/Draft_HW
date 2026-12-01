@@ -1,0 +1,205 @@
+{
+  "scene_id": "egoinfinity__GX011113_3e5d50894bbd",
+  "clip_id": "egoinfinity:GX011113_3e5d50894bbd",
+  "instruction": "Move the top two cardboard boxes from the stack on the left onto the wooden pallet on the right.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 0.9,
+      "action": "approach",
+      "description": "Both hands approach the top sealed carton on the left stack."
+    },
+    {
+      "t_start": 0.9,
+      "t_end": 1.8,
+      "action": "grasp",
+      "description": "Both hands take purchase on opposite sides of the top carton."
+    },
+    {
+      "t_start": 1.8,
+      "t_end": 3.6,
+      "action": "lift",
+      "description": "Lift the sealed carton clear of the flatter carton beneath it."
+    },
+    {
+      "t_start": 3.6,
+      "t_end": 6.3,
+      "action": "transfer",
+      "description": "Carry the sealed carton rightward over the wooden pallet."
+    },
+    {
+      "t_start": 6.3,
+      "t_end": 8.1,
+      "action": "place",
+      "description": "Lower the sealed carton onto the far part of the pallet and release it."
+    },
+    {
+      "t_start": 8.1,
+      "t_end": 9.9,
+      "action": "approach",
+      "description": "Return both hands to the next carton on the left stack."
+    },
+    {
+      "t_start": 9.9,
+      "t_end": 11.7,
+      "action": "grasp",
+      "description": "Grasp the flatter printed carton with both hands at its side edges."
+    },
+    {
+      "t_start": 11.7,
+      "t_end": 14.4,
+      "action": "lift",
+      "description": "Lift the second carton clear of the remaining lower cartons."
+    },
+    {
+      "t_start": 14.4,
+      "t_end": 18.0,
+      "action": "transfer",
+      "description": "Carry the second carton toward the front of the pallet."
+    },
+    {
+      "t_start": 18.0,
+      "t_end": 20.7,
+      "action": "place",
+      "description": "Lower the second carton onto the pallet beside the first carton."
+    },
+    {
+      "t_start": 20.7,
+      "t_end": 22.57,
+      "action": "release",
+      "description": "Release the second carton and withdraw both hands."
+    }
+  ],
+  "objects": [
+    {
+      "name": "carton_top",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_second",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_base",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "carton_base_right",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "pallet",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "pallet_target",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "open_carton",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "open_carton_support",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "right_shipping_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "right_shipping_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "concrete_floor",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "carton_top rests on carton_second on the left-hand stack",
+    "carton_second rests across carton_base and carton_base_right",
+    "the wooden destination pallet on the right is empty",
+    "both manipulated cartons lie outside pallet_target"
+  ],
+  "final_state": [
+    "carton_top rests upright on the far part of the wooden pallet",
+    "carton_second rests upright on the near part of the pallet beside carton_top",
+    "carton_base and carton_base_right remain on the left",
+    "both hands have released the cartons"
+  ],
+  "success": {
+    "description": "Both originally upper cartons have left the source stack and rest on the pallet, each within its placement region and below the original stack height for at least one second.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "carton_top",
+          "b": "pallet_target"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "carton_second",
+          "b": "pallet_target"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Floor-frame metres (+x right, +y away from the camera wearer, +z up). pallet_target is a named goal region around the physical boards, allowing the small carton overhang visible in the video; it has no collider. The physical pallet comprises pallet and pallet_board_* on pallet_runner_*. Carton dimensions, masses and friction are inferred. The second carton is a filled rigid proxy with its slightly open flap seam drawn in its own generated surface texture. No human body or robot routine is included, as required for this batch. Final relative front/back placement is described but the checks allow either order on the pallet. The native USD artifact is native/scene.usda; Isaac Sim is not installed in this environment. Live initial goal readings are recorded in run/initial_goal_measurements.json; every success check is false at the start. Height checks measure the rigid body centre above the floor. Native USD inspection records initial carton_top (-0.405, 0.280, 0.665) and carton_second (-0.380, 0.240, 0.4025); both are wholly outside the target region in X, giving zero initial containment, and both centre-height checks are false. These independent readings are in run/initial_goal_measurements_native.json; they do not substitute for a final live rest test.",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "carton_top"
+      },
+      "op": "<=",
+      "value": 0.35,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "carton_second"
+      },
+      "op": "<=",
+      "value": 0.35,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

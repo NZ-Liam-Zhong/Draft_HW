@@ -1,0 +1,187 @@
+{
+ "scene_id": "caryx__EM1-0746",
+ "clip_id": "caryx:EM1-0746",
+ "instruction": "Place the lid on the glass jar, screw it tight, and leave the closed jar upright on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.8,
+   "action": "approach",
+   "description": "Bring the right hand toward the separate lid and the left hand toward the open jar."
+  },
+  {
+   "t_start": 0.8,
+   "t_end": 1.27,
+   "action": "grasp",
+   "description": "Grasp the lid by its rim with the right hand while the left hand braces the jar body."
+  },
+  {
+   "t_start": 1.27,
+   "t_end": 1.93,
+   "action": "align",
+   "description": "Lift the lid from the table and align its open skirt over the jar mouth."
+  },
+  {
+   "t_start": 1.93,
+   "t_end": 2.33,
+   "action": "place",
+   "description": "Lower the lid onto the jar neck while holding the jar steady."
+  },
+  {
+   "t_start": 2.33,
+   "t_end": 4.8,
+   "action": "screw",
+   "description": "Repeatedly turn and regrasp the lid to tighten it while the left hand resists rotation of the jar."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 5.6,
+   "action": "release",
+   "description": "Release both hands and leave the capped jar standing on the table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_jar",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_pedestal",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_pedestal_right",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The glass jar is empty, open, upright, and resting on the table.",
+  "The detached lid rests face upward on the table beside the jar, near its handle.",
+  "The jar and lid are separate free rigid bodies; neither is attached to a hand."
+ ],
+ "final_state": [
+  "The lid covers the jar mouth concentrically, its top facing upward and its skirt around the neck.",
+  "The lid has been twisted tight while the jar was held steady.",
+  "The closed jar rests upright on the table, and both hands have released it."
+ ],
+ "success": {
+  "description": "The lid is seated and aligned with the jar mouth for at least one second; tightening and hand release require temporal/contact assessment in addition to these geometric closure checks.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lid_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "lid",
+     "b": "glass_jar",
+     "offset_a": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "offset_b": [
+      0.0,
+      0.0,
+      0.107293
+     ]
+    },
+    "op": "<=",
+    "value": 0.006,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "glass_jar",
+      "lid"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Use body-local offsets in the distance checks: transform each offset by its named body's pose before measuring Euclidean distance. The first check measures seating; the second uses an extrapolated axial landmark to reject a tilted or inverted lid. Body origins are the jar base centre and lid skirt bottom centre. Tightening torque, seal quality, completed screw turns, jar uprightness and hands-clear are not established by these two checks alone. Both checks are false initially. The cap is initially detached, so it and the jar are free rigid bodies with compound hollow colliders and mating helical ridge geometry, without a permanent joint or latch. Contact closure has not been demonstrated by a robot routine, as required for this batch. The dataset calls the lid wooden; the image shows a smooth pale tan rigid cap, without visible wood grain. Phases use the encoded 5.6-second, 15-fps MP4; camera.json retains approximately 11.1-second source timestamps, with camera pose i corresponding to video frame i. Metric dimensions are estimated from calibrated tabletop feature tracks; exact thread dimensions, masses and friction remain assumptions.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "lid",
+    "b": "glass_jar",
+    "offset_a": [
+     0.0,
+     0.0,
+     0.05
+    ],
+    "offset_b": [
+     0.0,
+     0.0,
+     0.157293
+    ]
+   },
+   "op": "<=",
+   "value": 0.007,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "glass_jar"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

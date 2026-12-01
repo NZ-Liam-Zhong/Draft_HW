@@ -1,0 +1,320 @@
+diff -ru '--exclude=__pycache__' integration/rss_isaac_export/grain_check.py rodfix/rss_isaac_export/grain_check.py
+--- integration/rss_isaac_export/grain_check.py	2026-11-03 17:19:10.609349950 -0500
++++ rodfix/rss_isaac_export/grain_check.py	2026-11-03 21:26:55.886135137 -0500
+@@ -52,6 +52,18 @@
+ 
+         report["newton"] = newton.__version__
+         stage = Usd.Stage.Open(report["stage"])
++        # A rod (capsules on maximal-coordinate joints, ``rss:rod_chain``) is not an articulation, and Newton's
++        # importer refuses joints outside one ("orphan joints": every rod+grain stage failed here). The grains only
++        # need the rest of the stage as colliders at its exported pose, so the rods' joints are switched off in the
++        # session layer (the file is not touched); their capsules stay as colliders.
++        from pxr import UsdPhysics
++
++        stage.SetEditTarget(stage.GetSessionLayer())
++        rod_joints = [p for c in stage.Traverse() if c.GetCustomDataByKey("rss:rod_chain")
++                      for p in Usd.PrimRange(c) if p.IsA(UsdPhysics.Joint)]
++        for p in rod_joints:
++            p.SetActive(False)
++        report["rod_joints_ignored"] = len(rod_joints)
+         builder = newton.ModelBuilder(up_axis=newton.Axis.Z)
+         SolverImplicitMPM.register_custom_attributes(builder)
+         result = builder.add_usd(stage, load_visual_shapes=False)
+diff -ru '--exclude=__pycache__' integration/rss_isaac_export/__main__.py rodfix/rss_isaac_export/__main__.py
+--- integration/rss_isaac_export/__main__.py	2026-11-03 20:24:06.055317211 -0500
++++ rodfix/rss_isaac_export/__main__.py	2026-11-03 21:26:48.226170838 -0500
+@@ -29,6 +29,10 @@
+     ap.add_argument("--world", type=int, default=0)
+     ap.add_argument("--mesh-approx", default="convexHull", choices=["convexHull", "convexDecomposition", "sdf"])
+     ap.add_argument("--format", default="usda", choices=["usda", "usd", "usdc"])
++    ap.add_argument("--solver", default="TGS", choices=["TGS", "PGS"],
++                    help="PhysX solver; a re-export keeps the delivered export's (its manifest's \"solver\")")
++    ap.add_argument("--rods", default="physical", choices=["physical", "visual"],
++                    help="SuperDex rods as capsule chains (physical) or frozen visual-only snapshots (visual)")
+     args = ap.parse_args(argv)
+ 
+     path = Path(args.scene).resolve()
+@@ -50,7 +54,8 @@
+     sim._rss_source_scene = loaded.scene
+     if args.settle:
+         sim.run(args.settle).sync()
+-    opts = ExportOptions(world=args.world, dynamic_mesh_approximation=args.mesh_approx, file_name=f"scene.{args.format}")
++    opts = ExportOptions(world=args.world, dynamic_mesh_approximation=args.mesh_approx, file_name=f"scene.{args.format}",
++                         solver_type=args.solver, rods=args.rods)
+     manifest = export_sim(sim, args.out, opts)
+     report = validate(Path(args.out) / opts.file_name)
+     (Path(args.out) / "validation.json").write_text(json.dumps(report, indent=2))
+diff -ru '--exclude=__pycache__' integration/rss_isaac_export/roundtrip.py rodfix/rss_isaac_export/roundtrip.py
+--- integration/rss_isaac_export/roundtrip.py	2026-11-03 20:09:21.259885453 -0500
++++ rodfix/rss_isaac_export/roundtrip.py	2026-11-03 21:35:25.283788553 -0500
+@@ -25,6 +25,10 @@
+ 
+ POSE_TOL_M = 2e-3
+ REST_TOL_M = 2e-2
++# A rod's capsules (manifest "rope_bodies") get isaac_check's rope tolerance: a cable lying on a cloth or hanging
++# off an edge keeps sagging a little under another solver, and here the deformables it may rest on are switched off
++# (019fe15a: a phone cable on the table cover sagged 2.7 cm with the cover gone).
++ROPE_REST_TOL_M = 5e-2
+ 
+ 
+ def _joint_states(stage_file: Path, labels: list[str]) -> dict[str, float]:
+@@ -207,8 +211,13 @@
+     end = state0.body_q.numpy()
+     finite = bool(np.isfinite(end).all())
+     drift = np.linalg.norm(end[:, :3] - fk[:, :3], axis=1) if len(end) else np.zeros(0)
++    rope = set(manifest.get("rope_bodies", []))
++    is_rope = np.array([label in rope for label in blabels], bool) if len(blabels) == len(drift) else np.zeros(len(drift), bool)
+     worst = sorted(zip(drift.tolist(), blabels), reverse=True)[:5]
+-    max_drift = float(drift.max()) if len(drift) else 0.0
++    rigid = drift[~is_rope] if len(drift) else drift
++    max_drift = float(rigid.max()) if len(rigid) else 0.0
++    max_rope = float(drift[is_rope].max()) if is_rope.any() else 0.0
++    rest_ok = finite and max_drift < REST_TOL_M and max_rope < ROPE_REST_TOL_M
+     return {
+         "bodies": int(model.body_count),
+         "ignored_mechanism_carriers": [c for c in carriers if c],
+@@ -225,10 +234,11 @@
+         "seconds": seconds,
+         "mujoco": "C, double (rod chains)" if rods else "warp",
+         "max_rest_drift_m": max_drift,
++        "max_rope_drift_m": max_rope,
+         "worst_drift": [{"body": n, "drift_m": round(d, 5)} for d, n in worst],
+         "pose_ok": bool(pose_err) and max_pose < POSE_TOL_M,
+-        "rest_ok": finite and max_drift < REST_TOL_M,
+-        "ok": bool(pose_err) and max_pose < POSE_TOL_M and finite and max_drift < REST_TOL_M,
++        "rest_ok": rest_ok,
++        "ok": bool(pose_err) and max_pose < POSE_TOL_M and rest_ok,
+     }
+ 
+ 
+diff -ru '--exclude=__pycache__' integration/rss_isaac_export/usd_export.py rodfix/rss_isaac_export/usd_export.py
+--- integration/rss_isaac_export/usd_export.py	2026-11-03 20:09:21.263885455 -0500
++++ rodfix/rss_isaac_export/usd_export.py	2026-11-03 21:49:35.243928409 -0500
+@@ -164,6 +164,30 @@
+ 
+ 
+ # ----------------------------------------------------------------- exporter
++def _segment_distance(p1, q1, p2, q2) -> float:
++    """Closest distance between segments p1-q1 and p2-q2."""
++    d1, d2, w = q1 - p1, q2 - p2, p1 - p2
++    a, e, f = float(d1 @ d1), float(d2 @ d2), float(d2 @ w)
++    if a < 1e-18 and e < 1e-18:
++        return float(np.linalg.norm(w))
++    if a < 1e-18:
++        s, t = 0.0, float(np.clip(f / e, 0.0, 1.0))
++    else:
++        c = float(d1 @ w)
++        if e < 1e-18:
++            s, t = float(np.clip(-c / a, 0.0, 1.0)), 0.0
++        else:
++            bb = float(d1 @ d2)
++            den = a * e - bb * bb
++            s = float(np.clip((bb * f - c * e) / den, 0.0, 1.0)) if den > 1e-18 else 0.0
++            t = (bb * s + f) / e
++            if t < 0.0:
++                t, s = 0.0, float(np.clip(-c / a, 0.0, 1.0))
++            elif t > 1.0:
++                t, s = 1.0, float(np.clip((bb - c) / a, 0.0, 1.0))
++    return float(np.linalg.norm(p1 + d1 * s - (p2 + d2 * t)))
++
++
+ @dataclasses.dataclass
+ class ExportOptions:
+     world: int = 0
+@@ -186,6 +210,13 @@
+     rod_max_segments: int = 24
+     """SuperDex rods (cables, cords, bands) become chains of at most this many rigid capsules: a rod with more
+     centerline elements has consecutive elements merged into one capsule each (drawn element by element still)."""
++    rods: str = "physical"
++    """SuperDex rods: "physical" (capsule chains, ``_rod_chain``) or "visual" (frozen visual-only snapshots, as
++    before capsule chains)."""
++    solver_type: str = "TGS"
++    """PhysX solver (``physxScene:solverType``): TGS, or PGS for a scene whose delivered export was switched to PGS
++    because it fails the Isaac rest check under GPU TGS (the switch is recorded in its manifest as ``"solver"``; a
++    re-export must keep it, ``--solver``)."""
+     include_lights: bool = True
+     include_scenery: bool = True
+ 
+@@ -408,7 +439,9 @@
+         self._mechanisms()
+         self._shapes()
+         self._deformables()
++        self._filter_interpenetrating_rods()
+         self._held_mechanisms()
++        self._gpu_capacities()
+         self._cameras()
+         if self.opts.include_lights or self.opts.include_scenery:
+             self._look()
+@@ -434,10 +467,47 @@
+         prim.AddAppliedSchema("PhysxSceneAPI")
+         prim.CreateAttribute("physxScene:timeStepsPerSecond", Sdf.ValueTypeNames.UInt).Set(int(round(hz)))
+         prim.CreateAttribute("physxScene:enableGPUDynamics", Sdf.ValueTypeNames.Bool).Set(False)
+-        prim.CreateAttribute("physxScene:solverType", Sdf.ValueTypeNames.Token).Set("TGS")
++        solver = str(self.opts.solver_type or "TGS").upper()
++        if solver not in ("TGS", "PGS"):
++            raise ValueError(f"solver_type {self.opts.solver_type!r}: TGS or PGS")
++        prim.CreateAttribute("physxScene:solverType", Sdf.ValueTypeNames.Token).Set(solver)
++        if solver != "TGS":
++            self.notes.append("PhysX solver switched TGS->PGS: this scene fails the Isaac rest check under GPU TGS "
++                              "(stacked/resting parts slide) and passes under PGS.")
+         prim.CreateAttribute("physxScene:enableCCD", Sdf.ValueTypeNames.Bool).Set(True)
+         self.physics_hz = int(round(hz))
+ 
++    def _gpu_capacities(self) -> None:
++        """PhysX GPU buffer capacities sized to a stage with rod chains.
++
++        PhysX's GPU broadphase and narrowphase have fixed-size buffers (``PxGpuDynamicsMemoryConfig``); past one,
++        it logs "needs to increase ..." once and *drops* the interactions that did not fit. A stage of capsule
++        chains has hundreds to thousands of small bodies, and the defaults (1024 aggregate pairs: every articulation,
++        a tray or bin exported with a fixed joint included, is an aggregate) overflowed: 157 bands in a bin fell
++        through its floor and blew up on the table below (egoinfinity 84bc5f5c: foundLostAggregatePairs 1878 > 1024),
++        760 bands in cases likewise (019fdf9c: foundLostPairs 313795 > 262144). Sized by the stage's rigid-body
++        count, never below PhysX's defaults; a stage without rods keeps PhysX's defaults."""
++        from pxr import Sdf, UsdPhysics
++
++        if not self.counts.get("rod_bodies"):
++            return
++        n = sum(1 for p in self.stage.Traverse() if p.HasAPI(UsdPhysics.RigidBodyAPI))
++
++        def pow2(x: float, lo: int, hi: int) -> int:
++            return int(min(hi, max(lo, 1 << max(0, int(math.ceil(math.log2(max(1.0, x))))))))
++
++        caps = {
++            "gpuFoundLostPairsCapacity": pow2(64 * n, 1 << 18, 1 << 22),
++            "gpuFoundLostAggregatePairsCapacity": pow2(16 * n, 1 << 12, 1 << 20),
++            "gpuTotalAggregatePairsCapacity": pow2(16 * n, 1 << 12, 1 << 20),
++            "gpuMaxRigidContactCount": pow2(128 * n, 1 << 19, 1 << 23),
++            "gpuMaxRigidPatchCount": pow2(32 * n, 1 << 17, 1 << 21),
++        }
++        prim = self.stage.GetPrimAtPath(f"{ROOT}/PhysicsScene")
++        for k, v in caps.items():
++            prim.CreateAttribute(f"physxScene:{k}", Sdf.ValueTypeNames.UInt).Set(v)
++        self.gpu_capacities = caps
++
+     # .................................................. bodies and joints
+     def _bodies_and_joints(self) -> None:
+         from pxr import Gf, UsdGeom, UsdPhysics
+@@ -1565,7 +1635,7 @@
+             if kind == "rope":
+                 # A rope with particles is a SuperDex centerline (Newton's capsule rope has none and was exported
+                 # with the bodies): rigid capsules on cable joints, starting where the centerline is now.
+-                if self._rod_chain(name, h, spec, parts, pq, rest):
++                if self.opts.rods == "physical" and self._rod_chain(name, h, spec, parts, pq, rest):
+                     used[parts] = True
+                     self.counts["rods_as_capsule_chains"] += 1
+                 else:
+@@ -1708,6 +1778,24 @@
+             quats.append(_quat_mul(_quat_from_two(tangents[i - 1], tangents[i]), quats[-1]))
+         mids = 0.5 * (a + b)
+ 
++        # Rotational inertia floor. PhysX integrates a capsule's spin under its joints' springs over one step; a
++        # capsule whose springs' stiffness k [N m/rad] (both its joints') against its own inertia I has
++        # k dt^2 / I >> 1 overshoots each step and rings up. A band's capsules are tiny: 5 mg, 0.8 mm radius, a twist
++        # inertia of 1.7e-12 kg m^2 against k ~ 4e-4 at 240 Hz is k dt^2 / I ~ 2400, and 326 such bands
++        # blew up in their first steps (egoinfinity ce2ee245). Each axis is raised to k dt^2 where it is less
++        # (k dt^2 / I <= 1): the rotational counterpart of the armature the roundtrip gives the same joints in MuJoCo.
++        # Mass, gravity and contact are untouched, and a rod heavy or soft enough keeps its own inertia.
++        # Per axis: the bend axes (X, Y) against the bend springs, the twist axis (Z) against the twist ones.
++        n_seg = len(seg_len)
++        k_seg = np.zeros((n_seg, 3))
++        for pa, pb in [(i, i + 1) for i in range(n_seg - 1)] + ([(n_seg - 1, 0)] if closed and n_seg > 1 else []):
++            span = 0.5 * float(seg_len[pa] + seg_len[pb])
++            k = np.array([ei, ei, gj]) / span
++            k_seg[pa] += k
++            k_seg[pb] += k
++        dt = 1.0 / float(self.physics_hz or 240.0)
++        inertia_floor = k_seg * dt * dt
++
+         UsdGeom.Scope.Define(self.stage, f"{ROOT}/Rods")
+         rod_path = self.names(f"{ROOT}/Rods", name, "rod")
+         rod = UsdGeom.Xform.Define(self.stage, rod_path).GetPrim()
+@@ -1731,7 +1819,11 @@
+             mb.CreateMassAttr(float(m))
+             mb.CreateCenterOfMassAttr(Gf.Vec3f(0.0, 0.0, 0.0))
+             ixx = float(m) * (3.0 * radius ** 2 + float(ln) ** 2) / 12.0
+-            mb.CreateDiagonalInertiaAttr(Gf.Vec3f(ixx, ixx, 0.5 * float(m) * radius ** 2))
++            inertia = np.array([ixx, ixx, 0.5 * float(m) * radius ** 2])
++            if (inertia < inertia_floor[i]).any():
++                inertia = np.maximum(inertia, inertia_floor[i])
++                self.counts["rod_capsules_inertia_raised"] += 1
++            mb.CreateDiagonalInertiaAttr(Gf.Vec3f(*map(float, inertia)))
+             prim.AddAppliedSchema("PhysxRigidBodyAPI")
+             # A chain of light links on maximal-coordinate joints needs more solver passes than PhysX's default 4.
+             prim.CreateAttribute("physxRigidBody:solverPositionIterationCount", Sdf.ValueTypeNames.Int).Set(16)
+@@ -1819,6 +1911,7 @@
+             if others:
+                 UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(seg_paths[i])).CreateFilteredPairsRel().SetTargets(others)
+         self._rod_ties(name, spec, rod_path, seg_paths, mids, quats)
++        self.__dict__.setdefault("_rod_capsules", []).append((rod_path, list(seg_paths), a.copy(), b.copy(), radius))
+         if getattr(h, "_pins", None):
+             self.notes.append(f"rod {name!r} was held by a hand when exported; exported free")
+         self.__dict__.setdefault("rope_bodies", set()).update(seg_paths)
+@@ -1827,9 +1920,58 @@
+             "path": rod_path, "closed": closed, "centerline_elements": n_el, "capsules": n, "radius_m": radius,
+             "mass_kg": round(float(masses.sum()), 8), "bend_ke_nm_per_rad": [round(min(g[0] for g in gains), 9),
+             round(max(g[0] for g in gains), 9)] if gains else [], "twist_ke_nm_per_rad": [round(min(g[1] for g in gains), 9),
+-            round(max(g[1] for g in gains), 9)] if gains else [], "friction": round(mu, 4)}
++            round(max(g[1] for g in gains), 9)] if gains else [], "friction": round(mu, 4),
++            "inertia_floor_kg_m2": round(float(inertia_floor.max()), 15) if n_seg else 0.0}
+         return True
+ 
++    ROD_OVERLAP_FRACTION = 0.5
++    """Two rods whose capsules overlap deeper than this x the thinner one's radius at export are filtered."""
++
++    def _filter_interpenetrating_rods(self) -> None:
++        """Rods that pass through each other in RoboSimStudio's state do not collide in the stage.
++
++        SuperDex let some rods settle into one another (a pile of 0.8 mm bands: 184 of 326 lay with capsule axes
++        crossing, egoinfinity ce2ee245). Started that way, PhysX pushes every such pair apart at once, and a pile
++        of milligram capsules on spring joints does not survive it. A pair of rods with any capsule pair overlapping
++        deeper than ``ROD_OVERLAP_FRACTION`` x the thinner radius is filtered (every capsule of one against every
++        capsule of the other: they keep passing through each other, as they did in RoboSimStudio); rods merely
++        resting on each other keep colliding."""
++        from pxr import Sdf, UsdPhysics
++        from scipy.spatial import cKDTree
++
++        rods = getattr(self, "_rod_capsules", [])
++        if len(rods) < 2:
++            return
++        owner, a, b, r = [], [], [], []
++        for k, (_, _, ra, rb, rad) in enumerate(rods):
++            owner += [k] * len(ra)
++            a.append(ra)
++            b.append(rb)
++            r += [rad] * len(ra)
++        owner, a, b, r = np.asarray(owner), np.vstack(a), np.vstack(b), np.asarray(r)
++        reach = float(np.linalg.norm(b - a, axis=1).max() + 2.0 * r.max())
++        pairs: set[tuple[int, int]] = set()
++        for i, j in cKDTree(0.5 * (a + b)).query_pairs(reach):
++            ki, kj = int(owner[i]), int(owner[j])
++            if ki == kj or (min(ki, kj), max(ki, kj)) in pairs:
++                continue
++            depth = r[i] + r[j] - _segment_distance(a[i], b[i], a[j], b[j])
++            if depth > self.ROD_OVERLAP_FRACTION * min(r[i], r[j]):
++                pairs.add((min(ki, kj), max(ki, kj)))
++        if not pairs:
++            return
++        extra: dict[str, list] = {}
++        for ki, kj in sorted(pairs):
++            for x, others in ((ki, kj), (kj, ki)):
++                for seg in rods[x][1]:
++                    extra.setdefault(seg, []).extend(Sdf.Path(o) for o in rods[others][1])
++        for seg, others in extra.items():
++            rel = UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(seg)).CreateFilteredPairsRel()
++            rel.SetTargets(list(rel.GetTargets()) + others)
++        self.counts["rod_pairs_interpenetrating_filtered"] = len(pairs)
++        self.notes.append(f"{len(pairs)} pairs of rods lay through each other in RoboSimStudio's state "
++                          f"({len({k for p in pairs for k in p})} rods); they are filtered against each other")
++
+     def _hull_planes(self, body: int) -> list[np.ndarray]:
+         """The collision hulls PhysX gives a moving body's mesh and box shapes, as ``[n, 4]`` half-spaces
+         ``(normal, offset)`` in the body frame (inside: ``n . p + d <= 0``)."""
+@@ -2444,6 +2586,8 @@
+             "up_axis": "Z",
+             "meters_per_unit": 1.0,
+             "physics_hz": self.physics_hz,
++            "solver": str(self.opts.solver_type or "TGS").upper(),
++            "gpu_capacities": getattr(self, "gpu_capacities", {}),
+             "fully_pinned_deformables": sorted(getattr(self, "fully_pinned", [])),
+             "rope_bodies": sorted(getattr(self, "rope_bodies", set())),
+             "rods": getattr(self, "rods", {}),

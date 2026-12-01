@@ -1,0 +1,231 @@
+{
+ "scene_id": "openaoe__raw_019febfe-f703-479e-bfac-636bb03011bd_seg_1__t0040",
+ "clip_id": "openaoe:raw_019febfe-f703-479e-bfac-636bb03011bd_seg_1",
+ "instruction": "Fit a black safety pin into a clear plastic case and place the assembled piece in the right container.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "grasp",
+   "description": "The left hand selects a clear case from the left container while the right hand holds a black safety pin."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 7.0,
+   "action": "insert",
+   "description": "Both hands align the safety pin with the clear case and fit the pin inside."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 8.0,
+   "action": "place",
+   "description": "The right hand deposits the assembled case and pin in the right container."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 32.75,
+   "action": "sort",
+   "description": "Both hands return to the black pin pile and select and disentangle another pin."
+  }
+ ],
+ "objects": [
+  {
+   "name": "safety_pin",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clear_cap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "left_container",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "pin_container",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "right_container",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "stray_pin",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stray_clear_cap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_case_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_case_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_case_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_pin_0",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_pin_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_pin_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "left_carton",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "right_carton",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "blue_quilted_backdrop",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The target clear_cap is an empty protective shell in the left container.",
+  "The target safety_pin is separate from the cap, among the black pins at the center basket and its spill.",
+  "Three previously packaged case-and-pin pieces are already in the right container.",
+  "The center basket is inclined toward the operator and spills pins onto the blue work surface."
+ ],
+ "final_state": [
+  "The target safety_pin fits entirely inside clear_cap.",
+  "The target clear_cap and its pin rest inside the right container.",
+  "The remaining loose pins are available for the next sorting cycle."
+ ],
+ "success": {
+  "description": "Complete the first packaging cycle by fitting the designated pin inside its clear case and depositing that case in the right container for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "safety_pin",
+     "b": "clear_cap_interior"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "clear_cap",
+     "b": "right_container_interior"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "pin_case_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.05
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.05 m = floor z 0.02 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Only the first completed assembly and deposit is scored; the long subsequent sorting phase is context. The named interior regions are declared in scene.py and move with their respective rigid bodies. The pin must turn so its long dimension fits the case. Pins are closed rigid wire shapes with box collision proxies; the cap is an open rigid protective shell whose pin retention is modeled by pin_case_snap (5 N), initially separate. The three previously packaged pairs have initially snapped finished_pin_case_snap_0, finished_pin_case_snap_1 and finished_pin_case_snap_2, also 5 N. The tiny latch geometry remains unresolved. Other pin_* and cap_* bodies are individually free clutter. Absolute dimensions and the first-frame camera pose are estimates because camera.json supplies intrinsics only. No robot routine or task motion is supplied in this batch.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_pin_case_snap_0"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_pin_case_snap_1"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_pin_case_snap_2"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

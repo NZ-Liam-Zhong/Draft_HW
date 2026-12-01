@@ -1,0 +1,136 @@
+{
+ "sid": "openaoe__raw_162251_seg_81",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/openaoe__raw_162251_seg_81",
+ "drv": "v2",
+ "task_md5": "393edf0133bc9b719415582fcc806a75",
+ "n_scored": 3,
+ "kind": "to_gcp",
+ "usda": "7f98a27e626cc6ce4750af50cba014d8",
+ "verified": true,
+ "cand_md5": "04aabf9e957f72fd5900dce26d00bc1f",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "settle_goal_errors": [],
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "brass_bracket_1",
+   0.00551,
+   1.54
+  ],
+  [
+   "brass_bracket_2",
+   0.00544,
+   1.138
+  ],
+  [
+   "brass_nut_2",
+   0.00535,
+   20.699
+  ],
+  [
+   "brass_nut_5",
+   0.00488,
+   2.455
+  ],
+  [
+   "brass_nut_3",
+   0.00452,
+   10.859
+  ],
+  [
+   "brass_nut_1",
+   0.00448,
+   8.892
+  ]
+ ],
+ "l1_goal_errors": [],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": "zip_bag"
+     },
+     "op": ">=",
+     "value": 1.0
+    },
+    "items": [
+     "brass_nut_1",
+     "brass_nut_2",
+     "brass_nut_3",
+     "brass_nut_4",
+     "brass_nut_5"
+    ]
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 5,
+   "value": 5.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": "zip_bag"
+     },
+     "op": ">=",
+     "value": 1.0
+    },
+    "items": [
+     "brass_bracket_1",
+     "brass_bracket_2"
+    ]
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 2,
+   "value": 2.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": "zip_bag"
+     },
+     "op": ">=",
+     "value": 1.0
+    },
+    "items": [
+     "silver_clip_1",
+     "silver_clip_2"
+    ]
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 2,
+   "value": 2.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

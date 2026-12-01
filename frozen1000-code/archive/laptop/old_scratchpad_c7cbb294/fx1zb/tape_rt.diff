@@ -1,0 +1,30 @@
+--- fx7b/mech_runtime.baseb6e9.py	2026-11-13 20:16:22.591064430 -0500
++++ fx7b/mech_runtime_tape.py	2026-11-13 20:16:22.839069012 -0500
+@@ -361,6 +361,10 @@
+         self.brk = br.get("force")
+         self.reach = float(params.get("reach_m") or 0.002)
+         self.restick = bool(params.get("restick")) or os.environ.get("RSS_STICK_RESTICK") == "1"
++        # rss.tape (exporter _tape_stick): RoboSimStudio's opening law -- a bond lets go once the sheet has lifted off
++        # the face by more than break_opening ALONG THE FACE NORMAL (shear never breaks one), each bond on its own
++        nl = params.get("opening_normal_local") if params.get("peel_law") == "opening" else None
++        self.opening_n = np.asarray(nl, float) if nl is not None else None
+         self.peel_tol = max(float(self.brk) / self.hold if (self.brk and self.hold) else 2 * self.reach, self.PEEL_FLOOR_M)
+         self.pos_tol = float(trig.get("pos_tol_m") or 0.001)
+         self.release = float(trig.get("release_pos_tol_m") or 2 * self.reach)
+@@ -518,12 +522,16 @@
+         if len(self.vtx):
+             anchors = np.asarray(pb) + self.local @ R.T
+             s = np.linalg.norm(X[self.vtx] - anchors, axis=1)
++            if self.opening_n is not None:  # tape: the lift along the face normal, per bond; no peel front
++                s = np.maximum((X[self.vtx] - anchors) @ (R @ self.opening_n), 0.0)
+             # a bond lets go when it is pulled off its anchor (s > peel_tol), or when the sheet beside it -- an
+             # as-built bond one edge away that has let go -- has lifted off its own anchor by more than `reach`
+             # (RoboSimStudio's "how far off the surface a node may lie and still be stuck"): the peel front. A PhysX
+             # attachment is stiff, so past the first bonds the pull shows in the sheet beside a bond, not in it.
+             lifted = (~self.alive) & (s > self.reach)
+             front = np.array([bool(len(nb) and lifted[nb].any()) for nb in self._nbr], bool) if len(self._nbr) == len(s) else np.zeros(len(s), bool)
++            if self.opening_n is not None:
++                front[:] = False
+             # a bond re-formed by a re-lay is not peeled by the front until the sheet beside it is laid back too
+             self.fresh &= front
+             peel = self.alive & ((s > self.peel_tol) | (front & ~self.fresh))

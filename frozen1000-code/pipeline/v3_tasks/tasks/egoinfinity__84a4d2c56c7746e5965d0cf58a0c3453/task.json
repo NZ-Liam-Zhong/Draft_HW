@@ -1,0 +1,321 @@
+{
+ "scene_id": "egoinfinity__84a4d2c56c7746e5965d0cf58a0c3453",
+ "clip_id": "egoinfinity:84a4d2c56c7746e5965d0cf58a0c3453",
+ "instruction": "Pick fifteen black wheel parts one at a time from the cardboard carton and pack them upright in groups of five into the first three compartments of the yellow target bin, from left to right.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.8,
+   "action": "position",
+   "description": "Position the empty five-compartment yellow bin across the work area."
+  },
+  {
+   "t_start": 2.8,
+   "t_end": 25.2,
+   "action": "pack",
+   "description": "Repeatedly pick wheel parts from the carton and align the first group upright."
+  },
+  {
+   "t_start": 25.2,
+   "t_end": 44.8,
+   "action": "pack",
+   "description": "Continue transferring and pressing the next group together."
+  },
+  {
+   "t_start": 44.8,
+   "t_end": 67.5,
+   "action": "pack",
+   "description": "Continue the final group of wheel transfers; the hand obscures the compartment contents."
+  }
+ ],
+ "objects": [
+  {
+   "name": "wheel_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wheel_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "target_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "source_carton",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_support",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The target bin is empty and supported horizontally.",
+  "Fifteen task wheel parts and fifteen additional stock parts lie in the open source carton.",
+  "The two left storage trays hold 25 wheels and 15 ribbed brackets; the right tray is empty."
+ ],
+ "final_state": [
+  "Target compartments 1, 2 and 3 each contain five upright task wheels.",
+  "Target compartments 4 and 5 remain empty."
+ ],
+ "success": {
+  "description": "All fifteen designated wheels are stably inside their assigned first three compartments, standing on their rims.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "compartment_1"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "wheel_01",
+      "wheel_02",
+      "wheel_03",
+      "wheel_04",
+      "wheel_05"
+     ]
+    },
+    "op": ">=",
+    "value": 5,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "compartment_2"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "wheel_06",
+      "wheel_07",
+      "wheel_08",
+      "wheel_09",
+      "wheel_10"
+     ]
+    },
+    "op": ">=",
+    "value": 5,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "compartment_3"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "wheel_11",
+      "wheel_12",
+      "wheel_13",
+      "wheel_14",
+      "wheel_15"
+     ]
+    },
+    "op": ">=",
+    "value": 5,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "upright",
+      "args": {
+       "axis": [
+        1,
+        0,
+        0
+       ]
+      },
+      "op": ">=",
+      "value": 0.9
+     },
+     "items": [
+      "wheel_01",
+      "wheel_02",
+      "wheel_03",
+      "wheel_04",
+      "wheel_05",
+      "wheel_06",
+      "wheel_07",
+      "wheel_08",
+      "wheel_09",
+      "wheel_10",
+      "wheel_11",
+      "wheel_12",
+      "wheel_13",
+      "wheel_14",
+      "wheel_15"
+     ]
+    },
+    "op": ">=",
+    "value": 15,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "stock_wheel_01",
+      "stock_wheel_02",
+      "stock_wheel_03",
+      "stock_wheel_04",
+      "stock_wheel_05",
+      "stock_wheel_06",
+      "stock_wheel_07",
+      "stock_wheel_08",
+      "stock_wheel_09",
+      "stock_wheel_10",
+      "stock_wheel_11",
+      "stock_wheel_12",
+      "stock_wheel_13",
+      "stock_wheel_14",
+      "stock_wheel_15",
+      "target_bin",
+      "wheel_01",
+      "wheel_02",
+      "wheel_03",
+      "wheel_04",
+      "wheel_05",
+      "wheel_06",
+      "wheel_07",
+      "wheel_08",
+      "wheel_09",
+      "wheel_10",
+      "wheel_11",
+      "wheel_12",
+      "wheel_13",
+      "wheel_14",
+      "wheel_15"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The dataset supplies the 15-part, 3-by-5 goal; hands obscure the actual endpoint. Groups may be permuted within a compartment. The target bin rests on a support replacing the human lap. No routine or task execution is included. upright axis [1,0,0] refers to an in-plane wheel radius; the wheel axle is local z. Scale and hidden stock count are estimated.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "5 per compartment for first three (left->right by name); 15 upright.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

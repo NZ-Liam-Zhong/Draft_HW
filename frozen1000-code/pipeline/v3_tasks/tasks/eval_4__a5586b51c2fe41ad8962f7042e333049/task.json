@@ -1,0 +1,146 @@
+{
+ "task": "Pick up the green gum bottle from the table and place it upright onto the white plate.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "/World/asset_0000/authored/base_link",
+     "b": {
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+       -0.0621,
+       -0.0621,
+       0.0621,
+       0.0621
+      ],
+      "z_range": [
+       0.0282,
+       0.0582
+      ],
+      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "hold_s": 1.0,
+    "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+    "predicate": "OnTop",
+    "pred_args": [
+     "gum_bottle",
+     "plate"
+    ]
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "/World/asset_0000/authored/base_link"
+    },
+    "op": ">=",
+    "value": 0.906,
+    "hold_s": 1.0,
+    "source": "native_goal_state.py:419 tilt<=5deg (config.py:42)",
+    "predicate": "Upright",
+    "pred_args": [
+     "gum_bottle"
+    ]
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "native_coverage_fixer2": {
+  "OnTop(gum_bottle,plate)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "Upright(gum_bottle)": "1 check(s): upright(hold 1.0s)",
+  "OnTop(plate,table)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "clause: gum_bottle is resting upright and stably on top of plate.": "restates native predicates; checked by containment(hold 1.0s)(gum_bottle,plate); containment(hold 1.0s)(plate,table); height(hold 1.0s)(gum_bottle,plate); height(hold 1.0s)(plate,table); upright(hold 1.0s)(gum_bottle)",
+  "clause: plate remains on table.": "restates native predicates; checked by containment(hold 1.0s)(gum_bottle,plate); containment(hold 1.0s)(plate,table); height(hold 1.0s)(gum_bottle,plate); height(hold 1.0s)(plate,table)",
+  "clause: The robot is no longer touching or supporting gum_bottle.": "excluded_actor_clause: robot/gripper contact or grasp state depends on the future embodiment; not scene geometry (Level 2 release)"
+ },
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0000/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7872,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "gum_bottle",
+    "plate"
+   ]
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/asset_0000/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.99619,
+   "hold_s": 1.0,
+   "source": "native_goal_state.py:419 tilt<=5deg (config.py:42)",
+   "predicate": "Upright",
+   "pred_args": [
+    "gum_bottle"
+   ]
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0002/authored/base_link",
+     "xy_ranges": [
+      -0.455,
+      -0.299,
+      0.455,
+      0.299
+     ],
+     "z_range": [
+      0.3738,
+      0.4038
+     ],
+     "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "hold_s": 1.0,
+   "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+   "predicate": "OnTop",
+   "pred_args": [
+    "plate",
+    "table"
+   ]
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7488,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "plate",
+    "table"
+   ]
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "bottle on plate region + upright (tilt<=25deg, loosened from 5deg); plate on table/heights DETAIL",
+ "instruction": "Pick up the green gum bottle from the table and place it upright onto the white plate.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

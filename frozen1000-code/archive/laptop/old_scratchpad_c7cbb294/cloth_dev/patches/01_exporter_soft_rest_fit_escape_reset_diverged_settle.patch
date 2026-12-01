@@ -1,0 +1,312 @@
+--- a/rss_isaac_export/usd_export.py	2026-11-06 23:06:50.807117925 -0500
++++ b/rss_isaac_export/usd_export.py	2026-11-06 23:30:10.583814104 -0500
+@@ -2111,6 +2111,9 @@
+         specs = self._specs_by_name()
+         used = np.zeros(n, bool)
+         simulated = 0
++        pq = self._deformables_escaped_to_built(handles, specs, pq, rest)
++        soft_gaps = self._soft_clearances(handles, specs, pq)
++        self._soft_gap_by_path = {}
+         for name, h in handles.items():
+             parts = np.asarray(getattr(h, "particles", []), np.int64).reshape(-1)
+             if not len(parts):
+@@ -2118,6 +2121,8 @@
+             spec = specs.get(name)
+             kind = self._deformable_kind(h, spec, parts)
+             path = self.names(f"{ROOT}/Deformables", name, "deformable")
++            if name in soft_gaps:
++                self._soft_gap_by_path[path] = self._soft_gap_by_path[f"{path}/simMesh"] = soft_gaps[name]
+             ok = False
+             if kind == "rope":
+                 # A rope with particles is a SuperDex centerline (Newton's capsule rope has none and was exported
+@@ -2706,6 +2711,83 @@
+                 prim.CreateAttribute(f"omniphysics:{k}", f).Set(float(v))
+         return mat
+ 
++    def _deformables_escaped_to_built(self, handles: dict, specs: dict, pq: np.ndarray, rest: np.ndarray) -> np.ndarray:
++        """A cloth/bag/paper/soft body that RoboSimStudio's settle blew up (non-finite, or a point more than
++        ``ESCAPE_M`` from where the scene built it / below the support by as much) is exported as built, as escaped
++        rigid bodies and rods already are (dev 2026-11-07). 019ff276's towel went non-finite in the XPBD settle and
++        reached the stage 100+ km wide; Isaac then sent it 145 km. Recorded in the manifest (``escaped_deformables``)
++        and the notes: the twin itself still needs fixing in RoboSimStudio."""
++        import os as _os
++
++        if _os.environ.get("RSS_SOFT_ESCAPE_RESET", "1") == "0" or rest is None or len(rest) != len(pq):
++            return pq
++        out = None
++        for name, h in handles.items():
++            parts = np.asarray(getattr(h, "particles", []), np.int64).reshape(-1)
++            if not len(parts):
++                continue
++            kind = self._deformable_kind(h, specs.get(name), parts)
++            if kind not in ("surface", "volume"):
++                continue  # rods have their own reset (_rod_nodes); grains/liquid are not bodies
++            now, built = np.asarray(pq[parts], np.float64), np.asarray(rest[parts], np.float64)
++            if not np.isfinite(built).all():
++                continue
++            fin = np.isfinite(now).all()
++            far = float(np.linalg.norm(now - built, axis=1).max()) if fin else float("inf")
++            if fin and far <= self.ESCAPE_M and now[:, 2].min() >= self.surface_z - self.ESCAPE_M:
++                continue
++            if out is None:
++                out = np.array(pq, copy=True)
++            out[parts] = rest[parts]
++            self.counts["deformables_reset_to_built"] += 1
++            self.__dict__.setdefault("escaped_deformables", {})[name] = (
++                round(far, 3) if np.isfinite(far) else "non-finite")
++            self.notes.append(f"deformable {name!r} was {'non-finite' if not fin else f'{far:.2f} m from where it was built'} "
++                              "after RoboSimStudio's settle; exported as built (the twin's own solver blew it up)")
++        return pq if out is None else out
++
++    def _soft_clearances(self, handles: dict, specs: dict, pq: np.ndarray) -> dict:
++        """name -> (clearance [m] to the nearest other cloth/bag/paper/soft body, its name) in the state being
++        exported (see soft_gap.py). Only surface and volume deformables count; ropes and grains are not soft pieces
++        PhysX rests by these offsets."""
++        import os as _os
++
++        if _os.environ.get("RSS_SOFT_REST_FIT", "1") == "0":
++            return {}
++        from .soft_gap import soft_clearances
++
++        pieces = {}
++        for name, h in handles.items():
++            parts = np.asarray(getattr(h, "particles", []), np.int64).reshape(-1)
++            if not len(parts):
++                continue
++            spec = specs.get(name)
++            kind = self._deformable_kind(h, spec, parts)
++            if kind == "surface":
++                tri = np.asarray(h.triangles, np.int64).reshape(-1, 3)
++                if not len(tri) or tri.max() >= len(parts):
++                    continue
++            elif kind == "volume":
++                tets = self._tets_of(parts)
++                if not len(tets):
++                    continue
++                local = -np.ones(int(self.model.particle_count), np.int64)
++                local[parts] = np.arange(len(parts))
++                tl = local[tets]
++                faces = np.concatenate([tl[:, [0, 1, 2]], tl[:, [0, 1, 3]], tl[:, [0, 2, 3]], tl[:, [1, 2, 3]]])
++                key = np.sort(faces, axis=1)
++                _, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
++                tri = faces[cnt[inv.reshape(-1)] == 1]
++            else:
++                continue
++            pieces[name] = (np.asarray(pq[parts], np.float64), tri)
++        try:
++            gaps = soft_clearances(pieces, reach=float(_os.environ.get("RSS_SOFT_REST_FIT_REACH_M", "4e-3")))
++        except Exception as exc:  # noqa: BLE001 - a fit that cannot run leaves the capped offsets
++            self.notes.append(f"soft rest-offset fit skipped: {type(exc).__name__}: {exc}")
++            return {}
++        return {n: g for n, g in gaps.items() if np.isfinite(g[0])}
++
+     def _deformable_offsets(self, prim, radius: float) -> None:
+         """PhysX's default deformable collision margins are centimetres: a sponge that RoboSimStudio left resting
+         on the table was shoved 4 cm up and settled 2 cm above it. Use RoboSimStudio's own contact layer."""
+@@ -2721,6 +2803,26 @@
+         r = max(5e-4, float(radius))
+         if cap > 0:
+             r = max(2e-4, min(r, cap))
++        # Fitted to the gap the piece starts with (dev 2026-11-07): the cap alone still rests two soft pieces 1.0 mm
++        # apart, and VBD/SuperDex pack them closer (019ff123: 63 stock strips 0.40 mm from their wrapper and each
++        # other, 25 fan strips 0.38 mm over the soft table cover; all started 0.6 mm inside a neighbour and were
++        # thrown up to 3.7 m). Each piece gets at most RSS_SOFT_REST_FIT_SHARE (0.45) of the clearance to its nearest
++        # soft neighbour, so a pair's rest distance (the sum) stays under the gap; never below RSS_SOFT_REST_MIN_M.
++        fit = (getattr(self, "_soft_gap_by_path", None) or {}).get(str(prim.GetPath()))
++        if fit is not None and _os.environ.get("RSS_SOFT_REST_FIT", "1") != "0":
++            gap, nearest = fit
++            share = float(_os.environ.get("RSS_SOFT_REST_FIT_SHARE", "0.45"))
++            floor = float(_os.environ.get("RSS_SOFT_REST_MIN_M", "1e-4"))
++            # a piece RoboSimStudio already has in contact (gap under this) keeps the capped offset
++            min_gap = float(_os.environ.get("RSS_SOFT_REST_FIT_MIN_GAP_M", "0") or 0)
++            if np.isfinite(gap) and share * gap < r and gap >= min_gap:
++                r_fit = max(floor, share * gap)
++                if r_fit < r:
++                    self.__dict__.setdefault("soft_rest_fit", {})[str(prim.GetPath())] = {
++                        "rest_offset_m": round(r_fit, 7), "was_m": round(r, 7), "gap_m": round(float(gap), 7),
++                        "nearest": nearest}
++                    self.counts["soft_rest_offset_fitted"] += 1
++                    r = r_fit
+         pad = float(_os.environ.get("RSS_SOFT_CONTACT_PAD_M", "1e-3"))
+         prim.CreateAttribute("physxCollision:restOffset", Sdf.ValueTypeNames.Float).Set(r)
+         prim.CreateAttribute("physxCollision:contactOffset", Sdf.ValueTypeNames.Float).Set(2.0 * r + pad)
+@@ -3215,6 +3317,8 @@
+             "gpu_capacities": getattr(self, "gpu_capacities", {}),
+             "fully_pinned_deformables": sorted(getattr(self, "fully_pinned", [])),
+             "cloth": getattr(self, "cloth_report", {}),
++            "soft_rest_fit": getattr(self, "soft_rest_fit", {}),
++            "escaped_deformables": getattr(self, "escaped_deformables", {}),
+             "rope_bodies": sorted(getattr(self, "rope_bodies", set())),
+             "rods": getattr(self, "rods", {}),
+             "joint_targets": getattr(self, "joint_targets", {}),
+@@ -3281,5 +3385,9 @@
+             },
+             "screw_host_filter": {"applied_to_screws": int(counts.get("screw_host_filtered", 0))},
+             "soft_rest_cap_m": os.environ.get("RSS_SOFT_REST_CAP_M", "default"),
++            "soft_rest_fit": {"applied_to_deformables": int(counts.get("soft_rest_offset_fitted", 0)),
++                              "share": os.environ.get("RSS_SOFT_REST_FIT_SHARE", "0.45"),
++                              "min_m": os.environ.get("RSS_SOFT_REST_MIN_M", "1e-4"),
++                              "enabled": os.environ.get("RSS_SOFT_REST_FIT", "1") != "0"},
+         },
+     }
+--- a/rss_isaac_export/__main__.py	2026-11-06 23:30:10.579814091 -0500
++++ b/rss_isaac_export/__main__.py	2026-11-06 23:30:10.583814104 -0500
+@@ -49,6 +49,8 @@
+     except ValueError:
+         cloth_bend = args.cloth_bend
+ 
++    raw_argv = list(sys.argv[1:] if argv is None else argv)
++    start_cwd = os.getcwd()
+     path = Path(args.scene).resolve()
+     scene_py = path / "scene.py" if path.is_dir() else path
+     # A twin imports helper modules from its own folder.
+@@ -101,12 +103,43 @@
+     sim._rss_source_scene = loaded.scene
+     if args.settle:
+         sim.run(args.settle).sync()
++        # A settle that diverged (dev 2026-11-07): RoboSimStudio's own sticky non-finite flag. Its state is not a
++        # settled scene but wreckage (019ff276: the XPBD towel 65-150 km wide, rings thrown 0.7-50 m), and what of
++        # it the per-body resets keep (things under ESCAPE_M) differs run to run. Export the scene as built instead
++        # (a fresh process, --settle 0, as the runner does for a settle that cannot finish); the manifest says so.
++        finite = getattr(sim, "state_is_finite", None)
++        if callable(finite) and not finite() and os.environ.get("RSS_SETTLE_DIVERGED_AS_BUILT", "1") != "0":
++            print(f"settle of {args.settle} steps went non-finite: exporting the scene as built (--settle 0)",
++                  flush=True)
++            new = []
++            it = iter(raw_argv)
++            for a in it:
++                if a == "--settle":
++                    next(it, None)
++                elif not a.startswith("--settle="):
++                    new.append(a)
++            os.chdir(start_cwd)
++            os.environ["RSS_SETTLE_DIVERGED_FROM"] = str(args.settle)
++            sys.stdout.flush()
++            os.execv(sys.executable, [sys.executable, "-m", "rss_isaac_export", *new, "--settle", "0"])
+     opts = ExportOptions(world=args.world, dynamic_mesh_approximation=args.mesh_approx, file_name=f"scene.{args.format}",
+                          solver_type=args.solver, rods=args.rods,
+                          cloth_sim_edge_m=args.cloth_sim_edge, cloth_render=args.cloth_render,
+                          cloth_render_levels=args.cloth_render_levels, cloth_solver_iterations=args.cloth_iterations, cloth_rest_bend=args.cloth_rest_bend,
+                          cloth_bend=cloth_bend, deformable_rigid_material_api=args.deformable_rigid_material_api)
+     manifest = export_sim(sim, args.out, opts)
++    if os.environ.get("RSS_SETTLE_DIVERGED_FROM") and not args.settle:
++        mp = Path(args.out) / "manifest.json"
++        try:
++            m = json.loads(mp.read_text())
++            m["settle"] = {"requested_steps": int(os.environ["RSS_SETTLE_DIVERGED_FROM"]), "diverged": True,
++                           "exported_as_built": True}
++            m.setdefault("notes", []).append(
++                f"RoboSimStudio's {os.environ['RSS_SETTLE_DIVERGED_FROM']}-step settle went non-finite: exported as "
++                "built (no settle). The twin does not hold its own state; fix it in RoboSimStudio.")
++            mp.write_text(json.dumps(m, indent=2))
++        except Exception as exc:  # noqa: BLE001
++            print(f"could not mark the manifest: {exc}", flush=True)
+     report = validate(Path(args.out) / opts.file_name)
+     (Path(args.out) / "validation.json").write_text(json.dumps(report, indent=2))
+     print(json.dumps({"counts": manifest["counts"], "unsupported": manifest["unsupported"],
+--- /dev/null	2026-10-19 14:29:40.367944580 -0400
++++ b/rss_isaac_export/soft_gap.py	2026-11-06 23:30:10.583814104 -0500
+@@ -0,0 +1,103 @@
++"""Clearances between the soft pieces of a scene, as exported (dev, 2026-11-07).
++
++PhysX rests two deformables ``restOffset_a + restOffset_b`` apart and a deformable on a rigid collider
++``restOffset_soft + restOffset_rigid`` (the exporter leaves rigid rest offsets at 0). RoboSimStudio's VBD/SuperDex
++pack soft pieces closer than the exporter's fixed soft rest offset (0.5 mm cap: 1.0 mm between two pieces): 2.3 mm
++paper strips stacked 0.4 mm apart start 0.6 mm inside each other in Isaac and are blasted metres away.
++
++``soft_clearances`` measures, for every soft piece, the smallest distance from it to any other soft piece (point to
++triangle, both ways) in the state being exported, so the exporter can give each piece a rest offset that fits the gap
++it actually starts with.
++"""
++
++from __future__ import annotations
++
++import numpy as np
++
++
++def _closest_on_tris(p: np.ndarray, a: np.ndarray, b: np.ndarray, c: np.ndarray) -> np.ndarray:
++    """Distance from points p[k] to triangles (a[k], b[k], c[k]) (Ericson, Real-Time Collision Detection 5.1.5)."""
++    ab, ac, ap = b - a, c - a, p - a
++    d1, d2 = (ab * ap).sum(1), (ac * ap).sum(1)
++    bp = p - b
++    d3, d4 = (ab * bp).sum(1), (ac * bp).sum(1)
++    cp = p - c
++    d5, d6 = (ab * cp).sum(1), (ac * cp).sum(1)
++    va = d3 * d6 - d5 * d4
++    vb = d5 * d2 - d1 * d6
++    vc = d1 * d4 - d3 * d2
++    out = np.empty_like(p)
++    done = np.zeros(len(p), bool)
++
++    def put(mask, q):
++        m = mask & ~done
++        out[m] = q[m]
++        done[m] = True
++
++    put((d1 <= 0) & (d2 <= 0), a)
++    put((d3 >= 0) & (d4 <= d3), b)
++    with np.errstate(divide="ignore", invalid="ignore"):
++        v = np.where(np.abs(d1 - d3) > 0, d1 / (d1 - d3), 0.0)
++        put((vc <= 0) & (d1 >= 0) & (d3 <= 0), a + v[:, None] * ab)
++        put((d6 >= 0) & (d5 <= d6), c)
++        w = np.where(np.abs(d2 - d6) > 0, d2 / (d2 - d6), 0.0)
++        put((vb <= 0) & (d2 >= 0) & (d6 <= 0), a + w[:, None] * ac)
++        den = (d4 - d3) + (d5 - d6)
++        w = np.where(np.abs(den) > 0, (d4 - d3) / den, 0.0)
++        put((va <= 0) & ((d4 - d3) >= 0) & ((d5 - d6) >= 0), b + w[:, None] * (c - b))
++        s = va + vb + vc
++        s = np.where(np.abs(s) > 0, s, 1.0)
++        v, w = vb / s, vc / s
++        put(np.ones(len(p), bool), a + ab * v[:, None] + ac * w[:, None])
++    return np.linalg.norm(p - out, axis=1)
++
++
++def _one_way(pts: np.ndarray, verts: np.ndarray, tris: np.ndarray, reach: float) -> float:
++    """Smallest distance from any of ``pts`` to the triangle mesh (verts, tris), if under ``reach``; else inf."""
++    from scipy.spatial import cKDTree
++
++    if not len(pts):
++        return float("inf")
++    if tris is None or not len(tris):  # no surface: points only
++        d, _ = cKDTree(verts).query(pts, k=1, distance_upper_bound=reach)
++        return float(np.min(d))
++    a, b, c = verts[tris[:, 0]], verts[tris[:, 1]], verts[tris[:, 2]]
++    cen = (a + b + c) / 3.0
++    rad = np.max(np.stack([np.linalg.norm(x - cen, axis=1) for x in (a, b, c)]), axis=0)
++    tree = cKDTree(cen)
++    lists = tree.query_ball_point(pts, r=reach + float(rad.max()))
++    pi = np.fromiter((i for i, l in enumerate(lists) for _ in l), np.int64)
++    if not len(pi):
++        return float("inf")
++    ti = np.fromiter((t for l in lists for t in l), np.int64)
++    best = float("inf")
++    for s in range(0, len(pi), 200000):
++        sl = slice(s, s + 200000)
++        d = _closest_on_tris(pts[pi[sl]], a[ti[sl]], b[ti[sl]], c[ti[sl]])
++        best = min(best, float(d.min()))
++    return best if best < reach else float("inf")
++
++
++def soft_clearances(pieces: dict, reach: float = 4e-3) -> dict:
++    """``pieces``: name -> (points (N,3), triangles (M,3) or None). Returns name -> (gap [m], nearest name);
++    gap is inf when nothing else is within ``reach``. Non-finite pieces are skipped (gap inf)."""
++    names = [n for n, (p, _) in pieces.items() if len(p) and np.isfinite(p).all()]
++    lo = {n: pieces[n][0].min(0) - reach for n in names}
++    hi = {n: pieces[n][0].max(0) + reach for n in names}
++    out = {n: (float("inf"), None) for n in pieces}
++    if len(names) < 2:
++        return out
++    L = np.array([lo[n] for n in names]); H = np.array([hi[n] for n in names])
++    for i, ni in enumerate(names):
++        cand = np.where((L[i + 1:] <= H[i]).all(1) & (H[i + 1:] >= L[i]).all(1))[0] + i + 1
++        pi_, ti_ = pieces[ni]
++        for j in cand:
++            nj = names[j]
++            pj, tj = pieces[nj]
++            d = min(_one_way(np.asarray(pi_, float), np.asarray(pj, float), None if tj is None else np.asarray(tj), reach),
++                    _one_way(np.asarray(pj, float), np.asarray(pi_, float), None if ti_ is None else np.asarray(ti_), reach))
++            if d < out[ni][0]:
++                out[ni] = (d, nj)
++            if d < out[nj][0]:
++                out[nj] = (d, ni)
++    return out

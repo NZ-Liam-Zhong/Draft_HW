@@ -1,0 +1,36 @@
+--- pin/base_f285.py	2026-11-15 15:26:31.466046542 +0000
++++ pin/planner_lib.py	2026-11-15 15:26:42.238357904 +0000
+@@ -239,17 +239,21 @@
+ _M = list(MARGINS[0])
+ 
+ 
+-def hits_gripper(tp, tq, w, ignore, infl=None):
++def hits_gripper(tp, tq, w, ignore, infl=None, pin=False):
+     """Scene colliders hit by the palm (inflated) or the pads. Pads may graze loose (dynamic) neighbours by up to
+-    3 mm -- finger contact is the legitimate channel -- but no static body."""
++    3 mm -- finger contact is the legitimate channel -- but no static body.
++    pin=True (grasp pose / final descent of a downward approach): the graze is only lateral; a pad whose tip sinks
++    into a neighbour's top would press it onto the support (pinned, it cannot be pushed aside) and jam the close."""
+     infl = _M[0] if infl is None else infl
++    down = pin and float(Rm(tq)[2, 2]) > 0.7  # gripper +z = up: fingers point down
+     hs = set()
+     for i, (c, h, q) in enumerate(gripper_boxes(tp, tq, w)):
+         hit = world.overlap(c, tuple(x + infl for x in h), q, ignore=ignore)
+         if i and hit:
+             dyn = [x for x in hit if world.is_dynamic_collider(x)]
+             if dyn:
+-                deep = set(world.overlap(c, tuple(max(1e-3, x - 0.003) for x in h), q, ignore=ignore))
++                hd = (max(1e-3, h[0] - 0.003), max(1e-3, h[1] - 0.003), h[2] if down else max(1e-3, h[2] - 0.003))
++                deep = set(world.overlap(c, hd, q, ignore=ignore))
+                 hit = [x for x in hit if x not in dyn or x in deep]
+         hs.update(hit)
+     return sorted(hs)
+@@ -1033,7 +1037,7 @@
+     tq, tp, ap = c["q"], _np.asarray(c["tcp"]), _np.asarray(c["approach"])
+     for k in range(0, 5):
+         x = tp + ap * 0.02 * k
+-        h = hits_gripper(tuple(x), tq, c["w_open"], ign)
++        h = hits_gripper(tuple(x), tq, c["w_open"], ign, pin=(k == 0))
+         if h:
+             return False, "start:" + h[0]
+         h = _inside_self(tuple(x), tq, c["w_open"], name)

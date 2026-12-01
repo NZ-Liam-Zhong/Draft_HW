@@ -1,0 +1,300 @@
+{
+ "task": "Use the green towel to wipe all orange chip fragments off the glass tabletop, then leave the green towel resting on the table.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": []
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "native_coverage_fixer2": {
+  "OnTop(green_towel,table)": "1 check(s): containment(hold 1.0s)",
+  "clause: All 8 chip_fragments are completely removed from the top surface of the table after being wiped off with the green_towel.": "restates native predicates; checked by containment(hold 1.0s)(chip_fragment_001,table); containment(hold 1.0s)(chip_fragment_002,table); containment(hold 1.0s)(chip_fragment_003,table); containment(hold 1.0s)(chip_fragment_004,table); containment(hold 1.0s)(chip_fragment_005,table); containment(hold 1.0s)(chip_fragment_006,table); containment(hold 1.0s)(chip_fragment_007,table); containment(hold 1.0s)(chip_fragment_008,table); containment(hold 1.0s)(green_towel,table)",
+  "clause: The green_towel is resting stably on the top surface of the table and released by the robot.": "excluded_actor_clause: robot/gripper contact or grasp state depends on the future embodiment; not scene geometry (Level 2 release)"
+ },
+ "level2_checks_fixer2": [],
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0000/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0009/authored/base_link",
+     "xy_ranges": [
+      -0.46,
+      -0.69,
+      0.46,
+      0.69
+     ],
+     "z_range": [
+      0.3709,
+      0.4359
+     ],
+     "convention": "offsets in the support BODY frame (frame pose applied)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "noton_fixer2": true,
+   "predicate": "removed_from",
+   "pred_args": [
+    "chip_fragment_001",
+    "table"
+   ],
+   "source": "fixer2: removed_from(chip_fragment_001,table) measured: origin not in table's top region (footprint, top to +60 mm)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0009/authored/base_link",
+     "xy_ranges": [
+      -0.46,
+      -0.69,
+      0.46,
+      0.69
+     ],
+     "z_range": [
+      0.3709,
+      0.4359
+     ],
+     "convention": "offsets in the support BODY frame (frame pose applied)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "noton_fixer2": true,
+   "predicate": "removed_from",
+   "pred_args": [
+    "chip_fragment_002",
+    "table"
+   ],
+   "source": "fixer2: removed_from(chip_fragment_002,table) measured: origin not in table's top region (footprint, top to +60 mm)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0002/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0009/authored/base_link",
+     "xy_ranges": [
+      -0.46,
+      -0.69,
+      0.46,
+      0.69
+     ],
+     "z_range": [
+      0.3709,
+      0.4359
+     ],
+     "convention": "offsets in the support BODY frame (frame pose applied)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "noton_fixer2": true,
+   "predicate": "removed_from",
+   "pred_args": [
+    "chip_fragment_003",
+    "table"
+   ],
+   "source": "fixer2: removed_from(chip_fragment_003,table) measured: origin not in table's top region (footprint, top to +60 mm)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0003/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0009/authored/base_link",
+     "xy_ranges": [
+      -0.46,
+      -0.69,
+      0.46,
+      0.69
+     ],
+     "z_range": [
+      0.3709,
+      0.4359
+     ],
+     "convention": "offsets in the support BODY frame (frame pose applied)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "noton_fixer2": true,
+   "predicate": "removed_from",
+   "pred_args": [
+    "chip_fragment_004",
+    "table"
+   ],
+   "source": "fixer2: removed_from(chip_fragment_004,table) measured: origin not in table's top region (footprint, top to +60 mm)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0004/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0009/authored/base_link",
+     "xy_ranges": [
+      -0.46,
+      -0.69,
+      0.46,
+      0.69
+     ],
+     "z_range": [
+      0.3709,
+      0.4359
+     ],
+     "convention": "offsets in the support BODY frame (frame pose applied)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "noton_fixer2": true,
+   "predicate": "removed_from",
+   "pred_args": [
+    "chip_fragment_005",
+    "table"
+   ],
+   "source": "fixer2: removed_from(chip_fragment_005,table) measured: origin not in table's top region (footprint, top to +60 mm)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0005/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0009/authored/base_link",
+     "xy_ranges": [
+      -0.46,
+      -0.69,
+      0.46,
+      0.69
+     ],
+     "z_range": [
+      0.3709,
+      0.4359
+     ],
+     "convention": "offsets in the support BODY frame (frame pose applied)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "noton_fixer2": true,
+   "predicate": "removed_from",
+   "pred_args": [
+    "chip_fragment_006",
+    "table"
+   ],
+   "source": "fixer2: removed_from(chip_fragment_006,table) measured: origin not in table's top region (footprint, top to +60 mm)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0006/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0009/authored/base_link",
+     "xy_ranges": [
+      -0.46,
+      -0.69,
+      0.46,
+      0.69
+     ],
+     "z_range": [
+      0.3709,
+      0.4359
+     ],
+     "convention": "offsets in the support BODY frame (frame pose applied)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "noton_fixer2": true,
+   "predicate": "removed_from",
+   "pred_args": [
+    "chip_fragment_007",
+    "table"
+   ],
+   "source": "fixer2: removed_from(chip_fragment_007,table) measured: origin not in table's top region (footprint, top to +60 mm)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0007/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0009/authored/base_link",
+     "xy_ranges": [
+      -0.46,
+      -0.69,
+      0.46,
+      0.69
+     ],
+     "z_range": [
+      0.3709,
+      0.4359
+     ],
+     "convention": "offsets in the support BODY frame (frame pose applied)"
+    }
+   },
+   "op": "<=",
+   "value": 0.0,
+   "hold_s": 1.0,
+   "noton_fixer2": true,
+   "predicate": "removed_from",
+   "pred_args": [
+    "chip_fragment_008",
+    "table"
+   ],
+   "source": "fixer2: removed_from(chip_fragment_008,table) measured: origin not in table's top region (footprint, top to +60 mm)"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0008/authored/base_link/cloth_mesh",
+    "b": {
+     "frame": "/World/asset_0009/authored/base_link",
+     "xy_ranges": [
+      -0.46,
+      -0.69,
+      0.46,
+      0.69
+     ],
+     "z_range": [
+      0.3709,
+      0.4592
+     ],
+     "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "hold_s": 1.0,
+   "source": "native OnTop, deformable subject: its mesh points over the support, on its top surface (fraction >= 0.9)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "green_towel",
+    "table"
+   ],
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe/clean effect"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "chips-off-table checks kept as DETAIL (wipe effect not modelled); towel resting on table kept CORE (named clause); may already hold at start - verify negative control",
+ "v3_attention": "only CORE is the towel clause (near NO_CORE)",
+ "instruction": "Use the green towel to wipe all orange chip fragments off the glass tabletop, then leave the green towel resting on the table.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

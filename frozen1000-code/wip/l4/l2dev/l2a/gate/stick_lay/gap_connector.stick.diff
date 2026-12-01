@@ -1,0 +1,28 @@
+--- a/level2gap/gap_connector.py
++++ b/level2gap/gap_connector.py
+@@ -1066,6 +1066,16 @@
+         import mech_prims as MP
+         return self._prim(MP.plug_out(self, m, g=int(g)), f"plug_out {mechanism}")
+ 
++    def stick_lay(self, ctx, mechanism: str, g: int = 0, force: float = 5.0) -> PrimResult:
++        """Stick a free sheet (label / tape lying flat; stick mechanism, goal stuck, restick) onto its body: pick the
++        body, set it down flat on the sheet, then press its top down force-limited until the runtime reports stuck."""
++        rt = getattr(self.world, "mechanisms", None)
++        if rt is None or mechanism not in (getattr(rt, "sticks", None) or {}):
++            raise OpFailure("graph", f"no stick mechanism {mechanism!r}; sticks {sorted(getattr(rt, 'sticks', None) or {})[:20]}")
++        m = mechanism
++        import mech_prims as MP
++        return self._prim(MP.stick_lay(self, m, g=int(g), force=float(force)), f"stick_lay {mechanism}")
++
+     def run_check(self, ctx, check_index: int, g: int = 0) -> PrimResult:
+         """Generic mechanism step for one mechanism_state check (picks screw_in/out, snap or press from the
+         mechanism type and goal state)."""
+@@ -1402,7 +1412,7 @@
+     ("place.pick_place", "pick_place"), ("place.to_thread_start", "to_thread_start"),
+     ("place.slide_to_edge", "slide_to_edge"),
+     ("grasp.fence_scoop", "fence_scoop"), ("place.carry_held", "carry_held"),
+-    ("mech.screw_in", "screw_in"), ("mech.screw_out", "screw_out"), ("mech.snap", "snap"), ("mech.plug_in", "plug_in"), ("mech.plug_out", "plug_out"), ("mech.hinge", "hinge"),
++    ("mech.screw_in", "screw_in"), ("mech.screw_out", "screw_out"), ("mech.snap", "snap"), ("mech.plug_in", "plug_in"), ("mech.plug_out", "plug_out"), ("mech.stick_lay", "stick_lay"), ("mech.hinge", "hinge"),
+     ("mech.slide", "slide"), ("mech.press", "press"), ("mech.run_check", "run_check"),
+     ("mech.bag_open_insert", "bag_open_insert"), ("mech.seal_press", "seal_press"),
+     ("verify.check", "check"),

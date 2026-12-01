@@ -1,0 +1,441 @@
+{
+ "eval_4__raw_343c4d385157": {
+  "old": {
+   "measure": "count",
+   "args": {
+    "items": [
+     "/World/scene_0/asset_part_1/base_link",
+     "/World/scene_0/asset_part_2/base_link",
+     "/World/scene_0/asset_part_3/base_link"
+    ],
+    "check": {
+     "args": {
+      "b": [
+       {
+        "frame": "/World/scene_0/asset_yellow_bin_1/base_link",
+        "xy_ranges": [
+         -0.0134,
+         -0.0334,
+         0.0134,
+         0.0334
+        ],
+        "z_range": [
+         -0.032,
+         0.008
+        ]
+       },
+       {
+        "frame": "/World/scene_0/asset_yellow_bin_1/base_link",
+        "xy_ranges": [
+         -0.0131,
+         -0.0331,
+         0.0131,
+         0.0331
+        ],
+        "z_range": [
+         -0.032,
+         0.0079
+        ]
+       },
+       {
+        "frame": "/World/scene_0/asset_yellow_bin_1/base_link",
+        "xy_ranges": [
+         -0.0144,
+         -0.0344,
+         0.0144,
+         0.0344
+        ],
+        "z_range": [
+         -0.032,
+         0.0079
+        ]
+       }
+      ]
+     },
+     "measure": "containment",
+     "op": ">=",
+     "value": 1.0
+    }
+   },
+   "op": ">=",
+   "value": 3
+  },
+  "new": {
+   "measure": "count",
+   "args": {
+    "items": [
+     "/World/scene_0/asset_part_1/base_link",
+     "/World/scene_0/asset_part_2/base_link",
+     "/World/scene_0/asset_part_3/base_link"
+    ],
+    "check": {
+     "args": {
+      "b": {
+       "frame": "/World/scene_0/asset_yellow_bin_1/base_link",
+       "xy_ranges": [
+        -0.0144,
+        -0.0344,
+        0.0144,
+        0.0344
+       ],
+       "z_range": [
+        -0.032,
+        0.028
+       ],
+       "note": "fix4a-r4: one region for all 3 parts (the 3 per-part boxes were the same compartment-3 origin box, union kept: +-0.0144/+-0.0344); z top raised from +0.008 to +0.028 (world 0.4095 -> 0.4295) = the origin of the 3rd flat disc in a 3-disc stack: cavity floor 0.3645 + 2.5 x 0.020 m disc thickness (doab_info subject_origin_above_base 0.010) = 0.4145, + 15 mm tolerance (hull floor acts ~4 mm high, observed stacked origins 0.3785/0.3985, 3rd ~0.4185-0.4205). Still 13 mm under the rim 0.4425."
+      }
+     },
+     "measure": "containment",
+     "op": ">=",
+     "value": 1.0
+    }
+   },
+   "op": ">=",
+   "value": 3,
+   "tier": "CORE"
+  }
+ },
+ "openaoe__raw_019fe473-d6cf-476e-9a4b-219e7cf5eae3_seg_1__t0000": {
+  "old": {
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "CORE",
+   "measure": "distance",
+   "args": {
+    "a": "finished_strip",
+    "b": "parts_pile"
+   },
+   "op": "<=",
+   "value": 0.2,
+   "note": "beside = within ~one object width (0.2 m estimate, centre to centre)"
+  },
+  "new": {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "apart",
+   "args": {
+    "a": "finished_strip",
+    "b": "parts_pile"
+   },
+   "op": "<=",
+   "value": 0.3,
+   "units": "m",
+   "note": "fix4a-r4: 'beside the pile' = least surface gap from the strip to the NEAREST pile part (apart, over all pile bodies) <= 0.30 m. The pile is 2116 bodies over 0.45 x 0.40 m, so the old origin distance <= 0.2 m to the pile origin put the strip inside the pile edge. Margin from the clip: the finished strip stays where the clip has it ('lies farther to the left', final 'placed with the finished pieces'), closest-point gap 0.257 m, so 0.30 m (not 0.10 m). Not overlapping: rigid colliders cannot interpenetrate in a stable settled state; the centre-outside-pile-box test is DETAIL. holds_at_start true: the strip is not moved; it qualifies the CORE clip_strip_link change-check (the new set is linked onto this strip)."
+  }
+ },
+ "eval_1__e77b8baf86e146188f6bf05daa75271f": {
+  "old": [
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0000/authored/base_link",
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link",
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "measure": "upright",
+      "args": {
+       "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.4226
+     }
+    },
+    "op": ">=",
+    "value": 2,
+    "note": "fix4: upright for these flat discs/hubs/components = standing on edge (as b646/7ef6, FIX3): thin axis (local +z) within 25 deg of horizontal, |cos| <= 0.4226 (rubric 'upright <= 25 deg'); the old '<= 25 deg' meant lying flat, and every goal in this family stands the parts on edge"
+   },
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0000/authored/base_link",
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link",
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "measure": "upright",
+      "args": {
+       "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.4226
+     }
+    },
+    "op": ">=",
+    "value": 5,
+    "note": "fix4: upright for these flat discs/hubs/components = standing on edge (as b646/7ef6, FIX3): thin axis (local +z) within 25 deg of horizontal, |cos| <= 0.4226 (rubric 'upright <= 25 deg'); the old '<= 25 deg' meant lying flat, and every goal in this family stands the parts on edge"
+   }
+  ],
+  "new_core": [
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0000/authored/base_link",
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link",
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "frame": "/World/asset_0008/authored/base_link",
+        "compartments": [
+         {
+          "xy_ranges": [
+           -0.1844,
+           -0.0452,
+           -0.1276,
+           0.0459
+          ],
+          "z_range": [
+           -0.0443,
+           0.0285
+          ]
+         },
+         {
+          "xy_ranges": [
+           -0.1064,
+           -0.0452,
+           -0.0496,
+           0.0459
+          ],
+          "z_range": [
+           -0.0443,
+           0.0285
+          ]
+         },
+         {
+          "xy_ranges": [
+           -0.0284,
+           -0.0452,
+           0.0284,
+           0.0459
+          ],
+          "z_range": [
+           -0.0443,
+           0.0285
+          ]
+         },
+         {
+          "xy_ranges": [
+           0.0496,
+           -0.0452,
+           0.1064,
+           0.0459
+          ],
+          "z_range": [
+           -0.0443,
+           0.0285
+          ]
+         },
+         {
+          "xy_ranges": [
+           0.1276,
+           -0.0452,
+           0.1844,
+           0.0459
+          ],
+          "z_range": [
+           -0.0443,
+           0.0285
+          ]
+         }
+        ],
+        "ordinal": 4,
+        "view_right_world": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "view_right_source": "no scene camera: world +x = right (decision (A))",
+        "ybounds_fixer2l": "row-direction (body y) bounds = the bin's inner -y / +y walls (one collision box tilted 8 deg, walls shared by all 5 compartments), measured over the part-centre height band (body z -0.012..0.010; most inward -y wall -0.0507, +y wall 0.0514 at that band), minus half the part thickness (8.65 mm): -0.0420 / +0.0427 (coordinator-approved minor region tweak, ruling 2(a); was -0.0395 / +0.0372..0.0392 from the floor-cell edges). x ranges unchanged, so no compartment overlap.",
+        "ybounds_fixer2m": "fixer2m correction of ybounds_fixer2l (same rule: inner wall minus the part's origin-to-face distance): the parts' collision hulls (colfix, 16 each) are 14.6-15.1 mm across at their thinnest (3-6 deg off the PCA thin axis; the 17.3 mm PCA thickness is set by a few outlying points) and the body origin is off-centre, so the least origin->hull support-plane distance over part_1..7 and all directions is 5.5 mm, not 8.65 mm. Bounds = -0.0507+0.0055 / 0.0514-0.0055 = -0.0452 / +0.0459. Evidence: L1 settle f2m s0, part_1 rests with its hull flush on the -y wall (hull s_min 0.0000 mm) and its origin at body y -0.0442, which the old -0.0420 bound rejected. x ranges unchanged, so compartments still do not overlap."
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0000/authored/base_link",
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link",
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "frame": "/World/asset_0008/authored/base_link",
+        "compartments": [
+         {
+          "xy_ranges": [
+           -0.1844,
+           -0.0452,
+           -0.1276,
+           0.0459
+          ],
+          "z_range": [
+           -0.0443,
+           0.0285
+          ]
+         },
+         {
+          "xy_ranges": [
+           -0.1064,
+           -0.0452,
+           -0.0496,
+           0.0459
+          ],
+          "z_range": [
+           -0.0443,
+           0.0285
+          ]
+         },
+         {
+          "xy_ranges": [
+           -0.0284,
+           -0.0452,
+           0.0284,
+           0.0459
+          ],
+          "z_range": [
+           -0.0443,
+           0.0285
+          ]
+         },
+         {
+          "xy_ranges": [
+           0.0496,
+           -0.0452,
+           0.1064,
+           0.0459
+          ],
+          "z_range": [
+           -0.0443,
+           0.0285
+          ]
+         },
+         {
+          "xy_ranges": [
+           0.1276,
+           -0.0452,
+           0.1844,
+           0.0459
+          ],
+          "z_range": [
+           -0.0443,
+           0.0285
+          ]
+         }
+        ],
+        "ordinal": 5,
+        "view_right_world": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "view_right_source": "no scene camera: world +x = right (decision (A))",
+        "ybounds_fixer2l": "row-direction (body y) bounds = the bin's inner -y / +y walls (one collision box tilted 8 deg, walls shared by all 5 compartments), measured over the part-centre height band (body z -0.012..0.010; most inward -y wall -0.0507, +y wall 0.0514 at that band), minus half the part thickness (8.65 mm): -0.0420 / +0.0427 (coordinator-approved minor region tweak, ruling 2(a); was -0.0395 / +0.0372..0.0392 from the floor-cell edges). x ranges unchanged, so no compartment overlap.",
+        "ybounds_fixer2m": "fixer2m correction of ybounds_fixer2l (same rule: inner wall minus the part's origin-to-face distance): the parts' collision hulls (colfix, 16 each) are 14.6-15.1 mm across at their thinnest (3-6 deg off the PCA thin axis; the 17.3 mm PCA thickness is set by a few outlying points) and the body origin is off-centre, so the least origin->hull support-plane distance over part_1..7 and all directions is 5.5 mm, not 8.65 mm. Bounds = -0.0507+0.0055 / 0.0514-0.0055 = -0.0452 / +0.0459. Evidence: L1 settle f2m s0, part_1 rests with its hull flush on the -y wall (hull s_min 0.0000 mm) and its origin at body y -0.0442, which the old -0.0420 bound rejected. x ranges unchanged, so compartments still do not overlap."
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 5
+   }
+  ],
+  "moved_to_detail": [
+   {
+    "hold_s": 1.0,
+    "tier": "DETAIL",
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0000/authored/base_link",
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link",
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "measure": "upright",
+      "args": {
+       "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.4226
+     }
+    },
+    "op": ">=",
+    "value": 2,
+    "note": "fix4: upright for these flat discs/hubs/components = standing on edge (as b646/7ef6, FIX3): thin axis (local +z) within 25 deg of horizontal, |cos| <= 0.4226 (rubric 'upright <= 25 deg'); the old '<= 25 deg' meant lying flat, and every goal in this family stands the parts on edge | fix4a-r4 (comb precedent, user-approved simplify): moved from CORE; the 7 hubs are ~60 mm across x ~25 mm thick and compartments 4+5 are 57 mm wide, so at most 4 fit on edge; scored only."
+   },
+   {
+    "hold_s": 1.0,
+    "tier": "DETAIL",
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/asset_0000/authored/base_link",
+      "/World/asset_0001/authored/base_link",
+      "/World/asset_0002/authored/base_link",
+      "/World/asset_0003/authored/base_link",
+      "/World/asset_0004/authored/base_link",
+      "/World/asset_0005/authored/base_link",
+      "/World/asset_0006/authored/base_link"
+     ],
+     "check": {
+      "measure": "upright",
+      "args": {
+       "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.4226
+     }
+    },
+    "op": ">=",
+    "value": 5,
+    "note": "fix4: upright for these flat discs/hubs/components = standing on edge (as b646/7ef6, FIX3): thin axis (local +z) within 25 deg of horizontal, |cos| <= 0.4226 (rubric 'upright <= 25 deg'); the old '<= 25 deg' meant lying flat, and every goal in this family stands the parts on edge | fix4a-r4 (comb precedent, user-approved simplify): moved from CORE; the 7 hubs are ~60 mm across x ~25 mm thick and compartments 4+5 are 57 mm wide, so at most 4 fit on edge; scored only."
+   }
+  ]
+ }
+}

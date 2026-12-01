@@ -1,0 +1,184 @@
+{
+ "scene_id": "egoinfinity__dadd95dca55d4115b7ebf6a910b5d436",
+ "clip_id": "egoinfinity:dadd95dca55d4115b7ebf6a910b5d436",
+ "instruction": "Sweep all chip fragments off the glass tabletop into the receiving tray at the left edge using the green towel.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 1.6,
+   "action": "prepare",
+   "description": "The folded towel and chip pile rest on the glass tabletop."
+  },
+  {
+   "t_start": 1.6,
+   "t_end": 2.5,
+   "action": "grasp",
+   "description": "The right hand takes the towel and the left hand cups below the left edge."
+  },
+  {
+   "t_start": 2.5,
+   "t_end": 7.7,
+   "action": "sweep",
+   "description": "Repeated towel pushes gather the fragments and transfer the main pile across the edge."
+  },
+  {
+   "t_start": 7.7,
+   "t_end": 13.4,
+   "action": "cleanup",
+   "description": "Short return strokes collect the remaining fragments into the receiving hand."
+  },
+  {
+   "t_start": 13.4,
+   "t_end": 16.27,
+   "action": "clear",
+   "description": "The towel and collected fragments leave the cleared tabletop."
+  }
+ ],
+ "objects": [
+  {
+   "name": "chip_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chip_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "green_towel",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "table_glass",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "receiving_tray",
+   "role": "container",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Eight separate yellow chip fragments form a small pile on the glass tabletop.",
+  "The green terry towel is folded in three connected layers to the lower right of the fragments.",
+  "The receiving tray is empty and its rim is below the left tabletop edge."
+ ],
+ "final_state": [
+  "All eight fragments are inside the receiving tray, below tabletop height.",
+  "The working area of the glass tabletop is clear of fragments."
+ ],
+ "success": {
+  "description": "Every chip fragment is collected in the receiving tray for at least one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "tray_interior"
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "chip_00",
+      "chip_01",
+      "chip_02",
+      "chip_03",
+      "chip_04",
+      "chip_05",
+      "chip_06",
+      "chip_07"
+     ]
+    },
+    "op": ">=",
+    "value": 8,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.036
+     },
+     "statistic": "fraction",
+     "items": [
+      "chip_00",
+      "chip_01",
+      "chip_02",
+      "chip_03",
+      "chip_04",
+      "chip_05",
+      "chip_06",
+      "chip_07",
+      "receiving_tray"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.036 m = floor z 0.006 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Fresh task authored from the 0–16.27 s video. A free rigid tray on a stand replaces the cupped left hand as explicitly allowed. Eight fragments are an estimate because the pile occludes pieces. No routine is delivered. tray_interior is a scene-defined region anchored to receiving_tray; containment measures each rigid fragment centre. All eight checks were measured false in the initial live scene; see run/task_initial.json. Full-shard containment and sweeping motion/contact history are not scored by these centre checks.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "all 8 chips in tray counted.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,24 @@
+--- mech_prims.g1.py	2026-11-15 12:02:06.904667166 +0000
++++ mech_prims.py	2026-11-15 12:02:06.927669543 +0000
+@@ -1293,6 +1293,9 @@
+                   push=info)
+ 
+ 
++PLUG_OUT_TIP = 0.003   # pad head-room to the socket housing, along the approach (m)
++
++
+ def plug_out(op, name, g=0, pull=0.04, force=25.0):
+     """Unseat a connector: grip the seated part with a planner grasp that is also clear at the pulled-out pose,
+     pull it out along the insert axis in 2 mm steps until the runtime reports it free, then on to `pull` m.
+@@ -1315,6 +1318,11 @@
+         ok, r = ns["grasp_ok"](c, ign, ((out_p[0], out_p[1], out_p[2] - 0.006), qo), obj)
+         if not ok:
+             continue
++        # a seated connector sits flush in its housing: the pads must keep head-room to it, both deeper along the
++        # approach and sideways (EM1-1129 g0: a top grasp 0.3 mm over the power strip drove a finger into it, 60 N)
++        if not all(P._clear(world, P._add(c["tcp"], P._mul(c["approach"], -d)), c["q"], c["w_open"] + 0.004, ign)
++                   for d in (0.0, PLUG_OUT_TIP)):
++            continue
+         tried.append(c)
+         if len(tried) > 3:
+             break

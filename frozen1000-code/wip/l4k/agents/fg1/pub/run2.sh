@@ -1,0 +1,3 @@
+#!/bin/bash
+bash /home/test/rss/agents/fg1/pub/publish_fix.sh egoinfinity__63eb4b3d1b224170875c80fcc2c32a33 /home/test/rss/agents/fg1/pub/63eb/twin /home/test/rss/agents/fg1/pub/63eb/goal/goal.json released:ed57ba834f568725d5ab4b5d82dc91c2 > /home/test/rss/agents/fg1/pub/63eb.log 2>&1; echo "rc=$?" >> /home/test/rss/agents/fg1/pub/63eb.log
+bash /home/test/rss/agents/fg1/pub/publish_fix.sh egoinfinity__61ffc4dcfbd04a80abf9dcec07e0b89e /home/test/rss/agents/fg1/pub/61ff/twin /home/test/rss/agents/fg1/pub/61ff/goal/goal.json released:a6fad3cdf3169b984f80a7636baf0383 > /home/test/rss/agents/fg1/pub/61ff.log 2>&1; echo "rc=$?" >> /home/test/rss/agents/fg1/pub/61ff.log

@@ -1,0 +1,1 @@
+37182b3256a845aea7b082788839f18b (round 3, 2026-11-13): CHECK DEFECT in the converter fixed (convert_eval.py, fixes_staged/_exporter/convert_eval_r3.py); re-converted, Level 1 on the E agent's stable goal: 2/2 pass=True stable=True. Region fixes: {"OnTop(dustpan_1,countertop_1)": {"deck_fix": "support surface 0.9960 -> 0.9000 (largest-area top height)"}}

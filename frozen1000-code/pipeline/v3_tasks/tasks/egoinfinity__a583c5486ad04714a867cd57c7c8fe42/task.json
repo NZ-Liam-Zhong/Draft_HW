@@ -1,0 +1,266 @@
+{
+ "scene_id": "egoinfinity__a583c5486ad04714a867cd57c7c8fe42",
+ "clip_id": "egoinfinity:a583c5486ad04714a867cd57c7c8fe42",
+ "instruction": "Snap the two loose divider panels onto the blue organizer base, then lift and align the labeled front panel for insertion.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.8,
+   "action": "grasp",
+   "description": "Lift divider_panel_1 from the loose stack on the left while steadying the partly assembled organizer."
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 16.4,
+   "action": "insert",
+   "description": "Align the first divider with the next base rail and press along its bottom edge until seated."
+  },
+  {
+   "t_start": 16.4,
+   "t_end": 18.6,
+   "action": "grasp",
+   "description": "Lift divider_panel_2 from the remaining stack and rotate it upright."
+  },
+  {
+   "t_start": 18.6,
+   "t_end": 33.3,
+   "action": "insert",
+   "description": "Steady the base and repeatedly press the second divider into the last open rail."
+  },
+  {
+   "t_start": 33.3,
+   "t_end": 38.6,
+   "action": "reorient",
+   "description": "Turn the organizer on the countertop to expose the ends of its four filing compartments."
+  },
+  {
+   "t_start": 38.6,
+   "t_end": 40.5,
+   "action": "prepare",
+   "description": "Reach toward and briefly handle the larger loose end panel; it remains beside the organizer."
+  },
+  {
+   "t_start": 40.5,
+   "t_end": 43.53,
+   "action": "align",
+   "description": "Lift the labeled low front panel and orient it toward the open ends; the clip stops before seating is visible."
+  }
+ ],
+ "objects": [
+  {
+   "name": "organizer_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_divider_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_divider_2",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_divider_3",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_panel_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_panel_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "front_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "back_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "countertop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "reference_organizer_base",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "reference_divider_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "reference_divider_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "reference_divider_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "reference_divider_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "reference_divider_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "reference_front_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "reference_back_panel",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The blue organizer base rests freely on the countertop with three existing divider panels snapped onto its far three rails.",
+  "divider_panel_1 and divider_panel_2 lie flat in the loose stack to the left and both divider snap mechanisms are separate.",
+  "The labeled low front_panel and taller back_panel are separate from the organizer and lie in the same left-hand stack.",
+  "A second complete blue organizer stands to the right."
+ ],
+ "final_state": [
+  "divider_panel_1 and divider_panel_2 are snapped onto the two remaining base rails, giving five parallel panels and four compartments.",
+  "The organizer has been turned on the counter so the compartment openings face the wearer.",
+  "The labeled front_panel is lifted and being aligned; its final attachment is not shown before the cut.",
+  "The larger back_panel remains beside the organizer; a completed back-panel attachment is not visible in this 43.53-second excerpt."
+ ],
+ "success": {
+  "description": "Both newly inserted divider panels remain snapped to the freely supported organizer base for at least one second.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     },
+     "items": [
+      "divider_panel_1_snap",
+      "divider_panel_2_snap"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/divider_panel_1",
+     "b": "/root/Objects/organizer_base",
+     "b_offset": [
+      0.0,
+      -0.075,
+      0.005
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of divider_panel_1_snap: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/divider_panel_2",
+     "b": "/root/Objects/organizer_base",
+     "b_offset": [
+      0.0,
+      -0.15,
+      0.005
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of divider_panel_2_snap: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "back_panel",
+      "divider_panel_1",
+      "divider_panel_2",
+      "existing_divider_1",
+      "existing_divider_2",
+      "existing_divider_3",
+      "front_panel",
+      "organizer_base",
+      "phone",
+      "reference_back_panel",
+      "reference_divider_1",
+      "reference_divider_2",
+      "reference_divider_3",
+      "reference_divider_4",
+      "reference_divider_5",
+      "reference_front_panel",
+      "reference_organizer_base"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The dataset's notes describe the longer assembly, but this excerpt ends while the labeled end panel is still held above the counter; no completed front/back attachment is visible. Only the two divider insertions are therefore mandatory success checks. front_panel_snap and back_panel_snap are nevertheless modeled in the scene, initially separate, with explicit mated poses for later completion. All organizer parts and the phone are dynamic rigid bodies. The existing and right-hand organizer parts are held by breakable snap mechanisms, not fixed to the world. Dimensions, masses, release forces and hidden tab details are inferred; see REPORT.md. No robot routine or human body is included. Runtime verification was blocked: the first OVRTX comparison stalled, later saves remained pending, and the live server disappeared at 14:45 CST. holds_at_start=false is inferred from each explicit separate state and non-mated start pose, not a completed live read. The expanded final build, full-scene gate and automatic capture/holding diagnostic were not completed. The independent static proxy audit found no initial intersections but is not a rest or snap test.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "Human attention: second clause has no measurable target.",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

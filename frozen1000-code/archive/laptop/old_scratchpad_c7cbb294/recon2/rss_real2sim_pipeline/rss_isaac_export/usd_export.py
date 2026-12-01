@@ -1,0 +1,1796 @@
+"""Export a built RoboSimStudio ``rss.Sim`` to a self-contained USD stage that Isaac Sim loads.
+
+RoboSimStudio runs on Newton and can *import* USD but not write a physics stage.
+This walks the compiled ``newton.Model`` -- the one thing every scene, cell,
+robot and asset compiles down to -- at the sim's current state, and authors:
+
+* UsdPhysics rigid bodies (mass, centre of mass, principal inertia), colliders
+  (analytic prims where PhysX has them, meshes with a collision approximation
+  otherwise) and physics materials (friction, restitution);
+* articulations (``ArticulationRootAPI``) with revolute / prismatic / fixed /
+  spherical / D6 joints, their limits, PD drives held at the current pose, and
+  the current joint positions (``PhysicsJointStateAPI``);
+* the look: RoboSimStudio's own ``UsdPreviewSurface`` finishes and textures,
+  the twin's scenery and lights, and every scene camera with its exact
+  intrinsics;
+* deformables as visual-only meshes / points (PhysX deformables are a different
+  model; this is said in the manifest, never silently).
+
+Everything a stage references is copied beside it, so the folder can be moved
+to the NAS or a GPU host as is. ``manifest.json`` records what was exported and
+every approximation made.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import json
+import math
+import re
+import shutil
+import subprocess
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+SCHEMA = "rss-isaac-export/1"
+ROOT = "/root"
+
+# newton.GeoType / JointType / ShapeFlags values (checked against newton 1.7 at import).
+_GEO = dict(PLANE=1, HFIELD=2, SPHERE=3, CAPSULE=4, ELLIPSOID=5, CYLINDER=6, BOX=7, MESH=8, CONE=9, CONVEX_MESH=10, GAUSSIAN=11)
+_JOINT = dict(PRISMATIC=0, REVOLUTE=1, BALL=2, FIXED=3, FREE=4, DISTANCE=5, D6=6, CABLE=7)
+_VISIBLE, _COLLIDE, _SITE = 1, 2, 8
+_INF_LIMIT = 1e5  # Newton writes +-1e6 (or inf) for "no limit".
+
+
+def _check_newton_enums() -> None:
+    import newton
+
+    for name, value in _GEO.items():
+        if hasattr(newton.GeoType, name) and int(getattr(newton.GeoType, name)) != value:
+            raise RuntimeError(f"newton.GeoType.{name} changed; update rss_isaac_export")
+    for name, value in _JOINT.items():
+        if hasattr(newton.JointType, name) and int(getattr(newton.JointType, name)) != value:
+            raise RuntimeError(f"newton.JointType.{name} changed; update rss_isaac_export")
+
+
+# ----------------------------------------------------------------- small math
+def _quat_xyzw_to_gf(q) -> Any:
+    from pxr import Gf
+
+    x, y, z, w = (float(v) for v in q)
+    return Gf.Quatf(w, x, y, z)
+
+
+def _quat_mul(a, b) -> np.ndarray:
+    """Hamilton product of xyzw quaternions."""
+    ax, ay, az, aw = a
+    bx, by, bz, bw = b
+    return np.array(
+        [
+            aw * bx + ax * bw + ay * bz - az * by,
+            aw * by - ax * bz + ay * bw + az * bx,
+            aw * bz + ax * by - ay * bx + az * bw,
+            aw * bw - ax * bx - ay * by - az * bz,
+        ]
+    )
+
+
+def _quat_from_two(u, v) -> np.ndarray:
+    """Shortest rotation (xyzw) taking unit vector u onto unit vector v."""
+    u = np.asarray(u, float) / np.linalg.norm(u)
+    v = np.asarray(v, float) / np.linalg.norm(v)
+    d = float(np.dot(u, v))
+    if d > 1 - 1e-9:
+        return np.array([0.0, 0.0, 0.0, 1.0])
+    if d < -1 + 1e-9:
+        axis = np.cross(u, [1.0, 0.0, 0.0])
+        if np.linalg.norm(axis) < 1e-6:
+            axis = np.cross(u, [0.0, 1.0, 0.0])
+        axis /= np.linalg.norm(axis)
+        return np.array([*axis, 0.0])
+    c = np.cross(u, v)
+    q = np.array([*c, 1.0 + d])
+    return q / np.linalg.norm(q)
+
+
+
+def _is_heap(spec) -> bool:
+    """rss.heap returns a ParticleBodySpec with entity "heap"; agents often rename the entity (e.g. "oat_heap")."""
+    return spec is not None and (type(spec).__name__ == "ParticleBodySpec" or "heap" in str(getattr(spec, "entity", "")))
+
+def _quat_conj(q) -> np.ndarray:
+    """Inverse rotation of a unit quaternion, xyzw."""
+    q = np.asarray(q, float)
+    return np.array([-q[0], -q[1], -q[2], q[3]])
+
+
+def _quat_rotate(q, v) -> np.ndarray:
+    x, y, z, w = q
+    r = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                  [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                  [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+    return r @ np.asarray(v, float)
+
+
+def _mat_to_quat_xyzw(r: np.ndarray) -> np.ndarray:
+    t = np.trace(r)
+    if t > 0:
+        s = math.sqrt(t + 1.0) * 2
+        q = [(r[2, 1] - r[1, 2]) / s, (r[0, 2] - r[2, 0]) / s, (r[1, 0] - r[0, 1]) / s, 0.25 * s]
+    elif r[0, 0] > r[1, 1] and r[0, 0] > r[2, 2]:
+        s = math.sqrt(1.0 + r[0, 0] - r[1, 1] - r[2, 2]) * 2
+        q = [0.25 * s, (r[0, 1] + r[1, 0]) / s, (r[0, 2] + r[2, 0]) / s, (r[2, 1] - r[1, 2]) / s]
+    elif r[1, 1] > r[2, 2]:
+        s = math.sqrt(1.0 + r[1, 1] - r[0, 0] - r[2, 2]) * 2
+        q = [(r[0, 1] + r[1, 0]) / s, 0.25 * s, (r[1, 2] + r[2, 1]) / s, (r[0, 2] - r[2, 0]) / s]
+    else:
+        s = math.sqrt(1.0 + r[2, 2] - r[0, 0] - r[1, 1]) * 2
+        q = [(r[0, 2] + r[2, 0]) / s, (r[1, 2] + r[2, 1]) / s, 0.25 * s, (r[1, 0] - r[0, 1]) / s]
+    q = np.asarray(q, float)
+    return q / np.linalg.norm(q)
+
+
+def _finite_limit(v: float) -> bool:
+    return math.isfinite(v) and abs(v) < _INF_LIMIT
+
+
+# ----------------------------------------------------------------- naming
+class _Names:
+    def __init__(self) -> None:
+        self._used: set[str] = set()
+
+    def __call__(self, parent: str, label: str, fallback: str) -> str:
+        tail = (label or fallback).rstrip("/").split("/")[-1] or fallback
+        safe = re.sub(r"[^A-Za-z0-9_]", "_", tail)
+        if not safe or safe[0].isdigit():
+            safe = f"_{safe}"
+        path, n = f"{parent}/{safe}", 1
+        while path in self._used:
+            n += 1
+            path = f"{parent}/{safe}_{n}"
+        self._used.add(path)
+        return path
+
+
+# ----------------------------------------------------------------- exporter
+@dataclasses.dataclass
+class ExportOptions:
+    world: int = 0
+    """Which Newton world to export (shapes/bodies in world -1 are always included)."""
+    dynamic_mesh_approximation: str = "convexHull"
+    """PhysX collision approximation for a triangle mesh on a moving body: convexHull (default: MuJoCo, which steps
+    RoboSimStudio's rigid bodies, collides every mesh as its convex hull; convexDecomposition tipped a stool's
+    stacked leg frames 13 cm) | convexDecomposition | sdf."""
+    sdf_resolution: int = 256
+    hold_start_pose: bool = True
+    """Drive targets = the exported joint positions (the stage starts at rest); the sim's targets go to the manifest."""
+    max_depenetration_velocity: float | None = 0.05
+    """Cap [m/s] on how fast PhysX pushes overlapping bodies apart (physxRigidBody:maxDepenetrationVelocity, PhysX
+    default 3). RoboSimStudio's MuJoCo rests piles and chainmail with sub-millimetre overlaps it tolerates; PhysX
+    resolved them at 3 m/s and threw parts (chainmail 2.4 m, stock parts 15 cm). At 0.05 they separate over a few
+    frames: 5 of 13 failing pile scenes passed, 14 passing scenes unchanged or better. None leaves PhysX's default."""
+    physics_hz: float | None = None
+    """PhysX steps per second; None takes the sim's own step rate."""
+    file_name: str = "scene.usda"
+    include_lights: bool = True
+    include_scenery: bool = True
+
+
+class _Exporter:
+    def __init__(self, sim, out_dir: Path, opts: ExportOptions) -> None:
+        from pxr import Usd, UsdGeom, UsdPhysics
+
+        _check_newton_enums()
+        self.sim, self.opts = sim, opts
+        self.model = sim.model
+        self.out = Path(out_dir)
+        self.out.mkdir(parents=True, exist_ok=True)
+        self.stage_path = self.out / opts.file_name
+        self.stage = Usd.Stage.CreateNew(str(self.stage_path))
+        UsdGeom.SetStageUpAxis(self.stage, UsdGeom.Tokens.z)
+        UsdGeom.SetStageMetersPerUnit(self.stage, 1.0)
+        UsdPhysics.SetStageKilogramsPerUnit(self.stage, 1.0)
+        root = UsdGeom.Xform.Define(self.stage, ROOT)
+        self.stage.SetDefaultPrim(root.GetPrim())
+        self.names = _Names()
+        self.notes: list[str] = []
+        self.unsupported: Counter = Counter()
+        self.counts: Counter = Counter()
+        self.body_path: dict[int, str] = {}
+        self.joint_paths: dict[str, str] = {}
+        self.joint_index_path: dict[int, tuple[str, str]] = {}  # newton joint -> (prim path, Revolute|Prismatic)
+        self._phys_mats: dict[tuple, Any] = {}
+        handles = getattr(getattr(sim, "scene", None), "handles", None)
+        self.finishes = dict(getattr(handles, "finishes", None) or {})
+        self.surface_z = float(getattr(handles, "surface_z", 0.0) or 0.0)
+        from robosimstudio.solvers.render.rtx import _MaterialLibrary
+
+        self.library = _MaterialLibrary(self.stage, root=f"{ROOT}/Looks")
+
+    # .................................................. model access
+    def _np(self, name: str):
+        v = getattr(self.model, name, None)
+        if v is None:
+            return None
+        return v.numpy() if hasattr(v, "numpy") else np.asarray(v)
+
+    def _in_world(self, worlds, i: int) -> bool:
+        if worlds is None:
+            return True
+        w = int(worlds[i])
+        return w == -1 or w == self.opts.world
+
+    def _body_q(self) -> np.ndarray:
+        built = self._np("body_q").astype(np.float64)
+        q = getattr(self.sim, "_body_q", None)
+        q = q() if callable(q) else q
+        if q is None or len(q) != self.model.body_count:
+            return built
+        q = np.asarray(q, dtype=np.float64)
+        if not np.isfinite(q).all():
+            # The as-built body poses for the blown-up rows: forward kinematics of the joint coordinates (with their
+            # own non-finite entries put back as built), so links and joint states agree. model.body_q alone did not:
+            # it left a robot's links 26 cm from where its joint states put them.
+            try:
+                import newton
+                import warp as wp
+
+                st = self.model.state()
+                jq = self._joint_q()
+                st.joint_q.assign(wp.array(jq.astype(np.float32), dtype=float, device=self.model.device))
+                newton.eval_fk(self.model, st.joint_q, st.joint_qd, st)
+                fk = st.body_q.numpy().astype(np.float64)
+                if np.isfinite(fk).all():
+                    built = fk
+            except Exception as exc:  # noqa: BLE001
+                self.notes.append(f"forward kinematics for non-finite bodies failed ({exc}); used model.body_q")
+        q = self._finite_or_built(q, built, "bodies")
+        return self._escaped_to_built(q, self._np("body_q").astype(np.float64))
+
+    ESCAPE_M = 1.0  # a body this far from where the scene built it left the scene during the settle
+
+    def _escaped_to_built(self, q: np.ndarray, built: np.ndarray) -> np.ndarray:
+        """Bodies RoboSimStudio's settle threw out of the scene, put back where the scene built them.
+
+        A finite but escaped pose (a dustpan at x = 3.5 km, a glue stick 15 m up) passes the non-finite guard, and in
+        Isaac the body has nothing under it: it free-falls 11.06 m over the 1.5 s check (0.5 g t^2). Five scenes
+        failed that way. Rows more than ``ESCAPE_M`` from their as-built position, or below the support surface by
+        as much, are exported at the as-built pose.
+        """
+        if len(built) != len(q):
+            return q
+        d = np.linalg.norm(q[:, :3] - built[:, :3], axis=1)
+        bad = (d > self.ESCAPE_M) | (q[:, 2] < self.surface_z - self.ESCAPE_M)
+        bad &= np.isfinite(built).all(axis=1)
+        # Loose things only. A link's as-built pose need not agree with its joint coordinates (model.body_q left a
+        # robot's links 26 cm off them), so a jointed body put back alone would start torn off its chain.
+        jt, jc = self._np("joint_type"), self._np("joint_child")
+        if jt is not None and jc is not None:
+            import newton
+
+            free_types = {int(newton.JointType.FREE)}
+            if hasattr(newton.JointType, "DISTANCE"):
+                free_types.add(int(newton.JointType.DISTANCE))
+            jointed = np.zeros(len(q), bool)
+            for t, c in zip(jt, jc):
+                if 0 <= int(c) < len(q) and int(t) not in free_types:
+                    jointed[int(c)] = True
+            if (bad & jointed).any():
+                self.counts["escaped_jointed_bodies_left"] = int((bad & jointed).sum())
+            bad &= ~jointed
+        if bad.any():
+            q = q.copy()
+            q[bad] = built[bad]
+            self.counts["escaped_bodies_reset_to_built"] = int(bad.sum())
+            self.escaped = {int(i): round(float(d[i]), 3) for i in np.flatnonzero(bad)}
+            self.notes.append(f"{int(bad.sum())} bodies had left the scene in RoboSimStudio's settle (up to "
+                              f"{float(d[bad].max()):.2f} m from where it built them) and were exported as built")
+        return q
+
+    def _finite_or_built(self, state: np.ndarray, built: np.ndarray, what: str) -> np.ndarray:
+        """The simulated state, with any non-finite row put back at its as-built value.
+
+        A twin whose robot blew up in RoboSimStudio before export (its joints NaN in the stepped state, finite in
+        the model) used to export NaN poses, and PhysX then refused every shape on those links: Isaac loaded 7 of
+        23 bodies. The as-built pose is where the scene put them, so it is the pose to hand Isaac.
+        """
+        bad = ~np.isfinite(state).reshape(len(state), -1).all(axis=1)
+        if bad.any() and len(built) == len(state):
+            state = state.copy()
+            state[bad] = built[bad]
+            self.counts[f"nonfinite_{what}_reset_to_built"] = int(bad.sum())
+            note = (f"{int(bad.sum())} {what} were non-finite in RoboSimStudio's stepped state (the twin blew up "
+                    "before export) and were exported at their as-built values")
+            if note not in self.notes:
+                self.notes.append(note)
+        return state
+
+    def _friction_coefficient(self, frictionloss: float, child: int, xc, kids: dict, name: str) -> float:
+        """MuJoCo's joint friction loss (a torque, N m, or a force, N) as PhysX's unitless ``jointFriction``.
+
+        PhysX caps the resisting effort at ``coefficient * (|F| + |T|)``, F and T the load the joint carries. At rest
+        that load is the weight of everything beyond the joint, ``m g``, and its moment about the joint,
+        ``m g d`` (d: anchor to the subtree's centre of mass), so the coefficient that resists the same effort as
+        RoboSimStudio is ``frictionloss / (m g (1 + d))``. Exporting the torque as the coefficient (as before) made a
+        lightly-loaded joint nearly frictionless: a bottle cap held open by 0.003 N m swung 3 cm in Isaac.
+        """
+        if frictionloss <= 0:
+            return 0.0
+        mass, com = self._np("body_mass"), self._np("body_com")
+        if mass is None or com is None:
+            return frictionloss
+        sub, stack = [], [child]
+        while stack:
+            b = stack.pop()
+            if b in sub or b < 0:
+                continue
+            sub.append(b)
+            stack.extend(kids.get(b, []))
+        m = float(sum(float(mass[b]) for b in sub))
+        if m <= 0:
+            return frictionloss
+        world = [np.asarray(self.body_q[b][:3], float) + _quat_rotate(self.body_q[b][3:7], com[b]) for b in sub]
+        c = sum(float(mass[b]) * w for b, w in zip(sub, world)) / m
+        anchor = np.asarray(self.body_q[child][:3], float) + _quat_rotate(self.body_q[child][3:7], np.asarray(xc[:3], float))
+        d = float(np.linalg.norm(c - anchor))
+        coeff = frictionloss / (m * 9.81 * (1.0 + d))
+        self.counts["joint_friction_converted"] += 1
+        self.__dict__.setdefault("joint_friction_coefficients", {})[name] = {
+            "frictionloss": frictionloss, "load_mass_kg": round(m, 5), "com_arm_m": round(d, 4), "coefficient": round(coeff, 5)}
+        return coeff
+
+    def _start_target(self, q: float, target: float, name: str) -> float:
+        """The stage is the scene at rest where it was exported: each drive holds its joint where it is. A gripper
+        exported without the settle (or pressed against a part) sits open while its target is closed, and in
+        Isaac snaps 4-5 cm shut. The controller's own target is kept in the manifest (``joint_targets``)."""
+        self.__dict__.setdefault("joint_targets", {})[name] = float(target)
+        if not math.isfinite(float(target)):  # a blown-up controller; NaN also slips past the comparison below
+            self.counts["nonfinite_drive_targets_held"] += 1
+            return float(q)
+        if self.opts.hold_start_pose and abs(float(target) - float(q)) > 1e-6:
+            self.counts["drives_held_at_start_pose"] += 1
+            return float(q)
+        return float(target)
+
+    def _joint_target(self) -> np.ndarray:
+        """What the controller is driving each DOF to (falls back to the current pose)."""
+        try:
+            return self.sim.pipeline.control.joint_target_q.numpy().astype(np.float64)
+        except Exception:  # noqa: BLE001
+            return self._joint_q()
+
+    def _joint_q(self) -> np.ndarray:
+        built = self._np("joint_q").astype(np.float64)
+        try:
+            q = self.sim.pipeline.state_0.joint_q.numpy().astype(np.float64)
+        except Exception:  # noqa: BLE001 - fall back to the compiled pose
+            return built
+        return self._finite_or_built(q, built, "joint_coords")
+
+    # .................................................. build
+    def run(self) -> dict[str, Any]:
+        from pxr import UsdGeom
+
+        m = self.model
+        self.shape_type = self._np("shape_type")
+        self.shape_body = self._np("shape_body")
+        self.shape_flags = self._np("shape_flags")
+        self.shape_xf = self._np("shape_transform")
+        self.shape_scale = self._np("shape_scale")
+        self.shape_world = self._np("shape_world")
+        self.shape_color = self._np("shape_color")
+        self.shape_opacity = self._np("shape_opacity")
+        self.shape_label = list(getattr(m, "shape_label", None) or getattr(m, "shape_key", []) or [])
+        self.shape_source = list(getattr(m, "shape_source", []) or [])
+        self.body_world = self._np("body_world")
+        self.body_label = list(getattr(m, "body_label", None) or getattr(m, "body_key", []) or [])
+        self.body_q = self._body_q()
+
+        self._physics_scene()
+        for group in ("Static", "Objects", "Robots"):
+            UsdGeom.Scope.Define(self.stage, f"{ROOT}/{group}")
+        self._bodies_and_joints()
+        self._equality_constraints()
+        self._mechanisms()
+        self._shapes()
+        self._deformables()
+        self._cameras()
+        if self.opts.include_lights or self.opts.include_scenery:
+            self._look()
+        self._localize_assets()
+        self.stage.GetRootLayer().Save()
+        return self._manifest()
+
+    def _physics_scene(self) -> None:
+        from pxr import Gf, Sdf, UsdPhysics
+
+        scene = UsdPhysics.Scene.Define(self.stage, f"{ROOT}/PhysicsScene")
+        g = self._np("gravity")
+        g = np.asarray(g, float).reshape(-1, 3)[0] if g is not None else np.array([0.0, 0.0, -9.81])
+        mag = float(np.linalg.norm(g))
+        scene.CreateGravityDirectionAttr(Gf.Vec3f(*(g / mag if mag > 0 else [0, 0, -1])))
+        scene.CreateGravityMagnitudeAttr(mag)
+        hz = self.opts.physics_hz
+        if hz is None:
+            dt = getattr(getattr(self.sim, "scene", None), "pipeline", None)
+            dt = getattr(dt, "sim_dt", None)
+            hz = 1.0 / float(dt) if dt else 240.0
+        prim = scene.GetPrim()
+        prim.AddAppliedSchema("PhysxSceneAPI")
+        prim.CreateAttribute("physxScene:timeStepsPerSecond", Sdf.ValueTypeNames.UInt).Set(int(round(hz)))
+        prim.CreateAttribute("physxScene:enableGPUDynamics", Sdf.ValueTypeNames.Bool).Set(False)
+        prim.CreateAttribute("physxScene:solverType", Sdf.ValueTypeNames.Token).Set("TGS")
+        prim.CreateAttribute("physxScene:enableCCD", Sdf.ValueTypeNames.Bool).Set(True)
+        self.physics_hz = int(round(hz))
+
+    # .................................................. bodies and joints
+    def _bodies_and_joints(self) -> None:
+        from pxr import Gf, UsdGeom, UsdPhysics
+
+        m = self.model
+        jt = self._np("joint_type")
+        jp, jc = self._np("joint_parent"), self._np("joint_child")
+        jworld = self._np("joint_world")
+        jart = self._np("joint_articulation")
+        jlabel = list(getattr(m, "joint_label", None) or getattr(m, "joint_key", []) or [])
+        n_j = int(m.joint_count)
+
+        # Group bodies into articulations. A lone FREE-jointed body is just a rigid body.
+        art_joints: dict[int, list[int]] = {}
+        for j in range(n_j):
+            if not self._in_world(jworld, j):
+                continue
+            art_joints.setdefault(int(jart[j]) if jart is not None else -1, []).append(j)
+        body_group: dict[int, str] = {}
+        art_names = list(getattr(m, "articulation_label", None) or getattr(m, "articulation_key", []) or [])
+        self.articulation_roots: list[str] = []
+        for a, joints in art_joints.items():
+            real = [j for j in joints if int(jt[j]) != _JOINT["FREE"]]
+            bodies = sorted({int(jc[j]) for j in joints if int(jc[j]) >= 0})
+            # A rope (capsules on cable joints) is not an articulation in PhysX: its first capsule hangs off a
+            # free joint outside the group, and an articulation joined to an outside body blows up. Plain rigid
+            # bodies with maximal-coordinate joints are the standard PhysX rope.
+            if any(int(jt[j]) == _JOINT["CABLE"] for j in joints):
+                real = []
+            if a < 0 or not real:
+                for b in bodies:
+                    body_group[b] = f"{ROOT}/Objects"
+                continue
+            label = art_names[a] if a < len(art_names) and art_names[a] else self.body_label[bodies[0]] if bodies else f"articulation_{a}"
+            path = self.names(f"{ROOT}/Robots", label, f"articulation_{a}")
+            xf = UsdGeom.Xform.Define(self.stage, path)
+            UsdPhysics.ArticulationRootAPI.Apply(xf.GetPrim())
+            xf.GetPrim().AddAppliedSchema("PhysxArticulationAPI")
+            from pxr import Sdf
+
+            xf.GetPrim().CreateAttribute("physxArticulation:enabledSelfCollisions", Sdf.ValueTypeNames.Bool).Set(False)
+            self.articulation_roots.append(path)
+            for b in bodies:
+                body_group[b] = path
+
+        # RoboSimStudio's static=True is a body welded to the world (a FIXED joint, parent -1). With nothing
+        # hanging off it, it is scenery: exported as a static collider (no RigidBodyAPI), which PhysX holds
+        # exactly. As a light rigid body on a world joint it drifted (an 81 g tabletop moved 18 cm in 1.5 s).
+        has_children = {int(jp[j]) for j in range(n_j) if int(jp[j]) >= 0}
+        # ...nor anything jointed to another body: an anchored cable's end capsule is welded to the world AND hangs
+        # off the capsule before it; as scenery its cable joint was dropped and the cable lost that anchor.
+        has_children |= {int(jc[j]) for j in range(n_j) if int(jp[j]) >= 0 and int(jt[j]) != _JOINT["FREE"]}
+        self.static_bodies: set[int] = set()
+        for j in range(n_j):
+            b = int(jc[j])
+            if (self._in_world(jworld, j) and int(jt[j]) == _JOINT["FIXED"] and int(jp[j]) < 0 and b >= 0
+                    and b not in has_children and body_group.get(b, f"{ROOT}/Objects") == f"{ROOT}/Objects"):
+                self.static_bodies.add(b)
+
+        mass, inertia, com = self._np("body_mass"), self._np("body_inertia"), self._np("body_com")
+        gravcomp = None
+        try:
+            gravcomp = self.model.mujoco.gravcomp.numpy()
+        except Exception:  # noqa: BLE001 - not a MuJoCo-attributed model
+            pass
+        self.body_poses: dict[str, list[float]] = {}
+        for b in range(int(m.body_count)):
+            if not self._in_world(self.body_world, b):
+                continue
+            parent = body_group.get(b, f"{ROOT}/Objects")
+            label = self.body_label[b] if b < len(self.body_label) else ""
+            path = self.names(parent, label, f"body_{b}")
+            xf = UsdGeom.Xform.Define(self.stage, path)
+            q = self.body_q[b]
+            xf.AddTranslateOp().Set(Gf.Vec3d(*map(float, q[:3])))
+            xf.AddOrientOp().Set(_quat_xyzw_to_gf(q[3:7]))
+            prim = xf.GetPrim()
+            if b in self.static_bodies:
+                self.body_path[b] = path
+                self.counts["static_bodies"] += 1
+                continue
+            rb = UsdPhysics.RigidBodyAPI.Apply(prim)
+            mb = UsdPhysics.MassAPI.Apply(prim)
+            mval = float(mass[b])
+            if mval <= 0.0 and parent == f"{ROOT}/Objects":
+                # A massless body on its own is one the scene moves by hand.
+                rb.CreateKinematicEnabledAttr(True)
+                self.counts["kinematic_bodies"] += 1
+            elif mval <= 0.0:
+                # A massless frame inside an articulation (a mount, an eef
+                # site): PhysX links cannot be kinematic and need mass.
+                mb.CreateMassAttr(1e-3)
+                mb.CreateDiagonalInertiaAttr(Gf.Vec3f(1e-5, 1e-5, 1e-5))
+                self.counts["massless_links_given_1g"] += 1
+            else:
+                mb.CreateMassAttr(mval)
+                mb.CreateCenterOfMassAttr(Gf.Vec3f(*map(float, com[b])))
+                if mval < 0.02 and parent == f"{ROOT}/Objects":
+                    # screws, clips, washers: PhysX tunnels such small light bodies through the table without CCD
+                    from pxr import Sdf
+
+                    prim.AddAppliedSchema("PhysxRigidBodyAPI")
+                    prim.CreateAttribute("physxRigidBody:enableCCD", Sdf.ValueTypeNames.Bool).Set(True)
+                    self.counts["ccd_small_bodies"] += 1
+                I = np.asarray(inertia[b], float).reshape(3, 3)
+                I = 0.5 * (I + I.T)
+                evals, evecs = np.linalg.eigh(I)
+                if np.linalg.det(evecs) < 0:
+                    evecs[:, 0] *= -1
+                evals = np.maximum(evals, 1e-9)
+                mb.CreateDiagonalInertiaAttr(Gf.Vec3f(*map(float, evals)))
+                mb.CreatePrincipalAxesAttr(_quat_xyzw_to_gf(_mat_to_quat_xyzw(evecs)))
+            if gravcomp is not None and b < len(gravcomp) and float(gravcomp[b]) > 0.0:
+                # RoboSimStudio cancels gravity on these links (MuJoCo gravcomp);
+                # PhysX's equivalent is to switch gravity off for the body.
+                from pxr import Sdf
+
+                prim.AddAppliedSchema("PhysxRigidBodyAPI")
+                prim.CreateAttribute("physxRigidBody:disableGravity", Sdf.ValueTypeNames.Bool).Set(True)
+                self.counts["gravity_compensated_bodies"] += 1
+                if abs(float(gravcomp[b]) - 1.0) > 1e-3:
+                    self.notes.append(f"{label!r}: partial gravcomp {float(gravcomp[b]):.2f} exported as full")
+            if self.opts.max_depenetration_velocity is not None:
+                from pxr import Sdf
+
+                prim.AddAppliedSchema("PhysxRigidBodyAPI")
+                prim.CreateAttribute("physxRigidBody:maxDepenetrationVelocity", Sdf.ValueTypeNames.Float).Set(
+                    float(self.opts.max_depenetration_velocity))
+                self.counts["depenetration_capped_bodies"] += 1
+            self.body_path[b] = path
+            self.body_poses[path] = [float(v) for v in q[:7]]
+            self.counts["bodies"] += 1
+
+        jq = self._joint_q()
+        jtarget = self._joint_target()
+        q_start, qd_start = self._np("joint_q_start"), self._np("joint_qd_start")
+        xp, xc = self._np("joint_X_p"), self._np("joint_X_c")
+        axis = self._np("joint_axis")
+        lower, upper = self._np("joint_limit_lower"), self._np("joint_limit_upper")
+        ke, kd = self._np("joint_target_ke"), self._np("joint_target_kd")
+        effort = self._np("joint_effort_limit")
+        vlim = self._np("joint_velocity_limit")
+        armature, friction = self._np("joint_armature"), self._np("joint_friction")
+        damping = self._np("joint_damping")
+        if damping is None:
+            damping = np.zeros(len(kd) if kd is not None else 0)
+        dof_dim = self._np("joint_dof_dim")
+        kids: dict[int, list[int]] = {}
+        for jj in range(n_j):
+            kids.setdefault(int(jp[jj]), []).append(int(jc[jj]))
+        mimic = self._np("joint_mimic_joint")
+        for j in range(n_j):
+            if not self._in_world(jworld, j):
+                continue
+            t = int(jt[j])
+            child, parent = int(jc[j]), int(jp[j])
+            if t == _JOINT["FREE"] or child not in self.body_path or child in self.static_bodies:
+                continue
+            name = jlabel[j] if j < len(jlabel) else f"joint_{j}"
+            q0, d0 = int(q_start[j]), int(qd_start[j])
+            ndof = int(qd_start[j + 1]) - d0
+            ctx = dict(xp=xp[j], xc=xc[j], parent=parent, child=child, name=name)
+            if t == _JOINT["FIXED"]:
+                self._joint("Fixed", ctx)
+            elif t in (_JOINT["REVOLUTE"], _JOINT["PRISMATIC"]):
+                kind = "Revolute" if t == _JOINT["REVOLUTE"] else "Prismatic"
+                # Passive viscous damping (MuJoCo dof damping) is a zero-stiffness drive's damping in PhysX: it acts
+                # on velocity alongside the PD drive's kd. It was dropped before, leaving passive hinges undamped.
+                passive = float(damping[d0]) if d0 < len(damping) else 0.0
+                if passive > 0:
+                    self.counts["joint_passive_damping"] += 1
+                path = self._joint(kind, ctx, axis=axis[d0], dof=dict(
+                    lower=lower[d0], upper=upper[d0], ke=ke[d0], kd=float(kd[d0]) + passive, effort=effort[d0],
+                    vel=vlim[d0], armature=armature[d0],
+                    friction=self._friction_coefficient(float(friction[d0]), child, xc[j], kids, name), q=jq[q0],
+                    target=self._start_target(jq[q0], jtarget[q0] if q0 < len(jtarget) else jq[q0], name)))
+                if mimic is not None and int(mimic[j]) >= 0:
+                    self.unsupported["mimic_joint (driven independently, same target)"] += 1
+                self.joint_paths[name] = path
+                self.joint_index_path[j] = (path, kind)
+            elif t == _JOINT["BALL"]:
+                self._joint("Spherical", ctx)
+                self.notes.append(f"ball joint {name!r}: exported unlimited, undriven")
+            elif t == _JOINT["D6"]:
+                self._d6(ctx, axis[d0:d0 + ndof], lower[d0:d0 + ndof], upper[d0:d0 + ndof], dof_dim[j])
+            elif t == _JOINT["CABLE"]:
+                # RoboSimStudio's rope/cable: capsules on cable joints, dofs (stretch, shear, bend, twist).
+                g = lambda k, arr: float(arr[d0 + k]) if ndof > k and arr is not None else 0.0  # noqa: E731
+                self._cable(ctx, bend=(g(2, ke), g(2, kd)), twist=(g(3, ke) or g(2, ke), g(3, kd) or g(2, kd)))
+            else:
+                self.unsupported[f"joint type {t} ({name})"] += 1
+                continue
+            self.counts["joints"] += 1
+
+    def _equality_constraints(self) -> None:
+        """MuJoCo equality constraints: joint couplings (gripper mimics) and loop closures."""
+        from pxr import Gf, Sdf, UsdPhysics
+
+        mj = getattr(self.model, "mujoco", None)
+        if mj is None or not hasattr(mj, "equality_constraint_type"):
+            return
+        types = mj.equality_constraint_type.numpy()
+        if not len(types):
+            return
+        j1s, j2s = mj.equality_constraint_joint1.numpy(), mj.equality_constraint_joint2.numpy()
+        b1s, b2s = mj.equality_constraint_body1.numpy(), mj.equality_constraint_body2.numpy()
+        poly = mj.equality_constraint_polycoef.numpy()
+        anchors = mj.equality_constraint_anchor.numpy()
+        enabled = mj.equality_constraint_enabled.numpy()
+        eq_world = mj.equality_constraint_world.numpy() if hasattr(mj, "equality_constraint_world") else None
+        ke, kd = self._np("joint_target_ke"), self._np("joint_target_kd")
+        qd_start = self._np("joint_qd_start")
+        mechanism_rows = {m.row for m in self._mechanism_items()}
+        for e, t in enumerate(types):
+            if e in mechanism_rows:
+                continue  # a mechanism's weld: exported by _mechanisms, with its states and break values
+            if not enabled[e] or (eq_world is not None and int(eq_world[e]) not in (-1, self.opts.world)):
+                continue
+            t = int(t)
+            if t == 2:  # JOINT: q1 = c0 + c1 * q2 (+ higher terms)
+                j1, j2 = int(j1s[e]), int(j2s[e])
+                if j1 not in self.joint_index_path or j2 not in self.joint_index_path:
+                    self.unsupported["joint equality on a non-revolute/prismatic joint"] += 1
+                    continue
+                c = [float(v) for v in poly[e]]
+                if any(abs(v) > 1e-9 for v in c[2:]):
+                    self.notes.append(f"joint equality {e}: polynomial terms beyond linear dropped")
+                c0, c1 = c[0], c[1]
+                # The follower is the undriven side; MuJoCo's own reading makes joint1 the constrained one.
+                d1, d2 = int(qd_start[j1]), int(qd_start[j2])
+                if float(ke[d2]) == 0.0 and float(ke[d1]) != 0.0:
+                    # joint2 is the undriven one: invert q1 = c0 + c1 q2.
+                    if abs(c1) < 1e-9:
+                        self.unsupported["degenerate joint equality"] += 1
+                        continue
+                    follower, leader, gear, off = j2, j1, 1.0 / c1, -c0 / c1
+                else:
+                    follower, leader, gear, off = j1, j2, c1, c0
+                f_path, f_kind = self.joint_index_path[follower]
+                l_path, l_kind = self.joint_index_path[leader]
+                fprim, lprim = self.stage.GetPrimAtPath(f_path), self.stage.GetPrimAtPath(l_path)
+                ang = f_kind == "Revolute"
+                ftok, ltok = ("angular" if ang else "linear"), ("angular" if l_kind == "Revolute" else "linear")
+                to_usd = math.degrees if ang else (lambda v: v)
+                # 1) A drive that mirrors the leader: works in every PhysX.
+                ldrive = UsdPhysics.DriveAPI(lprim, ltok)
+                fdrive = UsdPhysics.DriveAPI.Apply(fprim, ftok)
+                fdrive.CreateStiffnessAttr(float(ldrive.GetStiffnessAttr().Get() or 0.0))
+                fdrive.CreateDampingAttr(float(ldrive.GetDampingAttr().Get() or 0.0))
+                lt = float(ldrive.GetTargetPositionAttr().Get() or 0.0)
+                lt_si = math.radians(lt) if ltok == "angular" else lt
+                fdrive.CreateTargetPositionAttr(float(to_usd(off + gear * lt_si)))
+                mf = ldrive.GetMaxForceAttr().Get() if ldrive.GetMaxForceAttr() else None
+                if mf:
+                    fdrive.CreateMaxForceAttr(float(mf))
+                # 2) The native coupling, where PhysX's mimic API takes this DOF.
+                if ang and l_kind == "Revolute":
+                    # PhysX: q_f + gearing * q_ref + offset = 0 (radians).
+                    fprim.AddAppliedSchema("PhysxMimicJointAPI:rotX")
+                    fprim.CreateRelationship("physxMimicJoint:rotX:referenceJoint").SetTargets([Sdf.Path(l_path)])
+                    fprim.CreateAttribute("physxMimicJoint:rotX:referenceJointAxis", Sdf.ValueTypeNames.Token).Set("rotX")
+                    fprim.CreateAttribute("physxMimicJoint:rotX:gearing", Sdf.ValueTypeNames.Float).Set(float(-gear))
+                    fprim.CreateAttribute("physxMimicJoint:rotX:offset", Sdf.ValueTypeNames.Float).Set(float(-off))
+                    self.counts["mimic_joints_native"] += 1
+                else:
+                    self.counts["mimic_joints_as_mirrored_drive"] += 1
+                fprim.SetCustomDataByKey("rss:mimic", {"leader": l_path, "gear": gear, "offset": off})
+            elif t in (0, 1):  # CONNECT (ball at anchor) / WELD: loop closures outside the tree
+                b1, b2 = int(b1s[e]), int(b2s[e])
+                if b1 not in self.body_path:
+                    self.unsupported[f"equality {t} on unknown body"] += 1
+                    continue
+                kind = "Spherical" if t == 0 else "Fixed"
+                path = self.names(self.body_path[b1].rsplit("/", 1)[0], f"loop_{e}", "loop")
+                joint = getattr(UsdPhysics, f"{kind}Joint").Define(self.stage, path)
+                joint.CreateExcludeFromArticulationAttr(True)
+                a = np.asarray(anchors[e], float)
+                joint.CreateBody0Rel().SetTargets([Sdf.Path(self.body_path[b1])])
+                joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, a)))
+                # The anchor expressed in body2's frame, from the current poses.
+                p1, q1 = self.body_q[b1][:3], self.body_q[b1][3:7]
+                world = p1 + _quat_rotate(q1, a)
+                if b2 >= 0 and b2 in self.body_path:
+                    p2, q2 = self.body_q[b2][:3], self.body_q[b2][3:7]
+                    inv = np.array([-q2[0], -q2[1], -q2[2], q2[3]])
+                    local2 = _quat_rotate(inv, world - p2)
+                    rel = _quat_mul(inv, q1)
+                    joint.CreateBody1Rel().SetTargets([Sdf.Path(self.body_path[b2])])
+                else:
+                    local2, rel = world, q1
+                joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, local2)))
+                joint.CreateLocalRot0Attr(Gf.Quatf(1, 0, 0, 0))
+                joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(rel))
+                self.counts["loop_closures"] += 1
+            else:
+                self.unsupported[f"MuJoCo equality type {t}"] += 1
+
+    def _mechanism_items(self) -> list:
+        """The scene's mechanisms (``rss.join`` / ``rss.snap``) as RoboSimStudio built and stepped them."""
+        mechanisms = getattr(getattr(self.sim, "scene", None), "mechanisms", None)
+        return list(mechanisms) if mechanisms is not None else []
+
+    def _mechanisms(self) -> None:
+        """Each mechanism as rss-mechanism/1: a Scope with the descriptor, one FixedJoint per joined state.
+
+        ``/root/Mechanisms/<name>`` carries customData ``rss:mechanism`` (the descriptor, a JSON string); its
+        joined state's weld is ``/root/Mechanisms/<name>/<state>_0``, a ``UsdPhysics.FixedJoint`` between the two
+        bodies, ``physics:jointEnabled`` only when that state is the initial one, ``physics:breakForce`` /
+        ``breakTorque`` where the mechanism breaks. The free state has no joints. Frames: an enabled joint's from
+        the two bodies' exported start poses, so nothing jumps; a disabled one's from the mated pose
+        (``params.rel_pose``), so enabling it pulls the parts home. A static side (a slab, a static body: no
+        RigidBodyAPI) is the world.
+        """
+        from pxr import Gf, Sdf, UsdGeom, UsdPhysics
+
+        items = self._mechanism_items()
+        self.mechanism_descriptors: list[dict] = []
+        if not items:
+            return
+        UsdGeom.Scope.Define(self.stage, f"{ROOT}/Mechanisms")
+        ident = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
+
+        def pose(b: int) -> np.ndarray:
+            return np.asarray(self.body_q[b], float) if b >= 0 else ident
+
+        def compose(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+            return np.concatenate([a[:3] + _quat_rotate(a[3:7], b[:3]), _quat_mul(a[3:7], b[3:7])])
+
+        def inverse(a: np.ndarray) -> np.ndarray:
+            qi = _quat_conj(a[3:7])
+            return np.concatenate([-_quat_rotate(qi, a[:3]), qi])
+
+        for m in items:
+            spec = m.spec
+            scope = self.names(f"{ROOT}/Mechanisms", spec.name, "mechanism")
+            UsdGeom.Scope.Define(self.stage, scope)
+            a, b = int(m.body_a), int(m.body_b)
+            rigid = {x: (x >= 0 and x in self.body_path and x not in self.static_bodies) for x in (a, b)}
+            joined, free = spec.states
+            enabled = spec.initial_state == joined
+            # b in a's frame: as exported when the joint starts on (nothing jumps), else the mated pose
+            rel = compose(inverse(pose(a)), pose(b)) if enabled else np.asarray(m.rel_pose, float)
+            path = f"{scope}/{joined}_0"
+            joint = UsdPhysics.FixedJoint.Define(self.stage, path)
+            joint.CreateExcludeFromArticulationAttr(True)
+            joint.CreateJointEnabledAttr(bool(enabled))
+            if rigid[a] and rigid[b]:
+                # joint frame at b's origin: rel in a, identity in b
+                b0, f0, b1, f1 = a, rel, b, ident
+            elif rigid[b]:
+                # a is the world: the frame is b's origin in world (a's static pose composed with rel)
+                b0, f0, b1, f1 = None, compose(pose(a), rel), b, ident
+            elif rigid[a]:
+                # b is the world: the frame at a's origin, b's static pose composed with rel^-1
+                b0, f0, b1, f1 = None, compose(pose(b), inverse(rel)), a, ident
+            else:
+                self.unsupported[f"mechanism {spec.name!r}: neither part is a rigid body in the stage"] += 1
+                continue
+            if b0 is not None:
+                joint.CreateBody0Rel().SetTargets([Sdf.Path(self.body_path[b0])])
+            joint.CreateBody1Rel().SetTargets([Sdf.Path(self.body_path[b1])])
+            joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, f0[:3])))
+            joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(f0[3:7]))
+            joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, f1[:3])))
+            joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(f1[3:7]))
+            # Read by MuJoCo-side importers (Newton's add_usd) as the weld equality RoboSimStudio built, rather than
+            # as a tree joint outside every articulation (which Newton refuses); PhysX ignores the schema name.
+            joint.GetPrim().AddAppliedSchema("MjcEqualityWeldAPI")
+            if spec.break_force is not None:
+                joint.CreateBreakForceAttr(float(spec.break_force))
+            if spec.break_torque is not None:
+                joint.CreateBreakTorqueAttr(float(spec.break_torque))
+            # A part with no body of its own (a slab: shapes on the world) is named by the stage root, which is no
+            # rigid body: the world. A static body exported as a collider keeps its own prim path.
+            bodies = tuple(self.body_path.get(x, ROOT) if x >= 0 else ROOT for x in (a, b))
+            descriptor = spec.descriptor(bodies=bodies, joints={joined: [path], free: []}, rel_pose=m.rel_pose)
+            self.__dict__.setdefault("mechanism_states_at_export", {})[spec.name] = m.state
+            if m.state != spec.initial_state:
+                self.notes.append(f"mechanism {spec.name!r} was {m.state!r} at export; exported in its initial "
+                                  f"state {spec.initial_state!r}")
+            prim = self.stage.GetPrimAtPath(scope)
+            prim.SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
+            self.mechanism_descriptors.append(descriptor)
+            self.counts["mechanisms"] += 1
+            self.counts["mechanism_joints"] += 1
+
+    def _joint(self, kind: str, ctx: dict, *, axis=None, dof: dict | None = None) -> str:
+        from pxr import Gf, Sdf, UsdPhysics
+
+        parent_path = self.body_path.get(ctx["parent"]) if ctx["parent"] >= 0 else None
+        child_path = self.body_path[ctx["child"]]
+        owner = child_path.rsplit("/", 1)[0]
+        path = self.names(owner, f"joint_{ctx['name']}", "joint")
+        joint = getattr(UsdPhysics, f"{kind}Joint").Define(self.stage, path)
+        xp = np.asarray(ctx["xp"], float)
+        xc = np.asarray(ctx["xc"], float)
+        rp, rc = xp[3:7], xc[3:7]
+        if axis is not None:
+            # USD joints take one of X/Y/Z; Newton any unit vector. Turn both
+            # joint frames so the joint's axis is their X.
+            a = np.asarray(axis, float)
+            a = a / (np.linalg.norm(a) or 1.0)
+            align = _quat_from_two([1.0, 0.0, 0.0], a)
+            rp, rc = _quat_mul(rp, align), _quat_mul(rc, align)
+            joint.CreateAxisAttr("X")
+        if parent_path:
+            joint.CreateBody0Rel().SetTargets([Sdf.Path(parent_path)])
+            joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, xp[:3])))
+            joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(rp))
+        else:
+            # Anchored to the world: the parent frame is a world pose.
+            joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, xp[:3])))
+            joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(rp))
+        joint.CreateBody1Rel().SetTargets([Sdf.Path(child_path)])
+        joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, xc[:3])))
+        joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(rc))
+        if dof is None:
+            return path
+        angular = kind == "Revolute"
+        to_usd = math.degrees if angular else (lambda v: v)
+        lo, hi = float(dof["lower"]), float(dof["upper"])
+        if _finite_limit(lo) and _finite_limit(hi) and lo <= hi:
+            joint.CreateLowerLimitAttr(to_usd(lo))
+            joint.CreateUpperLimitAttr(to_usd(hi))
+        token = "angular" if angular else "linear"
+        drive = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), token)
+        # USD angular gains are per degree.
+        scale = math.pi / 180.0 if angular else 1.0
+        drive.CreateTypeAttr("force")
+        drive.CreateStiffnessAttr(float(dof["ke"]) * scale)
+        drive.CreateDampingAttr(float(dof["kd"]) * scale)
+        drive.CreateTargetPositionAttr(float(to_usd(float(dof["target"]))))
+        if _finite_limit(float(dof["effort"])) and float(dof["effort"]) > 0:
+            drive.CreateMaxForceAttr(float(dof["effort"]))
+        prim = joint.GetPrim()
+        prim.AddAppliedSchema(f"PhysicsJointStateAPI:{token}")
+        prim.CreateAttribute(f"state:{token}:physics:position", Sdf.ValueTypeNames.Float).Set(float(to_usd(float(dof["q"]))))
+        prim.CreateAttribute(f"state:{token}:physics:velocity", Sdf.ValueTypeNames.Float).Set(0.0)
+        prim.AddAppliedSchema("PhysxJointAPI")
+        prim.CreateAttribute("physxJoint:armature", Sdf.ValueTypeNames.Float).Set(float(dof["armature"]))
+        prim.CreateAttribute("physxJoint:jointFriction", Sdf.ValueTypeNames.Float).Set(float(dof["friction"]))
+        if _finite_limit(float(dof["vel"])) and float(dof["vel"]) > 0:
+            prim.CreateAttribute("physxJoint:maxJointVelocity", Sdf.ValueTypeNames.Float).Set(float(to_usd(float(dof["vel"]))))
+        return path
+
+    def _d6(self, ctx: dict, axes, lows, highs, dim) -> None:
+        from pxr import UsdPhysics
+
+        n_lin, n_ang = int(dim[0]), int(dim[1])
+        joint_path = self.names(self.body_path[ctx["child"]].rsplit("/", 1)[0], f"joint_{ctx['name']}", "joint")
+        # A generic joint, every axis locked unless a Newton DOF frees it.
+        from pxr import Gf, Sdf
+
+        joint = UsdPhysics.Joint.Define(self.stage, joint_path)
+        xp, xc = np.asarray(ctx["xp"], float), np.asarray(ctx["xc"], float)
+        if ctx["parent"] >= 0:
+            joint.CreateBody0Rel().SetTargets([Sdf.Path(self.body_path[ctx["parent"]])])
+        joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, xp[:3])))
+        joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(xp[3:7]))
+        joint.CreateBody1Rel().SetTargets([Sdf.Path(self.body_path[ctx["child"]])])
+        joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, xc[:3])))
+        joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(xc[3:7]))
+        free: dict[str, tuple[float, float]] = {}
+        for k in range(n_lin + n_ang):
+            a = np.asarray(axes[k], float)
+            idx = int(np.argmax(np.abs(a)))
+            if abs(abs(a[idx]) - 1.0) > 1e-4:
+                self.unsupported[f"D6 joint {ctx['name']}: non-coordinate axis, locked"] += 1
+                continue
+            tok = ("trans" if k < n_lin else "rot") + "XYZ"[idx]
+            free[tok] = (float(lows[k]), float(highs[k]))
+        for tok in ("transX", "transY", "transZ", "rotX", "rotY", "rotZ"):
+            lim = UsdPhysics.LimitAPI.Apply(joint.GetPrim(), tok)
+            if tok not in free:
+                lim.CreateLowAttr(1.0)
+                lim.CreateHighAttr(-1.0)  # low > high: locked
+                continue
+            lo, hi = free[tok]
+            if _finite_limit(lo) and _finite_limit(hi):
+                conv = math.degrees if tok.startswith("rot") else (lambda v: v)
+                lim.CreateLowAttr(conv(lo))
+                lim.CreateHighAttr(conv(hi))
+        self.notes.append(f"D6 joint {ctx['name']!r}: exported limits only, undriven")
+
+    def _cable(self, ctx: dict, *, bend: tuple[float, float], twist: tuple[float, float]) -> None:
+        """A cable joint between two rope capsules: translations locked (the rope does not stretch at these
+        loads; RoboSimStudio's stretch_ke is 2e5 N/m), rotations held by spring drives at the rope's own bend and
+        twist stiffness (Newton N m/rad -> USD per degree). Twist is about the capsule axis, Z."""
+        from pxr import Gf, Sdf, UsdPhysics
+
+        joint_path = self.names(self.body_path[ctx["child"]].rsplit("/", 1)[0], f"joint_{ctx['name']}", "joint")
+        joint = UsdPhysics.Joint.Define(self.stage, joint_path)
+        xp, xc = np.asarray(ctx["xp"], float), np.asarray(ctx["xc"], float)
+        if ctx["parent"] >= 0:
+            joint.CreateBody0Rel().SetTargets([Sdf.Path(self.body_path[ctx["parent"]])])
+        joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, xp[:3])))
+        joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(xp[3:7]))
+        joint.CreateBody1Rel().SetTargets([Sdf.Path(self.body_path[ctx["child"]])])
+        joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, xc[:3])))
+        joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(xc[3:7]))
+        for tok in ("transX", "transY", "transZ"):
+            lim = UsdPhysics.LimitAPI.Apply(joint.GetPrim(), tok)
+            lim.CreateLowAttr(1.0)
+            lim.CreateHighAttr(-1.0)  # low > high: locked
+        per_deg = math.pi / 180.0
+        for tok, (k, c) in (("rotX", bend), ("rotY", bend), ("rotZ", twist)):
+            drive = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), tok)
+            drive.CreateTypeAttr("force")
+            drive.CreateStiffnessAttr(float(k) * per_deg)
+            drive.CreateDampingAttr(float(c) * per_deg)
+            drive.CreateTargetPositionAttr(0.0)
+        self.counts["cable_joints"] += 1
+        self.__dict__.setdefault("rope_bodies", set()).update(
+            self.body_path[b] for b in (ctx["parent"], ctx["child"]) if b in self.body_path)
+
+    # .................................................. shapes
+    def _shapes(self) -> None:
+        for s in range(int(self.model.shape_count)):
+            if not self._in_world(self.shape_world, s):
+                continue
+            flags = int(self.shape_flags[s])
+            if flags & _SITE:
+                self.counts["sites_skipped"] += 1
+                continue
+            visible, collide = bool(flags & _VISIBLE), bool(flags & _COLLIDE)
+            if not (visible or collide):
+                continue
+            self._shape(s, visible, collide)
+
+    def _shape(self, s: int, visible: bool, collide: bool) -> None:
+        from pxr import Gf, UsdGeom, UsdPhysics
+
+        b = int(self.shape_body[s])
+        t = int(self.shape_type[s])
+        label = self.shape_label[s] if s < len(self.shape_label) else ""
+        if b >= 0:
+            if b not in self.body_path:
+                return
+            parent, dynamic = self.body_path[b], b not in self.static_bodies
+        else:
+            parent, dynamic = f"{ROOT}/Static", False
+        path = self.names(parent, label, f"shape_{s}")
+        xf = np.asarray(self.shape_xf[s], float)
+        sc = np.asarray(self.shape_scale[s], float)
+        finish = self.finishes.get(s)
+        textured = bool(finish is not None and (finish.texture or finish.roughness_texture))
+
+        geom = None
+        mesh_approx = None
+        if t == _GEO["BOX"]:
+            if textured and visible:
+                from robosimstudio.core.render.scenery import box_mesh
+
+                points, tris, uvs = box_mesh((0.0, 0.0, 0.0), sc[:3])
+                geom = self._mesh_prim(path, points, np.asarray(tris).reshape(-1), uvs=uvs)
+                mesh_approx = "boundingCube"
+            else:
+                geom = UsdGeom.Cube.Define(self.stage, path)
+                geom.CreateSizeAttr(2.0)
+                UsdGeom.XformCommonAPI(geom.GetPrim())
+        elif t == _GEO["SPHERE"]:
+            geom = UsdGeom.Sphere.Define(self.stage, path)
+            geom.CreateRadiusAttr(float(sc[0]))
+        elif t == _GEO["CAPSULE"]:
+            geom = UsdGeom.Capsule.Define(self.stage, path)
+            geom.CreateRadiusAttr(float(sc[0]))
+            geom.CreateHeightAttr(2.0 * float(sc[1]))
+            geom.CreateAxisAttr("Z")
+        elif t == _GEO["CYLINDER"]:
+            geom = UsdGeom.Cylinder.Define(self.stage, path)
+            geom.CreateRadiusAttr(float(sc[0]))
+            geom.CreateHeightAttr(2.0 * float(sc[1]))
+            geom.CreateAxisAttr("Z")
+        elif t == _GEO["CONE"]:
+            geom = UsdGeom.Cone.Define(self.stage, path)
+            geom.CreateRadiusAttr(float(sc[0]))
+            geom.CreateHeightAttr(2.0 * float(sc[1]))
+            geom.CreateAxisAttr("Z")
+        elif t == _GEO["PLANE"]:
+            geom = UsdGeom.Plane.Define(self.stage, path)
+            geom.CreateAxisAttr("Z")
+            geom.CreateWidthAttr(float(sc[0]) if sc[0] > 0 else 100.0)
+            geom.CreateLengthAttr(float(sc[1]) if sc[1] > 0 else 100.0)
+            if dynamic:
+                self.unsupported["plane on a moving body (PhysX: static only)"] += 1
+        elif t == _GEO["ELLIPSOID"]:
+            geom = UsdGeom.Sphere.Define(self.stage, path)
+            geom.CreateRadiusAttr(1.0)
+            mesh_approx = "convexHull"  # PhysX refuses non-uniformly scaled spheres; collide as a hull
+            self.notes.append(f"ellipsoid {label!r}: collides as convex hull of a scaled sphere")
+        elif t in (_GEO["MESH"], _GEO["CONVEX_MESH"]):
+            src = self.shape_source[s] if s < len(self.shape_source) else None
+            if src is None or getattr(src, "vertices", None) is None:
+                self.unsupported["mesh shape without source"] += 1
+                return
+            verts = np.asarray(src.vertices, np.float32)
+            idx = np.asarray(src.indices, np.int32).reshape(-1)
+            uvs = getattr(src, "uvs", None)
+            geom = self._mesh_prim(path, verts, idx, uvs=uvs, normals=getattr(src, "normals", None))
+            if t == _GEO["CONVEX_MESH"]:
+                mesh_approx = "convexHull"
+            else:
+                mesh_approx = self.opts.dynamic_mesh_approximation if dynamic else "none"
+            if dynamic and b >= 0 and self._is_grain_container(b):
+                # Grains need the real hollow (a hull fills the scoop), and Newton's MPM collider takes triangle meshes,
+                # not convex meshes: an SDF triangle mesh is both, PhysX steps it on a moving body.
+                mesh_approx = "sdf"
+                self.counts["grain_containers_sdf"] += 1
+            tex = getattr(src, "texture", None)
+            if tex is not None and visible and finish is None and uvs is not None:
+                finish = self._finish_for_mesh_texture(src, s)
+                textured = finish is not None
+        else:
+            self.unsupported[f"shape type {t}"] += 1
+            return
+
+        g = UsdGeom.Xformable(geom.GetPrim())
+        g.ClearXformOpOrder()
+        g.AddTranslateOp().Set(Gf.Vec3d(*map(float, xf[:3])))
+        g.AddOrientOp().Set(_quat_xyzw_to_gf(xf[3:7]))
+        if t == _GEO["BOX"] and not (textured and visible):
+            g.AddScaleOp().Set(Gf.Vec3f(*map(float, sc[:3])))
+        elif t == _GEO["ELLIPSOID"]:
+            g.AddScaleOp().Set(Gf.Vec3f(*map(float, sc[:3])))
+        elif t in (_GEO["MESH"], _GEO["CONVEX_MESH"]) and not np.allclose(sc[:3], 1.0):
+            g.AddScaleOp().Set(Gf.Vec3f(*map(float, sc[:3])))
+
+        prim = geom.GetPrim()
+        if collide:
+            UsdPhysics.CollisionAPI.Apply(prim)
+            if mesh_approx is not None:
+                api = UsdPhysics.MeshCollisionAPI.Apply(prim) if prim.IsA(UsdGeom.Mesh) else None
+                if api is not None:
+                    api.CreateApproximationAttr(mesh_approx)
+                    if mesh_approx == "sdf":
+                        from pxr import Sdf
+
+                        prim.AddAppliedSchema("PhysxSDFMeshCollisionAPI")
+                        prim.CreateAttribute("physxSDFMeshCollision:sdfResolution", Sdf.ValueTypeNames.Int).Set(
+                            int(self.opts.sdf_resolution))
+            self._bind_physics_material(prim, s)
+            self.counts["colliders"] += 1
+        if visible:
+            color = tuple(float(v) for v in self.shape_color[s][:3]) if self.shape_color is not None else (0.7, 0.7, 0.7)
+            geom.CreateDisplayColorAttr([Gf.Vec3f(*color)])
+            if self.shape_opacity is not None and float(self.shape_opacity[s]) < 1.0:
+                geom.CreateDisplayOpacityAttr([float(self.shape_opacity[s])])
+            from robosimstudio.core.render.finish import finish_for
+
+            if textured and not prim.IsA(UsdGeom.Mesh):
+                self.notes.append(f"{label!r}: texture on a non-box primitive dropped (no UVs); colour kept")
+                finish = dataclasses.replace(finish, texture="", roughness_texture="")
+            self.library.bind(prim, finish if finish is not None else finish_for(color))
+            self.counts["visuals"] += 1
+        else:
+            UsdGeom.Imageable(prim).CreatePurposeAttr(UsdGeom.Tokens.guide)
+
+    def _mesh_prim(self, path, points, indices, *, uvs=None, normals=None):
+        from pxr import Sdf, UsdGeom, Vt
+
+        mesh = UsdGeom.Mesh.Define(self.stage, path)
+        pts = np.asarray(points, np.float32).reshape(-1, 3)
+        idx = np.asarray(indices, np.int32).reshape(-1)
+        mesh.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(pts))
+        mesh.CreateFaceVertexCountsAttr(Vt.IntArray.FromNumpy(np.full(len(idx) // 3, 3, np.int32)))
+        mesh.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(idx))
+        mesh.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)
+        lo, hi = pts.min(0), pts.max(0)
+        mesh.CreateExtentAttr([tuple(map(float, lo)), tuple(map(float, hi))])
+        if normals is not None and len(normals) == len(pts):
+            mesh.CreateNormalsAttr(Vt.Vec3fArray.FromNumpy(np.asarray(normals, np.float32)))
+            mesh.SetNormalsInterpolation(UsdGeom.Tokens.vertex)
+        if uvs is not None:
+            uv = np.asarray(uvs, np.float32).reshape(-1, 2)
+            interp = UsdGeom.Tokens.vertex if len(uv) == len(pts) else UsdGeom.Tokens.faceVarying
+            if len(uv) in (len(pts), len(idx)):
+                pv = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray, interp)
+                pv.Set(Vt.Vec2fArray.FromNumpy(uv))
+        self.counts["mesh_triangles"] += len(idx) // 3
+        return mesh
+
+    def _finish_for_mesh_texture(self, src, s: int):
+        from robosimstudio.core.render.finish import finish_for
+
+        tex = src.texture
+        if isinstance(tex, (str, Path)):
+            file = str(tex)
+        else:
+            arr = np.asarray(tex)
+            if arr.dtype != np.uint8:
+                arr = np.clip(arr * (255.0 if arr.max() <= 1.0 else 1.0), 0, 255).astype(np.uint8)
+            (self.out / "textures").mkdir(exist_ok=True)
+            digest = hashlib.sha1(arr.tobytes()).hexdigest()[:12]
+            file = str(self.out / "textures" / f"mesh_{digest}.png")
+            if not Path(file).exists():
+                import imageio.v3 as iio
+
+                iio.imwrite(file, arr)
+        base = finish_for(tuple(float(v) for v in self.shape_color[s][:3]))
+        return dataclasses.replace(base, texture=file)
+
+    def _bind_physics_material(self, prim, s: int) -> None:
+        from pxr import UsdPhysics, UsdShade
+
+        mu = float(self._np_cached("shape_material_mu")[s])
+        rest = float(self._np_cached("shape_material_restitution")[s])
+        key = (round(mu, 4), round(rest, 4))
+        mat = self._phys_mats.get(key)
+        if mat is None:
+            path = f"{ROOT}/PhysicsMaterials/mat_{len(self._phys_mats)}"
+            mat = UsdShade.Material.Define(self.stage, path)
+            api = UsdPhysics.MaterialAPI.Apply(mat.GetPrim())
+            api.CreateStaticFrictionAttr(mu)
+            api.CreateDynamicFrictionAttr(mu)
+            api.CreateRestitutionAttr(rest)
+            self._phys_mats[key] = mat
+        binding = UsdShade.MaterialBindingAPI.Apply(prim)
+        binding.Bind(mat, UsdShade.Tokens.weakerThanDescendants, "physics")
+
+    def _np_cached(self, name: str):
+        cache = self.__dict__.setdefault("_cache", {})
+        if name not in cache:
+            cache[name] = self._np(name)
+        return cache[name]
+
+    # .................................................. deformables
+    def _deformables(self) -> None:
+        """Each RoboSimStudio deformable as an Isaac 6.2 (omni.physx 110) deformable body.
+
+        * cloth, bags, paper, tape (a surface: the handle's own triangles) -> ``UsdGeom.Mesh`` with
+          ``OmniPhysicsDeformableBodyAPI`` + ``OmniPhysicsSurfaceDeformableSimAPI`` + ``CollisionAPI``
+          and a surface deformable material (NVIDIA's ``deformableUtils.set_physics_surface_deformable_body``);
+        * sponges and soft bodies (the handle's tetrahedra) -> ``UsdGeom.TetMesh`` with
+          ``OmniPhysicsVolumeDeformableSimAPI`` and a deformable material (``set_physics_volume_deformable_body``);
+        * rope (a centerline) and particle bodies (grain, liquid, dough) stay visual-only snapshots for now.
+
+        Rest shape: the particles as built (``model.particle_q``); current shape: the sim's state.
+        PhysX simulates deformables on the GPU only, so a stage with any gets GPU dynamics.
+        """
+        from pxr import Gf, UsdGeom, Vt
+
+        m = self.model
+        n = int(getattr(m, "particle_count", 0) or 0)
+        if not n:
+            return
+        try:
+            pq = self.sim.pipeline.state_0.particle_q.numpy()
+        except Exception:  # noqa: BLE001
+            pq = self._np("particle_q")
+        rest = self._np("particle_q")
+        UsdGeom.Scope.Define(self.stage, f"{ROOT}/Deformables")
+        handles = self._deformable_handles()
+        specs = self._specs_by_name()
+        used = np.zeros(n, bool)
+        simulated = 0
+        for name, h in handles.items():
+            parts = np.asarray(getattr(h, "particles", []), np.int64).reshape(-1)
+            if not len(parts):
+                continue
+            spec = specs.get(name)
+            kind = self._deformable_kind(h, spec, parts)
+            path = self.names(f"{ROOT}/Deformables", name, "deformable")
+            ok = False
+            if kind == "rope" and self.counts.get("cable_joints", 0):
+                # its capsules and cable joints were exported with the bodies: nothing to snapshot
+                used[parts] = True
+                self.counts["ropes_as_capsule_chains"] += 1
+                continue
+            if kind == "particles" and _is_heap(spec):
+                ok = self._granular(path, parts, pq, spec)
+                kind = "granular"
+            elif kind == "volume":
+                ok = self._volume_deformable(path, parts, pq, rest, spec)
+            elif kind == "surface":
+                ok = self._surface_deformable(path, h, parts, pq, rest, spec)
+            if ok:
+                used[parts] = True
+                simulated += 1
+                self.counts[f"deformables_{kind}"] += 1
+                if kind in ("surface", "volume"):
+                    self._filter_undeclared_contacts(path, spec)
+            else:
+                self.unsupported[f"{kind} deformable ({type(spec).__name__ if spec else '?'}): visual-only snapshot"] += 1
+        if simulated:
+            prim = self.stage.GetPrimAtPath(f"{ROOT}/PhysicsScene")
+            prim.GetAttribute("physxScene:enableGPUDynamics").Set(True)
+            from pxr import Sdf
+
+            prim.CreateAttribute("physxScene:broadphaseType", Sdf.ValueTypeNames.Token).Set("GPU")
+            # CCD off with deformables: on PhysX's GPU pipeline, swept CCD on rigid bodies breaks deformable contact
+            # once there are a few hundred bodies: sheets drop through the table and small parts free-fall
+            # (seen: cards falling 0.75 m, a glue stick 11 m). The 960 Hz step keeps small parts on the table.
+            prim.GetAttribute("physxScene:enableCCD").Set(False)
+            off = 0
+            for p in self.stage.Traverse():
+                a = p.GetAttribute("physxRigidBody:enableCCD")
+                if a and a.Get():
+                    a.Set(False)
+                    off += 1
+            if off:
+                self.counts["ccd_off_for_deformables"] = off
+                self.counts.pop("ccd_small_bodies", None)
+            self.notes.append(
+                "deformables are PhysX deformable bodies (GPU dynamics on). Cloth material is converted from "
+                "RoboSimStudio's 2D Lamé stiffnesses through the sheet thickness (nu = ka/(ka+2ke), "
+                "E = 2 ke (1+nu)/h, density = areal_density/h); behaviour will not match the VBD/SuperDex "
+                "original exactly.")
+        tris = self._np("tri_indices")
+        if not (~used).any():
+            return
+        if tris is not None and len(tris):
+            tris = np.asarray(tris).reshape(-1, 3)
+            tris = tris[~used[tris].any(axis=1)]  # the triangles of what was not exported as a body
+        used_before_snapshot = used.copy()
+        if tris is not None and len(tris):
+            mesh = self._mesh_prim(f"{ROOT}/Deformables/surface_snapshot", pq, np.asarray(tris).reshape(-1))
+            mesh.CreateDisplayColorAttr([Gf.Vec3f(0.8, 0.8, 0.8)])
+            mesh.CreateDoubleSidedAttr(True)
+            used[np.asarray(tris).reshape(-1)] = True
+        loose = np.where(~used)[0]
+        if len(loose):
+            pts = UsdGeom.Points.Define(self.stage, f"{ROOT}/Deformables/particles_snapshot")
+            pts.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(pq[loose].astype(np.float32)))
+            r = self._np("particle_radius")
+            widths = (2.0 * r[loose]).astype(np.float32) if r is not None and np.ndim(r) else np.full(len(loose), 0.01, np.float32)
+            pts.CreateWidthsAttr(Vt.FloatArray.FromNumpy(widths))
+        left = int((~used_before_snapshot).sum())
+        self.unsupported[f"deformable particles not exported as bodies ({left}): visual-only snapshot"] += 1
+
+    # helpers for _deformables
+    def _filter_undeclared_contacts(self, path: str, spec) -> None:
+        """A deformable whose declared contacts leave out ``objects`` does not touch free objects in RoboSimStudio
+        (a sack under a pile of cases passes through them), so it must not in PhysX either: there it would start
+        interpenetrating them and throw them. Filter the pair for every free object not named in its contacts."""
+        rules = getattr(getattr(spec, "sim", None), "contacts", ()) or ()
+        if not rules or any(r.with_ == "objects" for r in rules):
+            return
+        named = {r.with_ for r in rules}
+        from pxr import Sdf, UsdPhysics
+
+        targets = [Sdf.Path(p) for b, p in sorted(self.body_path.items())
+                   if b not in self.static_bodies and p.startswith(f"{ROOT}/Objects/")
+                   and p.rsplit("/", 1)[-1] not in named
+                   and str(self.body_label[b] if b < len(self.body_label) else "").rsplit("/", 1)[-1] not in named]
+        if targets:
+            UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(path)).CreateFilteredPairsRel().SetTargets(targets)
+            self.counts["deformable_object_pairs_filtered"] += len(targets)
+
+    def _deformable_handles(self) -> dict:
+        for owner in (getattr(self.sim, "scene", None), self.sim):
+            h = getattr(getattr(owner, "handles", None), "deformables", None)
+            if isinstance(h, dict):
+                return h
+        return {}
+
+    def _is_grain_container(self, b: int) -> bool:
+        if not hasattr(self, "_grain_container_names"):
+            names = set()
+            for spec in self._specs_by_name().values():
+                if _is_heap(spec):
+                    names.update(str(c) for c in (getattr(spec, "containers", None) or ()))
+            self._grain_container_names = names
+        if not self._grain_container_names:
+            return False
+        label = str(self.body_label[b]) if b < len(self.body_label) else ""
+        leaf = label.replace("\\", "/").split("/")[-1]
+        return label in self._grain_container_names or leaf in self._grain_container_names
+
+    def _specs_by_name(self) -> dict:
+        for owner in (getattr(self.sim, "_rss_source_scene", None), getattr(self.sim, "scene", None),
+                      getattr(getattr(self.sim, "scene", None), "scene", None), getattr(self.sim, "spec", None)):
+            specs = getattr(owner, "_specs", None)
+            if specs:
+                return {getattr(s, "name", ""): s for s in specs}
+        return {}
+
+    def _tets_of(self, parts: np.ndarray) -> np.ndarray:
+        tets = self._np_cached("tet_indices")
+        if tets is None or not len(tets):
+            return np.zeros((0, 4), np.int64)
+        tets = np.asarray(tets, np.int64).reshape(-1, 4)
+        mine = np.zeros(int(self.model.particle_count), bool)
+        mine[parts] = True
+        return tets[mine[tets].all(axis=1)]
+
+    def _deformable_kind(self, h, spec, parts) -> str:
+        cls = type(spec).__name__ if spec is not None else ""
+        if float(getattr(h, "point_radius", 0.0) or 0.0) > 0 or getattr(h, "surface", None) is not None:
+            return "particles"
+        if float(getattr(h, "tube_radius", 0.0) or 0.0) > 0 or "Rod" in cls:
+            return "rope"
+        material = getattr(spec, "material", None)
+        if "Soft" in cls or (len(self._tets_of(parts)) and not getattr(material, "is_slab", False)
+                             and "Cloth" not in cls):
+            return "volume"
+        tri = np.asarray(getattr(h, "triangles", []))
+        return "surface" if tri.size else "unknown"
+
+    def _deformable_material(self, path: str, *, young, poisson, density, friction, surface=None):
+        from pxr import Sdf, UsdPhysics, UsdShade
+
+        mat = UsdShade.Material.Define(self.stage, path)
+        prim = mat.GetPrim()
+        UsdPhysics.MaterialAPI.Apply(prim)
+        prim.AddAppliedSchema("OmniPhysicsDeformableMaterialAPI")
+        f = Sdf.ValueTypeNames.Float
+        prim.CreateAttribute("omniphysics:density", f).Set(float(density))
+        prim.CreateAttribute("omniphysics:staticFriction", f).Set(float(friction))
+        prim.CreateAttribute("omniphysics:dynamicFriction", f).Set(float(friction))
+        prim.CreateAttribute("omniphysics:youngsModulus", f).Set(float(young))
+        prim.CreateAttribute("omniphysics:poissonsRatio", f).Set(float(poisson))
+        if surface:
+            prim.AddAppliedSchema("OmniPhysicsSurfaceDeformableMaterialAPI")
+            for k, v in surface.items():
+                prim.CreateAttribute(f"omniphysics:{k}", f).Set(float(v))
+        return mat
+
+    def _deformable_offsets(self, prim, radius: float) -> None:
+        """PhysX's default deformable collision margins are centimetres: a sponge that RoboSimStudio left resting
+        on the table was shoved 4 cm up and settled 2 cm above it. Use RoboSimStudio's own contact layer."""
+        from pxr import Sdf
+
+        prim.AddAppliedSchema("PhysxCollisionAPI")
+        r = max(5e-4, float(radius))
+        prim.CreateAttribute("physxCollision:restOffset", Sdf.ValueTypeNames.Float).Set(r)
+        prim.CreateAttribute("physxCollision:contactOffset", Sdf.ValueTypeNames.Float).Set(2.0 * r + 2e-3)
+
+    def _bind_deformable_material(self, prim, mat) -> None:
+        from pxr import UsdShade
+
+        UsdShade.MaterialBindingAPI.Apply(prim).Bind(mat, UsdShade.Tokens.weakerThanDescendants, "physics")
+
+    def _deformable_color(self, spec):
+        from pxr import Gf
+
+        c = getattr(spec, "color", None) or getattr(getattr(spec, "material", None), "color", None) or (0.8, 0.8, 0.8)
+        return [Gf.Vec3f(*(float(x) for x in tuple(c)[:3]))]
+
+    def _surface_deformable(self, path, h, parts, pq, rest, spec) -> bool:
+        from pxr import Gf, UsdPhysics, Vt
+
+        tri = np.asarray(h.triangles, np.int64).reshape(-1, 3)
+        if not len(tri) or tri.max() >= len(parts):
+            return False
+        mesh = self._mesh_prim(path, pq[parts], tri.reshape(-1))
+        mesh.CreateDoubleSidedAttr(True)
+        mesh.CreateDisplayColorAttr(self._deformable_color(spec))
+        prim = mesh.GetPrim()
+        prim.AddAppliedSchema("OmniPhysicsDeformableBodyAPI")
+        prim.AddAppliedSchema("OmniPhysicsSurfaceDeformableSimAPI")
+        # usd-core has no OmniPhysics schemas registered: the API goes on by name and the attributes are typed
+        # by hand, exactly as the schema declares them (point3f[], int3[]); Isaac validates them on load.
+        from pxr import Sdf
+
+        prim.CreateAttribute("omniphysics:restShapePoints", Sdf.ValueTypeNames.Point3fArray).Set(
+            Vt.Vec3fArray.FromNumpy(rest[parts].astype(np.float32)))
+        prim.CreateAttribute("omniphysics:restTriVtxIndices", Sdf.ValueTypeNames.Int3Array).Set(
+            [Gf.Vec3i(*map(int, t)) for t in tri])
+        UsdPhysics.CollisionAPI.Apply(prim)
+        mat = getattr(spec, "material", None)
+        self._deformable_offsets(prim, float(getattr(mat, "particle_radius", 0.0) or 0.0)
+                                 or 0.5 * float(getattr(mat, "thickness", 0.002) or 0.002))
+        ke = float(getattr(mat, "tri_ke", 1.0e4) or 1.0e4)
+        ka = float(getattr(mat, "tri_ka", ke) or ke)
+        h_m = float(getattr(mat, "thickness", 0.0) or 0.0) or 2.0 * float(getattr(mat, "particle_radius", 0.0005) or 0.0005)
+        nu = min(0.49, max(0.0, ka / (ka + 2.0 * ke)))
+        young = 2.0 * ke * (1.0 + nu) / h_m
+        density = float(getattr(mat, "areal_density", 0.2) or 0.2) / h_m
+        bend = float(getattr(mat, "edge_ke", 0.0) or 0.0)
+        surface = {"surfaceThickness": h_m}
+        if bend > 0:  # plate bending D = E h^3 / 12(1-nu^2); RoboSimStudio's per-edge edge_ke [N m/rad] stands in for D
+            # Capped at the stretch modulus: an isotropic plate's bending modulus is its Young's modulus, and an
+            # uncapped D/h^3 for a 0.5 mm card came to 4e13 Pa, which tore PhysX's sheet through the table.
+            surface["surfaceBendStiffness"] = min(12.0 * (1.0 - nu * nu) * bend / h_m ** 3, young)
+        dm = self._deformable_material(f"{path}_physics_material", young=young, poisson=nu, density=density,
+                                       friction=float(getattr(mat, "friction", 0.5) or 0.5), surface=surface)
+        self._bind_deformable_material(prim, dm)
+        self._cloth_attachments(path, h, parts, pq, spec)
+        return True
+
+    def _set_particles(self, h, spec_name: str, set_name: str) -> np.ndarray | None:
+        sets = getattr(h, "sets", {}) or {}
+        for key in (f"{spec_name}/{set_name}", set_name):
+            if key in sets:
+                return np.asarray(sets[key], np.int64).reshape(-1)
+        return None
+
+    def _cloth_attachments(self, path, h, parts, pq, spec) -> None:
+        """RoboSimStudio holds cloth two ways; both become OmniPhysicsVtxXformAttachment prims:
+        * ``pinned="<set>"``: that particle set fixed in place -> attached to a static anchor Xform (world frame);
+        * ``held_by=<body>`` + the ``held`` set: riding a body -> attached to that rigid body, at the offsets the
+          particles had when the scene was exported. Without these a glued carton flap falls off (78 cm)."""
+        from pxr import Gf, Sdf, UsdGeom
+
+        name = getattr(spec, "name", "") or path.rsplit("/", 1)[-1]
+        local_of = {int(g): i for i, g in enumerate(parts)}
+        jobs = []
+        pinned = getattr(spec, "pinned", "") or ""
+        for set_name in ([pinned] if isinstance(pinned, str) and pinned else list(pinned or [])):
+            idx = self._set_particles(h, name, set_name)
+            if idx is not None and len(idx):
+                jobs.append((f"pinned_{set_name}", idx, None))
+        held_by = getattr(spec, "held_by", "") or ""
+        if held_by:
+            idx = self._set_particles(h, name, "held")
+            body = next((b for b, lab in enumerate(self.body_label) if lab.rsplit("/", 1)[-1] == held_by
+                         or lab.endswith(held_by)), None)
+            if idx is not None and len(idx) and body is not None and body in self.body_path:
+                jobs.append((f"held_by_{held_by}", idx, body))
+            else:
+                self.unsupported[f"cloth {name!r} held by {held_by!r}: holder or held set not found"] += 1
+        # Newton particle-body attachments: tape and labels stuck ``on=`` a body (RoboSimStudio's bonds), tape pull
+        # tabs, anything else built with add_attachment_particle_body. Each enabled one ties its particle to a point
+        # fixed in the body. Not exported before: a label stuck on a housing fell 21 cm in Isaac.
+        att_p = self._np_cached("attachment_particle_body_particle")
+        if att_p is not None and len(att_p):
+            att_b = self._np_cached("attachment_particle_body_body")
+            att_on = self._np_cached("attachment_particle_body_enabled")
+            att_pt = self._np_cached("attachment_particle_body_body_point")
+            covered = set().union(*(set(map(int, j[1])) for j in jobs)) if jobs else set()
+            mine = np.isin(att_p, parts) & (att_on.astype(bool) if att_on is not None else True)
+            for body in sorted(set(int(b) for b in att_b[mine])):
+                rows = np.flatnonzero(mine & (att_b == body))
+                rows = np.array([r for r in rows if int(att_p[r]) not in covered], np.int64)
+                if not len(rows):
+                    continue
+                if body >= 0 and body not in self.body_path:
+                    self.unsupported[f"cloth {name!r} attached to body {body}: body not exported"] += 1
+                    continue
+                label = "bonded_world" if body < 0 else f"bonded_{self.body_path[body].rsplit('/', 1)[-1]}"
+                jobs.append((label, att_p[rows].astype(np.int64), body if body >= 0 else None, att_pt[rows]))
+                covered |= set(map(int, att_p[rows]))
+                self.counts["particle_body_attachments"] += len(rows)
+        # RoboSimStudio holds a particle still by giving it zero mass ("a static cloth fixture"); a pinned set may
+        # be implemented that way too. Every massless vertex not already held is pinned in place.
+        mass = np.asarray(self._np_cached("particle_mass"))[parts]
+        massless = parts[mass <= 0.0]
+        covered = set().union(*(set(map(int, j[1])) for j in jobs)) if jobs else set()
+        rest_massless = np.array([g for g in massless if int(g) not in covered], np.int64)
+        if len(rest_massless):
+            jobs.append(("pinned_massless", rest_massless, None))
+        self.__dict__.setdefault("fully_pinned", [])
+        if len(set(map(int, parts)) - set().union(*(set(map(int, j[1])) for j in jobs) if jobs else set())) == 0:
+            self.fully_pinned.append(path)
+        for job in jobs:
+            label, idx, body = job[:3]
+            given = job[3] if len(job) > 3 else None  # body-frame points from the model's own attachments
+            keep = [k for k, g in enumerate(idx) if int(g) in local_of]
+            vtx = [local_of[int(idx[k])] for k in keep]
+            if not vtx:
+                continue
+            idx = np.asarray(idx, np.int64)[keep]
+            world = pq[idx].astype(float)
+            if given is not None:
+                given = np.asarray(given, float)[keep]
+                if body is None:
+                    world = given  # a world attachment's point is a world point
+            if given is not None and body is not None:
+                local = given
+                src1 = self.body_path[body]
+            elif body is None:
+                anchor = f"{ROOT}/Static/{name}_{label}_anchor"
+                UsdGeom.Xform.Define(self.stage, anchor)
+                src1, local = anchor, world
+            else:
+                q = np.asarray(self.body_q[body], float)
+                rot_inv = _quat_conj(q[3:7])
+                local = np.array([_quat_rotate(rot_inv, w - q[:3]) for w in world])
+                src1 = self.body_path[body]
+            att = self.stage.DefinePrim(f"{path}_{label}_attachment", "OmniPhysicsVtxXformAttachment")
+            att.CreateRelationship("omniphysics:src0").SetTargets([Sdf.Path(path)])
+            att.CreateRelationship("omniphysics:src1").SetTargets([Sdf.Path(src1)])
+            att.CreateAttribute("omniphysics:vtxIndicesSrc0", Sdf.ValueTypeNames.IntArray).Set(vtx)
+            att.CreateAttribute("omniphysics:localPositionsSrc1", Sdf.ValueTypeNames.Point3fArray).Set(
+                [Gf.Vec3f(*map(float, p)) for p in local])
+            att.CreateAttribute("omniphysics:attachmentEnabled", Sdf.ValueTypeNames.Bool).Set(True)
+            self.counts["cloth_attachments"] += 1
+
+    # Newton model.mpm per-particle arrays -> NewtonMPMMaterialAPI attributes (newton_usd_schemas, Isaac 6.2).
+    _MPM_ATTRS = {"young_modulus": "youngsModulus", "poisson_ratio": "poissonsRatio", "friction": "internalFriction",
+                  "yield_pressure": "yieldPressure", "tensile_yield_ratio": "tensileYieldRatio",
+                  "yield_stress": "yieldStress", "hardening": "hardening", "hardening_rate": "hardeningRate",
+                  "softening_rate": "softeningRate", "dilatancy": "dilatancy", "viscosity": "viscosity",
+                  "damping": "elasticDamping"}
+
+    def _mpm_voxel_size(self) -> float:
+        """The voxel size RoboSimStudio's MPM solver runs at (registered default 4 mm): read off the live solver."""
+        import gc
+
+        for o in gc.get_objects():
+            try:
+                if "ImplicitMPM" in type(o).__name__ and hasattr(o, "config"):
+                    v = float(getattr(o.config, "voxel_size", 0) or 0)
+                    if v > 0:
+                        return v
+            except Exception:  # noqa: BLE001
+                continue
+        return 0.004
+
+    def _granular(self, path, parts, pq, spec) -> bool:
+        """A heap of grains (Newton implicit MPM in RoboSimStudio) as Newton MPM points, in the format of
+        newton/tests/assets/mpm_two_prims.usda: Points + NewtonPointsDeformableSimAPI + PhysicsDeformableBodyAPI,
+        an MPM material copied value for value from model.mpm, owned by the stage's physics scene, which gets
+        NewtonMPMSceneAPI. PhysX does not simulate it; Isaac's Newton backend (or newton.ModelBuilder.add_usd) does."""
+        from pxr import Gf, Sdf, UsdGeom, UsdShade, Vt
+
+        mp = getattr(self.model, "mpm", None)
+        if mp is None:
+            return False
+        pts = UsdGeom.Points.Define(self.stage, path)
+        prim = pts.GetPrim()
+        for api in ("MaterialBindingAPI", "NewtonPointsDeformableSimAPI", "PhysicsDeformableBodyAPI"):
+            prim.AddAppliedSchema(api)
+        pts.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(pq[parts].astype(np.float32)))
+        try:
+            qd = self.sim.pipeline.state_0.particle_qd.numpy()[parts]
+            pts.CreateVelocitiesAttr(Vt.Vec3fArray.FromNumpy(qd.astype(np.float32)))
+        except Exception:  # noqa: BLE001
+            pass
+        radius = self._np_cached("particle_radius")
+        mass = self._np_cached("particle_mass")
+        pts.CreateWidthsAttr(Vt.FloatArray.FromNumpy((2.0 * np.asarray(radius)[parts]).astype(np.float32)))
+        prim.CreateAttribute("physics:masses", Sdf.ValueTypeNames.FloatArray).Set(
+            Vt.FloatArray.FromNumpy(np.asarray(mass)[parts].astype(np.float32)))
+        p = pq[parts]
+        pts.CreateExtentAttr([tuple(map(float, p.min(0))), tuple(map(float, p.max(0)))])
+        pts.CreateDisplayColorAttr(self._deformable_color(spec))
+        scene_path = f"{ROOT}/PhysicsScene"
+        prim.CreateRelationship("physics:simulationOwner").SetTargets([Sdf.Path(scene_path)])
+        mat = UsdShade.Material.Define(self.stage, f"{path}_mpm_material")
+        mprim = mat.GetPrim()
+        mprim.AddAppliedSchema("NewtonMPMMaterialAPI")
+        first = int(parts[0])
+        for src, dst in self._MPM_ATTRS.items():
+            arr = getattr(mp, src, None)
+            if arr is None:
+                continue
+            v = float(np.asarray(arr.numpy() if hasattr(arr, "numpy") else arr)[first])
+            if np.isfinite(v):
+                mprim.CreateAttribute(f"newton:mpm:{dst}", Sdf.ValueTypeNames.Float).Set(v)
+        density = getattr(getattr(spec, "material", None), "density", None)
+        if density:
+            mprim.CreateAttribute("physics:density", Sdf.ValueTypeNames.Float).Set(float(density))
+        prim.CreateRelationship("material:binding:physics").SetTargets([mat.GetPath()])
+        scene = self.stage.GetPrimAtPath(scene_path)
+        if "NewtonMPMSceneAPI" not in scene.GetAppliedSchemas():
+            scene.AddAppliedSchema("NewtonMPMSceneAPI")
+            scene.CreateAttribute("newton:mpm:voxelSize", Sdf.ValueTypeNames.Float).Set(self._mpm_voxel_size())
+            self.notes.append("grains are Newton implicit-MPM points (NewtonMPMSceneAPI on the physics scene): run them "
+                              "with Isaac's Newton backend or newton.ModelBuilder.add_usd + SolverImplicitMPM; "
+                              "PhysX ignores them.")
+        self.counts["grains"] += len(parts)
+        return True
+
+    def _volume_deformable(self, path, parts, pq, rest, spec) -> bool:
+        from pxr import Gf, UsdGeom, UsdPhysics, Vt
+
+        tets = self._tets_of(parts)
+        if not len(tets):
+            return False
+        local = -np.ones(int(self.model.particle_count), np.int64)
+        local[parts] = np.arange(len(parts))
+        tl = local[tets]
+        tm = UsdGeom.TetMesh.Define(self.stage, path)
+        tm.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(pq[parts].astype(np.float32)))
+        tm.CreateTetVertexIndicesAttr([Gf.Vec4i(*map(int, t)) for t in tl])
+        tm.GetSurfaceFaceVertexIndicesAttr().Set(UsdGeom.TetMesh.ComputeSurfaceFaces(tm))
+        p = pq[parts]
+        tm.CreateExtentAttr([tuple(map(float, p.min(0))), tuple(map(float, p.max(0)))])
+        tm.CreateDisplayColorAttr(self._deformable_color(spec))
+        prim = tm.GetPrim()
+        prim.AddAppliedSchema("OmniPhysicsDeformableBodyAPI")
+        prim.AddAppliedSchema("OmniPhysicsVolumeDeformableSimAPI")
+        from pxr import Sdf
+
+        prim.CreateAttribute("omniphysics:restShapePoints", Sdf.ValueTypeNames.Point3fArray).Set(
+            Vt.Vec3fArray.FromNumpy(rest[parts].astype(np.float32)))
+        prim.CreateAttribute("omniphysics:restTetVtxIndices", Sdf.ValueTypeNames.Int4Array).Set(
+            [Gf.Vec4i(*map(int, t)) for t in tl])
+        UsdPhysics.CollisionAPI.Apply(prim)
+        mat = getattr(spec, "material", None)
+        self._deformable_offsets(prim, 1e-3)  # a volume's surface is its boundary: a thin layer, not a radius
+        dm = self._deformable_material(f"{path}_physics_material",
+                                       young=float(getattr(mat, "young", 5.0e4) or 5.0e4),
+                                       poisson=min(0.49, float(getattr(mat, "poisson", 0.3) or 0.3)),
+                                       density=float(getattr(mat, "density", 60.0) or 60.0),
+                                       friction=float(getattr(mat, "friction", 0.6) or 0.6))
+        self._bind_deformable_material(prim, dm)
+        self.counts["tetrahedra"] += len(tl)
+        return True
+
+    # .................................................. cameras and look
+    def _cameras(self) -> None:
+        from pxr import Gf, UsdGeom
+
+        from robosimstudio.solvers.render.rtx import _usd_camera_matrix, usd_film_back
+
+        cams = getattr(self.sim, "cameras", ())
+        cams = cams() if callable(cams) else cams
+        if not cams:
+            return
+        UsdGeom.Scope.Define(self.stage, f"{ROOT}/Cameras")
+        self.camera_names = []
+        for spec in cams:
+            try:
+                world = spec.pose_on_body(self.body_q)
+            except Exception:  # noqa: BLE001
+                world = spec.pose_on_body(None)
+            path = self.names(f"{ROOT}/Cameras", spec.name, "camera")
+            cam = UsdGeom.Camera.Define(self.stage, path)
+            film = usd_film_back(spec)
+            cam.CreateFocalLengthAttr(film["focal_length"])
+            cam.CreateHorizontalApertureAttr(film["horizontal_aperture"])
+            cam.CreateVerticalApertureAttr(film["vertical_aperture"])
+            cam.CreateHorizontalApertureOffsetAttr(film["horizontal_aperture_offset"])
+            cam.CreateVerticalApertureOffsetAttr(film["vertical_aperture_offset"])
+            cam.CreateClippingRangeAttr(Gf.Vec2f(float(spec.near), max(float(spec.far), 100.0)))
+            UsdGeom.Xformable(cam).AddTransformOp().Set(Gf.Matrix4d(*_usd_camera_matrix(np.asarray(world)).flatten().tolist()))
+            cam.GetPrim().SetCustomDataByKey("rss:resolution", Gf.Vec2i(int(spec.width), int(spec.height)))
+            self.camera_names.append(spec.name)
+
+    def _look(self) -> None:
+        from pxr import Gf, UsdGeom, UsdLux
+
+        from robosimstudio.solvers.render import rtx
+
+        look = getattr(self.sim, "look", None)
+        cell = None
+        try:
+            from robosimstudio.scene.registry import find_cell
+
+            cell = find_cell(self.sim.scene.handles.scene_name)
+        except Exception:  # noqa: BLE001
+            pass
+        center = tuple(float(v) for v in getattr(cell, "center", (0.0, 0.0, 0.0))[:2]) if cell is not None else (0.0, 0.0)
+        key = float(getattr(look, "key_intensity", None) or 1.0)
+        ambient = getattr(look, "ambient", None)
+        ambient = float(np.mean(ambient)) if ambient is not None else 0.3
+        if self.opts.include_lights:
+            if getattr(look, "environment", None) == "lab":
+                rtx._add_lab_lights(self.stage, center=center, surface_z=self.surface_z,
+                                    environment_map=getattr(look, "environment_map", "") or "", key=key, ambient=ambient)
+            else:
+                dome = UsdLux.DomeLight.Define(self.stage, f"{ROOT}/Lights/dome")
+                dome.CreateIntensityAttr(1000.0 * ambient / 0.3)
+                env_map = getattr(look, "environment_map", "") or ""
+                if env_map:
+                    dome.CreateTextureFileAttr(rtx._environment_map_path(env_map))
+                    dome.CreateTextureFormatAttr(UsdLux.Tokens.latlong)
+                sun = UsdLux.DistantLight.Define(self.stage, f"{ROOT}/Lights/key")
+                sun.CreateIntensityAttr(3000.0 * key)
+                sun.CreateAngleAttr(1.0)
+                d = np.asarray(getattr(look, "light_direction", None) or (0.3, 0.2, -1.0), float)
+                d /= np.linalg.norm(d)
+                # A distant light shines down its -Z.
+                q = _quat_from_two([0.0, 0.0, -1.0], d)
+                UsdGeom.Xformable(sun).AddOrientOp().Set(_quat_xyzw_to_gf(q))
+                for i, (fd, fi) in enumerate(getattr(look, "fill_lights", None) or ()):
+                    fill = UsdLux.DistantLight.Define(self.stage, f"{ROOT}/Lights/fill_{i}")
+                    fill.CreateIntensityAttr(3000.0 * float(fi))
+                    fd = np.asarray(fd, float) / np.linalg.norm(fd)
+                    UsdGeom.Xformable(fill).AddOrientOp().Set(_quat_xyzw_to_gf(_quat_from_two([0, 0, -1.0], fd)))
+        scenery = getattr(look, "scenery", None)
+        if self.opts.include_scenery and scenery:
+            try:
+                from robosimstudio.core.render.scenery import get_scenery
+
+                builder = get_scenery(scenery) if isinstance(scenery, str) else scenery
+                builder(rtx._StageKit(self.stage, self.library, cell=cell, surface_z=self.surface_z))
+            except Exception as exc:  # noqa: BLE001
+                self.notes.append(f"scenery {scenery!r} not exported: {exc}")
+
+    # .................................................. assets
+    def _localize_assets(self) -> None:
+        """Copy every file the stage references into ``textures/`` and point at it relatively."""
+        from pxr import Sdf
+
+        tex_dir = self.out / "textures"
+        copied: dict[str, str] = {}
+        for prim in self.stage.Traverse():
+            for attr in prim.GetAttributes():
+                if attr.GetTypeName() != Sdf.ValueTypeNames.Asset:
+                    continue
+                val = attr.Get()
+                if not val or not val.path:
+                    continue
+                src = Path(val.resolvedPath or val.path)
+                if not src.is_absolute() or not src.exists():
+                    if not (self.out / val.path).exists():
+                        self.notes.append(f"missing asset {val.path!r} on {prim.GetPath()}")
+                    continue
+                if self.out in src.parents:
+                    rel = src.relative_to(self.out).as_posix()
+                else:
+                    rel = copied.get(str(src))
+                    if rel is None:
+                        tex_dir.mkdir(exist_ok=True)
+                        h = hashlib.sha1(str(src).encode()).hexdigest()[:8]
+                        dst = tex_dir / f"{src.stem}_{h}{src.suffix}"
+                        shutil.copy2(src, dst)
+                        rel = dst.relative_to(self.out).as_posix()
+                        copied[str(src)] = rel
+                attr.Set(Sdf.AssetPath(f"./{rel}"))
+        self.counts["assets_copied"] = len(copied)
+
+    # .................................................. manifest
+    def _manifest(self) -> dict[str, Any]:
+        rss_rev = ""
+        try:
+            import robosimstudio
+
+            repo = Path(robosimstudio.__file__).resolve().parents[1]
+            rss_rev = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True,
+                                     timeout=10).stdout.strip()
+        except Exception:  # noqa: BLE001
+            pass
+        names = []
+        try:
+            names = list(self.sim.names())
+        except Exception:  # noqa: BLE001
+            pass
+        manifest = {
+            "schema": SCHEMA,
+            "stage": self.stage_path.name,
+            "up_axis": "Z",
+            "meters_per_unit": 1.0,
+            "physics_hz": self.physics_hz,
+            "fully_pinned_deformables": sorted(getattr(self, "fully_pinned", [])),
+            "rope_bodies": sorted(getattr(self, "rope_bodies", set())),
+            "joint_targets": getattr(self, "joint_targets", {}),
+            "joint_friction_coefficients": getattr(self, "joint_friction_coefficients", {}),
+            # bodies RoboSimStudio's settle threw out of the scene (exported as built), with how far: a twin defect
+            "escaped_bodies": {self.body_path.get(i, str(i)): m for i, m in getattr(self, "escaped", {}).items()},
+            "world": self.opts.world,
+            "robosimstudio_rev": rss_rev,
+            "counts": dict(self.counts),
+            "articulations": self.articulation_roots,
+            "joints": self.joint_paths,
+            "cameras": getattr(self, "camera_names", []),
+            "objects": names,
+            "body_poses_xyz_xyzw": self.body_poses,
+            # rss-mechanism/1 descriptors: joins and snaps between two parts (/root/Mechanisms/<name>)
+            "mechanisms": getattr(self, "mechanism_descriptors", []),
+            # the rss_mechanisms runtime controller version the descriptors target
+            "mechanisms_runtime": _mechanisms_runtime_version(),
+            # what RoboSimStudio's runtime had each one in when the stage was written (the stage starts it initial)
+            "mechanism_states_at_export": getattr(self, "mechanism_states_at_export", {}),
+            "unsupported": dict(self.unsupported),
+            "notes": self.notes,
+            "options": dataclasses.asdict(self.opts),
+        }
+        (self.out / "manifest.json").write_text(json.dumps(manifest, indent=2))
+        return manifest
+
+
+def _mechanisms_runtime_version() -> str:
+    try:
+        import rss_mechanisms
+
+        return str(rss_mechanisms.__version__)
+    except Exception:  # noqa: BLE001 - the controller package is optional here
+        return "0.1.0"
+
+
+def export_sim(sim, out_dir: str | Path, options: ExportOptions | None = None) -> dict[str, Any]:
+    """Write ``sim``'s current state to ``out_dir`` as an Isaac-loadable USD stage plus ``manifest.json``."""
+    return _Exporter(sim, Path(out_dir), options or ExportOptions()).run()

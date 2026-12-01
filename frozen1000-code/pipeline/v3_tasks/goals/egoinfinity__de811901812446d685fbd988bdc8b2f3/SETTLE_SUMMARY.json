@@ -1,0 +1,159 @@
+{
+ "sid": "egoinfinity__de811901812446d685fbd988bdc8b2f3",
+ "cand": "gs://rss-frozen1000-sync/jobpool/inputs/v3hb/cand/egoinfinity__de811901812446d685fbd988bdc8b2f3",
+ "drv": "v2",
+ "task_md5": "68aa4c5538fbcd207011cca4629ff290",
+ "n_scored": 4,
+ "kind": "kit_release",
+ "usda": "58ea3334b9e4f834c4250980cbc5a2cf",
+ "verified": true,
+ "cand_md5": "98abfe326b0a20014b9c6d3d09c94071",
+ "toolkit": {
+  "level1.py": "41aaeebb328aa11dd5847abe18f893d1",
+  "goal_settle.py": "eb25b6e13ef58f5f91356879c1dadc13",
+  "doab_eval.py": "679a827c02846852311ff8a43afe8320"
+ },
+ "settle_rc": 0,
+ "settle_goal_errors": [],
+ "core_hold_on_rested": true,
+ "settle_failing": null,
+ "max_moved": [
+  [
+   "prefill_washer_1_1",
+   0.02524,
+   null
+  ],
+  [
+   "prefill_washer_2_1",
+   0.02154,
+   null
+  ],
+  [
+   "brass_clip_4",
+   0.01459,
+   16.005
+  ],
+  [
+   "brass_clip_3",
+   0.00833,
+   12.675
+  ],
+  [
+   "ceiling_bracket_3",
+   0.00557,
+   29.529
+  ],
+  [
+   "prefill_washer_1_2",
+   0.00539,
+   null
+  ]
+ ],
+ "l1_goal_errors": [],
+ "l1_rc": 0,
+ "l1_pass": true,
+ "l1_checks_pass": true,
+ "l1_stable": true,
+ "l1_fail": [],
+ "margins": [
+  {
+   "i": 0,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": "cubby_interior"
+     },
+     "op": ">=",
+     "value": 0.95
+    },
+    "items": [
+     "bag_1",
+     "bag_2"
+    ]
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 2,
+   "value": 2.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 1,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": "bag_1"
+     },
+     "op": ">=",
+     "value": 0.95
+    },
+    "items": [
+     "brass_clip_1",
+     "brass_clip_2",
+     "ceiling_bracket_1",
+     "ceiling_bracket_2"
+    ]
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 4,
+   "value": 4.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 2,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "containment",
+     "args": {
+      "b": "bag_2"
+     },
+     "op": ">=",
+     "value": 0.95
+    },
+    "items": [
+     "brass_clip_3",
+     "brass_clip_4",
+     "ceiling_bracket_3",
+     "ceiling_bracket_4"
+    ]
+   },
+   "tier": null,
+   "op": ">=",
+   "threshold": 4,
+   "value": 4.0,
+   "margin": 0.0,
+   "pass": true
+  },
+  {
+   "i": 3,
+   "measure": "count",
+   "args": {
+    "check": {
+     "measure": "height",
+     "args": {
+      "frame": "world"
+     },
+     "op": ">=",
+     "value": -0.725
+    },
+    "statistic": "fraction",
+    "match": "*"
+   },
+   "tier": "CORE",
+   "op": ">=",
+   "threshold": 1.0,
+   "value": 1.0,
+   "margin": 0.0,
+   "pass": true
+  }
+ ],
+ "status": "OK"
+}

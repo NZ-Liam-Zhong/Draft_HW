@@ -1,0 +1,275 @@
+{
+ "scene_id": "egoinfinity__Video_21f111ab931f",
+ "clip_id": "egoinfinity:Video_21f111ab931f",
+ "instruction": "Lift off the white tray, unscrew its support ring and place it inside the tray, then remove both crossbar screws and lay the two leg frames flat on the desk.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 4,
+   "action": "remove",
+   "description": "Lift the tray off the frame and set it on the left side of the desk."
+  },
+  {
+   "t_start": 4,
+   "t_end": 12,
+   "action": "unscrew",
+   "description": "Expose the support ring and loosen the first mounting screw with the Allen key."
+  },
+  {
+   "t_start": 12,
+   "t_end": 24,
+   "action": "unscrew",
+   "description": "Remove mounting screws while steadying the ring and rotating the assembly."
+  },
+  {
+   "t_start": 24,
+   "t_end": 42,
+   "action": "unscrew",
+   "description": "Remove the remaining support-ring mounting screws."
+  },
+  {
+   "t_start": 42,
+   "t_end": 47,
+   "action": "place",
+   "description": "Lift the support ring from the frame and put it in the tray."
+  },
+  {
+   "t_start": 47,
+   "t_end": 64,
+   "action": "unscrew",
+   "description": "Loosen and remove the lower crossbar intersection screw."
+  },
+  {
+   "t_start": 64,
+   "t_end": 71.07,
+   "action": "unscrew",
+   "description": "Loosen the upper crossbar intersection screw; the supplied clip cuts off before final separation."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray_top",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "upper_cross_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lower_cross_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Tray rests upright on the assembled four-legged table on the desk.",
+  "Four ring screws and both crossbar screws are seated in real threaded mechanisms.",
+  "Support ring and both leg frames are dynamic and retained by screw-head contact through open clearance holes.",
+  "Allen key rests on the desk near the front left corner."
+ ],
+ "final_state": [
+  "Tray rests on the desk with the support ring inside it.",
+  "All six fasteners are loose and removed from their threaded holes.",
+  "Two leg frames lie flat on the desk."
+ ],
+ "success": {
+  "description": "All six screw mechanisms are loose, the tray rests on the desk with the support ring inside, and both leg frames are laid flat.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "upper_cross_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lower_cross_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "leg_frame_a"
+    },
+    "op": "<=",
+    "value": 0.2,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "leg_frame_b"
+    },
+    "op": "<=",
+    "value": 0.2,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "support_ring",
+     "b": "tray_top"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "leg_frame_a",
+      "leg_frame_b",
+      "lower_cross_screw",
+      "ring_screw_1",
+      "ring_screw_2",
+      "ring_screw_3",
+      "ring_screw_4",
+      "support_ring",
+      "tray_top",
+      "upper_cross_screw"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The supplied 71.07 s clip ends during upper-crossbar unscrewing; laying the frames flat is from the dataset task description and is not observed. Lengths and masses are inferred. No robot routine. Screws use 0.8 mm pitch, 6 mm engagement, 0.25 N m crack torque; clamp retention is geometric, not scripted. Height values are world metres: desk surface z=0.75. Upright uses alignment of each frame local +z with world vertical (1 upright, 0 flat). Initial predicates verified: all six threads seated, tray origin z=1.272 m, frames local z aligned with vertical, ring below the tray floor (not contained). Containment should use the ring geometry, not its bounding box, and the tray interior above its floor. The ring is hollow; its empty centre must not be counted as solid.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "tray_top"
+   },
+   "op": "<=",
+   "value": 0.83,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

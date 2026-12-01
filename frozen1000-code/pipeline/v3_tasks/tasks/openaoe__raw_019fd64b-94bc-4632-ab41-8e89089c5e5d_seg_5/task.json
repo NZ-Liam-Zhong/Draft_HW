@@ -1,0 +1,197 @@
+{
+  "scene_id": "openaoe__raw_019fd64b-94bc-4632-ab41-8e89089c5e5d_seg_5",
+  "clip_id": "openaoe:raw_019fd64b-94bc-4632-ab41-8e89089c5e5d_seg_5",
+  "instruction": "Insert a black retail packet and a white hang tag into the small cardboard carton, press the contents flat, and set the filled carton on the work surface.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 2.7,
+      "action": "grasp",
+      "description": "The right hand selects a loose packet or hang card from the supply area while the left hand steadies the partly filled small carton."
+    },
+    {
+      "t_start": 2.7,
+      "t_end": 4.8,
+      "action": "insert",
+      "description": "The right hand brings the selected piece into the open carton and inserts it among the existing contents."
+    },
+    {
+      "t_start": 4.8,
+      "t_end": 7.5,
+      "action": "press",
+      "description": "Both hands align the packet and paper headers and press the contents down."
+    },
+    {
+      "t_start": 7.5,
+      "t_end": 9.5,
+      "action": "place",
+      "description": "The operator lowers or repositions the worked carton on the cardboard-covered bench and reaches for another piece."
+    },
+    {
+      "t_start": 9.5,
+      "t_end": 16.0,
+      "action": "insert",
+      "description": "The hands repeat selection, insertion and alignment of black packets and white hanging cards."
+    },
+    {
+      "t_start": 16.0,
+      "t_end": 20.8,
+      "action": "grasp",
+      "description": "The right hand reaches farther into the small supply tray and gathers more cards while the left hand holds a packet near the work area."
+    },
+    {
+      "t_start": 20.8,
+      "t_end": 24.3,
+      "action": "insert",
+      "description": "The gathered card and packet are brought together and placed into the current small carton."
+    },
+    {
+      "t_start": 24.3,
+      "t_end": 27.8,
+      "action": "press",
+      "description": "The operator squares the stack and presses the packet and hanging tags into the carton."
+    },
+    {
+      "t_start": 27.8,
+      "t_end": 30.38,
+      "action": "place",
+      "description": "The filled open carton is set onto the work surface and the hands withdraw."
+    }
+  ],
+  "objects": [
+    {
+      "name": "packet_00",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "tag_00",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "small_carton",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_carton",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "tag_carton",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "packed_packet_01",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "packed_packet_02",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "packed_packet_03",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "packed_tag_00",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "packed_tag_01",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "packed_tag_02",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "scissors",
+      "role": "tool",
+      "material": "jointed"
+    },
+    {
+      "name": "cardboard_work_surface",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "divider",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The small open carton rests near the front-right of the cardboard-covered bench and already contains three black packets and three paper tags.",
+    "packet_00 is outside the carton on the right supply surface, near work-frame (0.28, 0.16, 0.018) m.",
+    "tag_00 is a separate loose paper card on the right supply surface, near work-frame (0.32, 0.06, 0.014) m.",
+    "The larger left stock carton contains additional black packets and white tags; a smaller supply tray sits at the rear right.",
+    "The carton is open; no tape seal or closed lid is present."
+  ],
+  "final_state": [
+    "packet_00 and tag_00 lie inside the small carton among its pre-existing contents.",
+    "The stack has been aligned and pressed down, and the filled carton rests open on the work surface.",
+    "The hands have released the carton; surplus supply pieces may remain on the bench."
+  ],
+  "success": {
+    "description": "The designated additional black packet and white hang tag are both inside the small open carton after the contents have been pressed and the carton has been set down.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "packet_00",
+          "b": "small_carton"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "tag_00",
+          "b": "small_carton"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "This is a representative insertion in a repeated human packing sequence, not a claim that every visible loose card is packed by the end. Use the moving small_carton cavity, body-local x=[-0.0925,0.0925], y=[-0.0725,0.0725], z=[0.0025,0.055] m, for containment; measure the paper by its particle/area fraction, not a rigid pose. packet_00 and tag_00 were observed outside the carton with ctl eval in the live build; their initial containment is false by a wide horizontal margin. The final revised source was not live-verified after the page process crashed in the USD importer; see REPORT.md. The passive scissors now use a task-local Newton entity instead of USD. Paper uses the shipped CARDBOARD constitutive model at tag scale, while the already formed cartons and stiff packet bodies are rigid approximations. Pressing, carton release and human hand clearance are descriptive and are not established by these two containment checks. No robot routine or final-state demonstration is supplied. Phase boundaries are visual estimates, and occlusion prevents tracking every individual card and carton across repeated cycles. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "small_carton",
+        "b": "cardboard_work_surface"
+      },
+      "op": "<=",
+      "value": 0.05,
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "units": "m"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "press contents flat"
+  ],
+  "rubric": "v3",
+  "v3_notes": "carton on surface added (supported check)",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

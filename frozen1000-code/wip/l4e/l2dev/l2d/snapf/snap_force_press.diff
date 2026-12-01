@@ -1,0 +1,28 @@
+--- primitives.base.py	2026-11-15 10:50:18.610593817 +0000
++++ primitives.py	2026-11-15 10:50:22.336047260 +0000
+@@ -1102,6 +1102,9 @@
+     return m
+ 
+ 
++SNAP_PRESS_N = 25.0   # fingertip push force for snap/stick seating (finger guard: 60 N)
++
++
+ def snap(g, world, name, seat=None, max_sim_s=60.0, press_depth=0.004):
+     """Bring the mechanism's part onto its mated pose and press until the runtime reports it joined (snapped/closed).
+ 
+@@ -1157,9 +1160,13 @@
+                 return _res(world, t0, "no_engage", "no clear path to the press pose", **info)
+             g.move_to(tcp, q, speed=0.03)
+         push = min(dist + press_depth, 0.012)
+-        tcp2, _ = _fingertip_pose(contact, d, side, back=-push)
+-        g.move_to(tcp2, q, speed=0.01)
++        # force-limited push (l2d): the tips start 10 mm off the face; advance up to `push` past it but stop at
++        # SNAP_PRESS_N, so a thin part (label, membrane, ribbon plug) does not drive the tips into its support
++        F = g.press(d, SNAP_PRESS_N, max_travel=0.01 + push, speed=0.01)
+         world.wait(0.2)
++        g.stop()
++        print(f"[l2d-diag] snap {name} it={it} dist={dist * 1000:.1f}mm push={push * 1000:.1f}mm F={F} "
++              f"state={rt.state(name)}", flush=True)
+         why = guard.check()
+         if why:
+             _back_off(g, d)

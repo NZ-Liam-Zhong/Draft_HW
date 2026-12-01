@@ -1,0 +1,195 @@
+{
+ "scene_id": "caryx__EM1-1444",
+ "clip_id": "caryx:EM1-1444",
+ "instruction": "Hold the dustpan steady, sweep the crumpled paper into it with the brush, and set the brush beside the dustpan.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.4,
+   "action": "wait",
+   "description": "The brush, crumpled paper and empty dustpan rest on the kitchen counter."
+  },
+  {
+   "t_start": 3.4,
+   "t_end": 5.4,
+   "action": "grasp",
+   "description": "The left hand grasps the brush handle while the right hand takes and steadies the dustpan handle."
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 6.5,
+   "action": "lift",
+   "description": "The left hand lifts and rotates the brush so its bristles point down beside the paper."
+  },
+  {
+   "t_start": 6.5,
+   "t_end": 7.6,
+   "action": "push",
+   "description": "The brush bristles push the paper over the dustpan lip while the right hand steadies the pan."
+  },
+  {
+   "t_start": 7.6,
+   "t_end": 9.8,
+   "action": "align",
+   "description": "Additional short brush strokes move the paper farther into the dustpan basin."
+  },
+  {
+   "t_start": 9.8,
+   "t_end": 11.4,
+   "action": "lower",
+   "description": "The left hand withdraws the brush, turns it flat and lowers it toward the counter left of the dustpan."
+  },
+  {
+   "t_start": 11.4,
+   "t_end": 14.2,
+   "action": "place",
+   "description": "The brush is placed beside the loaded dustpan, and both tools are released."
+  },
+  {
+   "t_start": 14.2,
+   "t_end": 15.56,
+   "action": "release",
+   "description": "The hands leave the work area; the paper remains in the dustpan and the brush rests to its left."
+  }
+ ],
+ "objects": [
+  {
+   "name": "paper",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "brush",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "dustpan",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "countertop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "sink",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "towel",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "sink_towel",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "sponge",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "dishsoap",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "handsoap",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "faucet_valve",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "backsplash",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The dustpan is empty and upright on the countertop, with its mouth facing the paper and its handle extending to the right.",
+  "One crumpled piece of paper rests outside the dustpan, between its mouth and the brush.",
+  "The brush lies to the left of the dustpan, with its bristles toward the backsplash and its handle toward the front edge.",
+  "The soap bottles, towels, sponge and faucet are background fixtures and are not used in the task."
+ ],
+ "final_state": [
+  "The paper is contained in the dustpan basin.",
+  "The brush rests on the countertop beside the dustpan, to its left.",
+  "The dustpan remains upright on the countertop and both tool handles have been released."
+ ],
+ "success": {
+  "description": "Collect the paper inside the dustpan and leave it there after putting the brush beside the pan and releasing both tools.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "paper",
+     "b": "dustpan_interior"
+    },
+    "op": ">=",
+    "value": 0.8,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Follow the visible clip: the brush ends beside the dustpan, although the dataset notes say it is stored inside. dustpan_interior is a named RegionSpec attached to the free dustpan: local x 0.005..0.135 m, y -0.075..0.075 m, z 0.002..0.120 m. Score containment as the fraction of paper particles in that moving region. The initial containment measurement is recorded in REPORT.md. Brush replacement and hand release are phase annotations, since the brush is already beside the pan and the hands are already clear in the initial frame. The scene contains no executed routine. The brush material is listed as jointed because its rigid handle carries elastic capsule-chain bristles. Paper uses the shipped paper slab geometry on the tetrahedral solver with an effective folded-layer thickness; its detailed multilayer creases are approximated. The cell is void: the counter top is at world/work-frame z = 0.82 m. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "brush",
+    "b": "dustpan"
+   },
+   "op": "<=",
+   "value": 0.2,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_MEASURE:steady_dustpan",
+   "args": {
+    "a": "dustpan"
+   },
+   "op": "==",
+   "value": true
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,57 @@
+{
+ "sid": "openaoe__raw_019fd66d-a926-4201-84a7-89495df0466b_seg_1__t0248",
+ "cls": "GOAL_WRONG_FOR_CORE",
+ "attempt": 1,
+ "job": "a1g2_00",
+ "owner": "v3g",
+ "change": "internal_screw_thread set to 'loose' (was 'threaded') and the loosened internal_screw taken out of the bore and laid on its side on the table at (0.16,0.01,0.7517) near the other loose screws (avoids loose->thread re-engagement in the bore); housing, carrier and rest unchanged",
+ "presettle_goal_md5": "dd3416e026f4afc1174d4940ec569fb7",
+ "settled_goal_md5": "22bc177e54819e51fa67af275cb4ed00",
+ "core_hold_on_rested": true,
+ "L1_core": "2/2",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": {
+  "passed": 2,
+  "total": 3,
+  "unmeasurable": 0,
+  "score": 0.6667,
+  "note": "scored, never part of pass"
+ },
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "fan_housing": {
+    "body": "/root/Objects/fan_housing",
+    "moved_m": 0.00914,
+    "turned_deg": 6.758
+   },
+   "internal_screw": {
+    "body": "/root/Objects/internal_screw",
+    "moved_m": 0.0002,
+    "turned_deg": 0.0
+   },
+   "/root/Mechanisms/internal_screw_thread/carrier": {
+    "body": "/root/Mechanisms/internal_screw_thread/carrier",
+    "moved_m": 0.01127,
+    "turned_deg": 6.758
+   }
+  },
+  "deformable_points": {},
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

@@ -1,0 +1,115 @@
+{
+  "scene_id": "egoinfinity__GX011224_54350b3b177b",
+  "clip_id": "egoinfinity:GX011224_54350b3b177b",
+  "instruction": "Open the black case, place the jaw exerciser inside, close the zipper seal, and leave the case on the blue table.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 0.7,
+      "action": "grasp",
+      "description": "Grasp the closed black case."
+    },
+    {
+      "t_start": 0.7,
+      "t_end": 3.5,
+      "action": "open",
+      "description": "Unzip the perimeter and open the case."
+    },
+    {
+      "t_start": 3.5,
+      "t_end": 7.7,
+      "action": "insert",
+      "description": "Pick up the jaw exerciser and place it in the lower shell; the human's inspection is omitted."
+    },
+    {
+      "t_start": 7.7,
+      "t_end": 11.9,
+      "action": "close",
+      "description": "Bring the shells together and close the zipper."
+    },
+    {
+      "t_start": 11.9,
+      "t_end": 17.0,
+      "action": "place",
+      "description": "Set the closed case on the blue table; dangling it from the clip is omitted."
+    }
+  ],
+  "objects": [
+    {
+      "name": "case",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "jaw_exerciser",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "blue_table",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The black case is closed and empty on the blue table.",
+    "The jaw exerciser stands outside the case, farther from the robot."
+  ],
+  "final_state": [
+    "The jaw exerciser is inside the case.",
+    "All three perimeter seal points are closed.",
+    "The case rests on the blue table and the hands are clear."
+  ],
+  "success": {
+    "description": "The exerciser is enclosed in the resealed case, resting on the table with hands clear.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "jaw_exerciser",
+          "b": "case"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "The jaw exerciser is a free tetrahedral silicone ring on SuperDex (rss.sponge with a ring mesh). The case is a shaped rss.bag subclass with a three-point breakable and reclosable perimeter seal named case_zipper. Pull the lips apart and press matching edges together; no zipper slider is simulated. Measure containment as the share of silicone tetrahedron centroids inside the closed deforming case envelope. Closure alone must never pass: the reference starts closed and empty, with the exerciser outside. Height is the case particle centroid above the work surface; both bounds reject a case on the floor or still lifted. Speed is the exerciser centroid speed. The human inspection and carabiner-dangling phases are omitted. No robot routine is supplied. See REPORT.md for test results and approximations.",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "case"
+      },
+      "op": "<=",
+      "value": 0.05,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "case"
+      },
+      "op": ">=",
+      "value": 0.005,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "case_zipper_open_close_seal"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

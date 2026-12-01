@@ -1,0 +1,187 @@
+{
+ "scene_id": "openaoe__raw_019ff073-32ae-426d-81d2-a732752327e3_seg_1__t0052",
+ "clip_id": "openaoe:raw_019ff073-32ae-426d-81d2-a732752327e3_seg_1",
+ "instruction": "Lift the detached display assembly, peel the protective film from its back, place the display to the right, and inspect the exposed phone chassis.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.6,
+   "action": "grasp",
+   "description": "Lift the detached display off the open chassis and turn it over."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 8.5,
+   "action": "peel",
+   "description": "Support the display and lift the thin protective backing from its rear surface."
+  },
+  {
+   "t_start": 8.5,
+   "t_end": 10.0,
+   "action": "place",
+   "description": "Set the detached display to the right of the bit set and pick up the chassis."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 28.5,
+   "action": "inspect",
+   "description": "Turn the exposed chassis toward the camera and indicate internal components with the screwdriver."
+  },
+  {
+   "t_start": 28.5,
+   "t_end": 29.0,
+   "action": "place",
+   "description": "Lower the chassis back onto the table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_chassis",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "display_assembly",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "protective_film",
+   "role": "manipulated",
+   "material": "tape"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_set",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "mint_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "silver_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The already detached display rests rear-side up over the open phone chassis.",
+  "The protective film is bonded to the display rear.",
+  "The screwdriver rests beside the work area in place of the human-held tool.",
+  "Two closed phones are stacked to the left; the parts tray and bit set are behind the open phone."
+ ],
+ "final_state": [
+  "The protective film has been peeled free.",
+  "The display is on the table to the right, separate from the chassis.",
+  "The chassis remains open with its internal components seated."
+ ],
+ "success": {
+  "description": "Peel all display-film bonds and separate the display from the chassis; the semantic act of inspection requires visual evaluation.",
+  "checks": [
+   {
+    "measure": "side_of",
+    "args": {
+     "a": "display_assembly",
+     "side": "right",
+     "b": "phone_chassis"
+    },
+    "op": ">",
+    "value": 0.05
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "bench_wire_0",
+      "bench_wire_1",
+      "bench_wire_2",
+      "bit_set",
+      "black_pry_tool",
+      "display_assembly",
+      "loose_bracket",
+      "mint_phone",
+      "parts_tray",
+      "phone_chassis",
+      "pink_package",
+      "screwdriver",
+      "silver_phone",
+      "spare_board",
+      "tray_bracket_0",
+      "tray_bracket_1",
+      "tray_bracket_2",
+      "tray_bracket_3",
+      "tray_bracket_4",
+      "tray_bracket_5",
+      "tray_bracket_6"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is requested. The clip is the middle of a longer disassembly: no screw is demonstrably removed in this segment. Battery and board stay integrated with the chassis. Film is an adhesive PET approximation using rss.sheet plus rss.stick under SEAL_500HZ. First-frame parts are seated on supports instead of held by an absent person. Camera intrinsics are supplied but camera poses are absent. Dimensions are estimated from a 158 mm phone. Inspection is not captured by geometric checks.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "display_assembly",
+    "b": "phone_chassis"
+   },
+   "op": ">",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "display_film_adhesive"
+   },
+   "op": "==",
+   "value": "peeled",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "film_peel"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

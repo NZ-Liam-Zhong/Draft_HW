@@ -1,0 +1,49 @@
+--- base_f285.py	2026-11-15 16:20:45.595215253 +0000
++++ planner_lib.py	2026-11-15 16:20:45.617217934 +0000
+@@ -1027,23 +1027,36 @@
+     return sorted(hs)
+ 
+ 
+-def grasp_ok(c, ign, goal_info, name):
+-    """Gripper bodies clear of the scene at the grasp, along the approach (and the drop to the pre-grasp), and at
+-    the goal pose with the same grasp."""
+-    tq, tp, ap = c["q"], _np.asarray(c["tcp"]), _np.asarray(c["approach"])
++def _start_side(tp, tq, ap, w_open, ign, name):
++    """grasp_ok's goal-independent part: '' if clear, else the reject reason."""
+     for k in range(0, 5):
+         x = tp + ap * 0.02 * k
+-        h = hits_gripper(tuple(x), tq, c["w_open"], ign)
++        h = hits_gripper(tuple(x), tq, w_open, ign)
+         if h:
+-            return False, "start:" + h[0]
+-        h = _inside_self(tuple(x), tq, c["w_open"], name)
++            return "start:" + h[0]
++        h = _inside_self(tuple(x), tq, w_open, name)
+         if h:
+-            return False, "self:" + h[0]
++            return "self:" + h[0]
+     pre = tp + ap * 0.08
+     for z in _np.arange(pre[2], max(pre[2], tp[2] + 0.10) + 1e-6, 0.03):
+-        h = hits_gripper((pre[0], pre[1], float(z)), tq, c["w_open"], ign)
++        h = hits_gripper((pre[0], pre[1], float(z)), tq, w_open, ign)
+         if h:
+-            return False, "start:" + h[0]
++            return "start:" + h[0]
++    return ""
++
++
++def grasp_ok(c, ign, goal_info, name):
++    """Gripper bodies clear of the scene at the grasp, along the approach (and the drop to the pre-grasp), and at
++    the goal pose with the same grasp."""
++    tq, tp, ap = c["q"], _np.asarray(c["tcp"]), _np.asarray(c["approach"])
++    # l2d 2026-11-15: the start-side checks (grasp pose, approach, drop to the pre-grasp, own colliders) do not depend
++    # on the goal variant; pick_place calls grasp_ok once per variant (up to 10) -> evaluate them once per candidate
++    # (the scene does not step between the calls) and reuse the verdict.
++    ck = (id(ign), name, round(c["w_open"], 6))
++    if c.get("_start_ck") != ck:
++        c["_start_ck"], c["_start_r"] = ck, _start_side(tp, tq, ap, c["w_open"], ign, name)
++    if c["_start_r"]:
++        return False, c["_start_r"]
+     p_now, q_now = world.pose(name)
+     p2, q2 = goal_info
+     rel_p = Rm(q_now).T @ (tp - _np.asarray(p_now))

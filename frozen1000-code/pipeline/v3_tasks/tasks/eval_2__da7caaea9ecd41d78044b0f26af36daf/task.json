@@ -1,0 +1,314 @@
+{
+ "scene_id": "egoinfinity__da7caaea9ecd41d78044b0f26af36daf",
+ "clip_id": "egoinfinity:da7caaea9ecd41d78044b0f26af36daf",
+ "instruction": "Pick up the white charger from the desk and plug it into an open socket on the orange power strip.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.25,
+   "action": "approach",
+   "description": "the left hand moves toward charger lying unplugged on the desk in front of power_strip; the right hand comes to steady power_strip"
+  },
+  {
+   "t_start": 3.25,
+   "t_end": 4.5,
+   "action": "grasp_lift",
+   "description": "the left hand grasps charger from the desk and lifts it over power_strip while the right hand steadies power_strip"
+  },
+  {
+   "t_start": 4.75,
+   "t_end": 10.5,
+   "action": "align_insert_release",
+   "description": "the left hand aligns charger's prongs with the second socket from the left of power_strip, presses it in, releases; both hands withdraw"
+  },
+  {
+   "t_start": 10.5,
+   "t_end": 11.33,
+   "action": "retreat",
+   "description": "charger stays plugged upright; power_strip and its two pre-plugged adapters undisturbed"
+  }
+ ],
+ "objects": [
+  {
+   "name": "charger",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "power_strip",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "plugged_white_charger",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "plugged_black_adapter",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_charging_cables_charger_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_charging_cables_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "wifi_router",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_strip_cords_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "unplugged_black_cord_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "remote_firefly",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "folded_jacket",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "remote_tv",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "remote_small_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "back_wall",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "charger lies unplugged on its broad face on the desk in front of power_strip, prongs pointing right (charger_plug: unplugged)",
+  "power_strip rests on the desk; plugged_white_charger is seated in its leftmost socket (plugged_white_charger_plug: plugged) and plugged_black_adapter in its rightmost socket (plugged_black_adapter_plug: plugged); the two middle sockets are open"
+ ],
+ "final_state": [
+  "charger is seated upright, blades down, in the second socket from the left of power_strip (charger_plug: plugged), nothing holding it",
+  "power_strip still rests upright on the desk with plugged_white_charger and plugged_black_adapter still plugged in",
+  "the robot has released charger and power_strip"
+ ],
+ "success": {
+  "description": "charger is plugged upright into an open socket of power_strip (prongs inserted, not loose on top) and released; power_strip still rests on the desk with plugged_white_charger and plugged_black_adapter still plugged; nothing knocked off the desk.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "charger_plug"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "charger",
+     "b": "power_strip"
+    },
+    "op": "<=",
+    "value": 0.07,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "charger",
+      "plugged_black_adapter",
+      "plugged_white_charger",
+      "power_strip"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Mechanisms: rss.plug 'charger_plug' (charger -> power_strip, break_force 30 N, insert_axis +z of the strip, built unplugged; mated = upright, blades down, in the 2nd socket from the left, shell 1.5 mm above the strip face so it clears every collider). Pre-plugged adapters: rss.plug 'plugged_white_charger_plug' and 'plugged_black_adapter_plug' (30 N, built plugged). Socket holes and blades are visual-only boxes; the plug mechanism carries the seating. Desk top at z = 0.75 m: 'still on the desk' is height >= 0.755 m for the strip (its centre sits at 0.7655) and >= 0.79 m for the seated charger (its centre at 0.8045 when seated; 0.7645 lying on the desk). Only the 2nd socket is the clip's socket, but charger_plug's mated pose is that socket, so 'an available socket' is measured as that one. white_charging_cables_charger is a static run of capsules on the desk (rigid, static in the brief) that starts 1.5 cm past the charger's visual cable boot: it does not follow the charger. Start state measured on the page: charger_plug unplugged, both pre-plugged plugs plugged; charger centre 0.764 m high and 0.092 m from the strip centre (so the charger checks are false at the start). Plugged adapters' centres sit at 0.7965 m: 'not knocked off the desk' is height >= 0.78 m.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "charger"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "charger"
+   },
+   "op": ">=",
+   "value": 0.79,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "plugged_white_charger_plug"
+   },
+   "op": "==",
+   "value": "plugged",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "plugged_black_adapter_plug"
+   },
+   "op": "==",
+   "value": "plugged",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "power_strip"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "power_strip"
+   },
+   "op": ">=",
+   "value": 0.755,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "plugged_white_charger"
+   },
+   "op": ">=",
+   "value": 0.78,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "plugged_black_adapter"
+   },
+   "op": ">=",
+   "value": 0.78,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "charger"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "power_strip"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "speed",
+   "args": {
+    "a": "power_strip"
+   },
+   "op": "<=",
+   "value": 0.02,
+   "units": "m/s",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [
+  "power/charging state"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "plugged = state + mated-pose distance (state never gates alone); height/upright/other-adapters-stay-plugged are DETAIL (instruction says open socket, no preservation clause); power state not modelled",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

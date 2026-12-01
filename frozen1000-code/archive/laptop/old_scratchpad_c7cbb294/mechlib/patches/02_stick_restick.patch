@@ -1,0 +1,504 @@
+--- a/robosimstudio/robosimstudio/specs/mechanism.py
++++ b/robosimstudio/robosimstudio/specs/mechanism.py
+@@ -41,6 +41,11 @@
+   node of the sheet near any collider of the body (box, mesh, convex, capsule,
+   ...) is held to the nearest point of its surface, and peels off when pulled
+   past ``break_force``: ``stuck`` while any bond holds, ``peeled`` once none does.
++  With ``restick=True`` the adhesive stays live: a node pressed within
++  ``pos_tol`` of the body's surface bonds where it touches -- a label carried
++  over from its backing strip and pressed on, a peeled sticker pressed back, a
++  carton pressed onto an adhesive dot -- once it has first been
++  ``release_pos_tol`` off it.
+ 
+ Stage 5 adds a connector and two device controls:
+ 
+@@ -114,6 +119,9 @@
+ 
+ STICK_FIELDS = ("reach", "hold")
+ """The fields only a stick takes (``hold`` is a seal's too)."""
++
++RESTICK_PRESS = 0.001
++"""A re-sticking stick's default ``pos_tol`` [m]: how far past a contact radius off the surface a node may be and bond."""
+ 
+ LATCH_STATES = ("off", "on")
+ """A latching (push-on push-off) button's states: a press toggles them."""
+@@ -173,7 +181,10 @@
+         hold: A seal or a stick: the stiffness [N/m] holding each node to its
+             partner across the mouth, or to its body.
+         reach: A stick: how far [m] off the body's surface a node may lie and
+-            still be stuck to it.
++            still be stuck to it (as laid at build, or by ``set_state``).
++        restick: A stick: its bonds form again where the sheet is pressed onto
++            the body (within ``pos_tol``, once a node has been ``release_pos_tol``
++            off the surface), rather than only where it was laid at build.
+         mated: A join, snap or plug: ``b``'s pose in ``a``'s frame when joined,
+             ``(x, y, z, qx, qy, qz, qw)``; ``None`` is the as-built pose.
+         throw: A button: its stroke [m] from rest to bottomed out. A switch:
+@@ -223,6 +234,7 @@
+     latch: bool = False
+     pivot: tuple[float, float, float] | None = None
+     labels: tuple[str, str] | None = None
++    restick: bool = False
+ 
+     def __post_init__(self) -> None:
+         if not self.name:
+@@ -311,6 +323,10 @@
+             raise ValueError(f"mechanism {self.name!r}: a {self.type} takes no {stray}")
+         if self.type == "seal":
+             self._check_seal()
++        if self.restick and self.type != "stick":
++            raise ValueError(f"mechanism {self.name!r}: restick is a stick's (an adhesive that sticks again)")
++        if self.type == "stick" and not self.restick and (self.pos_tol is not None or self.release_pos_tol is not None):
++            raise ValueError(f"stick {self.name!r}: pos_tol and release_pos_tol are a re-sticking stick's (restick=True)")
+         if self.type in ("seal", "stick") and self.break_torque is not None:
+             raise ValueError(f"{self.type} {self.name!r}: it lets go on break_force only, not break_torque")
+         if self.release_pos_tol is not None and self.pos_tol is not None and self.release_pos_tol <= self.pos_tol:
+@@ -424,7 +440,14 @@
+ 
+     @property
+     def release_tol(self) -> float | None:
+-        """How far apart [m] a broken snap must come before it can re-form: :attr:`release_pos_tol`, else 2x ``pos_tol``."""
++        """How far apart [m] a broken snap must come before it can re-form: :attr:`release_pos_tol`, else 2x ``pos_tol``.
++
++        A re-sticking stick's: how far off the surface [m] a node must first get before it can bond again,
++        :attr:`release_pos_tol`, else 2x ``reach``."""
++        if self.type == "stick":
++            if not self.restick:
++                return None
++            return float(self.release_pos_tol) if self.release_pos_tol is not None else 2.0 * float(self.reach or 0.0)
+         if self.pos_tol is None:
+             return None
+         return float(self.release_pos_tol) if self.release_pos_tol is not None else 2.0 * float(self.pos_tol)
+@@ -659,7 +682,17 @@
+             }
+             default_bodies = [f"{self.a}:{self.name}/bottom_0", f"{self.a}:{self.name}/top_0"]
+         else:
+-            params.update(hold_n_per_m=float(self.hold or 0.0), reach_m=float(self.reach or 0.0))
++            params.update(hold_n_per_m=float(self.hold or 0.0), reach_m=float(self.reach or 0.0), restick=bool(self.restick))
++            if self.restick:
++                # a node of the sheet that is pressed within pos_tol of the body's surface (past a contact radius),
++                # having been release_pos_tol off it since it last let go, bonds there
++                triggers["stick"] = {
++                    "from_state": free,
++                    "to_state": self.joined_state,
++                    "per": "node",
++                    "pos_tol_m": float(self.pos_tol),
++                    "release_pos_tol_m": float(self.release_tol),
++                }
+             default_bodies = [self.a, self.b]
+         return {
+             "schema": MECHANISM_SCHEMA,
+@@ -956,6 +989,9 @@
+     reach: float = 0.004,
+     hold: float = 2000.0,
+     state: str = "stuck",
++    restick: bool = False,
++    pos_tol: float | None = None,
++    release_pos_tol: float | None = None,
+ ) -> MechanismSpec:
+     """A label, sticker or piece of tape stuck on a body, whatever its colliders are.
+ 
+@@ -968,6 +1004,14 @@
+     The sheet is a SuperDex sheet (``rss.sheet`` under ``physics=rss.SEAL_500HZ``). It is laid where it
+     lies after its settle: lay it on (or a contact radius over) the surface, and give one on a side or
+     under face ``settle_frames=0``, or it slides off before it is stuck.
++
++    ``restick=True`` keeps the adhesive live, per node: a node pressed within ``pos_tol`` of the body's
++    surface (past a contact radius) bonds where it touches, as long as it has been ``release_pos_tol`` off
++    the surface since it last let go (or since the scene was built). That is a label that starts on its
++    backing strip or in a roll, apart from what it goes on (``state="peeled"``), carried over and pressed
++    on; a sticker peeled and pressed back; a carton pressed onto an adhesive dot and lifted with it. The
++    state reads the same: ``stuck`` while any bond holds. Only a sheet's (or a SuperDex soft body's)
++    nodes on a rigid body: sheet-to-sheet adhesion is not modelled.
+ 
+     Args:
+         name: The stick's name in the scene.
+@@ -977,8 +1021,16 @@
+             it at once, so a label pulled off across its width peels at about this times the bonds across.
+         reach: How far [m] off the surface a node may lie and still be stuck.
+         hold: Each bond's stiffness [N/m].
+-        state: ``"stuck"`` (the default) or ``"peeled"``: built peeled, nothing is stuck.
++        state: ``"stuck"`` (the default) or ``"peeled"``: built peeled, nothing is stuck (until pressed on,
++            with ``restick``).
++        restick: Bonds form again wherever the sheet is pressed onto the body.
++        pos_tol: With ``restick``: how close [m] past a contact radius a node must be pressed to bond;
++            ``None`` is 1 mm.
++        release_pos_tol: With ``restick``: how far [m] off the surface a node must first get before it can
++            bond again; ``None`` is twice ``reach``.
+     """
++    if restick and pos_tol is None:
++        pos_tol = RESTICK_PRESS
+     return MechanismSpec(
+         name=name,
+         type="stick",
+@@ -988,6 +1040,9 @@
+         break_force=break_force,
+         reach=reach,
+         hold=hold,
++        restick=bool(restick),
++        pos_tol=pos_tol,
++        release_pos_tol=release_pos_tol,
+     )
+ 
+ 
+--- a/robosimstudio/robosimstudio/core/mechanisms.py
++++ b/robosimstudio/robosimstudio/core/mechanisms.py
+@@ -74,7 +74,12 @@
+ ``open`` otherwise. A **stick** (``rss.stick``) holds a sheet's nodes to points
+ on a body's surface by one pin per node (:class:`Pin`); a bond pulled past
+ ``break_force`` (its constraint's stiffness times its stretch) is unpinned for
+-good, and the stick is ``peeled`` once none holds. Ties and pins are the host
++good, and the stick is ``peeled`` once none holds. A **re-sticking** stick
++(``restick=True``) lays one bond slot per node of the sheet; every control step
++a node that is not bonded, and has been ``release_pos_tol`` off the body's
++surface since it last let go, bonds where it lies if it is pressed within
++``pos_tol`` of the surface (past a contact radius): one engine pin made then,
++riding the body with feedback, as laid bonds do. Ties and pins are the host
+ engine's (:meth:`Mechanisms.attach_host`), made once the scene's rest is
+ captured and again after every reset, which takes them away.
+ 
+@@ -318,6 +323,8 @@
+     """The engine's pin ids: one, or one per node."""
+     cap: float | None = None
+     """The most force [N] one node hands back to the body (a bond's strength), or ``None``."""
++    laid: np.ndarray | None = None
++    """A re-sticking stick's: per node, bonded as built (what a reset makes again). ``None``: every node."""
+ 
+     def __post_init__(self) -> None:
+         self.nodes = np.asarray(self.nodes, dtype=np.int64).reshape(-1)
+@@ -411,6 +418,21 @@
+     """A stick: how many of its bonds have let go since the last reset."""
+     make_pins: Any = None
+     """A seal or a stick: ``(model, state) -> [Pin]``, which lays its pins out the first time it is pinned."""
++    radius: float = 0.0
++    """A stick: its sheet's contact radius [m]."""
++    bond_ids: dict = field(default_factory=dict)
++    """A re-sticking stick: node slot -> its engine pin, for every bond that holds."""
++    armed_nodes: np.ndarray | None = None
++    """A re-sticking stick: per node, free to bond (it has been ``release_pos_tol`` off the surface since it let go)."""
++    surface: Any = None
++    """A re-sticking stick: its body's colliders, read once (``body_surface``), and their bounds."""
++    sticks: int = 0
++    """A re-sticking stick: how many bonds formed since the last reset (pressed on)."""
++    laid_local: np.ndarray | None = None
++    """A re-sticking stick: its bonds' anchors as laid at build (a bond pressed on elsewhere moves its slot's)."""
++    bond_normal: np.ndarray | None = None
++    """A re-sticking stick: per slot, the surface's outward normal at its anchor (body frame): a bond pressed
++    into the surface is squeezed, not pulled, and does not let go for it."""
+ 
+     # -- a plug --------------------------------------------------------------------
+     held: np.ndarray | None = None
+@@ -465,6 +487,11 @@
+     def is_device(self) -> bool:
+         """A button or a switch: a joint read, not a weld switched."""
+         return self.spec.type in ("button", "switch")
++
++    @property
++    def restick(self) -> bool:
++        """A stick whose bonds form again where it is pressed on."""
++        return self.is_stick and bool(getattr(self.spec, "restick", False))
+ 
+     @property
+     def bonds(self) -> int:
+@@ -518,6 +545,8 @@
+         if self.is_stick:
+             total = int(sum(len(p.nodes) for p in self.pins))
+             out.update(bonds=self.bonds, bonds_built=total, peeled=self.peeled)
++            if self.restick:
++                out.update(restick=True, stuck_on=self.sticks)
+         if self.spec.type == "button":
+             out.update(depth_m=round(self.q, 6), peak_depth_m=round(self.peak_q, 6), presses=self.presses)
+         if self.spec.type == "switch":
+@@ -737,6 +766,9 @@
+                 continue
+             if not m.pins and callable(m.make_pins):
+                 m.pins = list(m.make_pins(self.model, state))
++            if m.restick:
++                self._make_bonds(bridge, m, state)
++                continue
+             for pin in m.pins:
+                 for pid in pin.ids:
+                     if bridge.has_pin(pid):
+@@ -938,9 +970,136 @@
+         elif state == "loose":
+             m.armed = False
+ 
++    def _drop_bonds(self, bridge: Any, m: Mechanism) -> None:
++        """Every engine pin of a re-sticking stick's bonds unmade (its ``alive`` left as it is)."""
++        for pid in m.bond_ids.values():
++            if bridge is not None and bridge.has_pin(pid):
++                bridge.unpin(pid)
++        m.bond_ids = {}
++
++    def _bond(self, bridge: Any, m: Mechanism, pin: Pin, slots: np.ndarray, body_q: np.ndarray) -> None:
++        """One engine pin per slot of ``slots`` (a re-sticking stick's), at its anchor on the body, riding it."""
++        targets = self._targets(pin, body_q)
++        for k in np.asarray(slots, dtype=np.int64).reshape(-1):
++            pid = bridge.pin_nodes(pin.entity, pin.nodes[[k]], targets[[k]], stiffness=float(pin.stiffness))
++            bridge.ride(pid, pin.body, pin.local[[k]], feedback=bool(pin.feedback), feedback_cap=pin.cap)
++            m.bond_ids[int(k)] = pid
++            pin.alive[k] = True
++
++    def _make_bonds(self, bridge: Any, m: Mechanism, state: Any) -> None:
++        """A re-sticking stick's bonds made in the engine, as its ``alive`` says (after a reset: as laid)."""
++        self._drop_bonds(bridge, m)
++        pin = m.pins[0]
++        if m.laid_local is None:
++            m.laid_local = pin.local.copy()
++        if m.bond_normal is None:
++            m.bond_normal = np.zeros((len(pin.nodes), 3))
++            if pin.alive.any():
++                slots, _, normal, _ = self._near_surface(m, state, pin, float(m.spec.reach), slots=np.flatnonzero(pin.alive))
++                m.bond_normal[slots] = normal
++        if m.armed_nodes is None or len(m.armed_nodes) != len(pin.nodes):
++            m.armed_nodes = np.zeros(len(pin.nodes), dtype=bool)
++        self._bond(bridge, m, pin, np.flatnonzero(pin.alive), state.body_q.numpy())
++
++    def _near_surface(self, m: Mechanism, state: Any, pin: Pin, reach: float, slots: np.ndarray | None = None):
++        """``(slots, nearest, normal, signed distance)`` of the nodes within ``reach`` (past a radius) of the body's
++        bounds, in its frame (of ``slots`` only, if given); the rest are further off."""
++        from robosimstudio.scene.mechanisms import body_surface, nearest_on_surface
++
++        if m.surface is None:
++            pieces = body_surface(self.model, pin.body)
++            vertices = np.concatenate([np.asarray(p.vertices) for p in pieces])
++            m.surface = (pieces, vertices.min(axis=0), vertices.max(axis=0))
++        pieces, lo, hi = m.surface
++        pose = np.asarray(state.body_q.numpy()[pin.body], dtype=np.float64)
++        q = state.particle_q.numpy().astype(np.float64)[pin.nodes]
++        local = (q - pose[:3]) @ quat_to_mat(pose[3:7])
++        pad = float(reach) + float(m.radius)
++        inside = np.flatnonzero(np.all((local >= lo - pad) & (local <= hi + pad), axis=1) & np.isfinite(local).all(axis=1))
++        if slots is not None:
++            inside = np.intersect1d(inside, np.asarray(slots, dtype=np.int64))
++        if not len(inside):
++            return inside, np.zeros((0, 3)), np.zeros((0, 3)), np.zeros(0)
++        nearest, normal, distance = nearest_on_surface(pieces, local[inside])
++        return inside, nearest, normal, distance
++
++    def _step_restick(self, m: Mechanism, state: Any, time: float) -> None:
++        """One control step of a re-sticking stick: bonds pulled past ``break_force`` let go (that node disarmed);
++        a node that has been ``release_pos_tol`` off the surface is armed; an armed node pressed within ``pos_tol``
++        of it bonds there."""
++        spec = m.spec
++        bridge = self.bridge_of(m.deformable) if self.bridge_of is not None else None
++        if bridge is None or not m.pins or m.armed_nodes is None:
++            return
++        pin = m.pins[0]
++        positions: dict[str, np.ndarray] = {}
++        peak = 0.0
++        rot = quat_to_mat(np.asarray(state.body_q.numpy()[pin.body], dtype=np.float64)[3:7])
++        for k, pid in list(m.bond_ids.items()):
++            pull = bridge.pin_pull(pid, positions)
++            if pull is None:
++                continue
++            # the node off its anchor, less any push into the surface: a press squeezes a bond, it does not peel it
++            d = np.asarray(pull, dtype=np.float64).reshape(-1, 3)[0]
++            n = rot @ m.bond_normal[k]
++            force = float(np.linalg.norm(d - min(float(d @ n), 0.0) * n))
++            peak = max(peak, force)
++            if spec.break_force is not None and force > float(spec.break_force):
++                if bridge.has_pin(pid):
++                    bridge.unpin(pid)
++                del m.bond_ids[k]
++                pin.alive[k] = False
++                m.armed_nodes[k] = False
++                m.peeled += 1
++                m.breaks += 1
++        m.force = peak
++        m.peak_force = max(m.peak_force, peak)
++        release, press, radius = float(spec.release_tol), float(spec.pos_tol), float(m.radius)
++        slots, nearest, normal, distance = self._near_surface(m, state, pin, max(release, press))
++        # every free node off the measured band is further than release from the surface: armed
++        far = ~pin.alive.copy()
++        far[slots] &= distance > release + radius
++        m.armed_nodes |= far
++        if len(slots):
++            press_now = (~pin.alive[slots]) & m.armed_nodes[slots] & (distance <= press + radius)
++            new = slots[press_now]
++            if len(new):
++                lie = distance[press_now]
++                offset = np.where((lie >= 0.0) & (lie <= radius), lie, radius)
++                pin.local[new] = nearest[press_now] + offset[:, None] * normal[press_now]
++                m.bond_normal[new] = normal[press_now]
++                self._bond(bridge, m, pin, new, state.body_q.numpy())
++                m.sticks += len(new)
++        want = spec.joined_state if pin.alive.any() else spec.free_state
++        if want != m.state:
++            if want == spec.joined_state:
++                m.snaps += 1
++            self._switch(m, want, time)
++
+     def _set_stick(self, m: Mechanism, stuck: bool) -> None:
+-        """Every bond of a stick made again (``stuck``), or let go."""
++        """Every bond of a stick made again (``stuck``), or let go.
++
++        A re-sticking stick stuck now bonds every node within ``reach`` of the surface where it lies; let go,
++        every node must first come ``release_pos_tol`` off before it bonds again."""
+         bridge = self.bridge_of(m.deformable) if self.bridge_of is not None else None
++        if m.restick:
++            self._drop_bonds(bridge, m)
++            if not m.pins:
++                return
++            pin = m.pins[0]
++            pin.alive[:] = False
++            if m.armed_nodes is not None:
++                m.armed_nodes[:] = False
++            if stuck and bridge is not None and self.pipeline is not None:
++                state = self.pipeline.state_0
++                slots, nearest, normal, distance = self._near_surface(m, state, pin, float(m.spec.reach))
++                near = distance <= float(m.spec.reach) + float(m.radius)
++                lie = np.where((distance >= 0.0) & (distance <= m.radius), distance, m.radius)
++                pin.local[slots[near]] = (nearest + lie[:, None] * normal)[near]
++                if m.bond_normal is not None:
++                    m.bond_normal[slots[near]] = normal[near]
++                self._bond(bridge, m, pin, slots[near], state.body_q.numpy())
++            return
+         for pin in m.pins:
+             for pid in pin.ids:
+                 if bridge is not None and bridge.has_pin(pid):
+@@ -964,7 +1123,13 @@
+             if m.is_seal:
+                 self._init_seal(m)
+             for pin in m.pins:
+-                pin.alive[:] = True
++                pin.alive[:] = True if pin.laid is None else pin.laid
++                if m.restick and m.laid_local is not None:
++                    pin.local[:] = m.laid_local
++                    m.bond_normal = None  # read again for the laid bonds when they are made
++            if m.armed_nodes is not None:
++                m.armed_nodes[:] = False
++            m.sticks = 0
+             m.held = m.closing = None
+             m.zip_in = 1.0
+             if m.is_device:
+@@ -1025,6 +1190,9 @@
+                 continue
+             if m.is_seal:
+                 self._step_seal(m, time)
++                continue
++            if m.restick:
++                self._step_restick(m, state, time)
+                 continue
+             if m.is_stick:
+                 self._step_stick(m, state, time)
+--- a/robosimstudio/robosimstudio/scene/mechanisms.py
++++ b/robosimstudio/robosimstudio/scene/mechanisms.py
+@@ -56,6 +56,7 @@
+ __all__ = [
+     "SCREW_ROW",
+     "add_mechanism_rows",
++    "body_surface",
+     "device_mounts",
+     "mounting",
+     "nearest_on_body",
+@@ -339,6 +340,15 @@
+     Raises:
+         ValueError: The body has no collision shape a surface can be read off.
+     """
++    return nearest_on_surface(body_surface(model, body), points)
++
++
++def body_surface(model: Any, body: int) -> list:
++    """``body``'s colliders as trimesh pieces in its frame (what :func:`nearest_on_body` measures against).
++
++    Raises:
++        ValueError: The body has no collision shape a surface can be read off.
++    """
+     import trimesh
+ 
+     from robosimstudio.engines.geometry import read_shape_geometry, shape_arrays
+@@ -360,6 +370,13 @@
+         pieces.append(trimesh.Trimesh(vertices=vertices, faces=faces, process=False))
+     if not pieces:
+         raise ValueError(f"body {body} has no collision shape to stick to")
++    return pieces
++
++
++def nearest_on_surface(pieces: list, points: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
++    """:func:`nearest_on_body` against pieces :func:`body_surface` read: ``(nearest, normal, signed distance)``."""
++    import trimesh
++
+     points = np.asarray(points, dtype=np.float64).reshape(-1, 3)
+     best = np.full(len(points), np.inf)
+     nearest = np.zeros_like(points)
+@@ -390,7 +407,8 @@
+     per node, so each lets go alone.
+     """
+     particles = _particles(entity, spec.name)
+-    radius = float(getattr(getattr(getattr(entity, "spec", None), "material", None), "particle_radius", 0.0) or 0.0)
++    radius = particle_radius(entity)
++    restick = bool(getattr(spec, "restick", False))
+ 
+     def make(model: Any, state: Any) -> list[Pin]:
+         q = state.particle_q.numpy().astype(np.float64)[particles]
+@@ -405,6 +423,24 @@
+             raise ValueError(f"stick {spec.name!r}: {spec.b!r} is the world; stick to a body (a static one is fine)")
+         nearest, normal, distance = nearest_on_body(model, owner, local)
+         near = distance <= float(spec.reach) + radius
++        if restick:
++            # every node may bond: the ones laid on the body now (if it is built stuck), the rest when pressed on
++            stuck = near if spec.initial_state == spec.joined_state else np.zeros(len(particles), dtype=bool)
++            lie = np.where((distance >= 0.0) & (distance <= radius), distance, radius)
++            return [
++                Pin(
++                    entity=entity.name,
++                    nodes=particles,
++                    body=int(owner),
++                    local=nearest + lie[:, None] * normal,
++                    stiffness=float(spec.hold),
++                    feedback=True,
++                    each=True,
++                    alive=stuck.copy(),
++                    cap=None if spec.break_force is None else float(spec.break_force),
++                    laid=stuck.copy(),
++                )
++            ]
+         if not near.any():
+             raise ValueError(
+                 f"stick {spec.name!r}: no node of {spec.a!r} lies within {spec.reach} m of {spec.b!r}'s surface "
+@@ -429,6 +465,11 @@
+         ]
+ 
+     return make
++
++
++def particle_radius(entity: Any) -> float:
++    """A deformable's contact radius [m] (its material's ``particle_radius``), 0 when it states none."""
++    return float(getattr(getattr(getattr(entity, "spec", None), "material", None), "particle_radius", 0.0) or 0.0)
+ 
+ 
+ def resolve_part(builder: newton.ModelBuilder, entities: Sequence[Any], part: str, mechanism: str) -> int:
+@@ -658,6 +699,7 @@
+         deformable=sheet.name,
+     )
+     m.make_pins = stick_pins(sheet, spec, int(body))
++    m.radius = particle_radius(sheet)
+     return m
+ 
+ 
+--- a/rss_real2sim_pipeline/rss_isaac_export/usd_export.py
++++ b/rss_real2sim_pipeline/rss_isaac_export/usd_export.py
+@@ -1393,13 +1393,21 @@
+         elif stuck:
+             self.unsupported[f"stick {spec.name!r}: no bond to export (pins not made yet?)"] += 1
+         extra = {"sheet": sheet, "attachments": attachments, "bonds": len(vtx)}
++        restick = bool(getattr(spec, "restick", False))
++        if restick:
++            # every node's place in the deformable, so a controller can bond the ones pressed on (triggers.stick)
++            extra["nodes"] = int(sum(len(p.nodes) for p in m.pins))
+         descriptor = spec.descriptor(bodies=(sheet, self.body_path[body]), extra_params=extra)
+         self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
+         self.mechanism_descriptors.append(descriptor)
+         self.counts["mechanisms"] += 1
++        if restick:
++            self.counts["mechanism_resticks"] += 1
+         self.notes.append(
+             f"stick {spec.name!r}: {len(vtx)} bonds as one PhysX attachment, which has no strength: the "
+-            f"{spec.break_force} N a bond peels at in RoboSimStudio is not simulated (the controller peels it on request)")
++            f"{spec.break_force} N a bond peels at in RoboSimStudio is not simulated (the controller peels it on request)"
++            + ("; it re-sticks in RoboSimStudio (bonds form where it is pressed on), which in PhysX is the "
++               "controller's (triggers.stick)" if restick else ""))
+ 
+     def _joint(self, kind: str, ctx: dict, *, axis=None, dof: dict | None = None) -> str:
+         from pxr import Gf, Sdf, UsdPhysics

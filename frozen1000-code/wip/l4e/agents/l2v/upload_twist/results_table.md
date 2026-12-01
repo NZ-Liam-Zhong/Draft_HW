@@ -1,0 +1,20 @@
+| scene__group | base d8057606 strict / label | fix 90a24824 strict / label | change | fix detail |
+|---|---|---|---|---|
+| caryx__EM1-0725__g3 | DONE False / guard | DONE False / guard | same | screw_out lid_screw: guard:finger_closing_speed_in_contact lid after 1 strokes |
+| egoinfinity__Video_1ddaa6de304d__g0 | DONE False / guard | DONE False / guard | same | guard:palm_contact: palm (kinematic) touched scene bodies at t=234.52s: /root/Objects/frame_screw_top/frame_screw_top_collision_00, /root/Objects/frame_screw_to |
+| egoinfinity__Video_4cf679cbb19b__g0 | DONE False / guard | DONE False / guard | same | screw_out seat_screw_1_joint: guard:finger_force seat pinch: no palm-clear grasp found around the head (all azimuths/tilts); straight grasp blocked by ['seat']; |
+| egoinfinity__Video_706f315fba2d__g0 | DONE False / budget | DONE False / guard | label change | guard:palm_contact: palm (kinematic) touched scene bodies at t=203.72s: /root/Objects/support_ring/support_ring_collision_58, /root/Objects/support_ring/support |
+| egoinfinity__Video_91d7dab0ff26__g14 | DONE False / guard | DONE False / guard | same | guard:palm_contact: palm (kinematic) touched scene bodies at t=25.266s: /root/Objects/frame_1/frame_1_collision_62, /root/Objects/frame_1/frame_1_collision_67,  |
+| egoinfinity__Video_c90edfac4866__g0 | DONE False / primitive | DONE False / primitive | same | mechanism check 0: no_engage: pinch: only 1.5 mm of the head can be pinched (< 1.8 mm): the pads slide off or wedge it axially; use a driver tool; twist: no cle |
+| openaoe__raw_019fd4ff-99e2-45a7-91b2-14f80e6c9b96_seg_4__g1 | DONE False / guard | DONE False / guard | same | screw_out connector_screw_1_joint: guard:finger_closing_speed_in_contact lower_screw_1 pinch: no palm-clear grasp found around the head (all azimuths/tilts); st |
+| openaoe__raw_019fd4ff-99e2-45a7-91b2-14f80e6c9b96_seg_4__g4 | DONE False / guard | DONE False / guard | same | screw_out camera_screw_1_joint: guard:finger_force desk_aabb pinch: only 1.0 mm of the head can be pinched (< 1.8 mm): the pads slide off or wedge it axially; u |
+| openaoe__raw_019fd4ff-99e2-45a7-91b2-14f80e6c9b96_seg_4__g5 | DONE False / guard | DONE False / guard | same | screw_out camera_screw_1_joint: guard:finger_force desk_aabb pinch: only 1.0 mm of the head can be pinched (< 1.8 mm): the pads slide off or wedge it axially; u |
+| openaoe__raw_019fd4ff-99e2-45a7-91b2-14f80e6c9b96_seg_4__g6 | DONE False / guard | DONE False / guard | same | screw_out camera_screw_1_joint: guard:finger_force desk_aabb pinch: only 1.0 mm of the head can be pinched (< 1.8 mm): the pads slide off or wedge it axially; u |
+| openaoe__raw_019fd5fb-cffa-4e2e-a481-a229fc4acaaf_seg_1__t0083__g2 | DONE False / budget | DONE False / primitive | label change | mechanism check 14: needs_tool: pinch: no palm-clear grasp found around the head (all azimuths/tilts); straight grasp blocked by ['phone']; twist: fingertip twi |
+| openaoe__raw_019fda26-718f-4642-81ec-5efa0131bc18_seg_1__t0270__g6 | DONE False / guard | DONE False / guard | same | screw_out screw_1_joint: guard:finger_force device_housing pinch: no palm-clear grasp found around the head (all azimuths/tilts); straight grasp blocked by ['de |
+
+Setup: mech_runtime 10991b7b (both arms), pinned post-split film_reexport bundles (019fda26: no SCREW re-export, pre-split, informational), --repeats 1, palm rule strict.
+019fd5fb g2: base = budget (no verdict); fix = needs_tool (palm-clear), which is the expected outcome.
+706f g0 REGRESSION: base: twist at 10 N never moved the screw (seated), ran out of budget. fix: t1 says needs_tool (crack torque beyond fingertip friction at 25 N),
+but the template retry g0_tmpl1 (t=169-205s) twists at 210 deg, the palm (kinematic) touches support_ring_collision_58/59 at t=203.72s, and both screws read 'loose' afterward
+(op check passes, valid_relaxed true, strict false). So the fix's twist path has no palm clearance on retry and loosened a screw it had just called needs_tool, with the palm in contact.

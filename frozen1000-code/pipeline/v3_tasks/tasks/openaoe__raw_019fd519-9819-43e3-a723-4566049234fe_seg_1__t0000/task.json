@@ -1,0 +1,334 @@
+{
+ "scene_id": "openaoe__raw_019fd519-9819-43e3-a723-4566049234fe_seg_1__t0000",
+ "clip_id": "openaoe:raw_019fd519-9819-43e3-a723-4566049234fe_seg_1",
+ "instruction": "Unfold the blue base on the table, insert and press down two L-shaped dividers, then lift and align a third divider for insertion.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 5.0,
+   "action": "grasp",
+   "description": "Reach to the left stack, grasp the top blue base tray, and pull it into the work area."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 10.0,
+   "action": "unfold",
+   "description": "Use both hands to spread and flatten the four leaves of the base on the table."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 13.0,
+   "action": "grasp",
+   "description": "Lift the first blue L-shaped divider from the left stack."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 18.0,
+   "action": "reorient",
+   "description": "Turn the first rigid divider upright and expose its lower insertion tabs."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 35.0,
+   "action": "align",
+   "description": "Hold the base with the left hand and align the first divider tabs with its sockets."
+  },
+  {
+   "t_start": 35.0,
+   "t_end": 53.0,
+   "action": "insert",
+   "description": "Press the first divider down repeatedly until it stands seated in the base."
+  },
+  {
+   "t_start": 53.0,
+   "t_end": 56.0,
+   "action": "grasp",
+   "description": "Lift the second blue divider from the left stack."
+  },
+  {
+   "t_start": 56.0,
+   "t_end": 60.0,
+   "action": "reorient",
+   "description": "Turn the second L-shaped divider upright with both hands."
+  },
+  {
+   "t_start": 60.0,
+   "t_end": 66.0,
+   "action": "align",
+   "description": "Align the second divider with the next row of base sockets."
+  },
+  {
+   "t_start": 66.0,
+   "t_end": 78.0,
+   "action": "insert",
+   "description": "Press the second divider down while steadying the base and first divider."
+  },
+  {
+   "t_start": 78.0,
+   "t_end": 81.0,
+   "action": "grasp",
+   "description": "Lift the third blue divider from the remaining stack."
+  },
+  {
+   "t_start": 81.0,
+   "t_end": 85.0,
+   "action": "align",
+   "description": "Raise and turn the third L-shaped divider, then hold it near the next insertion position; the clip ends before it is seated."
+  }
+ ],
+ "objects": [
+  {
+   "name": "base_tray",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "divider_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_4",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_5",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "divider_6",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_backing",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_backing_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "window_sill",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "The blue base tray lies flat on top of the parts stacked on the left side of the table.",
+  "Six rigid L-shaped dividers and two backing panels form the remaining loose stack; divider_1 is the uppermost divider and divider_3 is the third divider to be handled.",
+  "The right side of the tabletop is empty and available for assembly.",
+  "The phone rests on the window sill."
+ ],
+ "final_state": [
+  "The base lies flat in the right-side assembly area, approximately a quarter turn clockwise from its starting orientation.",
+  "divider_1 and divider_2 stand parallel with their lower tabs seated in consecutive base sockets.",
+  "divider_3 is held raised and tilted near the third socket position, ready for insertion; its insertion is not shown in this clip.",
+  "The unused parts remain in the left stack."
+ ],
+ "success": {
+  "description": "Place the base in the right-side goal area, seat the first two dividers upright in their assigned positions, and bring the raised third divider to the next insertion position without requiring completion beyond the recorded 85 seconds.",
+  "checks": [
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "divider_1",
+     "b": "slot_1"
+    },
+    "op": "<=",
+    "value": 0.015,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "divider_2",
+     "b": "slot_2"
+    },
+    "op": "<=",
+    "value": 0.015,
+    "note": "per-pair (fixed assignment)"
+   },
+   {
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "divider_1_snap",
+      "divider_2_snap"
+     ],
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.21
+     },
+     "statistic": "fraction",
+     "items": [
+      "base_tray_articulation",
+      "divider_1",
+      "divider_2",
+      "divider_3",
+      "divider_4",
+      "divider_5",
+      "divider_6",
+      "spare_backing",
+      "spare_backing_top"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.21 m = floor z -0.24 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene is the starting state, with no routine or recorded take. All seven checks were measured false at start using ./ctl eval; run/task_initial.json records the values. Distance uses the named body origin and the center of the named fixed goal region. base_tray origin is the center of its first leaf; a divider origin is the lower-left corner of its L profile. The target base origin is near (0.08,0.14,0.007) m in the work-surface frame, with the base rotated -pi/2 about z; its geometric center is then near (0.08,0.02,0.007). Divider target corners are near (-0.045,0.14), (-0.045,0.06), and (-0.045,-0.02) m. Upright explicitly uses each divider local +Y long-edge axis, dotted with world +Z, not its face normal. The lower 0.65 threshold permits the third divider tilt visible at the cut. The divider_1_snap and divider_2_snap mechanism checks require retained seating; divider_3_snap must remain separate because the clip ends before its insertion. All three snaps start separate. Straight rigid tabs and open sockets retain their existing geometry; snap mechanisms model retention and release without plastic flexure or a measured insertion force curve. Dimensions, masses, spare count and goal tolerances are assumptions documented in REPORT.md. Metric scale assumes a 320 mm-wide base; camera.json gives intrinsics only and no camera poses. The notes label turning the already L-shaped rigid dividers as unfolding; no divider hinge is invented.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "base_tray",
+    "b": "base_goal"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 0.5,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "divider_3",
+    "b": "slot_3"
+   },
+   "op": "<=",
+   "value": 0.08,
+   "units": "m",
+   "hold_s": 0.2,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "divider_1",
+    "axis": [
+     0,
+     1,
+     0
+    ]
+   },
+   "op": ">=",
+   "value": 0.94,
+   "units": "fraction",
+   "hold_s": 0.8,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "divider_2",
+    "axis": [
+     0,
+     1,
+     0
+    ]
+   },
+   "op": ">=",
+   "value": 0.94,
+   "units": "fraction",
+   "hold_s": 0.8,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "divider_3",
+    "axis": [
+     0,
+     1,
+     0
+    ]
+   },
+   "op": ">=",
+   "value": 0.65,
+   "units": "fraction",
+   "hold_s": 0.2,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "divider_3_snap"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 0.2,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "unfold base"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "2 dividers inserted (slot distance + snap); base_tray at base_goal is exact pose -> DETAIL; third divider aligned (<=0.08, not inserted) DETAIL; divider uprights DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "respell2_notes": [
+  "check 0: from the batch interim checks (unknown names ['slots'])"
+ ]
+}

@@ -1,0 +1,168 @@
+296a297
+>         cv = float(com @ yg)
+352a354,395
+>                   # oblique walls (l2op 2026-11-14, 1ddaa tray rim): when the gripped wall runs on past the pad
+>                   # (in-pad points span > 15 mm along the pad), each jaw must touch it along at least half that
+>                   # span; a jaw closing at an angle to a thin wall only touches a corner strip and slips.
+>                   iu = u[inpad]
+>                   span_u = float(iu.max() - iu.min())
+>                   if span_u > 0.015:
+>                       # the jaws must FACE each other: the two contact strips' u-ranges have to overlap by half the
+>                       # in-pad span (or 8 mm). A narrow face opposite a wide one (wheel hub vs disc, 7af68b part_02)
+>                       # is a real pinch; strips at opposite ends of u (jaw across a thin wall at an angle) are not.
+>                       oblique = False
+>                       rng_ = []
+>                       for side in (v[inpad] - v0 < 0.003, v1 - v[inpad] < 0.003):
+>                           su = iu[side]
+>                           if len(su) < 1:
+>                               oblique = True
+>                           else:
+>                               rng_.append((float(su.min()), float(su.max())))
+>                       if not oblique:
+>                           # l2op 4cf66e0a->: a round part (or hull-vertex sampling) gives line contacts at the same u on
+>                           # both jaws: that faces. Oblique only if the strips are also OFFSET along u.
+>                           ov = min(rng_[0][1], rng_[1][1]) - max(rng_[0][0], rng_[1][0])
+>                           dc = abs((rng_[0][0] + rng_[0][1]) - (rng_[1][0] + rng_[1][1])) / 2
+>                           if ov < min(0.5 * span_u, 0.008) and dc > max(0.006, 0.25 * span_u):
+>                               oblique = True
+>                       if oblique:
+>                           rej["oblique_wall"] = rej.get("oblique_wall", 0) + 1
+>                           continue
+>                   # skins (l2op 2026-11-14): on a slightly tilted thin plate (tray floor) the height cut keeps a strip
+>                   # of its top surface, which sampling gaps split into fake 2-3 mm "walls". A real contact face is a
+>                   # 2-D patch in the pad plane (u, w); a plate skin cut at v = const is a line there.
+>                   skin = False
+>                   for side in (v[inpad] - v0 < 0.003, v1 - v[inpad] < 0.003):
+>                       # a plate skin is a line along u at ~constant w; a line contact running down a wall (round
+>                       # part, sparse hull vertices: 7af68b part_02 rim) has w extent and is a real face
+>                       sw_ = w[inpad][side]
+>                       # (only narrow sections: the fake floor "walls" are 2-3 mm; a top pinch across a 55 mm disc
+>                       # whose rim is sampled by its top-edge vertices only is also a constant-w line, but real)
+>                       if width < 0.012 and (len(sw_) < 1 or float(sw_.max() - sw_.min()) < 0.002):
+>                           skin = True
+>                   if skin:
+>                       rej["plate_skin"] = rej.get("plate_skin", 0) + 1
+>                       continue
+363c406
+<                       out.append({"kind": kind, "yaw": float(yaw), "q": tuple(gq), "tcp": tuple(float(x) for x in tcp), "approach": tuple(float(x) for x in zg), "width": width, "w_open": float(wo), "u": float(uc - cu), "d_com": d_com, "score": score + 0.02 * wi, "depth": depth})
+---
+>                       out.append({"kind": kind, "yaw": float(yaw), "q": tuple(gq), "tcp": tuple(float(x) for x in tcp), "approach": tuple(float(x) for x in zg), "width": width, "w_open": float(wo), "u": float(uc - cu), "v": float(vc - cv), "d_com": d_com, "score": score + 0.02 * wi, "depth": depth})
+642c685,690
+<     for yaw, cs in by.items():
+---
+>     # l2op 2026-11-14: pairs along the jaw axis too ("v": e.g. radial grasps on opposite sides of a round tray rim,
+>     # which share one orientation but are offset across the closing direction); "u" pairs keep priority.
+>     for ax in ("u", "v"):
+>       if best is not None:
+>           break
+>       for yaw, cs in by.items():
+646c694
+<                 if a["u"] < -0.02 and b["u"] > 0.02 and b["u"] - a["u"] >= 0.10:
+---
+>                 if a.get(ax, 0.0) < -0.02 and b.get(ax, 0.0) > 0.02 and b[ax] - a[ax] >= 0.10:
+656,657c704,705
+<                     bal = abs(a["u"] + b["u"])
+<                     s = -min(-a["u"], b["u"]) + 0.5 * bal + a["score"] + b["score"] + 0.05 * (a.get("var") or 0)
+---
+>                     bal = abs(a[ax] + b[ax]) + (abs(a["u"] + b["u"]) if ax == "v" else 0.0)
+>                     s = -min(-a[ax], b[ax]) + 0.5 * bal + a["score"] + b["score"] + 0.05 * (a.get("var") or 0)
+665,666c713,717
+<     turn, open, descend to the pre-grasp and move straight in to (tp, tq)."""
+<     cur = gr.target_pos
+---
+>     turn, open, descend to the pre-grasp and move straight in to (tp, tq). -> True, or False (gripper not moved)
+>     when no checked height clears. 2026-11-14 l2op: the old fallback (cur + 0.25 m, unchecked) drove the palm 2 cm
+>     through the scene robot arm (0def6b g5 support_ring, left_arm link_3/5); every leg (rise, cross, turn, descend)
+>     is now swept, first with the planner margin, then with exact boxes (no inflation)."""
+>     cur, q0 = gr.target_pos, gr.target_quat
+669,677c720,777
+<     Hs = [max(cur[2], hover[2]) + d for d in (0.0, 0.05, 0.12, 0.25)]
+<     H = Hs[-1]
+<     for h in Hs:
+<         if all(not hits_gripper(x, gr.target_quat, STROKE, ign) for x in
+<                _interp((cur[0], cur[1], h), (hover[0], hover[1], h), 0.03)) and \
+<                 all(not hits_gripper(x, tq, w_open, ign) for x in _interp((hover[0], hover[1], h), hover, 0.03)):
+<             H = h
+<             break
+<     gr.move_to((cur[0], cur[1], H), speed=SPEED_FREE)
+---
+>     Hs = [max(cur[2], hover[2]) + d for d in (0.0, 0.05, 0.12, 0.25, 0.40, 0.55)]
+> 
+>     def legs_clear(h, infl, st=cur):
+>         free = lambda xs, q, w: all(not hits_gripper(x, q, w, ign, infl) for x in xs)
+>         return ((st is cur or free(_interp(cur, st, 0.02)[1:], q0, gr.width()))   # escape leg out from under a part
+>                 and free(_interp(cur, (st[0], st[1], h), 0.03)[1:] if st is cur else
+>                          _interp(st, (st[0], st[1], h), 0.03)[1:], q0, gr.width())   # start pose may touch what it left
+>                 and free(_interp((st[0], st[1], h), (hover[0], hover[1], h), 0.03), q0, STROKE)
+>                 and all(free([(hover[0], hover[1], h)], _slerp(q0, tq, u / 6), STROKE) for u in range(7))
+>                 and free(_interp((hover[0], hover[1], h), hover, 0.03), tq, w_open))
+>     H = next((h for infl in (None, 0.0) for h in Hs if legs_clear(h, infl)), None)
+>     esc = cur
+>     if H is None:
+>         # 2026-11-15 l2op: a gripper that worked under a part (1ddaa g0: under leg_frame_a / frame_screw_top after
+>         # the bottom screw) cannot rise in place. Back out first: along its own approach axis (out of the jaws),
+>         # then horizontally in 8 directions, 6-24 cm, every leg checked; then the same rise/cross/turn/descend.
+>         try:
+>             bk = tuple(float(v) for v in Rm(q0)[:, 2])
+>         except Exception:
+>             bk = (0.0, 0.0, 1.0)
+>         dirs = [bk] + [(math.cos(a * math.pi / 4), math.sin(a * math.pi / 4), 0.0) for a in range(8)]
+>         for infl in (None, 0.0):
+>             for d in (0.06, 0.12, 0.18, 0.24):
+>                 for dv in dirs:
+>                     st = tuple(c + d * v for c, v in zip(cur, dv))
+>                     Hs2 = [max(st[2], hover[2]) + dd for dd in (0.0, 0.05, 0.12, 0.25, 0.40, 0.55)]
+>                     H = next((h for h in Hs2 if legs_clear(h, infl, st)), None)
+>                     if H is not None:
+>                         esc = st
+>                         break
+>                 if H is not None:
+>                     break
+>             if H is not None:
+>                 break
+>         if H is not None:
+>             log(f"planner: free_gripper_to: gripper {getattr(gr, 'idx', '?')} backs out to "
+>                 f"{[round(v, 3) for v in esc]} before rising to {round(H, 3)}")
+>     if H is None:
+>         log(f"planner: free_gripper_to: no clear height for gripper {getattr(gr, 'idx', '?')} from "
+>             f"{[round(v, 3) for v in cur]} to {[round(v, 3) for v in hover]} (tried {[round(h, 3) for h in Hs]})")
+>         try:   # diagnostic only: first blocked leg and its colliders at the highest height, exact boxes
+>             h = Hs[-1]
+>             legs = (("rise", _interp(cur, (cur[0], cur[1], h), 0.03)[1:], [q0], gr.width()),
+>                     ("cross", _interp((cur[0], cur[1], h), (hover[0], hover[1], h), 0.03), [q0], STROKE),
+>                     ("turn", [(hover[0], hover[1], h)], [_slerp(q0, tq, u / 6) for u in range(7)], STROKE),
+>                     ("descend", _interp((hover[0], hover[1], h), hover, 0.03), [tq], w_open))
+>             for lg, xs, qs, w in legs:
+>                 hit = next((([round(v, 3) for v in x], hs) for x in xs for q in qs
+>                             for hs in [hits_gripper(x, q, w, ign, 0.0)] if hs), None)
+>                 if hit:
+>                     log(f"planner: free_gripper_to: blocked leg {lg} at {hit[0]} by {hit[1][:4]}")
+>                     break
+>         except Exception as e:
+>             log(f"planner: free_gripper_to: diag error {e}")
+>         return False
+>     if esc is not cur:
+>         gr.move_to(esc, speed=SPEED_SLOW)
+>     gr.move_to((esc[0], esc[1], H), speed=SPEED_FREE)
+683a784
+>     return True
+1007a1109
+>     n_nopath = 0
+1094,1095c1196,1198
+<         for gr, c in zip(gs, chosen):
+<             free_gripper_to(gr, c["tcp"], c["q"], c["w_open"], ign, c["approach"])
+---
+>         if not all([free_gripper_to(gr, c["tcp"], c["q"], c["w_open"], ign, c["approach"]) for gr, c in zip(gs, chosen)]):
+>             n_nopath += 1
+>             continue   # candidate(s) already in `tried`: the next attempt picks another grasp
+1119c1222,1225
+<         held = all(gr.holding() for gr in gs) and abs((pz - p_g[2]) - 0.03) < 0.012
+---
+>         # thin walls (4 mm tray rim): pads close to ~0.85x the wall, so a fixed 4 mm 'holding' floor reads a real
+>         # hold as a slip; use half the planned grasp width (>= 1.5 mm, <= 4 mm). Pads meeting still read ~0.
+>         held = all(gr.holding(min_width=min(0.004, max(0.0015, 0.5 * c['width']))) for gr, c in zip(gs, chosen)) \
+>             and abs((pz - p_g[2]) - 0.03) < 0.012
+1194a1301,1303
+>     if n_nopath and n_nopath == attempts:   # never grasped: an empty gripper found no clear path, not a slip
+>         status(object=name, status="no_path", detail=f"{attempts} attempts: no clear path for an empty gripper to the grasp")
+>         return False

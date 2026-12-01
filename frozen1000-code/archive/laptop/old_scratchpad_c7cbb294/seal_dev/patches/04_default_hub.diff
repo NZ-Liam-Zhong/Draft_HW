@@ -1,0 +1,11 @@
+--- logs/usd_export.after_patch03.py	2026-11-07 14:39:25.971759692 +0800
++++ dev/rss_isaac_export/usd_export.py	2026-11-07 14:54:38.625503986 +0800
+@@ -1362,7 +1362,7 @@
+     """A seal's strip in the stage [kg]: a zip track's few grams."""
+     SEAL_STRIP_HALF_THICKNESS = 7.5e-4
+     SEAL_ZIP_IN_S = 0.2
+-    SEAL_COUPLING = "pairs"
++    SEAL_COUPLING = "hub"
+     """How a closed seal is held (dev/seal 2026-11-07): ``pairs`` -- one breakable tie per lip node pair, break_force
+     split over the point's pairs, as RoboSimStudio ties them (seal_ties.py); ``strips`` -- the earlier two rigid strips
+     per point and one FixedJoint. RSS_SEAL_COUPLING overrides."""

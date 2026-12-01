@@ -1,0 +1,236 @@
+{
+  "scene_id": "egoinfinity__GX011145_1fdd67b368b4",
+  "clip_id": "egoinfinity:GX011145_1fdd67b368b4",
+  "instruction": "Wipe both grey weighted wristbands with the damp blue cloth, fold the second wristband, and place both together on the white work mat.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 1.1,
+      "action": "grasp",
+      "description": "Pick up the damp blue cloth beside the bands."
+    },
+    {
+      "t_start": 1.1,
+      "t_end": 8.5,
+      "action": "wipe",
+      "description": "Hold the first grey wristband against the white mat and wipe along its weighted segments and closure."
+    },
+    {
+      "t_start": 8.5,
+      "t_end": 10.7,
+      "action": "place",
+      "description": "Set the first wristband on the black tabletop to the left and pick up the compact second wristband."
+    },
+    {
+      "t_start": 10.7,
+      "t_end": 18.5,
+      "action": "unfold",
+      "description": "Open the second wristband and extend its flexible backing."
+    },
+    {
+      "t_start": 18.5,
+      "t_end": 22.2,
+      "action": "wipe",
+      "description": "Lay the second wristband on the white mat and begin wiping its surface."
+    },
+    {
+      "t_start": 22.2,
+      "t_end": 25.3,
+      "action": "rewet",
+      "description": "Dip the blue cloth into the stainless water bucket on the right."
+    },
+    {
+      "t_start": 25.3,
+      "t_end": 39.0,
+      "action": "wipe",
+      "description": "Wipe along the second wristband, including its grey segments, edges and black closure."
+    },
+    {
+      "t_start": 39.0,
+      "t_end": 41.8,
+      "action": "fold",
+      "description": "Fold the second wristband and return the cloth to the right side of the mat."
+    },
+    {
+      "t_start": 41.8,
+      "t_end": 44.87,
+      "action": "arrange",
+      "description": "Bring the first wristband back from the left and arrange both wristbands together on the mat."
+    }
+  ],
+  "objects": [
+    {
+      "name": "wristband_first",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "wristband_second",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "blue_cloth",
+      "role": "tool",
+      "material": "cloth"
+    },
+    {
+      "name": "grey_rag",
+      "role": "tool",
+      "material": "cloth"
+    },
+    {
+      "name": "work_mat",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "black_worktop",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "water_bucket",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "spray_bottle",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "phone",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "power_bank",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_band_0",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "stock_band_1",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "stock_band_2",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "stock_band_3",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "stock_band_4",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "stock_band_5",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "clear_bag_0",
+      "role": "fixture",
+      "material": "bag"
+    },
+    {
+      "name": "clear_bag_1",
+      "role": "fixture",
+      "material": "bag"
+    },
+    {
+      "name": "clear_bag_2",
+      "role": "fixture",
+      "material": "bag"
+    }
+  ],
+  "initial_state": [
+    "The first grey wristband lies extended near the front of the white work mat.",
+    "The second grey wristband is compact and folded farther back and left on the mat.",
+    "The damp blue cloth lies separately on the right side of the work mat.",
+    "The two task wristbands are separated; no cleaning has been performed in the simulation."
+  ],
+  "final_state": [
+    "Both grey wristbands have been wiped with the damp blue cloth.",
+    "The second wristband has been unfolded for cleaning and folded again.",
+    "Both wristbands are together on the white work mat.",
+    "The blue cloth is set down at the right of the mat."
+  ],
+  "success": {
+    "description": "After wiping both bands and folding the second, group the two wristbands together on the white mat. The automated check below measures grouping; cleaning coverage and the unfold/refold sequence require contact-history or visual assessment.",
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "wristband_first",
+            "wristband_second"
+          ],
+          "check": {
+            "measure": "on",
+            "args": {
+              "b": "work_mat"
+            },
+            "op": ">=",
+            "value": 0.5
+          }
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ]
+  },
+  "notes": "Distance means Euclidean distance between deformable particle-cloud centroids, not minimum surface gap. The latest authored native-stage distance is 0.209559 m, so the 0.120 m grouping check is false. The earlier live reading (0.248857 m) was from a stale simpler scene; the repaired detailed scene still awaits its live gate. The second band starts compact and must be unfolded and refolded during the task, so a final folded-state predicate alone would already hold initially. Wipe coverage, cleanliness, dampness and unfold/refold history require contact-history or visual assessment; no artificial cleanliness state, fluid transfer, robot routine or take is included. The final reference frame still shows a hand arranging the bands and does not clearly establish a completed fold despite the dataset wording. Native USD stages are included and reopen, but Isaac runtime/rest is unverified. See REPORT.md.",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "wristband_first",
+        "b": "wristband_second"
+      },
+      "op": "<=",
+      "value": 0.12,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "NEEDS_MEASURE:contact_with",
+      "args": {
+        "a": "blue_cloth",
+        "b": "wristband_first..wristband_second",
+        "history": "any_contact_over_episode"
+      },
+      "op": ">=",
+      "value": 1,
+      "tier": "PROCESS"
+    }
+  ],
+  "not_modelled": [
+    "wipe_effect",
+    "wristband_fold"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "no_discriminating_core": true,
+  "no_discriminating_core_note": "every CORE check passes at the start (round-trip, round-trip-by-touch, goal==start, or already-satisfied state); not tightenable by meaning without inventing a different outcome; kept unchanged (FIX2 precedent)"
+}

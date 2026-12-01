@@ -1,0 +1,155 @@
+--- thin/gap_connector.base.py	2026-11-15 20:29:39.663023941 +0000
++++ thin/gap_connector.py	2026-11-15 21:14:40.757101351 +0000
+@@ -1168,6 +1168,7 @@
+         g0, g1 = self._g(g_item), self._g(g_lip)
+         t0 = w.t
+         CASE = self._name(item)
++        self._bag_live = []   # grippers left on the bag (pin pressing, lip pinched): released by the wrapper on failure
+         B = np.asarray(w.points(self._name(bag)))
+         bag_path = w.paths.get(self._name(bag), self._name(bag))
+         if seal is None:
+@@ -1215,6 +1216,7 @@
+             self._travel(gp, (pin[0], pin[1], zf + 0.15), yawq(yaw_d), 0.0, 0.3, ignore=(bag_path,))
+             gp.move_to((pin[0], pin[1], zf + 0.015 + 0.01), yawq(yaw_d), speed=0.1)
+             gp.press((0.0, 0.0, -1.0), float(pin_force), max_travel=0.02, speed=0.005)
++            self._bag_live.append(("pin", gp, (pin[0], pin[1], zf + 0.15)))
+             self.ns["log"](f"bag_open_insert: pinning closed end at {_r(pin)} with {pin_force} N")
+         # g_lip: pinch the end strip across its width (no seal: jaws along d, across the lip edge), lift straight up
+         if strips:
+@@ -1245,6 +1247,7 @@
+         g1.move_to((sp[0], sp[1], tip + 0.035), Q1, speed=0.02)
+         off = sp[:2] - d * 0.005
+         g1.move_to((off[0], off[1], sp[2] + float(lift)), Q1, speed=0.02)
++        self._bag_live.append(("lip", g1, None))
+         why = guard.check()
+         if why:
+             raise GuardViolation(f"bag lip pinch: {why}")
+@@ -1254,11 +1257,20 @@
+         Qt = self.ns["qn"](self.ns["qmul"]((perp[0] * math.sin(th), perp[1] * math.sin(th), 0.0, math.cos(th)), Q0))
+         cc = 0.5 * (lo + hi)
+         gz = lo[2] + 0.004 + 0.015
+-        g0.open(width=0.08, wait=0.3)
+-        self._travel(g0, (cc[0], cc[1], max(top, hi[2] + 0.1)), Q0, 0.08, 0.3, ignore=(bag_path, w.paths.get(CASE, CASE)))
+-        g0.move_to((cc[0], cc[1], gz + 0.03), Q0, speed=0.15)
+-        g0.move_to((cc[0], cc[1], gz), Q0, speed=0.03)
+-        g0.close(force=10.0, wait=0.6, mode="hold")
++        qthin = None
++        if hi[2] - lo[2] < 0.008:
++            # thin item lying flat (ring/washer, 0953): the centre pinch's pads pass over it
++            qthin = self._thin_item_grasp(g0, CASE, lo, hi, cc, yaw_d - 90.0, top, bag_path)
++        if qthin is not None:
++            Q0 = qthin
++            Qt = self.ns["qn"](self.ns["qmul"]((perp[0] * math.sin(th), perp[1] * math.sin(th), 0.0, math.cos(th)), Q0))
++            gz = float(g0.tcp()[0][2])
++        else:
++            g0.open(width=0.08, wait=0.3)
++            self._travel(g0, (cc[0], cc[1], max(top, hi[2] + 0.1)), Q0, 0.08, 0.3, ignore=(bag_path, w.paths.get(CASE, CASE)))
++            g0.move_to((cc[0], cc[1], gz + 0.03), Q0, speed=0.15)
++            g0.move_to((cc[0], cc[1], gz), Q0, speed=0.03)
++            g0.close(force=10.0, wait=0.6, mode="hold")
+         if not g0.holding():
+             # naive centre pinch closed on nothing (e.g. a ring: the jaws close through its hole): the planner's best
+             # collision-free grasp on the item, carried in that orientation
+@@ -1278,6 +1290,7 @@
+         p_ = g0.target_pos
+         g0.move_to((p_[0], p_[1], p_[2] + 0.05), Q0, speed=0.05)
+         z_in = z0 + float(clearance) + (gz - lo[2])
++        self._bag_live = [e for e in self._bag_live if e[0] != "item"]   # leaving the pick column: no way back
+         out = M[:2] - d * (0.5 * (hi[0] - lo[0]) + 0.03)
+         self._travel(g0, (out[0], out[1], z_in + 0.05), Q0, g0.width(), 0.1, ignore=(bag_path, w.paths.get(CASE, CASE)))
+         g0.move_to((out[0], out[1], z_in + 0.05), Qt, speed=0.05)   # turn in place, then descend
+@@ -1326,6 +1339,94 @@
+             raise OpFailure("primitive", f"bag_open_insert: {r['reason']}")
+         return self._prim(r, "bag_open_insert")
+ 
++    _bag_open_insert_body = bag_open_insert
++
++    @functools.wraps(_bag_open_insert_body)
++    def bag_open_insert(self, ctx, *args, **kwargs):
++        self._bag_live = []
++        try:
++            return self._bag_open_insert_body(ctx, *args, **kwargs)
++        except BaseException:
++            self._bag_release()
++            raise
++
++    def _bag_release(self):
++        """After a failed bag_open_insert: let go of the bag so the next try starts clear (0953: the pin stayed
++        pressed on the bin floor and every later try had no collision-free path). The pin leaves the way it came,
++        straight up its own descent column (checked from 1 cm up, the first cm reverses its press); the lip
++        gripper opens and rises along a checked sweep."""
++        w = self.world
++        for kind, gr, up in reversed(getattr(self, "_bag_live", []) or []):
++            try:
++                if kind == "lip":
++                    gr.open(width=0.03, wait=0.4)
++                    self._safe_move(gr, (0.0, 0.0, 0.06), speed=0.03)
++                else:
++                    if kind == "item":
++                        gr.open(width=0.085, wait=0.4)   # put the item down where it was picked
++                    p, q = tuple(gr.target_pos), tuple(gr.target_quat)
++                    p1 = (p[0], p[1], p[2] + 0.01)
++                    if self.P._sweep_clear(w, p1, q, tuple(up), q, gr.width()):
++                        gr.move_to(p1, q, speed=0.01)
++                        gr.move_to(tuple(up), q, speed=0.1)
++                        self.ns["log"](f"bag_open_insert: failed try -> {kind} gripper back up its column to {_r(up)}")
++                    else:
++                        self.ns["log"](f"bag_open_insert: failed try -> {kind} column blocked, gripper stays")
++            except Exception as exc:  # noqa: BLE001
++                self.ns["log"](f"bag_open_insert: release {kind} failed: {exc}")
++        self._bag_live = []
++
++    def _thin_item_grasp(self, gr, CASE, lo, hi, cc, yaw0, top, bag_path):
++        """Thin item lying flat (< 8 mm: a ring or washer): the pads straddle it and park with their tips just above
++        its support (the planner's thin-part height, collision-checked with its gripper boxes, pads grazing loose
++        neighbours <= 3 mm), then touch down force-limited (<= 2 N, <= 4 mm) and close gently, as at the bag lip.
++        Yaws from the mouth-friendly one outwards in 15 deg steps. Returns the grasp quat, or None (nothing clear)."""
++        import numpy as np
++        w, ns = self.world, self.ns
++        hits = ns.get("hits_gripper")
++        if hits is None:
++            return None
++        yawq = ns["yaw_quat"]
++        ign = ("/World/Doab", ns["obj_path"](CASE))
++        wo = min(0.085, float(max(hi[0] - lo[0], hi[1] - lo[1])) + 0.016)
++        m0 = float((ns.get("_M") or [0.003])[0])
++        zh = float(lo[2]) + 0.015 + m0 + 0.0008
++        zt = max(float(top), float(hi[2]) + 0.1)
++        why = {}
++        for k in range(12):
++            yaw = yaw0 + 15.0 * ((k + 1) // 2) * (1 if k % 2 else -1)
++            q = yawq(yaw)
++            h = []
++            for z in [zh] + list(np.arange(zh + 0.02, zt, 0.03)):
++                h = hits((cc[0], cc[1], float(z)), q, wo, ign)
++                if h:
++                    break
++            if h:
++                why[h[0].split("/")[-1]] = why.get(h[0].split("/")[-1], 0) + 1
++                continue
++            gr.open(width=wo, wait=0.3)
++            self._travel(gr, (cc[0], cc[1], zt), q, wo, 0.3, ignore=(bag_path, ns["obj_path"](CASE)))
++            gr.move_to((cc[0], cc[1], zh + 0.02), q, speed=0.1)
++            gr.move_to((cc[0], cc[1], zh), q, speed=0.02)
++            gr.press((0.0, 0.0, -1.0), 2.0, max_travel=0.004, speed=0.004)
++            gr.stop()
++            _Gm = sys.modules.get("gripper")
++            _cs0 = getattr(_Gm, "CLOSE_SPEED", None)
++            if _cs0:
++                _Gm.CLOSE_SPEED = min(_cs0, GENTLE_CLOSE)
++            try:
++                gr.close(force=10.0, wait=0.6, mode="hold")
++            finally:
++                if _cs0:
++                    _Gm.CLOSE_SPEED = _cs0
++            if gr.holding():
++                self._bag_live.append(("item", gr, (float(cc[0]), float(cc[1]), float(zt))))
++            self.ns["log"](f"bag_open_insert: thin item {CASE} ({round(float(hi[2] - lo[2]) * 1000, 1)} mm) straddle"
++                           f" grasp yaw {round(yaw, 1)} open {round(wo, 4)} tips at {round(zh - 0.015, 4)} held {gr.holding()}")
++            return tuple(q)
++        self.ns["log"](f"bag_open_insert: thin item {CASE}: no clear straddle yaw {why}")
++        return None
++
+     # ------------------------------------------------------------------ verify (verify.*)
+     def _moved_now(self):
+         """The moved predicate's rows NOW, as level2.py judges them: rows with history / event / time-scope keys from

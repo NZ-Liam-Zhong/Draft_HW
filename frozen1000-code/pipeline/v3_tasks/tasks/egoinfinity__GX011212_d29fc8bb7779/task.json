@@ -1,0 +1,184 @@
+{
+  "scene_id": "egoinfinity__GX011212_d29fc8bb7779",
+  "clip_id": "egoinfinity:GX011212_d29fc8bb7779",
+  "instruction": "Wrap the measuring band around the wrist mandrel, latch its end pin into the housing, take up the slack to measure the circumference, then unlatch the pin and wind the band back into its housing.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.4,
+      "action": "extend",
+      "description": "Hold the case and draw out the flexible measuring band."
+    },
+    {
+      "t_start": 1.4,
+      "t_end": 3.5,
+      "action": "wrap",
+      "description": "Pass the band around the supported wrist."
+    },
+    {
+      "t_start": 3.5,
+      "t_end": 10.5,
+      "action": "latch",
+      "description": "Align the end pin with the open housing notch and secure it; the hands make several alignment adjustments."
+    },
+    {
+      "t_start": 10.5,
+      "t_end": 14.0,
+      "action": "measure",
+      "description": "Take up the slack until the band is snug and inspect the circumference."
+    },
+    {
+      "t_start": 14.0,
+      "t_end": 15.4,
+      "action": "unlatch",
+      "description": "Release the pin and remove the band from the wrist."
+    },
+    {
+      "t_start": 15.4,
+      "t_end": 17.5,
+      "action": "retract",
+      "description": "Return the band into the case and lower the device."
+    }
+  ],
+  "objects": [
+    {
+      "name": "tape_measure",
+      "role": "tool",
+      "material": "jointed"
+    },
+    {
+      "name": "measuring_band",
+      "role": "manipulated",
+      "material": "tape"
+    },
+    {
+      "name": "latch_pin",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "retract_button",
+      "role": "manipulated",
+      "material": "jointed"
+    },
+    {
+      "name": "wrist_mandrel",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "yoga_mat",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "phone",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "power_twister_box",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "small_red_box",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wooden_pole",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "grey_pouch",
+      "role": "fixture",
+      "material": "bag"
+    },
+    {
+      "name": "grey_strap_1",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "grey_strap_2",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "loose_strap",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "clear_wrapper",
+      "role": "fixture",
+      "material": "cloth"
+    }
+  ],
+  "initial_state": [
+    "The free housing, pin and extended 320 mm flexible band are supported on the pink mat.",
+    "pin_latch is separate; the winding reel is at zero radians.",
+    "The band is permanently connected to its reel and its end pin.",
+    "The measurement mandrel is outside the band; no circumference has been measured."
+  ],
+  "final_state": [
+    "The latch has been engaged during measurement and subsequently released.",
+    "The band is clear of the mandrel and wound back into the case.",
+    "The end pin is within 70 mm of the case centre."
+  ],
+  "success": {
+    "description": "Complete the wrap\u2013latch\u2013tighten\u2013release cycle and finish with the band wound back into the case. Record an intermediate snapped state and contact around the mandrel; the final predicates alone do not establish the full cycle.",
+    "checks": [
+      {
+        "measure": "distance",
+        "args": {
+          "a": "latch_pin",
+          "b": "tape_measure"
+        },
+        "op": "<=",
+        "value": 0.07,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "tape_measure",
+          "joint": "winding_reel"
+        },
+        "op": "<=",
+        "value": -13.5,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "The human is replaced by a 54 mm diameter measurement mandrel. measuring_band is a non-adhesive deformable shell (rss.sheet with TAPE_MATERIAL, shell Young modulus 20 MPa, on SuperDex), not a rigid strip. pin_latch is a 3 N re-forming snap; band_to_pin and band_to_reel permanently connect four end nodes each. winding_reel is a passive revolute joint about housing +y with +/-3-turn limits. An added exterior thumbwheel, part of that same dynamic reel, permits physical manual winding. Automatic spring retraction and the button-to-reel brake linkage are NOT simulated; retract_control is an independent spring-return button. The initial supported extended layout replaces first-frame human support and anticipates the 1.4 s extension phase. Successful evaluation must observe an intermediate pin_latch snapped state and circumferential contact before the final separate state: final predicates alone cannot prove the cycle. No robot routine is provided. Dimensions and force thresholds are assumptions, not calibrated measurements. Live cloth/rigid force coupling is one way to stabilize the light pin: the pin/reel drives the band, which does not push rigid parts back in the live solver. Native Isaac soft attachments are validated separately. No full task demonstration is claimed. Measured as built: pin-to-case distance 0.3240247 m, winding joint 0 rad, pin_latch separate; combined success false. Final local rest gate passes at 0.04 mm worst drift over 2 s and 0.00 mm worst penetration. Evidence: run/initial_state_checks.json and run/final_gate.json. The final independent Isaac check was submitted before the last ten minutes but had not returned by 15:41 CST; Isaac certification remains pending. An earlier two-way configuration failed Isaac rest and was revised. FIX 2026-11-13 (user-approved threshold tweak): joint_position(tape_measure, winding_reel) <= -17 -> -13.5 rad: the 0.320 m band brings the pin to the latch ears after ~0.266 m wound (~15.2 rad at the bare 17.5 mm reel radius, fewer with layer build-up), so -17 rad and the latched-pin distance check could not hold together; -13.5 rad still requires the reel wound ~2.1 turns.",
+  "detail_checks": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "pin_latch"
+      },
+      "op": "==",
+      "value": "separate",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "measured_circumference",
+    "band_tension"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

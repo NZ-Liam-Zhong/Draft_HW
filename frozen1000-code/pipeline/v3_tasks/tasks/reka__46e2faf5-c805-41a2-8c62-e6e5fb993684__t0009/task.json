@@ -1,0 +1,286 @@
+{
+ "scene_id": "reka__46e2faf5-c805-41a2-8c62-e6e5fb993684__t0009",
+ "clip_id": "reka:46e2faf5-c805-41a2-8c62-e6e5fb993684",
+ "instruction": "Fasten the motor unit's top, side, and rear housings with screws using the pneumatic screwdriver.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "place",
+   "description": "Position the motor unit on the assembly workbench."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 4.0,
+   "action": "load",
+   "description": "Pick a screw from the supply bin and load it onto the screwdriver bit."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 7.0,
+   "action": "drive",
+   "description": "Steady the motor with the left hand and drive the first screw into the top housing."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 10.0,
+   "action": "load_and_drive",
+   "description": "Load a second screw and drive it into the top housing."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 14.0,
+   "action": "load_and_drive",
+   "description": "Load a third screw and drive it into the top housing."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 20.0,
+   "action": "reorient_and_drive",
+   "description": "Turn and steady the motor unit to drive screws into its side and rear housing."
+  }
+ ],
+ "objects": [
+  {
+   "name": "motor_unit",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "air_hose",
+   "role": "tool",
+   "material": "cable"
+  },
+  {
+   "name": "screw_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_parts_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "foreground_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The unfastened motor unit rests upright on the stainless workbench in front of the operator position.",
+  "The five designated screws are loose in the green screw supply bin, alongside additional spare screws.",
+  "The pneumatic screwdriver rests on the workbench and its flexible air hose lies along the clear bench perimeter.",
+  "Other motor assemblies and loose black fan covers are present as production stock."
+ ],
+ "final_state": [
+  "Three representative screws are installed in the top housing and two representative screws secure the side and rear housing.",
+  "The motor unit remains supported on the workbench after reorientation."
+ ],
+ "success": {
+  "description": "Use the screwdriver to install the five designated representative fasteners in the motor housing; the supplied geometric checks require each fastener to remain close to the assembly.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "seated"
+     },
+     "items": [
+      "screw_01_fastening",
+      "screw_02_fastening",
+      "screw_03_fastening",
+      "screw_04_fastening",
+      "screw_05_fastening"
+     ]
+    },
+    "op": ">=",
+    "value": 5
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.029
+     },
+     "statistic": "fraction",
+     "items": [
+      "air_hose",
+      "fan_cover_1",
+      "fan_cover_2",
+      "fan_cover_3",
+      "fan_cover_4",
+      "motor_queue_1",
+      "motor_queue_2",
+      "motor_queue_3",
+      "motor_queue_4",
+      "motor_queue_5",
+      "motor_queue_6",
+      "motor_queue_7",
+      "motor_unit",
+      "screw_01",
+      "screw_02",
+      "screw_03",
+      "screw_04",
+      "screw_05",
+      "screw_06",
+      "screw_07",
+      "screw_08",
+      "screw_09",
+      "screw_10",
+      "screw_11",
+      "screw_12",
+      "screw_13",
+      "screw_14",
+      "screw_15",
+      "screw_16",
+      "screw_17",
+      "screw_18",
+      "screw_19",
+      "screw_20",
+      "screw_21",
+      "screw_22",
+      "screw_23",
+      "screw_24",
+      "screw_25",
+      "screw_26",
+      "screw_27",
+      "screw_28",
+      "screw_29",
+      "screw_30",
+      "screw_31",
+      "screw_32",
+      "screw_33",
+      "screw_34",
+      "screw_35",
+      "screwdriver",
+      "spare_cover_1",
+      "spare_cover_2",
+      "spare_cover_3"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.029 m = floor z -0.001 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Phase boundaries follow the dataset annotations and are approximate. The first frame is a wide view; subsequent frames use a moving head camera. The final visible frame still shows rear screw driving. The annotated slide to the left occurs at the 20 s boundary and is not reliably visible, so no slide check is asserted. The scene contains free rigid screws and compound rigid motor colliders, without helical thread constraints or a torque sensor. Distance is a coarse assembly proxy, not proof of threading or tightening; an evaluator requiring actual fastening must additionally track screw engagement and tool contact. The five named screws are designated representatives, not identities recoverable from the clip. The screwdriver and hose are lowered to rest because the human is omitted. Internal wire ends and printed labels are visual details of the rigid assembly. The supplied routine is intentionally absent. All checks are measured false at the initial state.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_01",
+    "b": "motor_unit"
+   },
+   "op": "<=",
+   "value": 0.205,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_02",
+    "b": "motor_unit"
+   },
+   "op": "<=",
+   "value": 0.205,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_03",
+    "b": "motor_unit"
+   },
+   "op": "<=",
+   "value": 0.205,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_04",
+    "b": "motor_unit"
+   },
+   "op": "<=",
+   "value": 0.205,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screw_05",
+    "b": "motor_unit"
+   },
+   "op": "<=",
+   "value": 0.205,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "5 housing screws counted seated; 0.205 m distances DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,242 @@
+{
+ "scene_id": "openaoe__raw_019ff049-c47d-4921-b552-d593157a360b_seg_2__t0095",
+ "clip_id": "openaoe:raw_019ff049-c47d-4921-b552-d593157a360b_seg_2",
+ "instruction": "Remove the top-left hard-drive screw with the precision screwdriver, set it on the desk, then lift and turn the drive to loosen its side screws.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 8.8,
+   "action": "unscrew",
+   "description": "Turn the driver on the upper-left mounting screw while the drive lies underside up on the desk."
+  },
+  {
+   "t_start": 8.8,
+   "t_end": 11.8,
+   "action": "place",
+   "description": "Withdraw the loosened screw and place it on the desk to the right of the drive."
+  },
+  {
+   "t_start": 11.8,
+   "t_end": 18.5,
+   "action": "reorient",
+   "description": "Lift the drive upright with the left hand and reposition the screwdriver at an upper edge fastener."
+  },
+  {
+   "t_start": 18.5,
+   "t_end": 28.5,
+   "action": "unscrew",
+   "description": "Hold the drive tilted with the silver label face visible and turn the driver on a side fastener."
+  },
+  {
+   "t_start": 28.5,
+   "t_end": 38.0,
+   "action": "unscrew",
+   "description": "Shift the driver along the same side and continue loosening a fastener; the driver is still engaged at the clip end."
+  }
+ ],
+ "objects": [
+  {
+   "name": "hard_drive",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_top",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_side",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_side_middle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_side_near",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "hard_drive lies flat on desk with its ribbed black underside facing up",
+  "screw_top is seated in the upper-left rim and three side screws are seated along the near edge",
+  "three previously removed screws lie on the desk to the right",
+  "phone and loaded bit_tray rest to the left",
+  "screwdriver rests on the right of the work area in the stable simulation reset"
+ ],
+ "final_state": [
+  "screw_top lies on the desk separately from hard_drive",
+  "hard_drive is lifted and turned to expose its silver label face and side mounting holes",
+  "screwdriver is at a side fastener and loosening continues; complete removal of every side screw is not established by this segment"
+ ],
+ "success": {
+  "description": "The first screw has been removed and set on the desk, and the lifted, reoriented drive is being worked on at its side.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "screw_top",
+     "b": "hard_drive"
+    },
+    "op": ">",
+    "value": 0.085,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "height",
+    "args": {
+     "a": "screw_top",
+     "b": "desk"
+    },
+    "op": "<=",
+    "value": 0.008,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "screw_side_joint"
+    },
+    "op": "==",
+    "value": "threaded",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "screw_side_middle_joint"
+    },
+    "op": "==",
+    "value": "threaded",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "screw_side_near_joint"
+    },
+    "op": "==",
+    "value": "threaded",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "bit_tray",
+      "hard_drive",
+      "loose_screw_1",
+      "loose_screw_2",
+      "loose_screw_3",
+      "phone",
+      "screw_side",
+      "screw_side_middle",
+      "screw_side_near",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is the 95–133 s segment of a longer recording. Times and endpoint interpretation are estimated from the supplied frames. All manipulated bodies are free. Screw shafts occupy frictional, unthreaded housing bores; there is no helical constraint or torque/turn counter. Thus these checks verify removal, placement, lifting and the tool neighborhood, not successful thread unwinding. Height means the named object frame origin above the top of desk (world z=0.75 m), not above the desk slab center. Distances use object frame origins. The driver origin is approximately 75 mm behind its tip. Side-screw removal is not required because it is not conclusively visible at the end. The hand-held initial driver is laid on the desk for unattended stability. No human or robot routine is included; yam_bimanual is retained as the available actor. The phone camera file supplies intrinsics only, so metric scale and camera extrinsics are inferred.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_top_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "hard_drive",
+    "b": "desk"
+   },
+   "op": ">",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "screwdriver",
+    "b": "screw_side_near"
+   },
+   "op": "<=",
+   "value": 0.09,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

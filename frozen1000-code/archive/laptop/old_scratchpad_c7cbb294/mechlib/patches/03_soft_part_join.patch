@@ -1,0 +1,970 @@
+--- a/robosimstudio/robosimstudio/specs/mechanism.py
++++ b/robosimstudio/robosimstudio/specs/mechanism.py
+@@ -61,6 +61,16 @@
+   revolute joint between two stops with an over-centre spring, ``off`` /
+   ``on`` by which side of centre the lever is.
+ 
++A join, snap or plug may name a **soft part** on one side (a SuperDex sponge or
++soft body, sheet, cloth or rod): a rubber gasket on a cap, an O-ring on a
++connector, a cord's end in its port, a ribbon cable in its connector, a
++membrane seated in a frame. A patch of its nodes -- the ones on the rigid
++part's surface where the two are joined, or ``nodes`` -- is held at its place
++in the rigid part's frame, lets go when the patch is pulled off harder than
++``break_force`` in total, and (a snap, a plug) is drawn home again when the
++patch is brought back within ``pos_tol`` and ``rot_tol``. Soft-to-soft is not
++modelled.
++
+ Usage::
+ 
+     scene.add(rss.box(name="case", half=(0.05, 0.04, 0.03), at=(0, 0, 0.03)))
+@@ -120,6 +130,21 @@
+ STICK_FIELDS = ("reach", "hold")
+ """The fields only a stick takes (``hold`` is a seal's too)."""
+ 
++SOFT_FIELDS = ("reach", "hold")
++"""A join's, snap's or plug's fields for a soft part on one side (with ``nodes``): how far off the rigid part's
++surface a held node may lie, and the held patch's stiffness."""
++
++SOFT_REACH = 0.003
++"""A soft join's default ``reach`` [m]: its patch is the soft part's nodes this close (past a contact radius) to
++the rigid part's surface, where the two are joined."""
++
++SOFT_TRAVEL = 0.001
++"""A soft join's default give [m]: with no ``hold``, its patch's stiffness is ``break_force`` over this, so it is
++pulled about this far off its place before it lets go."""
++
++SOFT_HOLD = 2000.0
++"""A soft join with no ``hold`` and no ``break_force``: its patch's stiffness [N/m] per held node."""
++
+ RESTICK_PRESS = 0.001
+ """A re-sticking stick's default ``pos_tol`` [m]: how far past a contact radius off the surface a node may be and bond."""
+ 
+@@ -185,6 +210,11 @@
+         restick: A stick: its bonds form again where the sheet is pressed onto
+             the body (within ``pos_tol``, once a node has been ``release_pos_tol``
+             off the surface), rather than only where it was laid at build.
++        nodes: A join, snap or plug with a soft part on one side: which of its
++            nodes are held (its own indices from 0; negative counts from its
++            last), or ``None`` for every node within ``reach`` of the rigid
++            part's surface. ``reach`` is then how far off the surface a held
++            node may lie, and ``hold`` the patch's stiffness [N/m] in all.
+         mated: A join, snap or plug: ``b``'s pose in ``a``'s frame when joined,
+             ``(x, y, z, qx, qy, qz, qw)``; ``None`` is the as-built pose.
+         throw: A button: its stroke [m] from rest to bottomed out. A switch:
+@@ -235,6 +265,7 @@
+     pivot: tuple[float, float, float] | None = None
+     labels: tuple[str, str] | None = None
+     restick: bool = False
++    nodes: tuple[int, ...] | None = None
+ 
+     def __post_init__(self) -> None:
+         if not self.name:
+@@ -317,12 +348,15 @@
+             raise ValueError(f"mechanism {self.name!r}: a {self.type} takes no {stray_device or ['latch']}")
+         if self.type in DEVICES:
+             self._check_device()
+-        own = {"seal": SEAL_FIELDS, "stick": STICK_FIELDS}.get(self.type, ())
++        own = {"seal": SEAL_FIELDS, "stick": STICK_FIELDS, **dict.fromkeys(("join", "snap", "plug"), SOFT_FIELDS)}
++        own = own.get(self.type, ())
+         stray = [f for f in (*SEAL_FIELDS, *STICK_FIELDS) if f not in own and getattr(self, f) is not None]
+         if stray:
+             raise ValueError(f"mechanism {self.name!r}: a {self.type} takes no {stray}")
+         if self.type == "seal":
+             self._check_seal()
++        if self.nodes is not None:
++            self._check_nodes()
+         if self.restick and self.type != "stick":
+             raise ValueError(f"mechanism {self.name!r}: restick is a stick's (an adhesive that sticks again)")
+         if self.type == "stick" and not self.restick and (self.pos_tol is not None or self.release_pos_tol is not None):
+@@ -385,6 +419,21 @@
+                 "a latching one (latch=True) may be built on"
+             )
+ 
++    def _check_nodes(self) -> None:
++        """A soft part's held nodes: whole numbers, none twice, for a join, snap or plug."""
++        nodes = self.nodes
++        if isinstance(nodes, (int, str)) or not hasattr(nodes, "__iter__"):
++            raise ValueError(f"mechanism {self.name!r}: nodes must be a sequence of node indices, not {nodes!r}")
++        nodes = tuple(nodes)
++        whole = all(not isinstance(n, bool) and hasattr(n, "__index__") for n in nodes)
++        if self.type not in ("join", "snap", "plug") or not nodes or not whole:
++            raise ValueError(
++                f"mechanism {self.name!r}: nodes are a soft part's held nodes (whole numbers), for a join, snap or plug"
++            )
++        if len({int(n) for n in nodes}) != len(nodes):
++            raise ValueError(f"mechanism {self.name!r}: nodes names a node twice")
++        object.__setattr__(self, "nodes", tuple(int(n) for n in nodes))
++
+     def _check_seal(self) -> None:
+         name = self.name
+         if self.points is None or int(self.points) != self.points or int(self.points) < 1:
+@@ -439,6 +488,13 @@
+         return self.type == "plug"
+ 
+     @property
++    def soft_fields(self) -> bool:
++        """A join, snap or plug that states a soft part's patch (``nodes``, ``reach`` or ``hold``)."""
++        return self.type in ("join", "snap", "plug") and (
++            self.nodes is not None or self.reach is not None or self.hold is not None
++        )
++
++    @property
+     def release_tol(self) -> float | None:
+         """How far apart [m] a broken snap must come before it can re-form: :attr:`release_pos_tol`, else 2x ``pos_tol``.
+ 
+@@ -749,9 +805,15 @@
+     break_torque: float | None = None,
+     state: str = "joined",
+     mated: tuple[float, ...] | None = None,
++    nodes: tuple[int, ...] | None = None,
++    reach: float | None = None,
++    hold: float | None = None,
+ ) -> MechanismSpec:
+     """Glue or weld part ``b`` to part ``a`` where they stand as built.
+ 
++    One of them may be a soft part (a SuperDex sponge, soft body, sheet, cloth or rod): it is held as
++    :func:`snap` says, and a soft join never re-forms.
++
+     Args:
+         name: The join's name in the scene.
+         a: A part: an entity's name, or ``"entity/body"`` for one body of a
+@@ -765,6 +827,10 @@
+         mated: Where ``b`` sits on ``a`` when joined: ``(x, y, z, qx, qy, qz, qw)``,
+             ``b``'s pose in ``a``'s body frame. ``None`` (the default) is their
+             relative pose as built.
++        nodes: A soft part's held nodes (:func:`snap`); ``None`` is its nodes on the rigid part.
++        reach: A soft part: how far [m] off the rigid part's surface a held node may lie; ``None`` is 3 mm.
++        hold: A soft part: the held patch's stiffness [N/m], spread over its nodes; ``None`` is ``break_force``
++            over 1 mm (it gives about 1 mm before it pops).
+     """
+     return MechanismSpec(
+         name=name,
+@@ -775,6 +841,9 @@
+         break_force=break_force,
+         break_torque=break_torque,
+         mated=mated,
++        nodes=nodes,
++        reach=reach,
++        hold=hold,
+     )
+ 
+ 
+@@ -790,9 +859,28 @@
+     rot_tol: float = 0.05,
+     release_pos_tol: float | None = None,
+     mated: tuple[float, ...] | None = None,
++    nodes: tuple[int, ...] | None = None,
++    reach: float | None = None,
++    hold: float | None = None,
+ ) -> MechanismSpec:
+     """A snap-fit: ``b`` held on ``a`` where it stands as built, pulled off past ``break_force``, re-formed when pushed back.
+ 
++    **A soft part.** One of ``a`` and ``b`` may be a deformable with no rigid body -- a SuperDex sponge or soft
++    body (a rubber gasket, a foam liner, a silicone membrane), a sheet or cloth (a ribbon cable, a badge
++    strap), a rod or band (a cord, an O-ring) -- and the other a rigid body (static is fine; a slab is not a
++    body). A patch of the soft part's nodes is then held in the rigid part's frame by SuperDex node pins
++    riding the body (the body feels them): its nodes within ``reach`` of the body's surface where the two are
++    joined, or the ``nodes`` named (a cord's plug end: ``nodes=(-3, -2, -1)``). Joined as built (no
++    ``mated``), each held node is held where it rests after the settle, so nothing moves. ``break_force`` is
++    the patch's total pull off the body (its nodes' pulls summed; a push into the surface does not count),
++    ``break_torque`` its twist. Brought back with the patch's centre within ``pos_tol`` of its place and its
++    best-fit turn within ``rot_tol`` (once it has first come ``release_pos_tol`` away), it snaps again, drawn
++    home over 0.2 s. For ``mated``, a soft part's pose is the centroid of its held nodes as built (of all its
++    nodes when ``nodes`` is not given), with the world's axes: a gasket built on the table with ``mated`` on
++    a cap's base is held there by its nodes that then lie on the base (any inside it put on its surface).
++    Needs the soft part on SuperDex (``rss.SEAL_500HZ``, ``rss.BAG_60HZ``, or its kind routed there).
++    Soft-to-soft is not modelled.
++
+     Args:
+         name: The snap's name in the scene.
+         a: A part: an entity's name, or ``"entity/body"``.
+@@ -810,6 +898,11 @@
+         mated: Where ``b`` sits on ``a`` when snapped: ``(x, y, z, qx, qy, qz, qw)``,
+             ``b``'s pose in ``a``'s body frame. ``None`` (the default) is their
+             relative pose as built.
++        nodes: A soft part's held nodes (its own indices; negative from its last); ``None`` is every node
++            within ``reach`` of the rigid part's surface.
++        reach: A soft part: how far [m] off the rigid part's surface a held node may lie; ``None`` is 3 mm.
++        hold: A soft part: the held patch's stiffness [N/m], spread over its nodes; ``None`` is ``break_force``
++            over 1 mm (it gives about 1 mm before it pops).
+     """
+     return MechanismSpec(
+         mated=mated,
+@@ -823,6 +916,9 @@
+         pos_tol=pos_tol,
+         rot_tol=rot_tol,
+         release_pos_tol=release_pos_tol,
++        nodes=nodes,
++        reach=reach,
++        hold=hold,
+     )
+ 
+ 
+@@ -1059,9 +1155,18 @@
+     insert_axis: tuple[float, float, float] | None = None,
+     release_pos_tol: float | None = None,
+     break_torque: float | None = None,
++    nodes: tuple[int, ...] | None = None,
++    reach: float | None = None,
++    hold: float | None = None,
+ ) -> MechanismSpec:
+     """A connector seated in its port: a USB or charger plug, a ribbon (flex) cable's connector, a battery's.
+ 
++    The plug may be a soft part with no rigid connector of its own: a cord or cable (``rss.rod``) whose end
++    is in the port, a ribbon cable (a cloth sheet) whose end is in its connector. Its end is held as
++    :func:`snap` holds a soft part: name the end's nodes (``nodes=(-3, -2, -1)``, a rod's last three) or let
++    the nodes within ``reach`` of the socket's surface be it. ``insert_axis`` is in the socket's frame, and the
++    socket must be the rigid part.
++
+     A snap (:func:`snap`) between ``socket`` and ``plug`` named for what it is: ``plugged`` holds the plug where
+     it stands as built (or at ``mated``) with one weld, pulled out harder than ``break_force`` it is
+     ``unplugged``, and pushed back home it is ``plugged`` again.
+@@ -1088,6 +1193,11 @@
+         release_pos_tol: How far [m] out it must first come after unplugging before it can seat again;
+             ``None`` is twice ``pos_tol``.
+         break_torque: The twist [N m] that unplugs it, or ``None``.
++        nodes: A soft plug's held nodes (its own indices; negative from its last); ``None`` is every node within
++            ``reach`` of the socket's surface.
++        reach: A soft plug: how far [m] off the socket's surface a held node may lie; ``None`` is 3 mm.
++        hold: A soft plug: the held patch's stiffness [N/m], spread over its nodes; ``None`` is ``break_force``
++            over 1 mm.
+     """
+     return MechanismSpec(
+         name=name,
+@@ -1102,6 +1212,9 @@
+         release_pos_tol=release_pos_tol,
+         mated=mated,
+         axis=None if insert_axis is None else tuple(float(v) for v in insert_axis),
++        nodes=nodes,
++        reach=reach,
++        hold=hold,
+     )
+ 
+ 
+--- a/robosimstudio/robosimstudio/core/mechanisms.py
++++ b/robosimstudio/robosimstudio/core/mechanisms.py
+@@ -83,6 +83,19 @@
+ engine's (:meth:`Mechanisms.attach_host`), made once the scene's rest is
+ captured and again after every reset, which takes them away.
+ 
++A join, snap or plug with a **soft part** (a deformable with no rigid body on
++one side, ``soft_side``) has no row either: a patch of its nodes is held on
++the rigid part's body by one host-engine pin that rides it with feedback (a
++stick's pin, holding the whole patch). Its pull is the patch's nodes' pulls
++summed (less any push into the surface, along each node's surface normal), its
++twist their moment about the patch's centre; past ``break_force`` /
++``break_torque`` it is unpinned. A snap's or plug's patch brought back -- its
++centre within ``pos_tol`` of where it is held, its best-fit turn (Kabsch; a
++patch along a line, the turn of its line) within ``rot_tol``, after first
++coming ``release_pos_tol`` (or twice ``rot_tol``) away -- is pinned again from
++where it stands and drawn home over :data:`ZIP_IN`, as a plug is, and does not
++break while it is drawn in nor for :data:`ZIP_SETTLE` after.
++
+ A **plug** (``rss.plug``) is a snap named ``plugged`` / ``unplugged``; with an
+ insert axis it re-seats only lined up on it (within ``pos_tol`` of the axis
+ sideways, ``rot_tol`` of aligned, at most ``pos_tol`` short of home along it).
+@@ -432,7 +445,15 @@
+     """A re-sticking stick: its bonds' anchors as laid at build (a bond pressed on elsewhere moves its slot's)."""
+     bond_normal: np.ndarray | None = None
+     """A re-sticking stick: per slot, the surface's outward normal at its anchor (body frame): a bond pressed
+-    into the surface is squeezed, not pulled, and does not let go for it."""
++    into the surface is squeezed, not pulled, and does not let go for it. A soft join's: per held node (zero
++    for a node off the surface)."""
++    soft_side: str = ""
++    """A join, snap or plug whose part ``a`` or ``b`` is a soft part (a deformable with no body): which one.
++    Its other part's body is the one held (``body_a`` / ``body_b``; the soft side's is -1)."""
++    patch_hold: float = 0.0
++    """A soft join: its patch's stiffness [N/m] in all (each held node's is this over their count)."""
++    patch_from: np.ndarray | None = None
++    """A soft join drawing its patch home: where the patch stood (body frame) when it re-formed."""
+ 
+     # -- a plug --------------------------------------------------------------------
+     held: np.ndarray | None = None
+@@ -494,6 +515,16 @@
+         return self.is_stick and bool(getattr(self.spec, "restick", False))
+ 
+     @property
++    def is_soft(self) -> bool:
++        """A join, snap or plug holding a soft part's patch of nodes (host-engine pins, no weld row)."""
++        return bool(self.soft_side)
++
++    @property
++    def soft_body(self) -> int:
++        """A soft join: the rigid part's body its patch is held on."""
++        return self.body_b if self.soft_side == "a" else self.body_a
++
++    @property
+     def bonds(self) -> int:
+         """A stick: how many of its bonds hold now."""
+         return int(sum(int(p.alive.sum()) for p in self.pins)) if self.is_stick else 0
+@@ -542,6 +573,14 @@
+                     for p in self.points
+                 ],
+             )
++        if self.is_soft:
++            out.update(
++                soft=self.deformable,
++                soft_side=self.soft_side,
++                patch_nodes=int(sum(len(p.nodes) for p in self.pins)),
++                hold_n_per_m=round(float(self.patch_hold), 3),
++                held=bool(any(p.ids for p in self.pins)),
++            )
+         if self.is_stick:
+             total = int(sum(len(p.nodes) for p in self.pins))
+             out.update(bonds=self.bonds, bonds_built=total, peeled=self.peeled)
+@@ -719,7 +758,7 @@
+     @property
+     def holds_deformables(self) -> bool:
+         """Whether any mechanism holds a host engine's deformable (a seal, a stick)."""
+-        return any(m.is_seal or m.is_stick for m in self.items.values())
++        return any(m.is_seal or m.is_stick or m.is_soft for m in self.items.values())
+ 
+     def attach_host(self, bridge_of: Any) -> None:
+         """Learn which bridge steps each deformable, and check there is one.
+@@ -732,9 +771,15 @@
+         """
+         self.bridge_of = bridge_of
+         for m in self.items.values():
+-            if not (m.is_seal or m.is_stick):
++            if not (m.is_seal or m.is_stick or m.is_soft):
+                 continue
+             bridge = bridge_of(m.deformable) if callable(bridge_of) else None
++            if m.is_soft and (bridge is None or not hasattr(bridge, "pin_nodes")):
++                raise RuntimeError(
++                    f"{m.spec.type} {m.name!r}: its soft part {m.deformable!r} is not on SuperDex, which holds its "
++                    "nodes on the rigid part; route its kind to SuperDex (physics=rss.SEAL_500HZ, or "
++                    ".with_backend('<kind>', rss.backend('superdex', substeps=2)))"
++                )
+             if bridge is None or not hasattr(bridge, "pin_nodes"):
+                 raise RuntimeError(
+                     f"{m.spec.type} {m.name!r}: {m.deformable!r} is not on SuperDex, which a {m.spec.type} holds its "
+@@ -751,9 +796,16 @@
+         if self.bridge_of is None:
+             return
+         for m in self.items.values():
+-            if not (m.is_seal or m.is_stick):
++            if not (m.is_seal or m.is_stick or m.is_soft):
+                 continue
+             bridge = self.bridge_of(m.deformable)
++            if m.is_soft:
++                if not m.pins and callable(m.make_pins):
++                    m.pins = list(m.make_pins(self.model, state))
++                self._drop_patch(bridge, m)
++                if m.joined:
++                    self._make_patch(bridge, m, state)
++                continue
+             if m.is_seal:
+                 for point in m.points:
+                     self._untie(bridge, point)
+@@ -949,6 +1001,18 @@
+             self._switch(m, state, time)
+             self._set_stick(m, state == m.spec.joined_state)
+             return
++        if m.is_soft:
++            self._switch(m, state, time)
++            bridge = self.bridge_of(m.deformable) if self.bridge_of is not None else None
++            if m.pins and bridge is not None:
++                self._drop_patch(bridge, m)
++                if m.joined and self.pipeline is not None:
++                    # held now: drawn home from where the patch stands, over ZIP_IN
++                    self._make_patch(bridge, m, self.pipeline.state_0, zip_in=True)
++            m.armed = m.joined
++            if not m.joined:
++                m.force = m.torque = 0.0
++            return
+         if m.is_device:
+             self._switch(m, state, time)
+             if m.spec.type == "switch" and self.pipeline is not None:
+@@ -970,6 +1034,136 @@
+         elif state == "loose":
+             m.armed = False
+ 
++    # ------------------------------------------------------------ soft joins
++    @staticmethod
++    def _drop_patch(bridge: Any, m: Mechanism) -> None:
++        """A soft join's engine pin unmade (where it still stands)."""
++        for pin in m.pins:
++            for pid in pin.ids:
++                if bridge is not None and bridge.has_pin(pid):
++                    bridge.unpin(pid)
++            pin.ids = []
++        m.patch_from = None
++
++    def _patch_local(self, m: Mechanism, state: Any) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
++        """A soft join's held nodes now: ``(in the body's frame [n, 3], in the world [n, 3], body pose [7])``."""
++        pin = m.pins[0]
++        pose = np.asarray(state.body_q.numpy()[pin.body], dtype=np.float64)
++        world = state.particle_q.numpy().astype(np.float64)[pin.nodes]
++        return (world - pose[:3]) @ quat_to_mat(pose[3:7]), world, pose
++
++    def _make_patch(self, bridge: Any, m: Mechanism, state: Any, *, zip_in: bool = False) -> None:
++        """Pin a soft join's patch on its body: at its places, or (``zip_in``) from where it stands, drawn there
++        over :data:`ZIP_IN`."""
++        pin = m.pins[0]
++        if zip_in:
++            m.patch_from, _, _ = self._patch_local(m, state)
++            m.zip_in, held = 0.0, m.patch_from
++        else:
++            m.patch_from, m.zip_in, held = None, ZIP_SETTLE, pin.local
++        pose = np.asarray(state.body_q.numpy()[pin.body], dtype=np.float64)
++        targets = pose[:3] + held @ quat_to_mat(pose[3:7]).T
++        pid = bridge.pin_nodes(pin.entity, pin.nodes, targets, stiffness=float(pin.stiffness))
++        bridge.ride(pid, pin.body, held, feedback=bool(pin.feedback), feedback_cap=pin.cap)
++        pin.ids = [pid]
++
++    @staticmethod
++    def _patch_error(local: np.ndarray, anchors: np.ndarray) -> tuple[float, float]:
++        """How far a soft join's patch is from its places: ``(centre distance [m], best-fit turn [rad])``.
++
++        The turn is Kabsch's rotation taking the anchors to the nodes about their centres; a patch along a line
++        (a cord's end) has no turn about it, so its turn is its line's. One node has none.
++        """
++        c0, c1 = anchors.mean(axis=0), local.mean(axis=0)
++        gap = float(np.linalg.norm(c1 - c0))
++        p, q = anchors - c0, local - c1
++        if len(p) < 2:
++            return gap, 0.0
++        sv = np.linalg.svd(p, compute_uv=False)
++        if sv[0] < 1e-9:
++            return gap, 0.0
++        if len(sv) < 2 or sv[1] < 1e-3 * sv[0]:
++            u0 = np.linalg.svd(p, full_matrices=False)[2][0]
++            u1 = np.linalg.svd(q, full_matrices=False)[2][0]
++            return gap, float(math.acos(min(1.0, abs(float(np.dot(u0, u1))))))
++        u, _, vt = np.linalg.svd(p.T @ q)
++        d = np.sign(np.linalg.det(vt.T @ u.T)) or 1.0
++        r = vt.T @ np.diag([1.0, 1.0, d]) @ u.T
++        return gap, float(math.acos(min(1.0, max(-1.0, 0.5 * (float(np.trace(r)) - 1.0)))))
++
++    @staticmethod
++    def _patch_seats(m: Mechanism, local: np.ndarray, gap: float, angle: float) -> bool:
++        """Whether a separate soft snap's or plug's patch is back in place (a plug with an insert axis: lined up
++        on it, at most ``pos_tol`` short of home along it)."""
++        spec = m.spec
++        pos_tol, rot_tol = float(spec.pos_tol), float(spec.rot_tol)
++        if angle > rot_tol:
++            return False
++        axis = getattr(spec, "axis", None)
++        if spec.type != "plug" or axis is None:
++            return gap <= pos_tol
++        d = local.mean(axis=0) - m.pins[0].local.mean(axis=0)
++        out = float(np.dot(d, axis))
++        side = float(np.linalg.norm(d - out * np.asarray(axis, dtype=np.float64)))
++        return side <= pos_tol and out <= pos_tol
++
++    def _step_soft(self, m: Mechanism, state: Any, time: float) -> None:
++        """One control step of a soft join: draw a re-formed patch home, read its pull and let go past the break,
++        or re-form a separate snap's or plug's patch brought back."""
++        spec = m.spec
++        bridge = self.bridge_of(m.deformable) if self.bridge_of is not None else None
++        if bridge is None or not m.pins:
++            return
++        pin = m.pins[0]
++        local, world, pose = self._patch_local(m, state)
++        if not np.isfinite(local).all():
++            return
++        gap, angle = self._patch_error(local, pin.local)
++        m.gap, m.angle = gap, angle
++        if m.joined:
++            if not pin.ids:
++                return
++            pid = pin.ids[0]
++            zipping = m.zip_in < ZIP_SETTLE
++            if zipping:
++                m.zip_in = min(ZIP_SETTLE, m.zip_in + self._control_dt() / ZIP_IN)
++                if m.patch_from is not None:
++                    z = min(1.0, m.zip_in)
++                    f = z * z * (3.0 - 2.0 * z)
++                    held = (1.0 - f) * m.patch_from + f * pin.local
++                    bridge.ride(pid, pin.body, held, feedback=bool(pin.feedback), feedback_cap=pin.cap)
++                    if z >= 1.0:
++                        m.patch_from = None
++            pull = bridge.pin_pull(pid)
++            if pull is None:
++                return
++            pull = np.asarray(pull, dtype=np.float64).reshape(-1, 3)
++            normal = (m.bond_normal if m.bond_normal is not None else np.zeros_like(pull)) @ quat_to_mat(pose[3:7]).T
++            # a node pushed into the surface squeezes the join; it does not pull it off
++            along = np.minimum(np.einsum("ij,ij->i", pull, normal), 0.0)
++            pull = pull - along[:, None] * normal
++            m.force = float(np.linalg.norm(pull.sum(axis=0)))
++            m.torque = float(np.linalg.norm(np.cross(world - world.mean(axis=0), pull).sum(axis=0)))
++            m.peak_force = max(m.peak_force, m.force)
++            m.peak_torque = max(m.peak_torque, m.torque)
++            over_f = spec.break_force is not None and m.force > float(spec.break_force)
++            over_t = spec.break_torque is not None and m.torque > float(spec.break_torque)
++            if (over_f or over_t) and not zipping:
++                self._drop_patch(bridge, m)
++                m.breaks += 1
++                m.armed = False
++                self._switch(m, spec.free_state, time)
++            return
++        m.force = m.torque = 0.0
++        if spec.type not in ("snap", "plug"):
++            return
++        if not m.armed and (gap > float(spec.release_tol) or angle > 2.0 * float(spec.rot_tol)):
++            m.armed = True
++        elif m.armed and self._patch_seats(m, local, gap, angle):
++            m.snaps += 1
++            self._make_patch(bridge, m, state, zip_in=True)
++            self._switch(m, spec.joined_state, time)
++
+     def _drop_bonds(self, bridge: Any, m: Mechanism) -> None:
+         """Every engine pin of a re-sticking stick's bonds unmade (its ``alive`` left as it is)."""
+         for pid in m.bond_ids.values():
+@@ -1130,7 +1324,7 @@
+             if m.armed_nodes is not None:
+                 m.armed_nodes[:] = False
+             m.sticks = 0
+-            m.held = m.closing = None
++            m.held = m.closing = m.patch_from = None
+             m.zip_in = 1.0
+             if m.is_device:
+                 m.q = m.peak_q = 0.0
+@@ -1191,6 +1385,9 @@
+             if m.is_seal:
+                 self._step_seal(m, time)
+                 continue
++            if m.is_soft:
++                self._step_soft(m, state, time)
++                continue
+             if m.restick:
+                 self._step_restick(m, state, time)
+                 continue
+--- a/robosimstudio/robosimstudio/scene/mechanisms.py
++++ b/robosimstudio/robosimstudio/scene/mechanisms.py
+@@ -24,6 +24,13 @@
+ points of the body's colliders (:func:`stick_pins`), laid where the settled
+ sheet lies.
+ 
++A join, snap or plug may name a soft part on one side (an entity with
++particles and no body: a SuperDex sponge, soft body, sheet or rod). It has no
++row either: :func:`soft_patch` lays out a patch of the soft part's nodes (the
++ones within ``reach`` of the rigid part's surface where the two are joined, or
++``nodes``) held at their places in the rigid part's frame by one host-engine
++pin that rides its body, made once the scene is ready. Soft-to-soft is refused.
++
+ A button and a switch (``rss.button``, ``rss.switch``) have no row either: their
+ part is built on a real joint instead of a free one. While the part's entity
+ builds, :func:`mounting` stands in for ``builder.add_body`` and adds the link on
+@@ -52,6 +59,7 @@
+ 
+ from robosimstudio.core.math import quat_to_mat
+ from robosimstudio.core.mechanisms import Mechanism, Pin, SealPoint, relative_pose
++from robosimstudio.specs.mechanism import SOFT_HOLD, SOFT_REACH, SOFT_TRAVEL
+ 
+ __all__ = [
+     "SCREW_ROW",
+@@ -63,6 +71,7 @@
+     "order_for_mounts",
+     "resolve_part",
+     "seal_ties",
++    "soft_patch",
+     "stick_pins",
+ ]
+ 
+@@ -467,6 +476,21 @@
+     return make
+ 
+ 
++def contact_radius(entity: Any) -> float:
++    """A soft part's contact radius [m]: its material's ``particle_radius``, else a rod's own radius (its tube's)."""
++    radius = particle_radius(entity)
++    if radius > 0.0:
++        return radius
++    spec = getattr(entity, "spec", None)
++    for value in (getattr(spec, "radius", None), getattr(getattr(spec, "material", None), "cord_radius", None)):
++        try:
++            if value is not None and float(value) > 0.0:
++                return float(value)
++        except (TypeError, ValueError):
++            continue
++    return 0.0
++
++
+ def particle_radius(entity: Any) -> float:
+     """A deformable's contact radius [m] (its material's ``particle_radius``), 0 when it states none."""
+     return float(getattr(getattr(getattr(entity, "spec", None), "material", None), "particle_radius", 0.0) or 0.0)
+@@ -548,7 +572,12 @@
+     names = [s.name for s in specs]
+     if len(set(names)) != len(names):
+         raise ValueError(f"two mechanisms share a name: {sorted(n for n in set(names) if names.count(n) > 1)}")
+-    welds = [s.name for s in specs if getattr(s, "type", "") not in ("seal", "stick", "button", "switch")]
++    soft = {s.name: _soft_side(builder, entities, s) for s in specs if getattr(s, "type", "") in ("join", "snap", "plug")}
++    welds = [
++        s.name
++        for s in specs
++        if getattr(s, "type", "") not in ("seal", "stick", "button", "switch") and not soft.get(s.name)
++    ]
+     if welds and "mujoco:equality_constraint_type" not in builder.custom_attributes:
+         raise ValueError(
+             f"mechanisms {welds} need MuJoCo weld rows, and this arrangement registers no MuJoCo backend; "
+@@ -584,6 +613,14 @@
+ 
+     built: list[Mechanism] = []
+     for spec in specs:
++        if soft.get(spec.name):
++            built.append(_add_soft(builder, entities, spec, soft[spec.name]))
++            continue
++        if getattr(spec, "soft_fields", False):
++            raise ValueError(
++                f"{spec.type} {spec.name!r}: nodes, reach and hold are a soft part's, and neither {spec.a!r} nor "
++                f"{spec.b!r} is one (both have rigid bodies)"
++            )
+         if getattr(spec, "type", "") == "seal":
+             built.append(_add_seal(builder, entities, spec, add_row))
+             continue
+@@ -703,6 +740,175 @@
+     return m
+ 
+ 
++def _is_soft(entity: Any) -> bool:
++    """A deformable with no rigid body of its own: it owns particles and no body."""
++    owned = getattr(entity, "owned_particles", None)
++    bodies = getattr(entity, "owned_bodies", None)
++    if not callable(owned):
++        return False
++    n_particles = len(np.asarray(owned()).reshape(-1))
++    n_bodies = len(np.asarray(bodies()).reshape(-1)) if callable(bodies) else 0
++    return n_particles > 0 and n_bodies == 0
++
++
++def _soft_side(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any) -> str:
++    """Which part of a join, snap or plug is a soft part (``"a"`` or ``"b"``), or ``""`` for two rigid parts.
++
++    Raises:
++        KeyError: A part names nothing in the scene.
++        ValueError: Both parts are soft (soft-to-soft is not modelled).
++    """
++    del builder
++    sides = []
++    for side, part in (("a", spec.a), ("b", spec.b)):
++        name = str(part).partition("/")[0]
++        entity = _entity(entities, name, spec.name)
++        if _is_soft(entity):
++            if "/" in str(part):
++                raise ValueError(f"{spec.type} {spec.name!r}: {name!r} is a soft part, which has no bodies to name")
++            sides.append(side)
++    if len(sides) == 2:
++        raise ValueError(
++            f"{spec.type} {spec.name!r}: {spec.a!r} and {spec.b!r} are both soft parts; a join between two "
++            "deformables is not modelled (one side must be a rigid body)"
++        )
++    return sides[0] if sides else ""
++
++
++def _add_soft(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any, side: str) -> Mechanism:
++    """A join, snap or plug with a soft part on ``side``: no row; its patch of nodes, held on the rigid part's
++    body by host-engine pins made once the scene is ready (:func:`soft_patch`)."""
++    soft = _entity(entities, str(spec.a if side == "a" else spec.b), spec.name)
++    _particles(soft, spec.name)
++    rigid = spec.b if side == "a" else spec.a
++    body = resolve_part(builder, entities, rigid, spec.name)
++    if body < 0:
++        raise ValueError(
++            f"{spec.type} {spec.name!r}: {rigid!r} owns no body (a slab's shapes are the world's); hold the soft part "
++            "on a body -- a static rss.box or rss.body is one"
++        )
++    if spec.type == "plug" and side == "a":
++        raise ValueError(f"plug {spec.name!r}: the socket {spec.a!r} is soft; a soft plug goes in a rigid socket")
++    mated = getattr(spec, "mated", None)
++    m = Mechanism(
++        spec=spec,
++        body_a=int(body) if side == "b" else -1,
++        body_b=int(body) if side == "a" else -1,
++        row=-1,
++        rel_pose=np.asarray(mated, dtype=np.float64) if mated is not None else np.array([0.0, 0, 0, 0, 0, 0, 1]),
++        rows=dict.fromkeys(spec.states, ()),
++        deformable=soft.name,
++        soft_side=side,
++    )
++    m.radius = contact_radius(soft)
++    m.make_pins = soft_patch(soft, spec, int(body), side, m)
++    return m
++
++
++def _patch_indices(spec: Any, count: int) -> np.ndarray:
++    """``spec.nodes`` as indices into the soft part's own nodes (negative ones counted from its last)."""
++    out = []
++    for n in spec.nodes:
++        k = int(n) + count if int(n) < 0 else int(n)
++        if not 0 <= k < count:
++            raise ValueError(f"{spec.type} {spec.name!r}: node {n} is not one of its soft part's {count} nodes")
++        out.append(k)
++    if len(set(out)) != len(out):
++        raise ValueError(f"{spec.type} {spec.name!r}: nodes names one node twice (counting from both ends)")
++    return np.asarray(out, dtype=np.int64)
++
++
++def soft_patch(entity: Any, spec: Any, body: int, side: str, m: Mechanism):
++    """A soft join's patch: a callable ``(model, state) -> [Pin]`` the stepper calls once the scene is ready.
++
++    Without ``mated``, the patch is held where it rests: each held node at its place in the body's frame now
++    (``nodes``, or every node within ``reach`` of the body's surface). With ``mated``, the soft part as built is
++    moved rigidly to its mated pose in the body's frame (its pose being the centroid of the held nodes, or of
++    all its nodes, as built, with the world's axes); the held nodes are where it then puts them (``nodes``, or
++    those within ``reach`` of the surface), any inside the body or nearer than a contact radius put a contact
++    radius off its surface. One pin holds the whole patch, fed back to the body; ``m.bond_normal`` gets each
++    held node's outward surface normal (zero off the surface), so a push into the surface is not read as a pull.
++    """
++    particles = _particles(entity, spec.name)
++    radius = contact_radius(entity)
++    reach = float(spec.reach) if spec.reach is not None else SOFT_REACH
++
++    def make(model: Any, state: Any) -> list[Pin]:
++        pose = state.body_q.numpy().astype(np.float64)[body]
++        rot = quat_to_mat(pose[3:7])
++        chosen = _patch_indices(spec, len(particles)) if spec.nodes is not None else None
++        if spec.mated is not None:
++            built = model.particle_q.numpy().astype(np.float64)[particles]
++            # the centroid of its nodes, each once (a closed rod's seam particle is its node 0 drawn again)
++            centre = np.unique(np.round(built[chosen] if chosen is not None else built, 9), axis=0).mean(axis=0)
++            mated = np.asarray(spec.mated, dtype=np.float64)
++            # the soft part's pose in the body's frame: mated is b in a's frame
++            soft_in_body = mated if side == "b" else relative_pose(mated, None)
++            local = soft_in_body[:3] + (built - centre) @ quat_to_mat(soft_in_body[3:7]).T
++        else:
++            q = state.particle_q.numpy().astype(np.float64)[particles]
++            local = (q - pose[:3]) @ rot
++        nearest, normal, distance = nearest_on_body(model, body, local)
++        near = distance <= reach + radius
++        held = chosen if chosen is not None else np.flatnonzero(near)
++        # a closed rod's seam particle is its node 0 drawn again: hold that node once
++        built_all = model.particle_q.numpy().astype(np.float64)[particles]
++        _, first = np.unique(np.round(built_all[held], 9), axis=0, return_index=True)
++        held = held[np.sort(first)]
++        if not len(held):
++            where = "at its mated pose" if spec.mated is not None else "where it rests"
++            raise ValueError(
++                f"{spec.type} {spec.name!r}: no node of the soft part lies within {reach} m of the rigid part's "
++                f"surface {where} (nearest {float(distance.min()):.4f} m); lay it on the part, give mated, or "
++                "name the held nodes (nodes=...)"
++            )
++        anchors = local[held].copy()
++        on_surface = near[held]
++        if spec.mated is not None:
++            # Moved there rigidly, nodes may land inside the body (a gasket smaller than the boss it is stretched
++            # over): each goes a contact radius off the surface, and every held node within reach of one takes
++            # its nearest such node's push, so the patch moves out whole. Pushed alone, the inner layer of a
++            # pad was squashed into the next and its spring pulled the patch off its body (26 N on a 1 N snap).
++            push = np.maximum(radius - distance[held], 0.0)[:, None] * normal[held]
++            pushed = np.flatnonzero(push.any(axis=1))
++            if len(pushed):
++                from scipy.spatial import cKDTree
++
++                gap, k = cKDTree(anchors[pushed]).query(anchors)
++                follows = gap <= reach + radius
++                anchors[follows] += push[pushed[k[follows]]]
++            # the surface's normal where each held node is held: at a corner, from the corner out to it, not a
++            # side face's (an O-ring's squeeze on an octagonal spigot leaked 2 N of "pull" through side normals)
++            _, normal_at, distance_at = nearest_on_body(model, body, anchors)
++            m.bond_normal = np.where((distance_at <= reach + radius)[:, None], normal_at, 0.0)
++        else:
++            m.bond_normal = np.where(on_surface[:, None], normal[held], 0.0)
++        # The patch's stiffness is the join's, spread over its nodes: given (hold), else so that it gives
++        # SOFT_TRAVEL before it pops. At 2000 N/m a node, a 16-node O-ring stretched over a spigot was 32 kN/m
++        # stiff, and its 0.1 mm of settling read past its 2 N break force.
++        if spec.hold is not None:
++            total = float(spec.hold)
++        elif spec.break_force is not None:
++            total = float(spec.break_force) / SOFT_TRAVEL
++        else:
++            total = SOFT_HOLD * len(held)
++        m.patch_hold = total
++        return [
++            Pin(
++                entity=entity.name,
++                nodes=particles[held],
++                body=int(body),
++                local=anchors,
++                stiffness=total / len(held),
++                feedback=True,
++                each=False,
++                cap=None if spec.break_force is None else float(spec.break_force),
++            )
++        ]
++
++    return make
++
++
+ def _filter_screw_host(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any, a: int, b: int) -> None:
+     """No contacts between a screw and its host (2026-11-06): seated or threaded, the screw's shank lies inside the
+     host's bore, and a host collider without a bore (a box shell, a convex hull) would push it out, so it could
+--- a/rss_real2sim_pipeline/rss_isaac_export/usd_export.py
++++ b/rss_real2sim_pipeline/rss_isaac_export/usd_export.py
+@@ -886,7 +886,7 @@
+             scope = self.names(f"{ROOT}/Mechanisms", spec.name, "mechanism")
+             UsdGeom.Scope.Define(self.stage, scope)
+             self.mechanism_scopes[spec.name] = scope
+-            if getattr(spec, "type", "") in ("seal", "stick"):
++            if getattr(spec, "type", "") in ("seal", "stick") or getattr(m, "soft_side", ""):
+                 continue  # they hold a deformable: exported once the deformables are (_held_mechanisms)
+             a, b = int(m.body_a), int(m.body_b)
+             rigid = {x: (x >= 0 and x in self.body_path and x not in self.static_bodies) for x in (a, b)}
+@@ -1290,7 +1290,8 @@
+           bonds' anchors in the body's frame. PhysX attachments have no strength: the bonds hold whatever
+           pulls, and a peel is the controller's to make (``set_state("peeled")`` disables it).
+         """
+-        items = [m for m in self._mechanism_items() if getattr(m.spec, "type", "") in ("seal", "stick")]
++        items = [m for m in self._mechanism_items() if getattr(m.spec, "type", "") in ("seal", "stick")
++                 or getattr(m, "soft_side", "")]
+         if not items:
+             return
+         try:
+@@ -1301,6 +1302,10 @@
+         for m in items:
+             spec = m.spec
+             got = paths.get(m.deformable)
++            if getattr(m, "soft_side", ""):
++                self._soft_join(m, self.mechanism_scopes[spec.name], got, np.asarray(pq, float))
++                self.__dict__.setdefault("mechanism_states_at_export", {})[spec.name] = m.state
++                continue
+             if got is None or got[2] != "surface":
+                 self.unsupported[f"{spec.type} {spec.name!r}: {m.deformable!r} was not exported as a surface deformable"] += 1
+                 continue
+@@ -1466,6 +1471,114 @@
+             + ("; it re-sticks in RoboSimStudio (bonds form where it is pressed on), which in PhysX is the "
+                "controller's (triggers.stick)" if restick else ""))
+ 
++    def _soft_join(self, m, scope: str, got, pq: np.ndarray) -> None:
++        """A join, snap or plug holding a soft part's patch (rss-mechanism/1 with ``params.soft``).
++
++        * a sheet, cloth, sponge or soft body (a surface or volume deformable): one ``OmniPhysicsVtxXformAttachment``
++          ``<scope>/patch`` from the patch's nodes to the rigid body, at their places in its frame (as held: where
++          they rest, or the mated places), ``attachmentEnabled`` when the mechanism starts joined. A PhysX
++          attachment has no strength: the break, the re-form (``triggers.<type>``, ``per: patch``) and switching
++          it are the controller's. It is in ``params.soft.attachment``, not in a state's joints (it is no joint).
++        * a rod (a capsule chain): a ``FixedJoint`` ``<scope>/<joined>_0`` from the rigid body to the capsule the
++          patch is on, at their exported poses, ``breakForce`` / ``breakTorque`` the mechanism's; exported only
++          when it starts joined (a separate one is the controller's to make, from ``params.soft``).
++        """
++        from pxr import Gf, Sdf, UsdPhysics
++
++        spec = m.spec
++        pin = m.pins[0] if m.pins else None
++        body = int(m.soft_body)
++        joined, free = spec.joined_state, spec.free_state
++        enabled = spec.initial_state == joined
++        rigid_path = self.body_path.get(body)
++        if pin is None or rigid_path is None:
++            self.unsupported[f"{spec.type} {spec.name!r}: soft part's patch or its body not in the stage"] += 1
++            return
++        rods = getattr(self, "rods", {})
++        soft: dict[str, Any] = {"deformable": m.deformable, "side": m.soft_side, "hold_n_per_m": float(getattr(m, "patch_hold", 0.0) or pin.stiffness * len(pin.nodes)),
++                                "nodes": int(len(pin.nodes))}
++        joints: list[str] = []
++        attachment = None
++        soft_path = None
++        if got is not None and got[2] in ("surface", "volume"):
++            path, parts, kind = got
++            local_of = {int(g): i for i, g in enumerate(np.asarray(parts).reshape(-1))}
++            vtx = [local_of[int(g)] for g in pin.nodes if int(g) in local_of]
++            if len(vtx) != len(pin.nodes):
++                self.unsupported[f"{spec.type} {spec.name!r}: patch nodes missing from {path}"] += 1
++                return
++            attachment = self._attachment(f"{scope}/patch", path, rigid_path, vtx, np.asarray(pin.local, float))
++            self.stage.GetPrimAtPath(attachment).GetAttribute("omniphysics:attachmentEnabled").Set(bool(enabled))
++            soft.update(kind=kind, path=path, attachment=attachment)
++            mass = self._np("particle_mass")
++            if mass is not None:
++                soft["mass_kg"] = round(float(np.asarray(mass)[np.asarray(parts)].sum()), 8)
++            soft_path = path
++        elif m.deformable in rods:
++            rod = rods[m.deformable]
++            chain = next((c for c in getattr(self, "_rod_capsules", []) if c[0] == rod["path"]), None)
++            if chain is None:
++                self.unsupported[f"{spec.type} {spec.name!r}: rod {m.deformable!r} has no capsule chain"] += 1
++                return
++            _, seg_paths, ca, cb, _ = chain
++            # the capsule most of the patch's nodes are nearest (a cord's end capsule; for a ring, one of its own)
++            mids = 0.5 * (np.asarray(ca) + np.asarray(cb))
++            near = np.argmin(np.linalg.norm(pq[np.asarray(pin.nodes)][:, None, :] - mids[None], axis=2), axis=1)
++            seg = seg_paths[int(np.bincount(near).argmax())]
++            soft.update(kind="rope", path=rod["path"], capsule=seg)
++            soft_path = seg
++            if enabled:
++                bq = np.asarray(self.body_q[body], float)
++                cq = np.asarray(self.body_poses[seg], float)
++                qi = _quat_conj(bq[3:7])
++                rel = np.r_[_quat_rotate(qi, cq[:3] - bq[:3]), _quat_mul(qi, cq[3:7])]
++                jpath = f"{scope}/{joined}_0"
++                joint = UsdPhysics.FixedJoint.Define(self.stage, jpath)
++                joint.CreateExcludeFromArticulationAttr(True)
++                joint.CreateJointEnabledAttr(True)
++                if body in self.static_bodies:
++                    joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, cq[:3])))
++                    joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(cq[3:7]))
++                else:
++                    joint.CreateBody0Rel().SetTargets([Sdf.Path(rigid_path)])
++                    joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, rel[:3])))
++                    joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(rel[3:7]))
++                joint.CreateBody1Rel().SetTargets([Sdf.Path(seg)])
++                joint.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0))
++                joint.CreateLocalRot1Attr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
++                joint.GetPrim().AddAppliedSchema("MjcEqualityWeldAPI")
++                if spec.break_force is not None:
++                    joint.CreateBreakForceAttr(float(spec.break_force))
++                if spec.break_torque is not None:
++                    joint.CreateBreakTorqueAttr(float(spec.break_torque))
++                joints.append(jpath)
++                soft["joint"] = jpath
++                self.counts["mechanism_joints"] += 1
++        else:
++            self.unsupported[f"{spec.type} {spec.name!r}: soft part {m.deformable!r} was not exported as a body"] += 1
++            return
++        soft["anchors_in_body_m"] = [[round(float(v), 6) for v in p] for p in np.asarray(pin.local)[:64]]
++        if len(pin.local) > 64:
++            soft["anchors_truncated"] = True  # the attachment prim has all of them
++        a_path, b_path = (soft_path, rigid_path) if m.soft_side == "a" else (rigid_path, soft_path)
++        descriptor = spec.descriptor(bodies=(a_path, b_path), joints={joined: joints, free: []},
++                                     rel_pose=spec.mated, extra_params={"soft": soft})
++        trigger = (descriptor.get("triggers") or {}).get(spec.type)
++        if trigger is not None:
++            trigger["per"] = "patch"  # the patch's centre within pos_tol, its best-fit turn within rot_tol
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        self.counts["mechanism_soft_joins"] += 1
++        if m.state != spec.initial_state:
++            self.notes.append(f"mechanism {spec.name!r} was {m.state!r} at export; exported in its initial "
++                              f"state {spec.initial_state!r}")
++        self.notes.append(
++            f"{spec.type} {spec.name!r}: a soft part's patch ({len(pin.nodes)} nodes of {m.deformable!r}) on "
++            f"{rigid_path}; " + ("a FixedJoint to the rod's capsule" if soft.get("kind") == "rope" else
++                                  "one PhysX attachment, which has no strength: the break and re-form are the "
++                                  "controller's (params.soft, triggers)"))
++
+     def _joint(self, kind: str, ctx: dict, *, axis=None, dof: dict | None = None) -> str:
+         from pxr import Gf, Sdf, UsdPhysics
+ 
+--- a/rss_real2sim_pipeline/rss_isaac_export/isaac_check.py
++++ b/rss_real2sim_pipeline/rss_isaac_export/isaac_check.py
+@@ -76,6 +76,19 @@
+                 mass = UsdPhysics.MassAPI(prim).GetMassAttr().Get() if prim.HasAPI(UsdPhysics.MassAPI) else None
+                 if mass:
+                     masses.append(float(mass))
++        soft = (d.get("params") or {}).get("soft") or {}
++        if soft.get("mass_kg"):
++            # a soft part held by an attachment (a sheet, a sponge): no rigid body to read, its mass is the export's
++            masses.append(float(soft["mass_kg"]))
++        if soft.get("attachment"):
++            # its patch's attachment is on exactly when it starts joined (it is no joint, so no state lists it)
++            att = stage.GetPrimAtPath(soft["attachment"])
++            on = att.GetAttribute("omniphysics:attachmentEnabled") if att else None
++            want_on = init == (d.get("break") or {}).get("from_state")
++            r["soft_attachment_enabled"] = bool(on.Get()) if on else None
++            if not att or not on or bool(on.Get()) != want_on:
++                r["errors"].append(f"{soft['attachment']}: attachment enabled {r['soft_attachment_enabled']}, "
++                                   f"want {want_on}")
+         lighter = min(masses) if masses else None
+         force = (d.get("break") or {}).get("force")
+         if d.get("type") == "stick":
+@@ -213,6 +226,8 @@
+             """Each joined-at-start mechanism's relative pose (position of b in a's frame, b's quat in a's)."""
+             out = {}
+             for d in manifest.get("mechanisms", []) or []:
++                if (((d.get("params") or {}).get("soft") or {}).get("attachment")):
++                    continue  # a deformable has no rigid pose; its points' motion is the deformables' check
+                 tf = []
+                 for b in d.get("bodies") or []:
+                     got = physx.get_rigidbody_transformation(b) if b else None

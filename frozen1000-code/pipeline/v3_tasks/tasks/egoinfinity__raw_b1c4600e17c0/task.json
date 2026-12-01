@@ -1,0 +1,309 @@
+{
+ "scene_id": "egoinfinity__raw_b1c4600e17c0",
+ "clip_id": "egoinfinity:raw_b1c4600e17c0",
+ "instruction": "Reassemble the telephone by tightening the base screw, seating the battery and cover, connecting both ends of the coiled cord, turning the base upright, and placing the handset on its cradle.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 10.2,
+   "action": "tighten",
+   "description": "Hold the upside-down telephone base and tighten its base screw with the screwdriver."
+  },
+  {
+   "t_start": 10.2,
+   "t_end": 18.7,
+   "action": "insert",
+   "description": "Pick up the green battery pack and seat it in the underside battery bay."
+  },
+  {
+   "t_start": 18.7,
+   "t_end": 22.1,
+   "action": "snap",
+   "description": "Fit the gray battery cover and press it closed."
+  },
+  {
+   "t_start": 22.1,
+   "t_end": 30.6,
+   "action": "plug",
+   "description": "Pick up the white coiled cord and insert one end into the telephone base."
+  },
+  {
+   "t_start": 30.6,
+   "t_end": 33.0,
+   "action": "turn_over",
+   "description": "Turn the base right side up."
+  },
+  {
+   "t_start": 33.0,
+   "t_end": 38.0,
+   "action": "plug",
+   "description": "Insert the other cord end into the handset."
+  },
+  {
+   "t_start": 38.0,
+   "t_end": 40.83,
+   "action": "place",
+   "description": "Place the handset on the cradle and leave the assembled phone on the desk."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_base",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "base_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_pack",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "handset",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "coiled_cord",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tool_case",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_mount",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "window_curtain",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "blue_bag",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "blue_mat",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "green_leaflet",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "paper_cup",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "pen",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "monitor",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "adjacent_desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "visitor_chair",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_stool_seat",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_black_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "data_lead",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "Telephone base underside up on the desk; base screw threaded but not seated.",
+  "Battery pack and cover lie separately to the left of the base.",
+  "Handset is separate from its cradle, underside up.",
+  "Both coiled cord ends are unplugged.",
+  "Screwdriver rests to the right rather than in the absent human hand."
+ ],
+ "final_state": [
+  "Base screw is seated.",
+  "Battery pack is seated and battery cover snapped closed.",
+  "Both ends of the coiled cord are plugged into the base and handset.",
+  "Telephone is right side up with handset resting in its cradle."
+ ],
+ "success": {
+  "description": "All five assembly mechanisms are complete and the handset rests on the upright phone.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "base_fastener"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "battery_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "cover_latch"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "base_cord_plug"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "handset_cord_plug"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "handset",
+     "b": "phone_base"
+    },
+    "op": "<",
+    "value": 0.095,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "phone_base",
+     "axis": [
+      0,
+      0,
+      -1
+     ]
+    },
+    "op": ">",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "base_screw",
+      "battery_cover",
+      "battery_pack",
+      "coiled_cord",
+      "data_lead",
+      "handset",
+      "loose_black_lead",
+      "pen",
+      "phone_base",
+      "screwdriver",
+      "tool_case"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only batch; no routine. All seven success checks are false in the built start state (live measurements in run/initial_state.json). The five mechanism states are threaded, separate, separate, unplugged, unplugged. Handset/base distance is 0.337326 m. The phone body frame uses +z toward its underside, so upright means the dot product of local axis (0,0,-1) with world up; it starts at -1. The handset-distance check is a coarse cradle-placement proxy: fine alignment also requires visual or relative-pose validation. Cord connectors are soft endpoint patches; the battery snap abstracts its electrical connection. Screw head enlarged to 10 mm diameter and 3 mm height, 5 g total screw mass; thread friction 0.15 N m, to pass independent Isaac rest validation. All live and strict Isaac gates pass. The tiled comparison renderer omits soft colors/textures, although they are declared in the scene. No reference-image textures are used. Phase boundaries are approximate.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

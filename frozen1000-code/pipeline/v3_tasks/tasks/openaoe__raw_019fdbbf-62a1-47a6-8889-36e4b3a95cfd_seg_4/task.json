@@ -1,0 +1,244 @@
+{
+ "scene_id": "openaoe__raw_019fdbbf-62a1-47a6-8889-36e4b3a95cfd_seg_4",
+ "clip_id": "openaoe:raw_019fdbbf-62a1-47a6-8889-36e4b3a95cfd_seg_4",
+ "instruction": "Insert the small U-shaped metal pin into the metal hair clip, then set the assembled clip down.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "grasp",
+   "description": "The right fingertips hold a small metal pin while the left hand steadies the clip."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 8.0,
+   "action": "align",
+   "description": "The operator turns the small part and aligns it with the clip hinge while supporting the clip in the left hand."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 24.0,
+   "action": "insert",
+   "description": "The right fingertips press the bent metal piece and pin into the hinge region of the supported clip."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 58.0,
+   "action": "adjust",
+   "description": "Both hands repeatedly turn, press and adjust the partly occluded hinge assembly; a slender metal piece is withdrawn to the right near the end."
+  },
+  {
+   "t_start": 58.0,
+   "t_end": 64.0,
+   "action": "place",
+   "description": "The operator lowers the assembled part beside the loose supplies; the camera turns."
+  },
+  {
+   "t_start": 64.0,
+   "t_end": 88.0,
+   "action": "pack",
+   "description": "The hands open a clear packing bag and gather several short metal clips into it."
+  },
+  {
+   "t_start": 88.0,
+   "t_end": 91.7,
+   "action": "release",
+   "description": "The bag of clips is set on the work surface and the hands withdraw."
+  }
+ ],
+ "objects": [
+  {
+   "name": "hair_clip",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "u_pin",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hinge_pin",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_basket",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "pin_supply_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "packing_bag_0",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "packing_bag_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "packing_bag_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "red_shopping_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "table_cover",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "steel_ruler",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_bag_zipper",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_clip_00",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "spare_clip_01",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "spare_clip_02",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "spare_clip_03",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "spare_clip_04",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "spare_clip_05",
+   "role": "manipulated",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "The active hair clip, U-shaped metal piece and straight alignment tool are separate near the centre of the work surface.",
+  "A perforated red basket of short clip blanks stands behind loose straight and bent metal pieces.",
+  "Six short spare clips lie between the basket and the active assembly.",
+  "A clear supply bag is at the left and empty clear packing bags lie beneath the ruler at the upper right.",
+  "The first-frame hand-held items rest on the simulated surface because no human or robot motion is included."
+ ],
+ "final_state": [
+  "The U-shaped metal piece is seated at the active clip hinge, with the assembled clip released.",
+  "The later footage also shows several short clips collected into a clear bag on the work surface."
+ ],
+ "success": {
+  "description": "The selected U-shaped metal piece is snapped into the clip hinge and remains seated there after release. Assembly proximity and snap retention are scored; the later batch packing is not.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "u_pin",
+     "b": "hair_clip"
+    },
+    "op": "<=",
+    "value": 0.0035,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "bent_pin_000",
+      "bent_pin_001",
+      "bent_pin_002",
+      "hinge_pin",
+      "lower_leaf",
+      "lower_leaf_2",
+      "lower_leaf_3",
+      "lower_leaf_4",
+      "lower_leaf_5",
+      "lower_leaf_6",
+      "lower_leaf_7",
+      "straight_pin_000",
+      "straight_pin_001",
+      "straight_pin_002",
+      "supply_bag_zipper",
+      "u_pin"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip root frame is at the hinge. The two leaves have a passive revolute joint with 0–30 degree limits and no motor. The joint remains connected even before pin insertion; the separate rigid pins do not mechanically create or break it. The exact small part is occluded and may be a retainer or spring; rigid U geometry follows the supplied annotation. Distance checks do not verify pin orientation, retention force or elastic snap. Packaging is an observed later phase and is not quantitatively scored. No routine or take is included. Dimensions and the visible bulk count are estimated; unhandled background stock is fixed, selected parts and spare clips are free. The authored initial U-piece-to-hinge distance is 0.021866 m, so holds_at_start is false geometrically; this has not been verified with live eval because the page remains busy. The slender straight part is treated as an alignment tool because a straight piece is visibly withdrawn near 58 s; its permanent insertion is not scored. Final live build, side view, final comparison and live state measurements are unverified: the page remained busy in an earlier dense-stock rebuild. A bounded ctl gate request was withdrawn without running; see REPORT.md and run/check_attempt.json. Retrofit: u_pin_retention models the removable press-fit retention of u_pin on hair_clip/lower_leaf, initially separate with an explicit seated pose. Its mechanism_state check verifies engagement in addition to the original proximity check. The earlier notes about absence of snap scoring and unavailable live validation describe the pre-retrofit delivery; see REPORT.md, Retrofit, for current verification.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "u_pin_retention"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "on",
+   "args": {
+    "a": "hair_clip",
+    "b": "workbench"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "retention snap DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

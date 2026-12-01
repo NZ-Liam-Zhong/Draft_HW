@@ -1,0 +1,172 @@
+{
+  "scene_id": "egoinfinity__488fd3c1bdf048faa2c7e9c8957fc6f7",
+  "clip_id": "egoinfinity:488fd3c1bdf048faa2c7e9c8957fc6f7",
+  "instruction": "Pick up the white power adapter from the wooden surface and plug it into the wall outlet.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.5,
+      "action": "idle",
+      "description": "power_adapter lies on wooden_surface in front of wall_baseboard, its cable (power_adapter_cable_soft) in an S-curve"
+    },
+    {
+      "t_start": 1.5,
+      "t_end": 3.25,
+      "action": "reach",
+      "description": "the right hand reaches down to power_adapter"
+    },
+    {
+      "t_start": 3.25,
+      "t_end": 5.25,
+      "action": "grasp_lift",
+      "description": "the hand grasps power_adapter on wooden_surface and lifts it toward wall_outlet, the cable trailing"
+    },
+    {
+      "t_start": 5.25,
+      "t_end": 6.0,
+      "action": "transport",
+      "description": "the hand carries power_adapter up to wall_outlet"
+    },
+    {
+      "t_start": 6.0,
+      "t_end": 12.25,
+      "action": "insert_release",
+      "description": "the hand aligns the prongs with the upper socket of wall_outlet, pushes them in and withdraws while power_adapter stays plugged"
+    },
+    {
+      "t_start": 12.25,
+      "t_end": 14.8,
+      "action": "idle",
+      "description": "power_adapter hangs plugged in the upper socket, its cable running down to the floor"
+    }
+  ],
+  "objects": [
+    {
+      "name": "power_adapter",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "power_adapter_cable_soft",
+      "role": "manipulated",
+      "material": "cable"
+    },
+    {
+      "name": "wall_outlet",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "outlet_plate",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_aux_plates",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_aux_plates_blank",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_baseboard",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_surface",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wooden_surface",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "power_adapter lies flat on wooden_surface in front of wall_baseboard, prongs pointing toward the wall (mechanism adapter_in_outlet: unplugged)",
+    "power_adapter_cable_soft is attached to the adapter's USB-C port (mechanism cable_in_adapter: plugged) and lies in an S-curve on wooden_surface"
+  ],
+  "final_state": [
+    "power_adapter plugged into the upper (+y) socket of wall_outlet, held by the outlet alone (adapter_in_outlet: plugged)",
+    "power_adapter_cable_soft still attached to power_adapter (cable_in_adapter: plugged), running down to the floor",
+    "the robot's grippers are clear of power_adapter"
+  ],
+  "success": {
+    "description": "power_adapter is lifted off wooden_surface and plugged into wall_outlet (plug mechanism plugged, which only seats on the upper socket's axis), it stays plugged and supported by the outlet with no robot contact after release, and the attached charging cable is still connected to it.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "adapter_in_outlet"
+        },
+        "op": "==",
+        "value": "plugged",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "power_adapter",
+          "b": "outlet_slot_upper_0"
+        },
+        "op": "<=",
+        "value": 0.035,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Frame: cell void, floor (wooden_surface) top z = 0.003, +x toward the wall, wall face x = 0.098 facing -x (the old packager's X = 0.045 frame is not used), +y along the wall (toward the top of the phone image). adapter_in_outlet is an rss.plug (power_adapter into wall_outlet, insert_axis (-1,0,0) = out of the receptacle) built unplugged with mated = the UPPER (+y) socket, the adapter's back face 1.8 mm off the receptacle face (1.2 mm clear of the 0.6 mm slot/tape decals). It re-seats only lined up on that socket's axis within 2 mm / 0.05 rad. break_force 500 N on both plugs: a retention far above any robot pull, needed so the Isaac mated self-check (which teleports only the adapter, leaving the cable) does not snap the cable joint and break both plugs (same room as twin 2e524d1b, see REPORT.md). Blades are visual only (collider = the 42.5x42x27 mm block). height >= 0.20 m: off wooden_surface (starts at 0.0165 m; seated ~0.29 m). speed + hands_clear held 1 s with plugged: stably supported by the outlet with no robot contact (falls out -> plugged/height fail). The cable (rss.rod on SuperDex) is held in the adapter's USB-C port by the soft rss.plug cable_in_adapter on its first two nodes; pulled out it reads unplugged, failing the task.",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "power_adapter"
+      },
+      "op": ">=",
+      "value": 0.2,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "cable_in_adapter"
+      },
+      "op": "==",
+      "value": "plugged",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [
+    {
+      "measure": "speed",
+      "args": {
+        "a": "power_adapter"
+      },
+      "op": "<=",
+      "value": 0.01,
+      "units": "m/s",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "PROCESS"
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

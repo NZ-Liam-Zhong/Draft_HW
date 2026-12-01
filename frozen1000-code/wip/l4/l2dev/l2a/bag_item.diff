@@ -1,0 +1,39 @@
+--- work/gap_connector.base.py	2026-11-14 23:53:32.381286179 +0000
++++ work/gap_connector.bagitem.py	2026-11-15 01:56:56.710258369 +0000
+@@ -1103,15 +1103,27 @@
+         cc = 0.5 * (lo + hi)
+         gz = lo[2] + 0.004 + 0.015
+         g0.open(width=0.08, wait=0.3)
+-        self._travel(g0, (cc[0], cc[1], max(top, hi[2] + 0.1)), Q0, 0.08, 0.3, ignore=(bag_path, w.paths.get(CASE, CASE)))
+-        g0.move_to((cc[0], cc[1], gz + 0.03), Q0, speed=0.15)
+-        g0.move_to((cc[0], cc[1], gz), Q0, speed=0.03)
+-        g0.close(force=10.0, wait=0.6, mode="hold")
+-        if not g0.holding():
+-            # naive centre pinch closed on nothing (e.g. a ring: the jaws close through its hole): the planner's best
+-            # collision-free grasp on the item, carried in that orientation
+-            g0.open(width=0.085, wait=0.3)
+-            self._safe_move(g0, (0.0, 0.0, 0.06), speed=0.05)
++        hov = (cc[0], cc[1], max(top, hi[2] + 0.1))
++        self._travel(g0, hov, Q0, 0.08, 0.3, ignore=(bag_path, w.paths.get(CASE, CASE)))
++        # the centre pinch descent is swept first (palm + open pads, the item itself ignored only for the pads): an
++        # item lying under a robot wrist / camera post otherwise takes the palm straight into it (palm guard)
++        ign_c = (bag_path, w.paths.get(CASE, CASE))
++        pin_c = (float(cc[0]), float(cc[1]), float(gz))
++        centre_ok = self.P._sweep_clear(w, tuple(map(float, hov)), Q0, pin_c, Q0, 0.08, ign_c) and \
++            self.P._clear(w, pin_c, Q0, 0.08, (bag_path,), palm_only=True)
++        if centre_ok:
++            g0.move_to((cc[0], cc[1], gz + 0.03), Q0, speed=0.15)
++            g0.move_to((cc[0], cc[1], gz), Q0, speed=0.03)
++            g0.close(force=10.0, wait=0.6, mode="hold")
++        else:
++            self.ns["log"](f"bag_open_insert: centre pinch descent on {item} not clear "
++                           f"({_r(self.P._hits(w, pin_c, Q0, 0.08, ign_c))}), planner grasp")
++        if not centre_ok or not g0.holding():
++            # naive centre pinch closed on nothing (e.g. a ring: the jaws close through its hole) or its descent is
++            # blocked: the planner's best collision-free grasp on the item, carried in that orientation
++            if centre_ok:
++                g0.open(width=0.085, wait=0.3)
++                self._safe_move(g0, (0.0, 0.0, 0.06), speed=0.05)
+             valid, ign_i = self._valid_grasps(CASE)
+             cg = valid[0]
+             self.ns["free_gripper_to"](g0, cg["tcp"], cg["q"], cg["w_open"], ign_i, cg["approach"])

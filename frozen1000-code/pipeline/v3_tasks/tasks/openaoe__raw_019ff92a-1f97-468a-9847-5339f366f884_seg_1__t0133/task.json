@@ -1,0 +1,365 @@
+{
+ "scene_id": "openaoe__raw_019ff92a-1f97-468a-9847-5339f366f884_seg_1__t0133",
+ "clip_id": "openaoe:raw_019ff92a-1f97-468a-9847-5339f366f884_seg_1",
+ "instruction": "Secure the white lid on the glass jar, open the green carton, place the jar inside, close the flaps, and move the carton beside the packed boxes.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 0.6,
+   "action": "place",
+   "description": "the left hand places the white lid on the jar held by the right hand"
+  },
+  {
+   "t_start": 0.6,
+   "t_end": 6.9,
+   "action": "tighten",
+   "description": "the hands turn the white lid and jar against one another to tighten the cap"
+  },
+  {
+   "t_start": 6.9,
+   "t_end": 9.8,
+   "action": "open",
+   "description": "the capped jar is set down and the front green carton is brought forward and its flaps opened"
+  },
+  {
+   "t_start": 9.8,
+   "t_end": 12.6,
+   "action": "insert",
+   "description": "the capped jar is lifted and lowered upright into the carton while the other hand holds the carton"
+  },
+  {
+   "t_start": 12.6,
+   "t_end": 15.6,
+   "action": "close",
+   "description": "the small flaps and main lid flap are folded and tucked closed"
+  },
+  {
+   "t_start": 15.6,
+   "t_end": 16.8,
+   "action": "move",
+   "description": "the filled carton is placed at the near left of the packed green carton group"
+  },
+  {
+   "t_start": 16.8,
+   "t_end": 20.0,
+   "action": "prepare_next",
+   "description": "the hands pick up jar_front_right and spare_green_lid to begin the next packing cycle"
+  }
+ ],
+ "objects": [
+  {
+   "name": "jar",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "carton",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "jar_back_left",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_back_right",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_front_left",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "jar_front_right",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_white_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_white_lid_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_green_lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_back_left",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "carton_back_middle",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "carton_back_right",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "packed_carton_1",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "packed_carton_2",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "packed_carton_3",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "packed_carton_4",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "packed_carton_5",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "packed_carton_6",
+   "role": "container",
+   "material": "paper"
+  },
+  {
+   "name": "packing_bag",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "jar is upright and uncapped on workbench, with lid resting beside it; the clip holds both in the hands",
+  "carton is empty and partly open at the back of the work area",
+  "four other empty glass jars and three spare caps are on the left half of the workbench",
+  "three other open cartons stand behind carton and six closed cartons form the group on the right",
+  "packing_bag rests on the rear right of the workbench"
+ ],
+ "final_state": [
+  "lid is seated over the neck of jar",
+  "jar is upright inside carton",
+  "carton flaps are closed and carton stands beside packed_carton_5 at the near left of the right hand group",
+  "the next packing cycle has begun with jar_front_right and spare_green_lid; this secondary cycle is not scored"
+ ],
+ "success": {
+  "description": "The first glass jar is capped and enclosed in the closed green carton, which has been placed beside the packed cartons.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "lid",
+     "b": "jar",
+     "axes": "xy"
+    },
+    "op": "<=",
+    "value": 0.012,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "lid_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "jar",
+     "b": "carton"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "carton",
+     "b": "packed_carton_5",
+     "axes": "xy",
+     "point_a": "particle_centroid",
+     "point_b": "particle_centroid"
+    },
+    "op": "<=",
+    "value": 0.14,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "jar",
+      "jar_back_left",
+      "jar_back_right",
+      "jar_front_left",
+      "jar_front_right",
+      "lid",
+      "spare_green_lid",
+      "spare_white_lid",
+      "spare_white_lid_2"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The task scores the first completed packaging cycle. Phase times were read from the contact sheet; the dataset notes lag the visible transfer by about two seconds. The original person is replaced by the retained YAM bimanual robot, without a routine. The initial in-hand jar and lid are supported on the bench for a stable unattended state, and nested spare caps are separated. Cartons are freely deformable connected rss.paper shells using folding cardboard with plastic creases, so closure height means the highest carton particle in the world frame; the void cell makes work-surface and world coordinates identical. Distance uses the paper particle centroid in xy. Containment uses the carton interior, bounded by its walls and floor, rather than treating its shell as a solid volume. The lid is removable and has no modeled helical thread, so torque and thread engagement cannot be measured. The lid height check tests seating over the jar only in conjunction with the containment and closure checks; it is not a torque test. All success checks are intended to be false in the delivered start state and are checked against live state where supported. The cap must also lie within 12 mm of the jar axis in XY.",
+ "check_edits_tri3": [
+  {
+   "op": "respell",
+   "index": 1,
+   "before": {
+    "measure": "distance",
+    "args": {
+     "a": "carton",
+     "b": "packed_carton_5",
+     "point": "centroid",
+     "axes": "xy"
+    },
+    "op": "<=",
+    "value": 0.14,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "after": {
+    "measure": "distance",
+    "args": {
+     "a": "carton",
+     "b": "packed_carton_5",
+     "axes": "xy",
+     "point_a": "particle_centroid",
+     "point_b": "particle_centroid"
+    },
+    "op": "<=",
+    "value": 0.14,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "doab_eval refuses distance arg 'point'; the task notes define it as the paper particle centroid in xy for both cartons -> point_a/point_b = particle_centroid (same meaning, toolkit spelling)."
+  },
+  {
+   "op": "respell",
+   "index": 3,
+   "before": {
+    "measure": "height",
+    "args": {
+     "a": "lid",
+     "point": "lowest"
+    },
+    "op": ">=",
+    "value": 0.83,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "after": {
+    "measure": "height",
+    "args": {
+     "a": "lid",
+     "point": "lowest_point"
+    },
+    "op": ">=",
+    "value": 0.83,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "landmark 'lowest' is not defined in doab_eval; 'lowest_point' = lowest collision point of the lid (same meaning, toolkit spelling)."
+  }
+ ],
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "carton",
+    "point": "highest"
+   },
+   "op": "<=",
+   "value": 0.893,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "lid",
+    "point": "lowest_point"
+   },
+   "op": ">=",
+   "value": 0.83,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "carton flaps open/closed (deformable cardboard fold; no flap joints in scene)"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "lid on jar (xy + screw seated), jar in carton, carton beside packed boxes",
+ "v3_attention": "NEEDS_NAME: carton flap joints",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

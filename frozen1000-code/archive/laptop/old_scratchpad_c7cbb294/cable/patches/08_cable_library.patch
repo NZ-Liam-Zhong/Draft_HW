@@ -1,0 +1,542 @@
+--- a/robosimstudio/robosimstudio/scene/compiler.py
++++ b/robosimstudio/robosimstudio/scene/compiler.py
+@@ -236,7 +236,13 @@
+ 
+     cls = resolve_entity_class(spec, arrangement)
+     takes_span = "gripper_span" in inspect.signature(cls).parameters
+-    return cls(spec, **({"gripper_span": gripper_span} if takes_span else {}))
++    entity = cls(spec, **({"gripper_span": gripper_span} if takes_span else {}))
++    if hasattr(cls, "solver_engine"):
++        # A class that builds per engine (the capsule-chain rod and the scene subclasses of it) is told which.
++        from .registry import resolve_entity_engine
++
++        entity.solver_engine = resolve_entity_engine(spec, arrangement)
++    return entity
+ 
+ 
+ def declared_domains(request: SceneRequest) -> set[str]:
+@@ -830,6 +836,14 @@
+     if callable(after_scene_built):
+         after_scene_built(builder, entities)
+ 
++    # --- 4a. what an entity needs the whole scene for -----------------------
++    # A rod built for MuJoCo turns the fixed joints a scene wrote between its capsules and other bodies into
++    # stiff weld rows (EntityRod.after_parts_built); every body exists by now.
++    for entity in entities:
++        hook = getattr(entity, "after_parts_built", None)
++        if callable(hook):
++            hook(builder, entities)
++
+     # --- 4b. the joins between parts --------------------------------------
+     # The same window and for the same reason: a mechanism is a weld row between
+     # two bodies that may build in any order, and both must exist before it.
+--- a/robosimstudio/robosimstudio/scene/physics/compose.py
++++ b/robosimstudio/robosimstudio/scene/physics/compose.py
+@@ -312,6 +312,16 @@
+         slot["bodies"].append(bodies)
+         slot["entities"].add(src_node.name)
+ 
++    # A rod welded to a body on another island (``interactions.rod_attachments``): the joint is the rod's, so its
++    # host body must be visible there -- proxied two-way, whether or not a contact rule names the pair.
++    for _joint, rod_name, host_name, host_body in getattr(graph, "rod_attachments", ()) or ():
++        ir, ih = by_entity.get(rod_name), by_entity.get(host_name)
++        if ir is None or ih is None or ir is ih or not ir.is_deformable or ih.is_host_engine or ir.is_host_engine:
++            continue
++        slot = gathered.setdefault((ih.name, ir.name, "two_way"), {"bodies": [], "entities": set()})
++        slot["bodies"].append(np.asarray([host_body], dtype=np.int32))
++        slot["entities"].add(host_name)
++
+     shape_body = model.shape_body.numpy() if model.shape_count else np.zeros(0, np.int32)
+     joint_child = model.joint_child.numpy() if model.joint_count else np.zeros(0, np.int32)
+     out: list[Channel] = []
+--- a/robosimstudio/robosimstudio/scene/physics/interactions.py
++++ b/robosimstudio/robosimstudio/scene/physics/interactions.py
+@@ -109,6 +109,9 @@
+     unresolved: list[str] = field(default_factory=list)
+     """Rules that named a role nothing in this scene plays -- reported, not refused:
+     a cloth that declares contact with ``objects`` in a scene without any is not wrong."""
++    rod_attachments: list[tuple[int, str, str, int]] = field(default_factory=list)
++    """``(joint, rod node, host node, host body)`` per fixed joint between a rod's capsule and another entity's
++    body (:attr:`RodSpec.attach`, or one a scene wrote by hand). See :func:`rod_attachments`."""
+ 
+     def by_role(self, role: str) -> list[Node]:
+         return [n for n in self.nodes.values() if role in n.roles]
+@@ -294,4 +297,41 @@
+             resolve(node, value, "override")
+ 
+     graph.edges = [e for e in edges.values() if e.coupling != "off"]
++    graph.rod_attachments = rod_attachments(model, nodes)
+     return graph
++
++
++def rod_attachments(model: newton.Model, nodes: dict[str, Node]) -> list[tuple[int, str, str, int]]:
++    """Give each joint between a rod's capsule and another entity's body to the rod, and list them.
++
++    A joint belongs to the node owning its *child* (:func:`_joints_of`), so a weld written capsule -> head (the
++    watch chargers' ``ChargingCable``) went to the head's island while one written body -> capsule (``attach``,
++    ``SolderedRod``) went to the rod's. On a split arrangement the first handed MuJoCo a joint whose parent it
++    does not own (``KeyError`` in ``_convert_to_mjc``). Owned by the rod, either way round, the joint is solved
++    where the capsule is -- and :func:`~robosimstudio.scene.physics.compose._channels` proxies the host body
++    into that island for it, contact edge or not, so the joint never reaches a body its solver cannot see (the
++    soldered amplifier went non-finite in VBD's proxy state). On one island this changes nothing.
++    """
++    if not model.joint_count:
++        return []
++    owner = np.full(int(model.body_count), -1, dtype=np.int64)
++    names = list(nodes)
++    for k, node in enumerate(nodes.values()):
++        owner[np.asarray(node.bodies, dtype=np.int64)] = k
++    is_rod = [get_domain(n.domain).role == "deformables" and n.bodies.size > 0 for n in nodes.values()]
++    parent, child = model.joint_parent.numpy(), model.joint_child.numpy()
++    out: list[tuple[int, str, str, int]] = []
++    for j in range(int(model.joint_count)):
++        p, c = int(parent[j]), int(child[j])
++        if p < 0 or c < 0:
++            continue
++        kp, kc = int(owner[p]), int(owner[c])
++        if kp < 0 or kc < 0 or kp == kc or is_rod[kp] == is_rod[kc]:
++            continue
++        rod_k, host_k, host_body = (kp, kc, c) if is_rod[kp] else (kc, kp, p)
++        rod, host = nodes[names[rod_k]], nodes[names[host_k]]
++        if j not in set(rod.joints.tolist()):
++            rod.joints = np.unique(np.append(rod.joints, j)).astype(np.int32)
++            host.joints = host.joints[host.joints != j].astype(np.int32)
++        out.append((j, rod.name, host.name, host_body))
++    return out
+--- a/robosimstudio/robosimstudio/scene/physics/islands.py
++++ b/robosimstudio/robosimstudio/scene/physics/islands.py
+@@ -21,7 +21,7 @@
+ 
+ from __future__ import annotations
+ 
+-from dataclasses import dataclass, field
++from dataclasses import dataclass, field, replace
+ 
+ import newton
+ import numpy as np
+@@ -36,6 +36,11 @@
+ 
+ __all__ = ["Island", "partition"]
+ 
++ROD_MJ_CONTACTS = 6
++"""Contacts budgeted per capsule of a rod on a MuJoCo island (multi-CCD makes up to four against one box)."""
++ROD_MJ_ROWS = 24
++"""Constraint rows budgeted per capsule: its contacts at four rows each (a pyramidal cone; elliptic is three)."""
++
+ 
+ @dataclass
+ class Island:
+@@ -95,9 +100,15 @@
+         solver nobody registered has an empty ``supports`` and falls back to the
+         roles, which is the behaviour this had before.
+         """
++        supports = get_backend(self.backend.solver).supports
++        if supports and "particles" not in supports and not any(node.particles.size for node in self.nodes):
++            # A MuJoCo island holding capsule-chain rods (built as ball-joint chains for it): bodies only, the rigid
++            # side of any coupling. Read as deformable it was handed every static's shapes, which a VBD island
++            # beside it (paper, cloth) was handed too -- "shape 0 is owned by more than one coupled solver entry".
++            return False
+         if any(get_domain(node.domain).role == "deformables" for node in self.nodes):
+             return True
+-        return "particles" in get_backend(self.backend.solver).supports
++        return "particles" in supports
+ 
+     @property
+     def is_host_engine(self) -> bool:
+@@ -248,6 +259,23 @@
+             np.concatenate([n.particles for n in island.nodes] or [np.zeros(0, np.int32)])
+         ).astype(np.int32)
+ 
++    # A MuJoCo island holding capsule-chain rods (the rod built as ball joints, see robosimstudio_materials.rod):
++    # each capsule brings two to four contacts and three to four constraint rows a contact, and mujoco_warp's
++    # fixed buffers silently drop the overflow ("nefc overflow"), which is garbage dynamics, not a refusal. The
++    # island's nconmax / njmax are raised to cover them on top of what was asked; nothing else changes.
++    for island in islands:
++        if island.backend.solver != "mujoco":
++            continue
++        capsules = sum(int(n.bodies.size) for n in island.nodes if get_domain(n.domain).role == "deformables")
++        if not capsules:
++            continue
++        params = dict(island.backend.params)
++        want = {"nconmax": 512 + ROD_MJ_CONTACTS * capsules, "njmax": 512 + ROD_MJ_ROWS * capsules}
++        if all(int(params.get(k) or 0) >= v for k, v in want.items()):
++            continue
++        params.update({k: max(int(params.get(k) or 0), v) for k, v in want.items()})
++        island.backend = replace(island.backend, params=tuple(sorted(params.items())))
++
+     # Statics: shapes to every deformable island; bodies/joints to the first
+     # body-carrying island. A host-engine island is skipped for the shapes even
+     # though it is deformable -- its statics are mirrored into the foreign scene
+--- a/robosimstudio/robosimstudio/scene/registry.py
++++ b/robosimstudio/robosimstudio/scene/registry.py
+@@ -252,6 +252,27 @@
+     return get_entity(name, engine=chosen.solver)
+ 
+ 
++def resolve_entity_engine(spec: Any, arrangement: Any = None) -> str | None:
++    """The solver string that will integrate ``spec`` under ``arrangement`` (``"mujoco"``, ``"vbd"``...), or ``None``.
++
++    :func:`resolve_entity_class`'s second question on its own, for an implementation that serves more than one
++    engine and builds differently for each -- the capsule-chain rod builds ball joints for MuJoCo and rod joints
++    for VBD, and a scene's own subclass of it (registered for any engine) has to know which. ``None`` when there
++    is no arrangement, the kind is world-fixed, or nothing serves its domain.
++    """
++    from robosimstudio.specs.physics import DOMAINS, SimRequirements, get_domain
++
++    if arrangement is None:
++        return None
++    cls = ENTITIES.get(getattr(spec, "entity", "")) if getattr(spec, "entity", "") else None
++    declared = getattr(spec, "sim", None)
++    domain = declared.domain if isinstance(declared, SimRequirements) else getattr(cls, "domain", "")
++    if not domain or (domain in DOMAINS and get_domain(domain).world_fixed):
++        return None
++    chosen = (declared.backend if isinstance(declared, SimRequirements) else None) or arrangement.backend_for(domain)
++    return None if chosen is None else str(chosen.solver)
++
++
+ def entity_engines(name: str) -> list[str]:
+     """Which engines ``name`` has an implementation for, neutral one included.
+ 
+--- a/robosimstudio/robosimstudio_materials/rod/entity.py
++++ b/robosimstudio/robosimstudio_materials/rod/entity.py
+@@ -226,6 +226,8 @@
+     gains: Mapping[str, float],
+     label: str,
+     wrap_in_articulation: bool = True,
++    joint: str = "rod",
++    mujoco_dt: float | None = None,
+ ) -> None:
+     """One capsule chain on cable joints, ``add_rod`` in the ``rod=`` form of Newton 1.6.
+ 
+@@ -247,7 +249,19 @@
+     and VBD solves a free joint as no constraint at all. Wrapped by hand the
+     articulation is the one Newton 1.6 built -- the cable joints alone, under
+     ``{label}_articulation`` -- so the model a cable is solved on is unchanged.
++
++    ``joint="ball"`` builds the same capsules for MuJoCo, which has no rod joint (``SolverMuJoCo`` raised
++    ``KeyError`` on the first one): a free root joint on the first capsule, then one ball joint per rod joint, at
++    the same frames, with the bend stiffness as MuJoCo's passive joint stiffness (``mujoco:dof_passive_stiffness``,
++    its reference the built pose), the bend damping as joint damping and an armature of ``bend_ke * dt^2`` per
++    joint (``dt`` = ``mujoco_dt``), so a milligram capsule on a stiff spring does not overshoot each step (the
++    rotational floor the Isaac exporter puts on the same capsules). Stretch is not modelled (the ball joints are
++    inextensible) and twist takes the bend numbers (a MuJoCo ball spring is isotropic). Wrapped, the articulation
++    is the root and the ball joints: a tree MuJoCo builds as one body chain.
+     """
++    if joint == "ball":
++        return _add_ball_chain(builder, rod, cfg=cfg, color=color, gains=gains, label=label,
++                               wrap_in_articulation=wrap_in_articulation, dt=float(mujoco_dt or 0.002))
+     _, joints = builder.add_rod(
+         rod=rod,
+         body_frame_origin="com",
+@@ -268,6 +282,81 @@
+         builder.add_articulation(list(joints), label=f"{label}_articulation" if label else None)
+ 
+ 
++MUJOCO_ROD_ARMATURE = 1.0e-6
++"""The least armature [kg m^2] on a MuJoCo-built rod's ball joints. A capsule's own rotational inertia is ~1e-9
++kg m^2 (2 mm radius, 6 mm long), and mujoco_warp's float32 solve of a box resting on such capsules went
++non-finite in one step at any armature up to ~1e-7 (CPU MuJoCo, float64, held the same box). Armature is joint
++inertia only: statics (sag, rest shape, what a weld holds) are unchanged, and the Isaac export does not carry it."""
++
++MUJOCO_ROD_WELDED_ARMATURE = 1.0e-5
++"""The same floor on a rod with a weld row (``anchors``, ``attach``, or a scene's own fixed joint): a 20 g body hanging
++on a cable tied to the world went non-finite on the GPU at 1e-6 and hung within 0.1 um at this."""
++
++
++def _add_ball_chain(builder, rod, *, cfg, color, gains, label, wrap_in_articulation, dt: float) -> None:
++    """:func:`add_capsule_chain`'s ``joint="ball"``: ``add_rod``'s own bodies, shapes and filters, ball joints.
++
++    Newton's ``add_rod`` makes every joint through ``builder.add_joint_rod``; for the length of the call that one
++    method is replaced on this builder instance by one that makes a ball joint between the same two capsules at
++    the same frames, preceded (for the first) by the chain's free root. Bodies, capsules, masses, the
++    neighbour collision filter and the labels are Newton's, so a reader of the rod's spans (the centerline, the
++    materials, the exporter) sees the capsules it always saw.
++    """
++    from newton.solvers import SolverMuJoCo
++
++    SolverMuJoCo.register_custom_attributes(builder)
++    k = float(gains["bend_ke"])
++    kd = float(gains["bend_kd"])
++    stiff_key = "mujoco:dof_passive_stiffness"
++    made: list[int] = []
++
++    def ball(parent, child, *, parent_xform=None, child_xform=None, label=None, collision_filter_parent=None,
++             enabled=True, **_unused):
++        if not made:
++            made.append(builder.add_joint_free(child=int(parent), label=f"{label.rsplit('_', 1)[0]}_root" if label else None))
++        attrs = {stiff_key: [k, k, k]} if stiff_key in builder.custom_attributes else None
++        j = builder.add_joint_ball(int(parent), int(child), parent_xform=parent_xform, child_xform=child_xform,
++                                   armature=max(k * dt * dt, MUJOCO_ROD_ARMATURE), damping=kd, label=label,
++                                   collision_filter_parent=True if collision_filter_parent is None else collision_filter_parent,
++                                   enabled=enabled, custom_attributes=attrs)
++        made.append(j)
++        return j
++
++    builder.add_joint_rod = ball  # instance attribute: shadows the method for this call only
++    shape0, body0 = builder.shape_count, builder.body_count
++    try:
++        builder.add_rod(rod=rod, body_frame_origin="com", cfg=cfg, color=color, label=label, wrap_in_articulation=False)
++    finally:
++        del builder.add_joint_rod
++    # No contact within the chain. Newton filters only jointed neighbours, which VBD's rod needs; in MuJoCo the
++    # overlapping capsules two apart sit inside the contact margin (2.3 mm apart at r = 2 mm on the 2 mm
++    # MUJOCO_500HZ gap) and pushed the chain apart until it went non-finite. A rod's self_contact is off by default
++    # and the Isaac export filters the same pairs.
++    own = [s for s in range(shape0, builder.shape_count) if int(builder.shape_body[s]) >= body0]
++    for i, a in enumerate(own):
++        for b in own[i + 1:]:
++            if int(builder.shape_body[a]) != int(builder.shape_body[b]):
++                builder.add_shape_collision_filter_pair(a, b)
++    # The capsules' contact as MuJoCo states one, not from the rod's VBD ke/kd. Newton reads a shape's ke/kd as
++    # MuJoCo acceleration-space numbers (``convert_solref``): a cable's kd = 0.05 is a 40 s time constant at a
++    # 3.5e-4 damping ratio, an undamped contact under a 0.16 g capsule, and the chain on a bench went non-finite in
++    # 9 steps. A raw solref of two steps' time constant, critically damped, is MuJoCo's own stable choice and is
++    # independent of the capsule's mass.
++    from newton._src.solvers.mujoco.solver_mujoco import SOLREF_MODE_RAW
++
++    attr = builder.custom_attributes.get("mujoco:solref")
++    mode = builder.custom_attributes.get("mujoco:solref_mode")
++    if attr is not None and mode is not None:
++        for a_ in (attr, mode):
++            if a_.values is None:
++                a_.values = {}
++        for s in own:
++            attr.values[s] = wp.vec2(2.0 * dt, 1.0)
++            mode.values[s] = int(SOLREF_MODE_RAW)
++    if wrap_in_articulation and made:
++        builder.add_articulation(list(made), label=f"{label}_articulation" if label else None)
++
++
+ def rod_slot_dofs(model: newton.Model, joints) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+     """The dof rows of the rod joints among ``joints``, one array per slot: ``(stretch, shear, bend, twist)``.
+ 
+@@ -396,6 +485,7 @@
+             gains=spec.drive_gains(),
+             label=spec.name,
+             wrap_in_articulation=self.wrap_rod_in_articulation(),
++            joint="ball" if self.on_mujoco else "rod",
+         )
+ 
+     def build(self, builder: newton.ModelBuilder, episode) -> None:
+@@ -434,6 +524,155 @@
+         )
+         self._half_heights = _half_heights_of(points)
+         self._weld_anchors(builder, body_start, builder.body_count)
++        self._attach_ends(builder, body_start, builder.body_count)
++
++    # The engine this rod is built for, set by the compiler from the arrangement (``resolve_entity_engine``) before
++    # ``build``: ``None`` (an arrangement nobody resolved, a bench rig) builds the VBD capsule chain, as before.
++    solver_engine: str | None = None
++
++    @property
++    def on_mujoco(self) -> bool:
++        """Whether this rod is built for MuJoCo: a ball-joint capsule chain in the rigid parts' own island."""
++        return str(self.solver_engine or "").lower() == "mujoco"
++
++    def _attach_ends(self, builder: newton.ModelBuilder, body_start: int, body_end: int) -> None:
++        """:attr:`RodSpec.attach`: weld each named end capsule to a body where both were built.
++
++        A fixed joint from the body (parent) to the end capsule (child), at their build poses -- the joint the
++        scenes used to write by hand (``SolderedRod``, ``ChargerCable``) -- recorded in the rod's own joint span,
++        so the rod's island owns it whichever way the arrangement routes the rod:
++
++        * on MuJoCo (:attr:`on_mujoco`) the chain is an articulation and the weld closes a loop onto it, which
++          ``SolverMuJoCo`` builds as a weld equality: the body and the cable in one solve, the cable's pull felt
++          by the body and the body's motion by the cable, with any mechanism on the body free to weld it too;
++        * on VBD it is a hard ``FIXED`` joint, as the hand-written ones were, and the composer proxies the body
++          into the rod's island for it (``interactions.rod_attachments``).
++
++        The welded capsule and its neighbour stop colliding with the body's shapes: an end moulded into a plug's
++        boot starts inside it.
++        """
++        attach = tuple(getattr(self.spec, "attach", ()) or ())
++        if not attach or body_end <= body_start:
++            return
++        labels = [str(label) for label in builder.body_label]
++        for where, target in attach:
++            if where not in ("start", "end"):
++                raise ValueError(f"cable {self.spec.name!r}: attach names 'start' or 'end', got {where!r}")
++            hosts = [i for i, n in enumerate(labels) if n == target or n.endswith("/" + target)]
++            if len(hosts) != 1:
++                raise ValueError(
++                    f"cable {self.spec.name!r}: attach {where!r} -> {target!r} needs exactly one body labelled "
++                    f"{target!r} built before the rod (rods build in the deformables pass), found {len(hosts)}"
++                )
++            host = hosts[0]
++            body = body_start if where == "start" else body_end - 1
++            if self.on_mujoco:
++                self._mujoco_weld(builder, body, host, f"attach_{where}")
++                self._filter_end(builder, body, host, where, body_start, body_end)
++                continue
++            hp, cp = builder.body_q[host], builder.body_q[body]
++            ph = wp.transform(wp.vec3(*[float(v) for v in hp[:3]]), wp.quat(*[float(v) for v in hp[3:7]]))
++            pc = wp.transform(wp.vec3(*[float(v) for v in cp[:3]]), wp.quat(*[float(v) for v in cp[3:7]]))
++            builder.add_joint_fixed(
++                parent=host,
++                child=body,
++                parent_xform=wp.transform_multiply(wp.transform_inverse(ph), pc),
++                child_xform=wp.transform_identity(),
++                label=f"{self.spec.name}_attach_{where}",
++                collision_filter_parent=True,
++            )
++            self._filter_end(builder, body, host, where, body_start, body_end)
++        (b0, b1), (j0, _), (s0, s1) = self._rod_spans
++        self._rod_spans = ((b0, b1), (j0, builder.joint_count), (s0, s1))
++
++    @staticmethod
++    def _filter_end(builder, body: int, host: int, where: str, body_start: int, body_end: int) -> None:
++        """No contact between the welded end capsule (and its neighbour) and the body it is welded to."""
++        near = [body, body + 1] if where == "start" else [body, body - 1]
++        host_shapes = [t for t in range(builder.shape_count) if int(builder.shape_body[t]) == host]
++        for b in near:
++            if not body_start <= b < body_end:
++                continue
++            for s in range(builder.shape_count):
++                if int(builder.shape_body[s]) == b:
++                    for t in host_shapes:
++                        builder.add_shape_collision_filter_pair(s, t)
++
++    def _mujoco_weld(self, builder, capsule: int, other: int, tag: str) -> int:
++        """One stiff MuJoCo weld row holding ``capsule`` where it was built, to ``other`` (-1: the world).
++
++        The row a mechanism writes (``scene.mechanisms.add_mechanism_rows``): the body first (the world second,
++        so the Isaac exporter, which hangs a loop joint off body 1, can name it), ``relpose`` the second in the
++        first's frame at their build poses, :data:`~robosimstudio.scene.mechanisms.SCREW_ROW`'s solver numbers
++        (two steps' time constant, flat 0.9999 impedance), always on. Labelled ``rss:rod/<name>/<tag>``.
++        """
++        from robosimstudio.core.mechanisms import relative_pose
++        from robosimstudio.scene.mechanisms import SCREW_ROW
++        from newton.solvers import SolverMuJoCo
++
++        if "mujoco:equality_constraint_type" not in builder.custom_attributes:
++            SolverMuJoCo.register_custom_attributes(builder)
++        a, b = (int(other), int(capsule)) if other >= 0 else (int(capsule), -1)
++        pa = None if a < 0 else np.asarray(builder.body_q[a], dtype=np.float64).reshape(7)
++        pb = None if b < 0 else np.asarray(builder.body_q[b], dtype=np.float64).reshape(7)
++        rel = relative_pose(pa, pb)
++        defaults = {key: attr.default for key, attr in builder.custom_attributes.items()
++                    if getattr(attr, "frequency", None) == "mujoco:equality_constraint"}
++        values = {
++            **defaults,
++            **SCREW_ROW,
++            "mujoco:equality_constraint_type": int(SolverMuJoCo.EqType.WELD),
++            "mujoco:equality_constraint_objtype": 1,  # mjOBJ_BODY
++            "mujoco:equality_constraint_body1": a,
++            "mujoco:equality_constraint_body2": b,
++            "mujoco:equality_constraint_anchor": (0.0, 0.0, 0.0),
++            "mujoco:equality_constraint_relpose": tuple(float(v) for v in rel),
++            "mujoco:equality_constraint_torquescale": 1.0,
++            "mujoco:equality_constraint_label": f"rss:rod/{self.spec.name}/{tag}",
++            "mujoco:equality_constraint_enabled": True,
++            "mujoco:equality_constraint_world": builder.current_world,
++        }
++        values = {k: v for k, v in values.items() if k in builder.custom_attributes}
++        row = int(builder.add_custom_values(**values)["mujoco:equality_constraint_type"])
++        self._raise_armature(builder, MUJOCO_ROD_WELDED_ARMATURE)
++        return row
++
++    def _raise_armature(self, builder, floor: float) -> None:
++        """At least ``floor`` armature on every dof of this rod's ball joints (see :data:`MUJOCO_ROD_WELDED_ARMATURE`)."""
++        (b0, b1), _, _ = self._rod_spans
++        ball = int(newton.JointType.BALL)
++        for j in range(builder.joint_count):
++            if int(builder.joint_type[j]) != ball or not (b0 <= int(builder.joint_child[j]) < b1):
++                continue
++            d0 = int(builder.joint_qd_start[j])
++            for d in range(d0, d0 + 3):
++                builder.joint_armature[d] = max(float(builder.joint_armature[d]), float(floor))
++
++    def after_parts_built(self, builder, entities) -> None:
++        """On MuJoCo, give each fixed joint a scene wrote between one of this rod's capsules and another body a
++        stiff weld row beside it (:meth:`_mujoco_weld`).
++
++        The joint stays (an export or a reader may want it) and SolverMuJoCo still makes its own loop weld of it,
++        which on its own is soft and anchored in the wrong frame -- a 20 g host hanging from such a weld sank 4 cm
++        in a tenth of a second. The row holds; the Isaac exporter skips a ``rss:rod/`` row whose pair already has
++        a fixed joint. Covers the hand-written welds in either direction (``SolderedRod``: body -> capsule;
++        ``ChargingCable``: capsule -> head).
++        """
++        if not self.on_mujoco:
++            return
++        (b0, b1), _, _ = self._rod_spans
++        if b1 <= b0:
++            return
++        fixed = int(newton.JointType.FIXED)
++        for j in range(builder.joint_count):
++            if int(builder.joint_type[j]) != fixed:
++                continue
++            p, c = int(builder.joint_parent[j]), int(builder.joint_child[j])
++            mine_p, mine_c = b0 <= p < b1, b0 <= c < b1
++            if mine_p == mine_c or (p < 0 and not mine_c):
++                continue
++            capsule, other = (p, c) if mine_p else (c, p)
++            self._mujoco_weld(builder, capsule, other, f"joint_{j}")
+ 
+     def _weld_anchors(self, builder: newton.ModelBuilder, body_start: int, body_end: int) -> None:
+         """Fix the declared ends to the world where they were built.
+@@ -446,6 +685,16 @@
+         anchors = tuple(self.spec.anchors or ())
+         if not anchors or body_end <= body_start:
+             return
++        if self.on_mujoco:
++            # A fixed joint to the world on an articulated capsule is a loop closure, which SolverMuJoCo builds as a
++            # *soft* weld (0.02 s) with its anchor read in the wrong frame (the capsule's, ~1 m off): an anchored
++            # end sagged 3 cm. A weld row stated outright is what a mechanism uses (stiff, relpose computed).
++            for where in anchors:
++                if where not in ("start", "end"):
++                    raise ValueError(f"cable {self.spec.name!r}: anchors name 'start' or 'end', got {where!r}")
++                body = body_start if where == "start" else body_end - 1
++                self._mujoco_weld(builder, body, -1, f"anchor_{where}")
++            return
+         welds: list[tuple[int, int]] = []
+         for where in anchors:
+             body = body_start if where == "start" else body_end - 1
+@@ -868,6 +1117,10 @@
+         spec = self.spec
+         if float(spec.dahl_eps_max) <= 0.0:
+             return
++        if self.on_mujoco:
++            # A ball joint has no Dahl rows; the memory is VBD's. Said once, not refused: the cable still builds.
++            print(f"[cable] {self.name}: dahl_eps_max is VBD's plastic memory and has no MuJoCo equivalent; ignored")
++            return
+         vbd = getattr(model, "vbd", None)
+         eps_array = getattr(vbd, "dahl_eps_max", None)
+         tau_array = getattr(vbd, "dahl_tau", None)
+@@ -907,7 +1160,8 @@
+             del dt
+             newton.eval_ik(model, state, state.joint_q, state.joint_qd)
+ 
+-        hooks.post_solve.append(recover)
++        if not self.on_mujoco:  # MuJoCo integrates the chain in joint coordinates and writes them itself
++            hooks.post_solve.append(recover)
+ 
+         if not self.spec.allow_grasp_latch:
+             return
+--- a/robosimstudio/robosimstudio_materials/rod/spec.py
++++ b/robosimstudio/robosimstudio_materials/rod/spec.py
+@@ -265,6 +265,16 @@
+     into its plug's boot -- welded node by node to that body's nearest nodes,
+     with contact between the two switched off. Read by the foreign-engine
+     implementation, which is the one whose bodies can be joined this way."""
++    attach: tuple[tuple[str, str], ...] = ()
++    """``((end, entity), ...)``: the capsule at ``end`` (``"start"`` or ``"end"``) welded to ``entity``'s body
++    where both were built -- a cord into its charger, a lead soldered to a chassis, a cable moulded into a
++    connector head. Read by the capsule-chain rod (the ``joins`` of the foreign-engine one): a fixed joint from
++    the body to the end capsule, the two kept from colliding there. Build the scene with ``physics=rss.MUJOCO_500HZ``
++    (the rod then builds as a ball-joint chain in the rigid parts' own MuJoCo island, the weld is a MuJoCo weld
++    and the body keeps any mechanism; the cable's pull reaches the body and back) rather than routing the rod to
++    VBD beside a MuJoCo body: Newton's proxy coupler cannot carry a rigid body resting on or welded to a VBD
++    cable (a 20 g body resting on one was thrown 85 m in 50 steps). ``entity`` names a body label or its last
++    path element."""
+     sim: SimRequirements | None = None
+     """The asset's physics declaration, or ``None`` for the rod default."""
+ 
+@@ -286,7 +296,7 @@
+                 f"rod {self.name!r}: nodes needs at least {3 if self.closed else 2} points, got {len(pts)}"
+             )
+         if self.closed:
+-            if self.anchors or self.joins or self.stress_free is not None:
++            if self.anchors or self.joins or self.attach or self.stress_free is not None:
+                 raise ValueError(f"rod {self.name!r}: a closed rod has no end to anchor, join or straighten")
+             pts = np.vstack([pts, pts[:1]])  # the closing leg counts toward the length and the elements
+         legs = np.diff(pts, axis=0)

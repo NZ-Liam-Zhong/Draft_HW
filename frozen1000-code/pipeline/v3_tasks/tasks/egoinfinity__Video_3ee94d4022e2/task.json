@@ -1,0 +1,227 @@
+{
+ "scene_id": "egoinfinity__Video_3ee94d4022e2",
+ "clip_id": "egoinfinity:Video_3ee94d4022e2",
+ "instruction": "Lift off the tray, remove the support-ring screws and central frame screw with the Allen key, and place the detached tray, ring and hardware on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 6.5,
+   "action": "remove",
+   "description": "Lift the removable tray off the frame and lay it on the desk."
+  },
+  {
+   "t_start": 6.5,
+   "t_end": 18.0,
+   "action": "unscrew",
+   "description": "Hold the frame and use the Allen key to turn out the first support-ring fastener."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 40.0,
+   "action": "unscrew",
+   "description": "Work around the frame, removing the other ring fasteners and setting the screws aside."
+  },
+  {
+   "t_start": 40.0,
+   "t_end": 45.0,
+   "action": "remove",
+   "description": "Lift the detached support ring away and lay it beside the tray."
+  },
+  {
+   "t_start": 45.0,
+   "t_end": 77.77,
+   "action": "unscrew",
+   "description": "Turn the central cross-frame fastener with the Allen key and handle the loosened leg frames; the crossed frames remain visible at the clip boundary."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray_top",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cross_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Tray rests on the assembled upright table frame on the desk.",
+  "Four support-ring screws and the central cross-frame screw are seated on their threads.",
+  "The support ring and upper leg frame are mechanically captured beneath screw heads.",
+  "Allen key rests on the desk, within reach."
+ ],
+ "final_state": [
+  "Tray and support ring are separated from the leg frames and placed on the desk.",
+  "Support-ring screws are loose and retained on the desk or tray.",
+  "Central cross-frame screw is removed; the two crossed frames may remain resting together at the clip boundary."
+ ],
+ "success": {
+  "description": "Remove and set down the tray and ring, and fully unthread all five fastening screws.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_thread_4"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "cross_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "cross_screw",
+      "leg_frame_a",
+      "leg_frame_b",
+      "marker",
+      "marker_red_cap",
+      "ring_screw_1",
+      "ring_screw_2",
+      "ring_screw_3",
+      "ring_screw_4",
+      "support_ring",
+      "tray_top"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "All five mechanism-state goals are measured false at the assembled start (seated). The visible endpoint retains crossed frames, so separating the two frames spatially is not required. Four perimeter screws are inferred from frame symmetry and partial occlusion. Thread dimensions and torque are assumptions. Height uses the void-cell world frame, with desk surface z=0.75 m. No robot routine is supplied. Screws must reach loose through physical unscrewing, not evaluator state changes.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "tray_top"
+   },
+   "op": "<",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "support_ring",
+    "b": "leg_frame_a"
+   },
+   "op": ">",
+   "value": 0.3,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

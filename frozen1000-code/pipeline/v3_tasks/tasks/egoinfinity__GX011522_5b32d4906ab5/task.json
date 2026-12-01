@@ -1,0 +1,255 @@
+{
+ "scene_id": "egoinfinity__GX011522_5b32d4906ab5",
+ "clip_id": "egoinfinity:GX011522_5b32d4906ab5",
+ "instruction": "Wipe the metal flask with the cloth, buff its rim with the sanding sponge, blow out its interior at the air nozzle, insert a desiccant packet from the orange tray, and place it upright on the green conveyor.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.0,
+   "action": "grasp",
+   "description": "Hold the first flask and wrap the white wiping cloth around its body."
+  },
+  {
+   "t_start": 1.0,
+   "t_end": 6.5,
+   "action": "wipe",
+   "description": "Turn the flask in the hands while wiping and polishing its outside."
+  },
+  {
+   "t_start": 6.5,
+   "t_end": 7.8,
+   "action": "inspect",
+   "description": "Turn the opening upward and inspect the rim and interior."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 9.8,
+   "action": "buff",
+   "description": "Rub the purple sanding sponge around the flask rim."
+  },
+  {
+   "t_start": 9.8,
+   "t_end": 10.6,
+   "action": "air_blow",
+   "description": "Present the open neck to the fixed black air nozzle."
+  },
+  {
+   "t_start": 10.6,
+   "t_end": 11.1,
+   "action": "reorient",
+   "description": "Bring the flask back over the worktop and turn the opening upward."
+  },
+  {
+   "t_start": 11.1,
+   "t_end": 11.9,
+   "action": "insert",
+   "description": "Take a desiccant packet from the orange tray and insert it through the open neck."
+  },
+  {
+   "t_start": 11.9,
+   "t_end": 12.8,
+   "action": "place",
+   "description": "Set the completed flask upright on the green conveyor and release it."
+  },
+  {
+   "t_start": 12.8,
+   "t_end": 15.0,
+   "action": "repeat",
+   "description": "Pick up the next flask and start wiping it; only the first completed flask is scored."
+  }
+ ],
+ "objects": [
+  {
+   "name": "flask_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wipe_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "station_cloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "sanding_sponge",
+   "role": "tool",
+   "material": "soft"
+  },
+  {
+   "name": "spare_sponge",
+   "role": "tool",
+   "material": "soft"
+  },
+  {
+   "name": "air_nozzle",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "air_hose",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "packet_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "desiccant_packet",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "conveyor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_flask",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "flask_1 is open, empty, upright, and resting on the worktop beside the wiping cloth.",
+  "desiccant_packet is outside flask_1, in the orange packet tray.",
+  "The wiping cloth and both sanding sponges are at rest on their supports.",
+  "The air nozzle is a fixed fixture to the left of the conveyor.",
+  "finished_flask is a separate distractor already on the conveyor and must not satisfy the task.",
+  "The conveyor is stopped in the delivered initial scene."
+ ],
+ "final_state": [
+  "desiccant_packet is completely inside flask_1 below its shoulder.",
+  "flask_1 is upright on the conveyor inside conveyor_goal.",
+  "The robot has released flask_1 and its fingers are clear of the flask."
+ ],
+ "success": {
+  "description": "After the cleaning, rim-buffing, air-blowing, and insertion phases, flask_1 contains the selected packet and rests upright on the green conveyor with the hands clear.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "desiccant_packet",
+     "b": "flask_interior"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "flask_1",
+     "b": "conveyor_goal"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "air_hose_edge_body_0",
+      "air_hose_edge_body_1",
+      "air_hose_edge_body_10",
+      "air_hose_edge_body_11",
+      "air_hose_edge_body_2",
+      "air_hose_edge_body_3",
+      "air_hose_edge_body_4",
+      "air_hose_edge_body_5",
+      "air_hose_edge_body_6",
+      "air_hose_edge_body_7",
+      "air_hose_edge_body_8",
+      "air_hose_edge_body_9",
+      "back_stock_0",
+      "back_stock_1",
+      "back_stock_10",
+      "back_stock_11",
+      "back_stock_12",
+      "back_stock_2",
+      "back_stock_3",
+      "back_stock_4",
+      "back_stock_5",
+      "back_stock_7",
+      "back_stock_8",
+      "back_stock_9",
+      "finished_flask",
+      "flask_1",
+      "stock_left_0",
+      "stock_left_1",
+      "stock_left_2",
+      "stock_left_3",
+      "stock_left_4",
+      "stock_left_5",
+      "stock_right_0_0",
+      "stock_right_0_1",
+      "stock_right_0_2",
+      "stock_right_0_3",
+      "stock_right_1_0",
+      "stock_right_1_1",
+      "stock_right_1_2",
+      "stock_right_1_3",
+      "stock_right_2_0",
+      "stock_right_2_1",
+      "stock_right_2_2",
+      "stock_right_2_3"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "FINAL LIVE VALIDATION IS INCOMPLETE: the live process exited during the full-station rebuild after contact-buffer overflow warnings; the batch forbids restarting it. Final build, penetration, rest, finite_after, and camera comparison are unverified. Both holds_at_start values come from analytic declared geometry (run/task_geometry.json), not ctl eval. flask_interior is a flask_1-local region with xy [-0.022,-0.022,0.022,0.022] m and z [0.006,0.10] m; conveyor_goal is a work-surface-frame region with xy [-0.10,0.15,0.85,0.48] m and z [0.018,0.21] m. The flask has 16 separate convex wall pieces and a floor, with a statically verified 43 mm clear bore; do not merge those into one convex hull on export. Packets are flexible paper-sheet proxies for sealed, filled paper sachets, without contents or a second layer. Wiping, buffing, air flow, surface cleanliness, final upright orientation, and hands-clear require contact-history or additional evaluator checks; the two listed checks only measure the initially false containment/placement goals. A pre-existing finished_flask must never be substituted for flask_1. The first flask starts on the table instead of in absent human hands. No routine or take is supplied. Phase boundaries are approximate observations of the 15-second clip.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "flask_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe",
+  "sanding",
+  "air_blow"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

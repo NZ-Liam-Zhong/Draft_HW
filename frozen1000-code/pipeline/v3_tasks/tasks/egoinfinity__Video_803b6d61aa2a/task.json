@@ -1,0 +1,368 @@
+{
+ "scene_id": "egoinfinity__Video_803b6d61aa2a",
+ "clip_id": "egoinfinity:Video_803b6d61aa2a",
+ "instruction": "Cross and bolt the two white leg frames together, then seat the circular support ring at the top and begin fastening it with a screw.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 4,
+   "action": "grasp",
+   "description": "Lift the two flat white leg frames from beside the tray."
+  },
+  {
+   "t_start": 4,
+   "t_end": 17.4,
+   "action": "align",
+   "description": "Cross the two frames and stand their four legs on the worktop."
+  },
+  {
+   "t_start": 17.4,
+   "t_end": 23.2,
+   "action": "grasp",
+   "description": "Take a small centre screw from the tray and align the upper crossing holes."
+  },
+  {
+   "t_start": 23.2,
+   "t_end": 30,
+   "action": "insert",
+   "description": "Hand-start the upper crossing screw while supporting the frame."
+  },
+  {
+   "t_start": 30,
+   "t_end": 42,
+   "action": "screw",
+   "description": "Turn the blue handled driver to tighten the upper crossing screw."
+  },
+  {
+   "t_start": 42,
+   "t_end": 45,
+   "action": "reposition",
+   "description": "Reposition the base to reach its lower crossing."
+  },
+  {
+   "t_start": 45,
+   "t_end": 60,
+   "action": "screw",
+   "description": "Fasten the lower crossing while stabilizing the crossed frames."
+  },
+  {
+   "t_start": 60,
+   "t_end": 64,
+   "action": "place",
+   "description": "Lift the circular support ring from the tray and seat it at the top of the base."
+  },
+  {
+   "t_start": 64,
+   "t_end": 70.03,
+   "action": "screw",
+   "description": "Hand-start and turn a ring fastener; fastening is still in progress when the clip ends."
+  }
+ ],
+ "objects": [
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_top",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bolt_top",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bolt_bottom",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ring_bolt_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "fixture",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "Two separate rigid leg frames lie flat in an offset stack on the worktop.",
+  "The circular support ring lies inside the separate round tray.",
+  "Six loose screws and an Allen key rest in the tray; the blue handled hex driver rests on the worktop.",
+  "No screw engages a receiving thread; the frames are not connected."
+ ],
+ "final_state": [
+  "The two upright leg frames cross at approximately 90 degrees and are joined by upper and lower screws.",
+  "The circular support ring sits on the upper straps and at least the first ring screw has been started and seated.",
+  "The tray tabletop remains separate; placement of the tabletop is not shown in this 70 second clip."
+ ],
+ "success": {
+  "description": "Keep the crossed upright base aligned, seat its two centre bolts in their receivers, and seat the support ring and first ring bolt at the top for one second.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "leg_frame_b"
+    },
+    "op": "<=",
+    "value": 0.01,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_a",
+     "b": "leg_frame_b",
+     "point_a": [
+      -0.22,
+      0,
+      0.02
+     ],
+     "point_b": [
+      0,
+      0.22,
+      0.02
+     ]
+    },
+    "op": "<=",
+    "value": 0.01,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "support_ring",
+     "b": "leg_frame_b",
+     "point_b": [
+      0,
+      0,
+      0.5327
+     ]
+    },
+    "op": "<=",
+    "value": 0.008,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_bolt_top_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "center_bolt_bottom_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_bolt_1_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "blue_driver",
+      "center_bolt_bottom",
+      "center_bolt_top",
+      "leg_frame_a",
+      "leg_frame_b",
+      "ring_bolt_1",
+      "ring_bolt_2",
+      "ring_bolt_3",
+      "ring_bolt_4",
+      "support_ring",
+      "tray_top"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The supplied longer-video description includes tabletop placement, but this clip ends during ring fastening. Other ring bolts are available; completion of all four is not claimed. All task parts are free rigid bodies with open holes and mating convex helical thread segments; no latch or object-joint motor is used. Threads use assumed 7 mm major diameter, 2 mm pitch and 10 mm nominal length, with coarse facets and 8.4 mm deep hex cap heads for stable loose placement. Preserve individual convex collision pieces and submillimetre contact margins when exporting; convexifying an entire frame, ring or screw assembly destroys its holes/threads. The live Newton/MuJoCo C solver uses 1 kHz substeps, 100 solver iterations and explicit contact/constraint capacity for the small thread contacts. Distance args point_a and point_b are body-local points, default [0,0,0]; distance is their world-space separation. Upright is the dot product of the transformed local axis with world +z. Height is body-origin z in the void cell/floor work frame, not height above the 0.74 m worktop. These seating checks are geometric proxies; they do not measure tightening torque or preload. Physical thread retention is separately tested against an unthreaded clearance hole in run/thread_probe_pass.json. Initial holds_at_start values are measured live in run/success_initial.json. No human, robot routine or performed task rollout is supplied.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "leg_frame_a",
+    "axis": [
+     0,
+     0,
+     1
+    ]
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "leg_frame_b",
+    "axis": [
+     0,
+     0,
+     1
+    ]
+   },
+   "op": ">=",
+   "value": 0.98,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "support_ring"
+   },
+   "op": ">=",
+   "value": 1.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "center_bolt_top",
+    "b": "leg_frame_b",
+    "point_b": [
+     0,
+     0,
+     0.5305
+    ]
+   },
+   "op": "<=",
+   "value": 0.003,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "center_bolt_bottom",
+    "b": "leg_frame_b",
+    "point_b": [
+     0,
+     0,
+     0.0265
+    ]
+   },
+   "op": "<=",
+   "value": 0.003,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "ring_bolt_1",
+    "b": "leg_frame_a",
+    "point_b": [
+     0.185,
+     0,
+     0.5342
+    ]
+   },
+   "op": "<=",
+   "value": 0.003,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

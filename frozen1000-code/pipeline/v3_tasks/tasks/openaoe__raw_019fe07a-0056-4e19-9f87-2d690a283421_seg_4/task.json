@@ -1,0 +1,269 @@
+{
+ "scene_id": "openaoe__raw_019fe07a-0056-4e19-9f87-2d690a283421_seg_4",
+ "clip_id": "openaoe:raw_019fe07a-0056-4e19-9f87-2d690a283421_seg_4",
+ "instruction": "Wipe the black headphones' earcups and headband with the green cloth, pull the cable through the cloth to clean and straighten it, and place the cloth on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 18.0,
+   "action": "wipe",
+   "description": "The left hand supports the headphones while the right hand wipes the inner earcup and cushion with the green cloth; contact has already begun at the first frame."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 34.0,
+   "action": "turn",
+   "description": "Turn the headphones to expose the other cushion, suspension band and outer housing, continuing to wipe with the cloth."
+  },
+  {
+   "t_start": 34.0,
+   "t_end": 43.0,
+   "action": "wipe",
+   "description": "Wipe the outer earcup and finish the headband, then lower the headset onto the desk with its arch toward the far side."
+  },
+  {
+   "t_start": 43.0,
+   "t_end": 55.0,
+   "action": "grasp",
+   "description": "Regrasp the cable close to its headset entry and fold the cloth around the cable."
+  },
+  {
+   "t_start": 55.0,
+   "t_end": 73.0,
+   "action": "pull",
+   "description": "Pull a length of cable through the cloth while the other hand holds the cloth closed around it."
+  },
+  {
+   "t_start": 73.0,
+   "t_end": 98.0,
+   "action": "wipe",
+   "description": "Repeatedly regrasp and draw successive cable sections through the cloth, spreading the loose loops across the desk."
+  },
+  {
+   "t_start": 98.0,
+   "t_end": 107.0,
+   "action": "wipe",
+   "description": "Finish wiping the remaining cable section and the area near the plug."
+  },
+  {
+   "t_start": 107.0,
+   "t_end": 111.0,
+   "action": "place",
+   "description": "Leave the green cloth on the desk to the left of the handled headset and gather the cleaned headphones."
+  },
+  {
+   "t_start": 111.0,
+   "t_end": 116.59,
+   "action": "lift",
+   "description": "Lift and reorient the headphones for inspection, with the cable more spread out; the headphones remain in the hands at the final frame."
+  }
+ ],
+ "objects": [
+  {
+   "name": "headphones",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "headphone_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "usb_plug",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "green_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "desk_left",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_right",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "work_note",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "spare_headset_left_front",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_headset_left_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_headset_right",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The handled headphones rest near the desk's center-right, with their headband toward the far edge; this is a stable substitute for the already-held first frame.",
+  "The flexible cable lies in separated loose bights to the left of the handled headset, with the USB plug at its distal end.",
+  "The wrinkled green cloth rests immediately in front of the earcups rather than being suspended in the absent person's hand.",
+  "Two spare headsets are on the left and one is on the right; the rear tools, fan, bottle, box, bin and paper note are untouched."
+ ],
+ "final_state": [
+  "The earcup cushions, outer housings and headband have been wiped with the cloth.",
+  "The cable has been drawn through the cloth in successive passes and lies more spread out, without tight tangles.",
+  "The green cloth lies on the desk to the left of the handled headset.",
+  "The USB plug is closer to the handled headphones than at the start.",
+  "The headphones are being held for inspection at the last frame; a released final headset or clear hands is not required."
+ ],
+ "success": {
+  "description": "Wipe the earcups and headband, clean and straighten the cable with successive cloth passes, and leave the cloth on the desk beside the inspected headset; the numeric checks capture only the coarse final arrangement.",
+  "checks": [
+   {
+    "measure": "on",
+    "args": {
+     "a": "green_cloth",
+     "b": "desk_left"
+    },
+    "op": ">=",
+    "value": 0.5,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "Headphones",
+      "headphone_cable_edge_body_0",
+      "headphone_cable_edge_body_1",
+      "headphone_cable_edge_body_10",
+      "headphone_cable_edge_body_11",
+      "headphone_cable_edge_body_12",
+      "headphone_cable_edge_body_13",
+      "headphone_cable_edge_body_14",
+      "headphone_cable_edge_body_15",
+      "headphone_cable_edge_body_16",
+      "headphone_cable_edge_body_17",
+      "headphone_cable_edge_body_18",
+      "headphone_cable_edge_body_19",
+      "headphone_cable_edge_body_2",
+      "headphone_cable_edge_body_20",
+      "headphone_cable_edge_body_21",
+      "headphone_cable_edge_body_22",
+      "headphone_cable_edge_body_23",
+      "headphone_cable_edge_body_24",
+      "headphone_cable_edge_body_25",
+      "headphone_cable_edge_body_26",
+      "headphone_cable_edge_body_27",
+      "headphone_cable_edge_body_28",
+      "headphone_cable_edge_body_29",
+      "headphone_cable_edge_body_3",
+      "headphone_cable_edge_body_30",
+      "headphone_cable_edge_body_31",
+      "headphone_cable_edge_body_32",
+      "headphone_cable_edge_body_33",
+      "headphone_cable_edge_body_34",
+      "headphone_cable_edge_body_35",
+      "headphone_cable_edge_body_36",
+      "headphone_cable_edge_body_37",
+      "headphone_cable_edge_body_38",
+      "headphone_cable_edge_body_39",
+      "headphone_cable_edge_body_4",
+      "headphone_cable_edge_body_40",
+      "headphone_cable_edge_body_41",
+      "headphone_cable_edge_body_42",
+      "headphone_cable_edge_body_43",
+      "headphone_cable_edge_body_44",
+      "headphone_cable_edge_body_45",
+      "headphone_cable_edge_body_46",
+      "headphone_cable_edge_body_47",
+      "headphone_cable_edge_body_48",
+      "headphone_cable_edge_body_49",
+      "headphone_cable_edge_body_5",
+      "headphone_cable_edge_body_50",
+      "headphone_cable_edge_body_51",
+      "headphone_cable_edge_body_52",
+      "headphone_cable_edge_body_53",
+      "headphone_cable_edge_body_54",
+      "headphone_cable_edge_body_55",
+      "headphone_cable_edge_body_56",
+      "headphone_cable_edge_body_57",
+      "headphone_cable_edge_body_58",
+      "headphone_cable_edge_body_59",
+      "headphone_cable_edge_body_6",
+      "headphone_cable_edge_body_60",
+      "headphone_cable_edge_body_61",
+      "headphone_cable_edge_body_62",
+      "headphone_cable_edge_body_7",
+      "headphone_cable_edge_body_8",
+      "headphone_cable_edge_body_9",
+      "usb_plug"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only reconstruction: no robot routine or take. The reference begins with the headphones already held and ends with them held again; both handled items start supported in simulation for stability. Numeric checks use cloth particle centroid and rigid body positions, with thresholds inferred from the final frame, and cannot certify cleaning, wiping coverage or cable straightness. A later evaluator must also inspect cloth contact history and cable layout. There is no dirt/removal state. The rod is a genuine flexible cable, but its ends are not mechanically joined to the headphone or USB body, so tension transfer at those permanent real-world connections is approximated. The earcups have passive swivel joints; padding and suspension elasticity are simplified. All geometry dimensions are inferred, not measured from a supplied scale. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "green_cloth",
+    "b": "headphones"
+   },
+   "op": ">=",
+   "value": 0.16,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "usb_plug",
+    "b": "headphones"
+   },
+   "op": "<=",
+   "value": 0.2,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe headphones",
+  "cable clean/straighten"
+ ],
+ "rubric": "v3",
+ "v3_notes": "cloth distance/usb DETAIL | MISSING: cloth on desk: desk_left vs desk_right ambiguous",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "no_discriminating_core": true,
+ "no_discriminating_core_note": "every CORE check passes at the start (round-trip, round-trip-by-touch, goal==start, or already-satisfied state); not tightenable by meaning without inventing a different outcome; kept unchanged (FIX2 precedent)"
+}

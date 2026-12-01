@@ -1,0 +1,223 @@
+{
+ "scene_id": "openaoe__raw_019fd9ec-2e3d-472f-bfa3-9a774c34e41e_seg_2__t0000",
+ "clip_id": "openaoe:raw_019fd9ec-2e3d-472f-bfa3-9a774c34e41e_seg_2",
+ "instruction": "Press the circular motor into the white fan base, then tighten its retaining screw with the precision screwdriver.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "insert",
+   "description": "The left hand supports the white base while the right fingers align and press the round motor into its central seat."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 9.0,
+   "action": "grasp",
+   "description": "The right hand reaches to the worktop and grasps the small precision screwdriver while the left hand keeps supporting the base."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 16.0,
+   "action": "tighten",
+   "description": "The screwdriver tip engages the motor mounting screw and the right hand turns the driver."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 26.5,
+   "action": "tighten",
+   "description": "The right hand regrips and continues tightening while the left hand steadies and slightly reorients the base."
+  },
+  {
+   "t_start": 26.5,
+   "t_end": 27.0,
+   "action": "withdraw",
+   "description": "The screwdriver is lifted clear, leaving the motor seated inside the base."
+  }
+ ],
+ "objects": [
+  {
+   "name": "motor",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "fan_base",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tweezers",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_cover",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "battery",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "controller",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "switch_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "gear_large",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "gear_small",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "motor_red_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "motor_black_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "cover_red_wire",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "cover_black_wire",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "turquoise_cloth",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The white fan base is open side up on the worktop; in the video it is supported by the person's left hand.",
+  "The motor is loosely resting in the central recess with approximately 6 mm of lateral misalignment.",
+  "The precision screwdriver and two small loose screws are on the worktop beside the assembly.",
+  "The rear cover, blue battery pack, two circuit boards and white gears lie to the left of the assembly.",
+  "Red and black flexible leads lie inside the fan base and beside the rear cover; their ends are not mechanically attached in this reconstruction."
+ ],
+ "final_state": [
+  "The motor is centered and seated in the white fan base.",
+  "A retaining screw is positioned through a motor mounting tab and tightened.",
+  "The screwdriver tip is withdrawn from the screw.",
+  "The surrounding loose cover, battery, boards and gears remain on the bench."
+ ],
+ "success": {
+  "description": "Seat and center the motor in the fan base and secure its mounting tab with the retaining screw; verify the tightening action from screwdriver motion because this scene has no thread or torque state.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "motor",
+     "b": "fan_base"
+    },
+    "op": "<=",
+    "value": 0.0104,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "screw_1",
+     "b": "motor"
+    },
+    "op": "<=",
+    "value": 0.024,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "retaining_screw"
+    },
+    "op": "==",
+    "value": "seated",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Static initial-scene reconstruction only: no robot routine is supplied. The ABS shell and metal motor are rigid; flexible leads use robosimstudio_materials rods and the rag uses cloth. Elastic snap retention, screw threads, electrical connections and tightening torque are not simulated. The two distance checks are geometric assembly proxies, not proof of fastening. The motor criterion includes its center height above the base origin, so it becomes true when the motor is centered on the interior floor. Screw identity is occluded during handling; screw_1 is assigned to the annotated retaining screw and screw_2 is a spare. The camera file supplies intrinsics but explicitly no per-frame poses; scale and first-frame pose are inferred. World/table heights are 0.0/0.75 m. Cable retrofit 2026-11-07: motor_snap must end snapped and retaining_screw seated.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "motor_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "tighten motion = PROCESS",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,1160 @@
+{
+ "scene_id": "egoinfinity__2e8e853780104f949263083691d4459a",
+ "clip_id": "egoinfinity:2e8e853780104f949263083691d4459a",
+ "instruction": "Open the three empty zip bags from the right tray, fill each with rubber bands from the center bin, press each zip seal closed, and place all three in the left bin.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2.7,
+   "action": "open",
+   "description": "Take bag 1 and separate its mouth with both hands"
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 5.4,
+   "action": "fill",
+   "description": "Hold bag 1 open and transfer colorful rubber bands from the center bin"
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 8.1,
+   "action": "seal",
+   "description": "Press along the zip track of bag 1"
+  },
+  {
+   "t_start": 8.1,
+   "t_end": 10.8,
+   "action": "place",
+   "description": "Place sealed bag 1 in the left bin"
+  },
+  {
+   "t_start": 11,
+   "t_end": 16.2,
+   "action": "open",
+   "description": "Take bag 2 and separate its mouth with both hands"
+  },
+  {
+   "t_start": 16.2,
+   "t_end": 21.6,
+   "action": "fill",
+   "description": "Hold bag 2 open and transfer colorful rubber bands from the center bin"
+  },
+  {
+   "t_start": 21.6,
+   "t_end": 24.3,
+   "action": "seal",
+   "description": "Press along the zip track of bag 2"
+  },
+  {
+   "t_start": 24.3,
+   "t_end": 27,
+   "action": "place",
+   "description": "Place sealed bag 2 in the left bin"
+  },
+  {
+   "t_start": 28,
+   "t_end": 32.4,
+   "action": "open",
+   "description": "Take bag 3 and separate its mouth with both hands"
+  },
+  {
+   "t_start": 32.4,
+   "t_end": 37.8,
+   "action": "fill",
+   "description": "Hold bag 3 open and transfer colorful rubber bands from the center bin"
+  },
+  {
+   "t_start": 37.8,
+   "t_end": 40.5,
+   "action": "seal",
+   "description": "Press along the zip track of bag 3"
+  },
+  {
+   "t_start": 40.5,
+   "t_end": 43.2,
+   "action": "place",
+   "description": "Place sealed bag 3 in the left bin"
+  },
+  {
+   "t_start": 43.2,
+   "t_end": 65.33,
+   "action": "repeat",
+   "description": "The clip continues another bagging cycle; the prescribed three-bag task is already represented above"
+  }
+ ],
+ "objects": [
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bin_front",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bin_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bin_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "center_bin_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bin_front",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bin_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bin_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bin_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "right_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "right_tray_front",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "right_tray_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "right_tray_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "right_tray_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "back_wall",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "brown_door",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_seam_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_seam_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_seam_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_seam_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wall_seam_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bag_1",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "bag_2",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "bag_3",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "band_01",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_02",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_03",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_04",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_05",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_06",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_07",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_08",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_09",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_10",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_11",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_12",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_13",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_14",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_15",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_16",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_17",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_18",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_19",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_20",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_21",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_22",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_23",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_24",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_25",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_26",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_27",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_28",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_29",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_30",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_31",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_32",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_33",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_34",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_35",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_36",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_37",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_38",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_39",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_40",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_41",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_42",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_43",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_44",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_45",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_46",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_47",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "band_48",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "filled_bag_1_band_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_1_band_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_1_band_3",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "filled_bag_2_band_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_2_band_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_2_band_3",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_3",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "filled_bag_3_band_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_3_band_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_3_band_3",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_4",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "filled_bag_4_band_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_4_band_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_4_band_3",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_5",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "filled_bag_5_band_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_5_band_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_5_band_3",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_6",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "filled_bag_6_band_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_6_band_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "filled_bag_6_band_3",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "robot_mount",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Three empty target bags rest separately in the right tray with their seal mechanisms open",
+  "Colored elastic loops rest in the center bin",
+  "Six already filled, sealed bags lie in the left bin"
+ ],
+ "final_state": [
+  "All three target bags contain rubber bands and have closed zip seals",
+  "All three target bags lie in the left bin",
+  "The six previously filled bags remain sealed"
+ ],
+ "success": {
+  "description": "All three new bags are filled, sealed, and deposited in the left bin; existing bags remain sealed.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "bag_1"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "prefix": "band_0"
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "bag_2"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "prefix": "band_0"
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "bag_3"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "prefix": "band_0"
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.243,
+         0.121,
+         0.243,
+         0.499
+        ],
+        "z_range": [
+         0.012,
+         0.2
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "prefix": "bag_"
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "items",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "band_01",
+      "band_02",
+      "band_03",
+      "band_04",
+      "band_05",
+      "band_06",
+      "band_07",
+      "band_08",
+      "band_09",
+      "band_10",
+      "band_11",
+      "band_12",
+      "band_13",
+      "band_14",
+      "band_15",
+      "band_16",
+      "band_17",
+      "band_18",
+      "band_19",
+      "band_20",
+      "band_21",
+      "band_22",
+      "band_23",
+      "band_24",
+      "band_25",
+      "band_26",
+      "band_27",
+      "band_28",
+      "band_29",
+      "band_30",
+      "band_31",
+      "band_32",
+      "band_33",
+      "band_34",
+      "band_35",
+      "band_36",
+      "band_37",
+      "band_38",
+      "band_39",
+      "band_40",
+      "band_41",
+      "band_42",
+      "band_43",
+      "band_44",
+      "band_45",
+      "band_46",
+      "band_47",
+      "band_48",
+      "filled_bag_1_band_1",
+      "filled_bag_1_band_2",
+      "filled_bag_1_band_3",
+      "filled_bag_2_band_1",
+      "filled_bag_2_band_2",
+      "filled_bag_2_band_3",
+      "filled_bag_3_band_1",
+      "filled_bag_3_band_2",
+      "filled_bag_3_band_3",
+      "filled_bag_4_band_1",
+      "filled_bag_4_band_2",
+      "filled_bag_4_band_3",
+      "filled_bag_5_band_1",
+      "filled_bag_5_band_2",
+      "filled_bag_5_band_3",
+      "filled_bag_6_band_1",
+      "filled_bag_6_band_2",
+      "filled_bag_6_band_3"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is required for this batch. Rubber bands are deformable closed SuperDex rods, not grains. For repeatable scoring, bands 01-03 belong in bag_1, 04-06 in bag_2, and 07-09 in bag_3; other supply bands may also be used. The explicit left-bin interior region is in work-surface coordinates; its floor is the rigid object left_bin. Bag containment must use the bag shell/pocket, not only centroid distance. Existing seal checks are preservation conditions and intentionally true at the start; every target completion check is false. The source first frame holds a partly filled bag in human hands, whereas the unattended initial condition seats three empty bags in the right tray. It also shows many more stock bags and bands than this reduced-count reconstruction. No dimensions or forces are calibrated from a ruler.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_01",
+    "b": "bag_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_02",
+    "b": "bag_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_03",
+    "b": "bag_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_04",
+    "b": "bag_2"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_05",
+    "b": "bag_2"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_06",
+    "b": "bag_2"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_07",
+    "b": "bag_3"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_08",
+    "b": "bag_3"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_09",
+    "b": "bag_3"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "bag_1",
+    "b": {
+     "ranges": [
+      -0.243,
+      0.121,
+      0.243,
+      0.499
+     ],
+     "z_range": [
+      0.012,
+      0.2
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "bag_2",
+    "b": {
+     "ranges": [
+      -0.243,
+      0.121,
+      0.243,
+      0.499
+     ],
+     "z_range": [
+      0.012,
+      0.2
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "bag_3",
+    "b": {
+     "ranges": [
+      -0.243,
+      0.121,
+      0.243,
+      0.499
+     ],
+     "z_range": [
+      0.012,
+      0.2
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bag_1_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bag_2_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bag_3_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "filled_bag_1_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "filled_bag_2_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "filled_bag_3_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "filled_bag_4_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "filled_bag_5_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "filled_bag_6_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "interim_core_v2": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_01",
+    "b": "bag_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_02",
+    "b": "bag_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_03",
+    "b": "bag_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_04",
+    "b": "bag_2"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_05",
+    "b": "bag_2"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_06",
+    "b": "bag_2"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_07",
+    "b": "bag_3"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_08",
+    "b": "bag_3"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "band_09",
+    "b": "bag_3"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "zip_seal",
+  "existing_bags_sealed"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,606 @@
+{
+  "task": "Sweep or collect the broken orange chip fragments from the glass tabletop into a receiving hand or end-effector so the table surface is clear.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "name": "fragments_on_floor",
+        "measure": "count",
+        "args": {
+          "items": [
+            "chip_fragment_001",
+            "chip_fragment_002",
+            "chip_fragment_003",
+            "chip_fragment_004",
+            "chip_fragment_005",
+            "chip_fragment_006"
+          ],
+          "check": {
+            "measure": "height",
+            "args": {
+              "frame": "world"
+            },
+            "op": "<=",
+            "value": 0.06
+          }
+        },
+        "op": ">=",
+        "value": 6,
+        "units": "items",
+        "note": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): task changed by the user to sweeping the fragments off the table onto the floor. All 6 chip fragments at floor level: origin world z <= 0.06 m (floor top z 0.0: physics.json floor_z, room_floor collider top 0.0; same +60 mm band as the fixer2 room_floor top region). The table top is 0.750 and the chair seat (tucked under the table) 0.451, so a fragment left on the table or on the chair fails. Start: fragments at 0.750..0.754 (fails at start)."
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "native_coverage_fixer2": {
+    "clause: All 6 chip_fragments are removed from the surface of table.": "restates native predicates; checked by containment(hold 1.0s)(chip_fragment_001,table); containment(hold 1.0s)(chip_fragment_002,table); containment(hold 1.0s)(chip_fragment_003,table); containment(hold 1.0s)(chip_fragment_004,table); containment(hold 1.0s)(chip_fragment_005,table); containment(hold 1.0s)(chip_fragment_006,table); containment(hold 1.0s)(green_towel,table)",
+    "clause: All 6 chip_fragments are held securely within the robot's receiving end-effector.": "Level 2 clause (fixer2f parse correction): held_by(chip_fragment_00k, receiving end-effector) is a hold clause; coordinator decision: certified by a Level 2 hold op (level2_checks_fixer2, 6 holds), never dropped; Level 1 verifies the not_on parts",
+    "clause: No chip_fragments rest on the floor or on green_towel, and green_towel remains on table.": "restates native predicates; checked by containment(hold 1.0s)(chip_fragment_001,green_towel); containment(hold 1.0s)(chip_fragment_001,table); containment(hold 1.0s)(chip_fragment_002,green_towel); containment(hold 1.0s)(chip_fragment_002,table); containment(hold 1.0s)(chip_fragment_003,green_towel); containment(hold 1.0s)(chip_fragment_003,table); containment(hold 1.0s)(chip_fragment_004,green_towel); containment(hold 1.0s)(chip_fragment_004,table); containment(hold 1.0s)(chip_fragment_005,green_towel); containment(hold 1.0s)(chip_fragment_005,table); containment(hold 1.0s)(chip_fragment_006,green_towel); containment(hold 1.0s)(chip_fragment_006,table); containment(hold 1.0s)(green_towel,table)"
+  },
+  "level2_checks_fixer2": [
+    {
+      "predicate": "held_by",
+      "args": [
+        "chip_fragment_001",
+        "receiving end-effector"
+      ],
+      "kind": "hold",
+      "note": "coordinator decision: certified by a Level 2 hold op, never dropped"
+    },
+    {
+      "predicate": "held_by",
+      "args": [
+        "chip_fragment_002",
+        "receiving end-effector"
+      ],
+      "kind": "hold",
+      "note": "coordinator decision: certified by a Level 2 hold op, never dropped"
+    },
+    {
+      "predicate": "held_by",
+      "args": [
+        "chip_fragment_003",
+        "receiving end-effector"
+      ],
+      "kind": "hold",
+      "note": "coordinator decision: certified by a Level 2 hold op, never dropped"
+    },
+    {
+      "predicate": "held_by",
+      "args": [
+        "chip_fragment_004",
+        "receiving end-effector"
+      ],
+      "kind": "hold",
+      "note": "coordinator decision: certified by a Level 2 hold op, never dropped"
+    },
+    {
+      "predicate": "held_by",
+      "args": [
+        "chip_fragment_005",
+        "receiving end-effector"
+      ],
+      "kind": "hold",
+      "note": "coordinator decision: certified by a Level 2 hold op, never dropped"
+    },
+    {
+      "predicate": "held_by",
+      "args": [
+        "chip_fragment_006",
+        "receiving end-effector"
+      ],
+      "kind": "hold",
+      "note": "coordinator decision: certified by a Level 2 hold op, never dropped"
+    }
+  ],
+  "l2_certified_goal_fixer2": "L2-certified goal: chips held by the end-effector cannot exist without the operator; Level 1 verifies only the not_on parts",
+  "parse_corrections_fixer2": {
+    "level2_clauses": [
+      {
+        "text": "All 6 chip_fragments are held securely within the robot's receiving end-effector.",
+        "reason": "held_by(chip_fragment_00k, receiving end-effector) is a hold clause; coordinator decision: certified by a Level 2 hold op (level2_checks_fixer2, 6 holds), never dropped; Level 1 verifies the not_on parts"
+      }
+    ]
+  },
+  "instruction": "Sweep the broken orange chip fragments off the glass tabletop onto the floor so the table surface is clear.",
+  "scene_id": "eval_1__a176627b349448d986a061aa612e60ba",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0006",
+          "xy_ranges": [
+            -0.1819,
+            -0.2136,
+            0.1819,
+            0.2136
+          ],
+          "z_range": [
+            -0.012,
+            0.0884
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_001",
+        "green_towel"
+      ],
+      "source": "fixer2: not_on(chip_fragment_001,green_towel) measured: origin not in green_towel's top region (footprint, top to +60 mm)",
+      "z_tweak_fixer2h": {
+        "old_z_range": [
+          0.0234,
+          0.0884
+        ],
+        "why": "the towel is crumpled: its top surface runs from 0.769 to 0.809 m (rays), but the region started 5 mm under its highest point, so a chip resting on the towel crown (origin 0.798, i.e. +0.022 over the towel origin) or on its lower folds was not counted; new bottom -0.012 over the towel origin (0.765 m) still excludes a chip lying on the glass beside the towel (origin 0.752 m)"
+      },
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0001/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0006",
+          "xy_ranges": [
+            -0.1819,
+            -0.2136,
+            0.1819,
+            0.2136
+          ],
+          "z_range": [
+            -0.012,
+            0.0884
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_002",
+        "green_towel"
+      ],
+      "source": "fixer2: not_on(chip_fragment_002,green_towel) measured: origin not in green_towel's top region (footprint, top to +60 mm)",
+      "z_tweak_fixer2h": {
+        "old_z_range": [
+          0.0234,
+          0.0884
+        ],
+        "why": "the towel is crumpled: its top surface runs from 0.769 to 0.809 m (rays), but the region started 5 mm under its highest point, so a chip resting on the towel crown (origin 0.798, i.e. +0.022 over the towel origin) or on its lower folds was not counted; new bottom -0.012 over the towel origin (0.765 m) still excludes a chip lying on the glass beside the towel (origin 0.752 m)"
+      },
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0002/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0006",
+          "xy_ranges": [
+            -0.1819,
+            -0.2136,
+            0.1819,
+            0.2136
+          ],
+          "z_range": [
+            -0.012,
+            0.0884
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_003",
+        "green_towel"
+      ],
+      "source": "fixer2: not_on(chip_fragment_003,green_towel) measured: origin not in green_towel's top region (footprint, top to +60 mm)",
+      "z_tweak_fixer2h": {
+        "old_z_range": [
+          0.0234,
+          0.0884
+        ],
+        "why": "the towel is crumpled: its top surface runs from 0.769 to 0.809 m (rays), but the region started 5 mm under its highest point, so a chip resting on the towel crown (origin 0.798, i.e. +0.022 over the towel origin) or on its lower folds was not counted; new bottom -0.012 over the towel origin (0.765 m) still excludes a chip lying on the glass beside the towel (origin 0.752 m)"
+      },
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0003/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0006",
+          "xy_ranges": [
+            -0.1819,
+            -0.2136,
+            0.1819,
+            0.2136
+          ],
+          "z_range": [
+            -0.012,
+            0.0884
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_004",
+        "green_towel"
+      ],
+      "source": "fixer2: not_on(chip_fragment_004,green_towel) measured: origin not in green_towel's top region (footprint, top to +60 mm)",
+      "z_tweak_fixer2h": {
+        "old_z_range": [
+          0.0234,
+          0.0884
+        ],
+        "why": "the towel is crumpled: its top surface runs from 0.769 to 0.809 m (rays), but the region started 5 mm under its highest point, so a chip resting on the towel crown (origin 0.798, i.e. +0.022 over the towel origin) or on its lower folds was not counted; new bottom -0.012 over the towel origin (0.765 m) still excludes a chip lying on the glass beside the towel (origin 0.752 m)"
+      },
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0006",
+          "xy_ranges": [
+            -0.1819,
+            -0.2136,
+            0.1819,
+            0.2136
+          ],
+          "z_range": [
+            -0.012,
+            0.0884
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_005",
+        "green_towel"
+      ],
+      "source": "fixer2: not_on(chip_fragment_005,green_towel) measured: origin not in green_towel's top region (footprint, top to +60 mm)",
+      "z_tweak_fixer2h": {
+        "old_z_range": [
+          0.0234,
+          0.0884
+        ],
+        "why": "the towel is crumpled: its top surface runs from 0.769 to 0.809 m (rays), but the region started 5 mm under its highest point, so a chip resting on the towel crown (origin 0.798, i.e. +0.022 over the towel origin) or on its lower folds was not counted; new bottom -0.012 over the towel origin (0.765 m) still excludes a chip lying on the glass beside the towel (origin 0.752 m)"
+      },
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0005/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0006",
+          "xy_ranges": [
+            -0.1819,
+            -0.2136,
+            0.1819,
+            0.2136
+          ],
+          "z_range": [
+            -0.012,
+            0.0884
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_006",
+        "green_towel"
+      ],
+      "source": "fixer2: not_on(chip_fragment_006,green_towel) measured: origin not in green_towel's top region (footprint, top to +60 mm)",
+      "z_tweak_fixer2h": {
+        "old_z_range": [
+          0.0234,
+          0.0884
+        ],
+        "why": "the towel is crumpled: its top surface runs from 0.769 to 0.809 m (rays), but the region started 5 mm under its highest point, so a chip resting on the towel crown (origin 0.798, i.e. +0.022 over the towel origin) or on its lower folds was not counted; new bottom -0.012 over the towel origin (0.765 m) still excludes a chip lying on the glass beside the towel (origin 0.752 m)"
+      },
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0006",
+        "b": {
+          "frame": "/World/asset_0007/authored/base_link",
+          "xy_ranges": [
+            -0.4923,
+            -0.6095,
+            0.4923,
+            0.6095
+          ],
+          "z_range": [
+            0.368,
+            0.5
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "hold_s": 1.0,
+      "added_fixer2g": true,
+      "predicate": "OnTop",
+      "pred_args": [
+        "green_towel",
+        "table"
+      ],
+      "source": "fixer2g: retained final clause \"green_towel remains on table\" had no check (cover.py credited it to the chip not_on checks); the towel origin within the table-top footprint (same body-frame xy as the not_on(table) region), from the table top band 0.368 up to 0.5 above the table origin (towel origin at t=0: 0.403; crumpled height 57 mm)",
+      "tier": "DETAIL"
+    },
+    {
+      "hold_s": 1.0,
+      "tier": "DETAIL",
+      "measure": "count",
+      "args": {
+        "items": [
+          "chip_fragment_001",
+          "chip_fragment_002",
+          "chip_fragment_003",
+          "chip_fragment_004",
+          "chip_fragment_005",
+          "chip_fragment_006"
+        ],
+        "check": {
+          "measure": "outside",
+          "args": {
+            "b": "table"
+          },
+          "op": ">=",
+          "value": 1.0
+        }
+      },
+      "op": ">=",
+      "value": 6,
+      "note": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): moved from CORE; 'off the table' is implied by the floor-level CORE (one CORE per meaning)."
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "fraction 0.9 -> count>= 6"
+  ],
+  "no_discriminating_core": false,
+  "no_discriminating_core_note": "every CORE check passes at the start (round-trip, round-trip-by-touch, goal==start, or already-satisfied state); not tightenable by meaning without inventing a different outcome; kept unchanged (FIX2 precedent) | fix4 TASK-SIMPLIFY (2026-11-29, user-approved): superseded: the new floor-level CORE fails at the start (fragments on the table at 0.750 m).",
+  "not_modelled_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0009/authored/base_link",
+          "xy_ranges": [
+            -2.5,
+            -2.5,
+            2.5,
+            2.5
+          ],
+          "z_range": [
+            -0.005,
+            0.06
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_001",
+        "room_floor"
+      ],
+      "source": "fixer2: not_on(chip_fragment_001,room_floor) measured: origin not in room_floor's top region (footprint, top to +60 mm)",
+      "tier": "DETAIL",
+      "note": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): superseded: the task now puts the fragments ON the floor; kept for record only, never scored."
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0001/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0009/authored/base_link",
+          "xy_ranges": [
+            -2.5,
+            -2.5,
+            2.5,
+            2.5
+          ],
+          "z_range": [
+            -0.005,
+            0.06
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_002",
+        "room_floor"
+      ],
+      "source": "fixer2: not_on(chip_fragment_002,room_floor) measured: origin not in room_floor's top region (footprint, top to +60 mm)",
+      "tier": "DETAIL",
+      "note": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): superseded: the task now puts the fragments ON the floor; kept for record only, never scored."
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0002/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0009/authored/base_link",
+          "xy_ranges": [
+            -2.5,
+            -2.5,
+            2.5,
+            2.5
+          ],
+          "z_range": [
+            -0.005,
+            0.06
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_003",
+        "room_floor"
+      ],
+      "source": "fixer2: not_on(chip_fragment_003,room_floor) measured: origin not in room_floor's top region (footprint, top to +60 mm)",
+      "tier": "DETAIL",
+      "note": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): superseded: the task now puts the fragments ON the floor; kept for record only, never scored."
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0003/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0009/authored/base_link",
+          "xy_ranges": [
+            -2.5,
+            -2.5,
+            2.5,
+            2.5
+          ],
+          "z_range": [
+            -0.005,
+            0.06
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_004",
+        "room_floor"
+      ],
+      "source": "fixer2: not_on(chip_fragment_004,room_floor) measured: origin not in room_floor's top region (footprint, top to +60 mm)",
+      "tier": "DETAIL",
+      "note": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): superseded: the task now puts the fragments ON the floor; kept for record only, never scored."
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0009/authored/base_link",
+          "xy_ranges": [
+            -2.5,
+            -2.5,
+            2.5,
+            2.5
+          ],
+          "z_range": [
+            -0.005,
+            0.06
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_005",
+        "room_floor"
+      ],
+      "source": "fixer2: not_on(chip_fragment_005,room_floor) measured: origin not in room_floor's top region (footprint, top to +60 mm)",
+      "tier": "DETAIL",
+      "note": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): superseded: the task now puts the fragments ON the floor; kept for record only, never scored."
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0005/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0009/authored/base_link",
+          "xy_ranges": [
+            -2.5,
+            -2.5,
+            2.5,
+            2.5
+          ],
+          "z_range": [
+            -0.005,
+            0.06
+          ],
+          "convention": "offsets in the support BODY frame (frame pose applied)"
+        }
+      },
+      "op": "<=",
+      "value": 0.0,
+      "hold_s": 1.0,
+      "noton_fixer2": true,
+      "predicate": "not_on",
+      "pred_args": [
+        "chip_fragment_006",
+        "room_floor"
+      ],
+      "source": "fixer2: not_on(chip_fragment_006,room_floor) measured: origin not in room_floor's top region (footprint, top to +60 mm)",
+      "tier": "DETAIL",
+      "note": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): superseded: the task now puts the fragments ON the floor; kept for record only, never scored."
+    }
+  ],
+  "fix4": "fix4 TASK-SIMPLIFY (2026-11-29, user-approved): instruction changed to sweeping the fragments onto the floor. CORE = count(6 chip fragments, origin world z <= 0.06 m) >= 6; old outside(table) count -> DETAIL; the 6 DETAIL not_on(chip, room_floor) checks (now contradicting the task) -> not_modelled_checks (record only). No no_object_off_surface check exists in this task (generator skipped it: doab_info has no start poses), so there was nothing to exclude. NEEDS GOAL: the current goal rests the fragments on the chair seat (z 0.454), not the floor."
+}

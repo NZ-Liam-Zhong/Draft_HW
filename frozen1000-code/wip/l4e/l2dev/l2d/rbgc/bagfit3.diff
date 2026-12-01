@@ -1,0 +1,81 @@
+--- ../work/gc/gap_connector.base.py	2026-11-15 00:55:58.739900431 +0000
++++ ../work/gc/gap_connector.py	2026-11-15 03:11:23.772959213 +0000
+@@ -1104,19 +1104,34 @@
+         gz = lo[2] + 0.004 + 0.015
+         g0.open(width=0.08, wait=0.3)
+         self._travel(g0, (cc[0], cc[1], max(top, hi[2] + 0.1)), Q0, 0.08, 0.3, ignore=(bag_path, w.paths.get(CASE, CASE)))
+-        g0.move_to((cc[0], cc[1], gz + 0.03), Q0, speed=0.15)
+-        g0.move_to((cc[0], cc[1], gz), Q0, speed=0.03)
+-        g0.close(force=10.0, wait=0.6, mode="hold")
+-        if not g0.holding():
++        # the centre pinch closes the jaws along d: only if the item fits between the open pads with clearance
++        # (a 96x206 mm wallet does not: the pads came down on its top, finger-force guard 75-165 N)
++        IP = np.asarray(w.points(CASE), float)
++        span_d = float((IP[:, :2] @ d).max() - (IP[:, :2] @ d).min()) if len(IP) else 1.0
++        centre_ok = span_d <= 0.08 - 2 * 0.005
++        if centre_ok:
++            g0.move_to((cc[0], cc[1], gz + 0.03), Q0, speed=0.15)
++            g0.move_to((cc[0], cc[1], gz), Q0, speed=0.03)
++            g0.close(force=10.0, wait=0.6, mode="hold")
++        else:
++            self.ns["log"](f"bag_open_insert: {item} spans {span_d:.3f} m along the jaws (open 0.08): planner grasp")
++        if not centre_ok or not g0.holding():
+             # naive centre pinch closed on nothing (e.g. a ring: the jaws close through its hole): the planner's best
+             # collision-free grasp on the item, carried in that orientation
+             g0.open(width=0.085, wait=0.3)
+             self._safe_move(g0, (0.0, 0.0, 0.06), speed=0.05)
+             valid, ign_i = self._valid_grasps(CASE)
++            if not valid:
++                raise OpFailure("grasp", f"bag_open_insert: item {item}: no centre pinch fits and no planner grasp")
+             cg = valid[0]
+             self.ns["free_gripper_to"](g0, cg["tcp"], cg["q"], cg["w_open"], ign_i, cg["approach"])
+             g0.move_to(tuple(cg["tcp"]), tuple(cg["q"]), speed=0.03)
+-            g0.close(force=10.0, wait=0.6, mode="hold")
++            # same squeeze as the planner's own pick (weight-based, 15-25 N per finger): 10 N held by an off-centre
++            # grasp let the wallet stay on the table (lift 0.000 m)
++            m_i = self.ns["obj_mass"](CASE) or 0.1
++            f_i = min(25.0, max(15.0, m_i * 9.81 * 2.0 / 2.0))
++            g0.close(force=f_i, wait=0.6, mode="hold")
++            self.ns["log"](f"bag_open_insert: planner grasp {cg.get('kind')} width {cg.get('width', 0):.3f} mass {m_i:.3f} force {f_i:.1f} closed {g0.width():.4f}")
+             if not g0.holding():
+                 raise OpFailure("grasp", f"bag_open_insert: item {item} not gripped (centre pinch and planner grasp)")
+             Q0 = tuple(cg["q"])
+@@ -1124,21 +1139,35 @@
+                                                                          0.0, math.cos(th)), Q0))
+             gz = float(cg["tcp"][2])
+         p_ = g0.target_pos
++        zi0 = float(w.pose(CASE)[0][2])
+         g0.move_to((p_[0], p_[1], p_[2] + 0.05), Q0, speed=0.05)
++        dz_i = float(w.pose(CASE)[0][2]) - zi0
++        if dz_i < 0.03:
++            g0.open(width=0.085, wait=0.4)
++            self._safe_move(g0, (0.0, 0.0, 0.08), speed=0.1)
++            raise OpFailure("physics", f"bag_open_insert: {item} did not come up with the gripper (lift {dz_i:.3f} m)")
++        # carry the item's centre (not the TCP) along the mouth axis: a planner grasp may hold it off-centre
++        lo_c, hi_c = (np.asarray(v, float) for v in w.bbox(CASE))
++        off = 0.5 * (lo_c + hi_c)[:2] - np.asarray(g0.tcp()[0][:2], float)
++        if centre_ok:   # centre pinch: unchanged behaviour
++            off, half_d = np.zeros(2), 0.5 * (hi[0] - lo[0])
++        else:
++            half_d = 0.5 * span_d
++            self.ns["log"](f"bag_open_insert: {item} held with its centre {_r(off, 3)} m from the TCP; span along d {span_d:.3f}")
+         z_in = z0 + float(clearance) + (gz - lo[2])
+-        out = M[:2] - d * (0.5 * (hi[0] - lo[0]) + 0.03)
++        out = M[:2] - d * (half_d + 0.03) - off
+         self._travel(g0, (out[0], out[1], z_in + 0.05), Q0, g0.width(), 0.1, ignore=(bag_path, w.paths.get(CASE, CASE)))
+         g0.move_to((out[0], out[1], z_in + 0.05), Qt, speed=0.05)   # turn in place, then descend
+         g0.move_to((out[0], out[1], z_in), Qt, speed=0.03)
+         ign_ins = (bag_path, w.paths.get(CASE, CASE))
+-        p_in = M[:2] + d * float(depth)
++        p_in = M[:2] + d * float(depth) - off
+         if not self.P._sweep_clear(w, (out[0], out[1], z_in), Qt, (p_in[0], p_in[1], z_in), Qt, g0.width(), ign_ins):
+             hit = self.P._hits(w, (p_in[0], p_in[1], z_in), Qt, g0.width(), ign_ins)
+             g0.open(width=0.085, wait=0.4)
+             self._safe_move(g0, (0.0, 0.0, 0.1), speed=0.1)
+             raise OpFailure("path", f"bag_open_insert: insertion path blocked by {[h.split('/')[-1] for h in hit][:3]}")
+         for k in range(1, 11):
+-            tgt = M[:2] + d * (float(depth) * k / 10.0)
++            tgt = M[:2] + d * (float(depth) * k / 10.0) - off
+             g0.move_to((tgt[0], tgt[1], z_in), Qt, speed=min(float(speed), 0.05))
+         why = guard.check()
+         if why:

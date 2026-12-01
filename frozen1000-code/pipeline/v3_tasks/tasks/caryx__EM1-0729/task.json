@@ -1,0 +1,199 @@
+{
+ "scene_id": "caryx__EM1-0729",
+ "clip_id": "caryx:EM1-0729",
+ "instruction": "Fit the pale round lid onto the glass mug and leave the covered mug upright on the wooden table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.35,
+   "action": "wait",
+   "description": "the open mug and separate top-up lid rest on the table"
+  },
+  {
+   "t_start": 1.35,
+   "t_end": 2.35,
+   "action": "grasp",
+   "description": "left hand takes the mug handle while right hand grasps the lid rim"
+  },
+  {
+   "t_start": 2.35,
+   "t_end": 3.5,
+   "action": "align",
+   "description": "right hand lifts and aligns the lid above the mug opening while the other hand steadies the mug"
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 8.2,
+   "action": "close",
+   "description": "right hand seats, presses and turns the lid while left hand holds the mug handle"
+  },
+  {
+   "t_start": 8.2,
+   "t_end": 8.65,
+   "action": "release",
+   "description": "the covered mug is left upright on the table and both hands withdraw"
+  },
+  {
+   "t_start": 8.65,
+   "t_end": 10.0,
+   "action": "wait",
+   "description": "the closed mug remains standing on the table with hands clear"
+  }
+ ],
+ "objects": [
+  {
+   "name": "glass_mug",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "lid",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_usb_key",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "glass_mug is empty, open and upright on wood_table",
+  "lid rests top-up beside the mug, separate from its opening",
+  "blue_usb_key remains at the cropped near corner of the table"
+ ],
+ "final_state": [
+  "lid is centered, top-up and seated over the glass_mug mouth",
+  "the covered mug stands upright on wood_table near its starting position",
+  "both hands have released the mug and lid"
+ ],
+ "success": {
+  "description": "The lid is centered and seated upright on the mug for at least one second, and the covered mug is left upright at rest on the table with hands clear.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "mug_lid_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "lid",
+     "b": "glass_mug",
+     "a_point": [
+      0.0,
+      0.0,
+      0.008
+     ],
+     "b_point": [
+      0.0,
+      0.0,
+      0.11
+     ]
+    },
+    "op": "<=",
+    "value": 0.004,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "glass_mug",
+      "lid"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Interpret a_point and b_point as metres in each named body or static object frame, transform them by that object pose, then measure Euclidean distance. The mug origin is its bottom; the lid origin is the bottom of its skirt. The first point pair matches the lid underside to the 110 mm mug lip. The second pair lies 50 mm above that seat and tests the lid axis without constraining yaw. wood_table is a static slab whose origin is 12 mm below its top; its target point represents a seated lid 102 mm above the worktop near the mug start. The 25 mm location tolerance is assumed. All three progress checks were measured false at the built start: distances approximately 0.1585, 0.1585 and 0.1583 m. Upright, low speed and hands-clear are additional final-state guards in the description; they already hold initially and are not progress checks. The clip includes pressing and twisting, but this model uses mug_lid_snap, initially separate, to retain the pressed-on lid at a 102 mm offset in the mug body frame with a 10 N break force. Screw threads, tightening torque and sealing are not modeled. Glass is rigid and does not fracture. No robot routine or end-state rollout was run; end targets are derived from the contact geometry. Absolute scale remains uncertain; see REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "lid",
+    "b": "glass_mug",
+    "a_point": [
+     0.0,
+     0.0,
+     0.058
+    ],
+    "b_point": [
+     0.0,
+     0.0,
+     0.16
+    ]
+   },
+   "op": "<=",
+   "value": 0.01,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "lid",
+    "b": "wood_table",
+    "a_point": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "b_point": [
+     0.2344430685043335,
+     -0.0012426547473296523,
+     0.114
+    ]
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "glass_mug"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

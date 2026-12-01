@@ -1,0 +1,120 @@
+{
+ "task": "Pick up the action camera from the table and place it inside the white square bowl.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "/World/asset_0000/authored/base_link",
+     "b": {
+      "frame": "/World/asset_0001/authored/base_link",
+      "xy_ranges": [
+       -0.0191,
+       -0.0191,
+       0.0191,
+       0.0191
+      ],
+      "z_range": [
+       -0.0144,
+       0.0227
+      ],
+      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "hold_s": 1.0,
+    "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+    "predicate": "Inside",
+    "pred_args": [
+     "action_camera",
+     "white_bowl"
+    ],
+    "tier": "CORE"
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "native_coverage_fixer2": {
+  "Inside(action_camera,white_bowl)": "1 check(s): containment(hold 1.0s)",
+  "Upright(white_bowl)": "1 check(s): upright(hold 1.0s)",
+  "OnTop(white_bowl,glass_table)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "clause: action_camera rests stably inside the interior of white_bowl.": "restates native predicates; checked by containment(hold 1.0s)(action_camera,white_bowl); containment(hold 1.0s)(white_bowl,glass_table); height(hold 1.0s)(white_bowl,glass_table); upright(hold 1.0s)(white_bowl)",
+  "clause: white_bowl remains upright on glass_table.": "restates native predicates; checked by containment(hold 1.0s)(action_camera,white_bowl); containment(hold 1.0s)(white_bowl,glass_table); height(hold 1.0s)(white_bowl,glass_table); upright(hold 1.0s)(white_bowl)",
+  "clause: The robot gripper is not in contact with action_camera or white_bowl.": "excluded_actor_clause: robot/gripper contact or grasp state depends on the future embodiment; not scene geometry (Level 2 release)"
+ },
+ "instruction": "Pick up the action camera from the table and place it inside the white square bowl.",
+ "scene_id": "eval_1__85ef5a7dc3f34f38a1b0b93fe6f44d7b",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.99619,
+   "hold_s": 1.0,
+   "source": "native_goal_state.py:419 tilt<=5deg (config.py:42)",
+   "predicate": "Upright",
+   "pred_args": [
+    "white_bowl"
+   ],
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0002/authored/base_link",
+     "xy_ranges": [
+      -0.55,
+      -0.345,
+      0.55,
+      0.345
+     ],
+     "z_range": [
+      0.3979,
+      0.4279
+     ],
+     "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "hold_s": 1.0,
+   "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+   "predicate": "OnTop",
+   "pred_args": [
+    "white_bowl",
+    "glass_table"
+   ],
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7729,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "white_bowl",
+    "glass_table"
+   ],
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

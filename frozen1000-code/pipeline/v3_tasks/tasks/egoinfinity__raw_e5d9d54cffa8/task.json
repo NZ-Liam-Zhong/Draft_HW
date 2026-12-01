@@ -1,0 +1,285 @@
+{
+ "scene_id": "egoinfinity__raw_e5d9d54cffa8",
+ "clip_id": "egoinfinity:raw_e5d9d54cffa8",
+ "instruction": "Put one brass bracket from the kraft carton and two expansion bolts from the white box into the small zip-lock bag, then press the bag's zip closed.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "grasp",
+   "description": "right hand takes a brass bracket from the rows in the kraft carton while the left hand holds the open zip-lock bag"
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 7.5,
+   "action": "insert",
+   "description": "right hand pushes the bracket through the bag's mouth; the left hand shakes it to the bottom"
+  },
+  {
+   "t_start": 7.5,
+   "t_end": 11.0,
+   "action": "grasp",
+   "description": "right hand reaches into the white/blue box and comes back with expansion bolts"
+  },
+  {
+   "t_start": 11.0,
+   "t_end": 28.0,
+   "action": "insert",
+   "description": "right hand feeds two bolts one after the other into the bag held open by the left hand"
+  },
+  {
+   "t_start": 28.0,
+   "t_end": 40.6,
+   "action": "seal",
+   "description": "both hands pinch the zip track and run along it until the bag is closed"
+  }
+ ],
+ "objects": [
+  {
+   "name": "ziplock_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "bracket_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "fastener_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "fastener_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "kraft_box_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "fastener_box_floor",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "fastener_box_lower_layers",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_bag_1",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "packed_bag_2",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "kit_bracket_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "kit_bolt_1a",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "kit_bolt_1b",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "kit_bracket_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "kit_bolt_2a",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "kit_bolt_2b",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "ziplock_bag lies empty and flat on the floor in front of the kraft carton, its zip (ziplock_seal) open",
+  "bracket_01 ... bracket_16 stand on edge in two rows of eight on the floor of the kraft carton",
+  "fastener_01 ... fastener_16 lie in the white/blue box in two layers, on fastener_box_lower_layers",
+  "packed_bag_1 and packed_bag_2, kits packed earlier, lie in the kraft carton, each resting on top of its own bracket and two bolts (kit_bracket_N, kit_bolt_Na, kit_bolt_Nb); no seal"
+ ],
+ "final_state": [
+  "bracket_01, fastener_01 and fastener_02 are inside ziplock_bag",
+  "ziplock_seal is closed",
+  "the bag with its contents is at rest"
+ ],
+ "success": {
+  "description": "One bracket and two expansion bolts are inside the zip-lock bag (each within 5 cm of the bag's centre) and the bag's zip is closed.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "bracket_01",
+     "b": "ziplock_bag"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "ziplock_bag"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "fastener_01",
+      "fastener_02"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "bracket_01",
+      "bracket_02",
+      "bracket_03",
+      "bracket_04",
+      "bracket_05",
+      "bracket_06",
+      "bracket_07",
+      "bracket_08",
+      "bracket_09",
+      "bracket_10",
+      "bracket_11",
+      "bracket_12",
+      "bracket_13",
+      "bracket_14",
+      "bracket_15",
+      "bracket_16",
+      "fastener_01",
+      "fastener_02",
+      "fastener_03",
+      "fastener_04",
+      "fastener_05",
+      "fastener_06",
+      "fastener_07",
+      "fastener_08",
+      "fastener_09",
+      "fastener_10",
+      "fastener_11",
+      "fastener_12",
+      "fastener_13",
+      "fastener_14",
+      "fastener_15",
+      "fastener_16",
+      "kit_bolt_1a",
+      "kit_bolt_1b",
+      "kit_bolt_2a",
+      "kit_bolt_2b",
+      "kit_bracket_1",
+      "kit_bracket_2"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Work-surface frame: x away from the robot, y to its left, z up from the floor (the bench top stands for the tiled floor). Which bracket and which two bolts go in is free in the clip: an evaluator that can should accept any one bracket_NN and any two fastener_NN within 0.05 m of the bag's centroid. All four checks are false as built, measured on the page: bracket_01 0.350 m, fastener_01 0.371 m, fastener_02 0.349 m from the bag's centroid; ziplock_seal reads 'open'. ziplock_seal is the only mechanism in scene.py. In the clip the bag starts in the left hand; here it starts on the floor in front of the kraft carton (an assumption). The packed kits in the carton are bags lying over their hardware (kit_bracket_N, kit_bolt_Na/b), not around it, and without a seal (see REPORT.md, known limits); the kit_ parts are not the ones to pack. Known limit for whoever runs the task: a seal built closed on an empty flat bag of this size went unstable after ~300 steps in this twin's trials, so hold_s on the seal check is kept at 1.0 s.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "bracket_01",
+    "b": "ziplock_bag"
+   },
+   "op": "<=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "fastener_01",
+    "b": "ziplock_bag"
+   },
+   "op": "<=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "fastener_02",
+    "b": "ziplock_bag"
+   },
+   "op": "<=",
+   "value": 0.05,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "ziplock_seal"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "zip_seal"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

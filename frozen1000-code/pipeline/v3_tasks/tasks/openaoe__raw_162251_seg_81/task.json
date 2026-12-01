@@ -1,0 +1,248 @@
+{
+  "scene_id": "openaoe__raw_162251_seg_81",
+  "clip_id": "openaoe:raw_162251_seg_81",
+  "instruction": "Open the zip bag, put the brass nuts and brackets and the silver clips inside, and press the zipper closed.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 3.8,
+      "action": "open",
+      "description": "The left hand supports the empty bag while the right hand separates the zip opening."
+    },
+    {
+      "t_start": 3.8,
+      "t_end": 8.8,
+      "action": "collect_and_insert",
+      "description": "The right hand collects brass-colored nuts from the gray rack and transfers them into the supported bag."
+    },
+    {
+      "t_start": 8.8,
+      "t_end": 14.2,
+      "action": "insert",
+      "description": "The right hand takes yellow brass-colored bent brackets from the large carton and inserts them through the bag mouth."
+    },
+    {
+      "t_start": 14.2,
+      "t_end": 20.8,
+      "action": "insert",
+      "description": "The right hand retrieves silver folded clips from the blue and white inner box and adds them to the bag."
+    },
+    {
+      "t_start": 20.8,
+      "t_end": 27.8,
+      "action": "seal",
+      "description": "Both hands align the bag lips and press along the zip closure to seal the loaded bag."
+    },
+    {
+      "t_start": 27.8,
+      "t_end": 29.4,
+      "action": "set_aside",
+      "description": "The completed first bag is carried beyond the upper edge of the view."
+    },
+    {
+      "t_start": 29.4,
+      "t_end": 38.2,
+      "action": "prepare_next_cycle",
+      "description": "The operator opens another bag and begins reaching for the next batch of nuts; this continuation is outside the scored first package."
+    }
+  ],
+  "objects": [
+    {
+      "name": "brass_nut_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "brass_nut_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "brass_nut_3",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "brass_nut_4",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "brass_nut_5",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "brass_bracket_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "brass_bracket_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "silver_clip_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "silver_clip_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "zip_bag",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "shipping_carton",
+      "role": "container",
+      "material": "paper"
+    },
+    {
+      "name": "silver_parts_box",
+      "role": "container",
+      "material": "paper"
+    },
+    {
+      "name": "inner_box_lid",
+      "role": "fixture",
+      "material": "paper"
+    },
+    {
+      "name": "rack_bottom_shelf",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "brass_nut_stock",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "bracket_stock",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "clip_stock",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "stock_sack",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "yam_bimanual",
+      "role": "tool",
+      "material": "jointed"
+    }
+  ],
+  "initial_state": [
+    "zip_bag is empty and rests on the left carton flap; the robot hands are open above the work area",
+    "Five brass_nut payload bodies are outside the bag in the rack bin",
+    "Two brass_bracket payload bodies are outside the bag in the shipping carton",
+    "Two silver_clip payload bodies are outside the bag in silver_parts_box",
+    "The shipping carton and inner parts box are open"
+  ],
+  "final_state": [
+    "All nine selected payload bodies are inside zip_bag",
+    "The zip closure has been pressed shut along its full width",
+    "The completed first bag has been set aside and both hands are clear of it"
+  ],
+  "success": {
+    "description": "The first hardware kit is completely inside the closed zip bag, the closure is pressed shut, and the hands have released the finished package.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "zip_bag"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "brass_nut_1",
+            "brass_nut_2",
+            "brass_nut_3",
+            "brass_nut_4",
+            "brass_nut_5"
+          ]
+        },
+        "op": ">=",
+        "value": 5
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "zip_bag"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "brass_bracket_1",
+            "brass_bracket_2"
+          ]
+        },
+        "op": ">=",
+        "value": 2
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "zip_bag"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "silver_clip_1",
+            "silver_clip_2"
+          ]
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ]
+  },
+  "notes": "Score the first completed package, approximately 0\u201329.4 s. The final seconds begin a second package, so the literal last frame is not the first package end state. Five nuts, two brackets and two clips are an assumed representative kit because hands and overlapping stock obscure the exact count. The real first frame holds the empty pouch in the hands; this twin stages it on the carton flap because the contact grasp slipped during long settling. The pouch is a self-colliding flexible bag shell without a zipper latch or irreversible sealing law. The numeric checks verify insertion only; full sealing and final hand release require visual verification. Hand clearance is already true at the staged start and is therefore not a scored check. Compute containment against the current deformable bag surface with its mouth temporarily capped for the volume query, rather than its axis-aligned bounds alone. Only the nine named payload bodies are free and scored; background stock is merged stationary dressing. No task routine is provided.",
+  "detail_checks": [],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "zipper seal"
+  ],
+  "not_modelled_checks": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "zip_bag_seal"
+      },
+      "op": "==",
+      "value": "closed"
+    }
+  ],
+  "rubric": "v3",
+  "v3_notes": "5 nuts, 2 brackets, 2 clips counted in bag (origin-only containment); zip closure not modelled",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

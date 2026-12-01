@@ -1,0 +1,221 @@
+{
+ "scene_id": "egoinfinity__Video_8417143fb058",
+ "clip_id": "egoinfinity:Video_8417143fb058",
+ "instruction": "Disassemble the white round tray table with the Allen key and lay its tray top, support ring, two leg frames, and four screws on the desk.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 4,
+   "action": "remove",
+   "description": "Lift the tray top off the support ring and set it on the desk to the left."
+  },
+  {
+   "t_start": 4,
+   "t_end": 22,
+   "action": "unscrew",
+   "description": "Turn the Allen key to remove the first ring screw."
+  },
+  {
+   "t_start": 22,
+   "t_end": 34,
+   "action": "unscrew",
+   "description": "Remove the second ring screw and place it on the desk."
+  },
+  {
+   "t_start": 34,
+   "t_end": 48,
+   "action": "unscrew",
+   "description": "Remove the third ring screw and lift off the support ring."
+  },
+  {
+   "t_start": 48,
+   "t_end": 67,
+   "action": "unscrew",
+   "description": "Remove the screw at the crossing of the two leg frames."
+  },
+  {
+   "t_start": 67,
+   "t_end": 90,
+   "action": "separate",
+   "description": "Separate the two leg frames and lay them together flat on the desk."
+  }
+ ],
+ "objects": [
+  {
+   "name": "tray_top",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "support_ring",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_a",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_b",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "allen_key",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The white tray table stands assembled upright on the desk.",
+  "The tray sits by gravity on the support ring.",
+  "Three ring screws and one frame screw are seated.",
+  "The Allen key is on the desk within reach."
+ ],
+ "final_state": [
+  "The tray and support ring lie at the left of the desk.",
+  "Both leg frames lie flat, separated and stacked together.",
+  "All four screws and the Allen key lie together near the tray."
+ ],
+ "success": {
+  "description": "All four screws are loose and the removed tray lies on the desk away from the leg frames; visually confirm the ring and two frames are separate and flat.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_1"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_2"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "ring_screw_3"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "frame_screw"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "allen_key",
+      "leg_frame_a",
+      "leg_frame_b",
+      "power_cable_0_edge_body_0",
+      "power_cable_0_edge_body_1",
+      "power_cable_0_edge_body_2",
+      "power_cable_0_edge_body_3",
+      "power_cable_0_edge_body_4",
+      "power_cable_0_edge_body_5",
+      "power_cable_1_edge_body_0",
+      "power_cable_1_edge_body_1",
+      "power_cable_1_edge_body_2",
+      "power_cable_1_edge_body_3",
+      "power_cable_1_edge_body_4",
+      "power_cable_1_edge_body_5",
+      "power_cable_2_edge_body_0",
+      "power_cable_2_edge_body_1",
+      "power_cable_2_edge_body_2",
+      "power_cable_2_edge_body_3",
+      "power_cable_2_edge_body_4",
+      "power_cable_2_edge_body_5",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "support_ring",
+      "tray_top"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is requested. Four real screw mechanisms; ring and frame clearance holes retain the parts by physical screw-head contact. Dimensions inferred, no metric reference. Height threshold is in world coordinates for the void cell (desk top z=0.75 m). Current checks do not fully score flat orientation of both frames or the exact arrangement of the ring. Tool initial position is inferred because it is outside the first frame.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "tray_top"
+   },
+   "op": "<",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

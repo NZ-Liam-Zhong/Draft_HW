@@ -1,0 +1,24 @@
+--- /home/test/rss/isaac_doab/level1.py	2026-11-15 04:43:08.718777780 +0000
++++ deploy_fric/rebase_629ca18c/level1.py	2026-11-15 22:18:27.091240111 +0000
+@@ -775,6 +775,12 @@
+             if marked:
+                 raise RuntimeError(f"crease runtime unavailable ({exc}) but {len(marked)} sheet(s) are marked creasing: "
+                                    f"{marked[:3]}")
++        _fr = [d for d in (manifest.get("mechanisms") or [])
++               if d.get("type") == "stick" and (d.get("params") or {}).get("mode") == "friction"]
++        if _fr:  # friction bonds whose as-built contact the goal moved away are released before PhysX attaches
++            sys.path.insert(0, os.environ.get("FIX_MECH_DIR") or str(Path(de.__file__).resolve().parent / "level2"))
++            import mech_runtime as _mr
++            result["friction_released_at_start"] = _mr.friction_release_moved(stage, _fr)
+         vbp = volume_bind_pose(stage)  # every volume body keeps its rest shape whatever its start (export or goal)
+         result["volume_bind_pose"] = {"n": len(vbp["bound"]), "rescale_avoided": {d["prim"]: d["parse_scale_avoided"]
+                                       for d in vbp["bound"] if abs(d["parse_scale_avoided"] - 1.0) > 1e-3},
+@@ -884,6 +890,8 @@
+                             d = float(np.linalg.norm(v - settle_pos[b]))
+                             max_move[b] = max(max_move.get(b, 0.0), d if math.isfinite(d) else float("inf"))
+         result["sim_wall_s"] = round(time.time() - t_wall, 1)
++        if getattr(scene, "_fric", None):  # friction sticks run by doab_eval.Scene.on_step
++            result["friction_sticks"] = dict(scene.friction_sticks, reports={sk.name: {k: v for k, v in sk.report().items() if k != "events"} | {"events": sk.events[-6:]} for sk in scene._fric})
+         if mode == "start":
+             rec = tracker.verdict(window_from=0.0)
+             # a speed check at the start is judged after the same settle the goal test gets: the first steps' contact

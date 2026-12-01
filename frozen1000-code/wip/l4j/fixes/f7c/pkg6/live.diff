@@ -1,0 +1,192 @@
+--- /home/test/rss/rss_real2sim_pipeline/rss_isaac_export/usd_export.py	2026-11-15 02:06:11.154819755 +0000
++++ usd_export.live_fx7c_on_aac3cf2e.py	2026-11-15 02:30:01.334364758 +0000
+@@ -58,6 +58,15 @@
+ PHYSX_BEND_H3 = 0.6
+ """PhysX 110.4 surface deformable: B [N m] ~= PHYSX_BEND_H3 x surfaceBendStiffness x thickness^3 (cantilever fit,
+ 0.53 at 4 mm, 0.77 at 2 mm, 14.6 mm mesh, 960 Hz, 16 iterations; stiffer settings are solver-limited)."""
++PHYSX_SHELL_BEND_H3 = 0.42
++"""PhysX 110.4 surface deformable at SHELL_SOLVER_ITERATIONS (fx7c, 2026-11-14, ~/rss/fixes/f7c/cal on l4k): plate bending
++rigidity B [N m] ~= PHYSX_SHELL_BEND_H3 x surfaceBendStiffness x h^3, clamped-strip cantilevers (elastica fit, sleep and
++settling damping off), 0.05-1 mm, E 1e6-2e8, 4-12 mm meshes with >= 10 elements along the strip, 500 Hz (cases and
++spread in fx7c/STATE_7c.md); at PhysX's default 16 iterations a stiff sheet stays far softer whatever is written."""
++SHELL_SOLVER_ITERATIONS = 64
++"""Solver position iterations of a SuperDex shell's PhysX sheet, the count PHYSX_SHELL_BEND_H3 was fitted at. PhysX's
++surface bending is iteration-dependent (fx7c/cal, 1 mm E 1e7 strip, 4 mm mesh, same surfaceBendStiffness: 12 % of
++the target rigidity at PhysX's default 16, 47 % at 32, 100 % at 64, 143 % at 128): the two are a pair."""
+ BAG_REST_OFFSET_M = 1.0e-3  # where SuperDex rests a bag on a collider: its penalty stand-off (see _surface_deformable)
+ 
+ 
+@@ -268,7 +277,9 @@
+     cloth_rest_bend: str = "auto"
+     """``omniphysics:restBendAnglesDefault``: "flat" (unauthored, as before: PhysX's flatDefault, every rest dihedral
+     0: a folded case springs open once it has bending), "rest" (restShapeDefault: the rest shape's own dihedrals) or
+-    "auto" (rest unless the RoboSimStudio material has zero_rest_angle, as RoboSimStudio does)."""
++    "auto" (rest unless the RoboSimStudio material has zero_rest_angle, as RoboSimStudio does). A sheet RoboSimStudio
++    steps on SuperDex is a Koiter shell whose rest curvature is its built shape (zero_rest_angle only zeroes Newton's edge
++    angles); its exact counterpart, restShapeDefault, is written for them (RSS_SUPERDEX_SHELL_REST=0 opts out, see _surface_deformable)."""
+     cloth_bend: str | float = "calibrated"
+     """surfaceBendStiffness: "calibrated" (the RoboSimStudio sheet's measured bending rigidity, see
+     RSS_BEND_PER_EDGE / PHYSX_BEND_H3) | "capped" (before: 12(1-nu^2) edge_ke / h^3 capped at E, ~400x too stiff once
+@@ -3096,12 +3107,44 @@
+             self.counts["deformable_object_pairs_filtered"] += len(targets)
+ 
+     def _deformable_handles(self) -> dict:
++        if getattr(self, "_physics_handles", None) is not None:
++            return self._physics_handles
+         for owner in (getattr(self.sim, "scene", None), self.sim):
+             h = getattr(getattr(owner, "handles", None), "deformables", None)
+             if isinstance(h, dict):
+-                return h
++                self._physics_handles = {n: self._physics_handle(n, v) for n, v in h.items()}
++                return self._physics_handles
+         return {}
+ 
++    def _physics_handle(self, name: str, h):
++        """The handle a deformable is exported from: its simulation mesh (fx7c, dev 2026-11-14).
++
++        A twin may restyle a film's display handle for its own renderer -- 019fd5ca's clear sleeves drop the
++        handle's triangles and draw seam strips from a ``surface`` callable (film_visual.apply_clear_film_skin) --
++        while the entity, the model and SuperDex keep every shell triangle. Read off that handle, such a bag was a
++        "particles" body and exported visual-only. A sheet-like entity (it has triangles in the model) whose
++        handle carries none is read again from the model (``entity.handle``, the reader that built the handle),
++        so the export gets the bag's own shell, as it does for every other bag. The twin's handle is not touched.
++        """
++        tri = getattr(h, "triangles", None)
++        if tri is not None and np.asarray(tri).size:
++            return h
++        if float(getattr(h, "tube_radius", 0.0) or 0.0) > 0:
++            return h
++        try:
++            ent = self.sim[name].entity
++            remake = getattr(ent, "handle", None)
++            ph = remake(self.model) if remake is not None else None
++        except Exception:  # noqa: BLE001
++            return h
++        if ph is None or not np.asarray(getattr(ph, "triangles", [])).size:
++            return h
++        if not np.array_equal(np.sort(np.asarray(ph.particles).reshape(-1)), np.sort(np.asarray(h.particles).reshape(-1))):
++            return h
++        ph.sets = dict(getattr(h, "sets", {}) or ph.sets)
++        self.counts["deformables_display_handle_restored_to_sim_mesh"] += 1
++        return ph
++
+     def _is_grain_container(self, b: int) -> bool:
+         if not hasattr(self, "_grain_container_names"):
+             names = set()
+@@ -3321,6 +3364,58 @@
+                     return found[dom]
+         return True
+ 
++    def _host_shell(self, spec) -> dict | None:
++        """The constitutive inputs SuperDex built this sheet's shell from, when RoboSimStudio steps it there, else None.
++
++        A sheet on a SuperDex island is a shell actor (``bridge.build_shell``): modulus ``young``/``poisson``, the
++        sheet's ``thickness`` and ``areal_density``, through ``shell_material_params_from3d_isotropic`` (membrane mu,
++        lambda = E h / 2(1+nu), E h nu / (1-nu^2); Koiter bending alpha + beta = D = E h^3 / 12(1-nu^2)). The
++        ClothMaterialSpec's tri_ke / tri_ka / edge_ke are VBD penalties SuperDex never reads (cloth.py
++        ``shell_young``), and the old mapping wrote them -- library defaults (1e4 N/m, 0.1 N m/rad) on every bag of the
++        film scenes. Read from the island's host recipe (what the bridge was handed), with the bridge's fallbacks:
++        a bag's CANVAS defaults (``bag._BAG_SHELL``), then the island's shell_young / shell_poisson (1e5 / 0.3)."""
++        import os as _os
++
++        if _os.environ.get("RSS_SUPERDEX_SHELL_MAP", "1") == "0":
++            return None
++        name = getattr(spec, "name", None)
++        man = getattr(getattr(self.sim, "pipeline", None), "manifest", None)
++        if not name or man is None or not hasattr(man, "island_of"):
++            return None
++        try:
++            isl = man.island_of(name)
++        except Exception:  # noqa: BLE001 - not on any island: a Newton sheet
++            return None
++        backend = getattr(isl, "backend", None)
++        if not getattr(isl, "host_engine", False) or str(getattr(backend, "solver", "")) != "superdex":
++            return None
++        recipe = getattr(isl, "host_recipe", None) or {}
++        actor = next((a for a in recipe.get("actors", []) or []
++                      if name in (a.get("entity"), a.get("name")) and int(a.get("world", 0) or 0) == int(self.opts.world or 0)),
++                     None)
++        if actor is None or actor.get("kind") not in ("shell", "bag"):
++            return None
++        params = dict(actor.get("params") or {})
++        for old, new in (("shell_young", "young"), ("shell_poisson", "poisson")):
++            if old in params:
++                params.setdefault(new, params.pop(old))
++        if actor.get("kind") == "bag":
++            try:
++                from robosimstudio_materials.bag import _BAG_SHELL
++                params = {**_BAG_SHELL, **params}
++            except Exception:  # noqa: BLE001
++                pass
++        island = dict(getattr(backend, "params", ()) or ())
++        out = {"kind": actor.get("kind"),
++               "young": float(params.get("young", island.get("shell_young", 1.0e5))),
++               "poisson": float(params.get("poisson", island.get("shell_poisson", 0.3))),
++               "thickness": float(params.get("thickness", 0.002)),
++               "areal_density": float(params.get("areal_density", 0.3))}
++        if not (out["young"] > 0 and out["thickness"] > 0 and out["areal_density"] > 0 and 0 <= out["poisson"] < 0.5):
++            self.notes.append(f"{name}: SuperDex shell params {out} not mappable; VBD cloth mapping kept")
++            return None
++        return out
++
+     def _surface_deformable(self, path, h, parts, pq, rest, spec) -> bool:
+         from pxr import Gf, Sdf, UsdGeom, UsdPhysics, Vt
+ 
+@@ -3360,7 +3455,17 @@
+             Vt.Vec3fArray.FromNumpy(rest_p.astype(np.float32)))
+         prim.CreateAttribute("omniphysics:restTriVtxIndices", Sdf.ValueTypeNames.Int3Array).Set(
+             [Gf.Vec3i(*map(int, t)) for t in tri])
++        shell = self._host_shell(spec)
+         rest_mode = (self.opts.cloth_rest_bend or "auto")
++        if shell is not None and __import__("os").environ.get("RSS_SUPERDEX_SHELL_REST", "1") != "0":
++            # SuperDex's Koiter shell bends about its BUILT shape (rest curvature = the rest layout), so restShapeDefault is
++            # its exact counterpart. With the calibrated (real) bending, PhysX's flat rest angles pry closed bags and
++            # parcels open (bec580c8 rest puff 39-43 mm -> 2.4 mm; 6dd5c6df payload drift 390 -> 42 mm; b9f27076 bands
++            # escaping the bags). PhysX takes a fold across +-180 deg by the short path (2-panel hinge, 140/160 deg rest
++            # pushed to 175-200 deg: back to rest, tools/hinge.py), and ignores explicit restAdjTriPairs/restBendAngles
++            # (110.4), so the default rest shape is the whole model. RSS_SUPERDEX_SHELL_REST=0: PhysX's flat angles.
++            rest_mode = "rest"
++            self.counts["cloth_superdex_rest_shape"] += 1
+         if rest_mode == "auto":  # as RoboSimStudio: its rest angles unless the material zeroes them
+             rest_mode = "flat" if bool(getattr(getattr(spec, "material", None), "zero_rest_angle", True)) else "rest"
+         if rest_mode == "rest":
+@@ -3410,6 +3515,10 @@
+             body_prim.CreateAttribute("physxDeformableBody:selfCollision", Sdf.ValueTypeNames.Bool).Set(True)
+             self.counts["cloth_self_collision"] += 1
+         iters = self.opts.cloth_solver_iterations
++        if shell is not None:
++            # the count the bending calibration holds at (SHELL_SOLVER_ITERATIONS); an explicit option still wins
++            iters = int(self.opts.cloth_solver_iterations or SHELL_SOLVER_ITERATIONS)
++            self.counts["cloth_superdex_iterations"] += 1
+         if iters is None and k > 1:
+             # A split sheet has ~k^2 times the bending elements: at PhysX's default 16 iterations its bending did not
+             # converge (a 4.9 mm strip stopped stiffening past B ~0.011 N m; a pinched mat stayed flat under the fingers
+@@ -3440,7 +3549,18 @@
+         bend = float(getattr(mat, "edge_ke", 0.0) or 0.0)
+         surface = {"surfaceThickness": h_m}
+         mode = self.opts.cloth_bend if self.opts.cloth_bend is not None else "calibrated"
+-        if isinstance(mode, (int, float)):
++        shell_d = sim_edge = None
++        if shell is not None:
++            # The SuperDex shell's own material (``_host_shell``): PhysX's surface deformable takes the same 3D modulus
++            # and thickness (stretch E h), its bending matched to the shell's D = E h^3 / 12(1-nu^2) through the
++            # converged cantilever calibration PHYSX_SHELL_BEND_H3.
++            young, nu, h_m = shell["young"], shell["poisson"], shell["thickness"]
++            density = shell["areal_density"] / h_m
++            shell_d = young * h_m ** 3 / (12.0 * (1.0 - nu * nu))
++            sim_edge = float(median_edge(rest_p, tri))
++            surface = {"surfaceThickness": h_m, "surfaceBendStiffness": shell_d / (PHYSX_SHELL_BEND_H3 * h_m ** 3)}
++            self.counts["cloth_superdex_shell_material"] += 1
++        elif isinstance(mode, (int, float)):
+             surface["surfaceBendStiffness"] = float(mode)
+         elif mode == "calibrated" and bend > 0:
+             # Matched by clamped-strip cantilever (ASTM D1388, droop through the elastica) in both solvers, 2026-11-04:
+@@ -3458,6 +3578,8 @@
+                     "areal_density": float(getattr(mat, "areal_density", 0.2) or 0.2),
+                     "zero_rest_angle": bool(getattr(mat, "zero_rest_angle", True)), "median_edge_m": rss_edge},
+             "written": {"youngsModulus": young, "poissonsRatio": nu, "density": density, **surface},
++            "superdex_shell": ({**shell, "bending_D_Nm": shell_d, "sim_edge_m": sim_edge, "rest_bend": rest_mode, "iterations": iters}
++                               if shell is not None else None),
+             "bend_capped_at_E": mode == "capped" and bend > 0 and 12.0 * (1.0 - nu * nu) * bend / h_m ** 3 > young,
+             "sim_points": int(len(now)), "sim_triangles": int(len(tri)), "split_k": k, "render": render,
+             "sim_mesh": sim_path}

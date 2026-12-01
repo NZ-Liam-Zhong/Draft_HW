@@ -1,0 +1,552 @@
+{
+ "scene_id": "egoinfinity__d2d03f0f8adf4adf99234bad9432ed02",
+ "clip_id": "egoinfinity:d2d03f0f8adf4adf99234bad9432ed02",
+ "instruction": "Assemble three hang tag sets by aligning a base card, a brand card and a clear tag, threading and closing one snap-lock string through each set, and placing the three completed sets on the completed pile.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 6.0,
+   "action": "align",
+   "description": "Collect and align the first base card, brand card and clear tag."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 18.0,
+   "action": "thread",
+   "description": "Feed the first snap-lock cord through the aligned holes."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 23.0,
+   "action": "fasten",
+   "description": "Close the first cord lock and place the set on the completed pile."
+  },
+  {
+   "t_start": 23.0,
+   "t_end": 34.0,
+   "action": "align",
+   "description": "Collect and align the second set of three tag layers."
+  },
+  {
+   "t_start": 34.0,
+   "t_end": 46.0,
+   "action": "thread",
+   "description": "Thread the second cord through the tag holes."
+  },
+  {
+   "t_start": 46.0,
+   "t_end": 53.0,
+   "action": "fasten",
+   "description": "Close the second cord and place the assembled set on the pile."
+  },
+  {
+   "t_start": 53.0,
+   "t_end": 62.0,
+   "action": "align",
+   "description": "Collect and align the third set."
+  },
+  {
+   "t_start": 62.0,
+   "t_end": 70.0,
+   "action": "thread",
+   "description": "Thread the third cord through the layers."
+  },
+  {
+   "t_start": 70.0,
+   "t_end": 75.5,
+   "action": "fasten",
+   "description": "Close and stack the third assembled set."
+  },
+  {
+   "t_start": 75.5,
+   "t_end": 75.8,
+   "action": "align",
+   "description": "Begin aligning a fourth set; this partial set is not required to be fastened."
+  }
+ ],
+ "objects": [
+  {
+   "name": "base_card_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "brand_card_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "clear_tag_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "base_card_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "brand_card_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "clear_tag_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "base_card_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "brand_card_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "clear_tag_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "base_card_4",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "brand_card_4",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "clear_tag_4",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "tag_string_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "lock_socket_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lock_pin_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_string_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "lock_socket_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lock_pin_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tag_string_3",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "lock_socket_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "lock_pin_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "work_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "completed_pile",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Four base cards, four brand cards and four clear tags lie in separate supply stacks.",
+  "Three cords lie relaxed with their pin and socket ends apart; all three snap closures are separate.",
+  "Existing finished tags lie at the back left of the table."
+ ],
+ "final_state": [
+  "Three aligned three-layer tag sets are captured by closed cords through their top holes.",
+  "All three assembled sets lie on the completed pile.",
+  "A fourth set may be partially aligned."
+ ],
+ "success": {
+  "description": "All three cords are snapped closed, their three layers remain aligned and the three sets are on the completed pile; the cord must pass through each physical hole.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     },
+     "items": [
+      "string_closure_1",
+      "string_closure_2",
+      "string_closure_3"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "completed_pile"
+      },
+      "op": ">=",
+      "value": 0.9
+     },
+     "items": [
+      "base_card_1",
+      "base_card_2",
+      "base_card_3"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/lock_pin_1",
+     "b": "/root/Objects/lock_socket_1",
+     "b_offset": [
+      -0.003,
+      0.0,
+      0.0
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of string_closure_1: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/lock_pin_2",
+     "b": "/root/Objects/lock_socket_2",
+     "b_offset": [
+      -0.003,
+      0.0,
+      0.0
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of string_closure_2: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/lock_pin_3",
+     "b": "/root/Objects/lock_socket_3",
+     "b_offset": [
+      -0.003,
+      0.0,
+      0.0
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of string_closure_3: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "lock_pin_1",
+      "lock_pin_2",
+      "lock_pin_3",
+      "lock_socket_1",
+      "lock_socket_2",
+      "lock_socket_3",
+      "plastic_offcut_0",
+      "plastic_offcut_1",
+      "plastic_offcut_10",
+      "plastic_offcut_11",
+      "plastic_offcut_12",
+      "plastic_offcut_13",
+      "plastic_offcut_14",
+      "plastic_offcut_15",
+      "plastic_offcut_16",
+      "plastic_offcut_17",
+      "plastic_offcut_18",
+      "plastic_offcut_19",
+      "plastic_offcut_2",
+      "plastic_offcut_20",
+      "plastic_offcut_21",
+      "plastic_offcut_22",
+      "plastic_offcut_23",
+      "plastic_offcut_3",
+      "plastic_offcut_4",
+      "plastic_offcut_5",
+      "plastic_offcut_6",
+      "plastic_offcut_7",
+      "plastic_offcut_8",
+      "plastic_offcut_9",
+      "tag_string_1",
+      "tag_string_2",
+      "tag_string_3"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Cards are elastic perforated rss.sheet meshes with cardstock parameters; clear PET uses a translucent elastic sheet. The strings use the shipped RodSpec, lowered by cord_spec.py to 24 dynamic capsule links on spherical joints, allowing the six molded endpoint joins and three snap closures to share MuJoCo and export to Isaac. All nine task mechanisms are real rigid-body constraints; none attach to the world or fingers. Standard checks verify closure, alignment and placement. Strict threading additionally requires thread_audit.audit(sim): the closed, endpoint-bonded cord must have linking_number ±1 with every live hole boundary. A closed loop adjacent to a card scores unthreaded. Dimensions and masses are estimates. No robot routine is included. Phase boundaries are approximate from marked stills; the last observed state is the third set being placed, with only the beginning of fourth-set preparation reported by the dataset. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa | paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "brand_card_1",
+    "b": "completed_pile"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clear_tag_1",
+    "b": "completed_pile"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "brand_card_2",
+    "b": "completed_pile"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clear_tag_2",
+    "b": "completed_pile"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "brand_card_3",
+    "b": "completed_pile"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "clear_tag_3",
+    "b": "completed_pile"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "brand_card_1",
+    "b": "base_card_1"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "clear_tag_1",
+    "b": "base_card_1"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "brand_card_2",
+    "b": "base_card_2"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "clear_tag_2",
+    "b": "base_card_2"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "brand_card_3",
+    "b": "base_card_3"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "clear_tag_3",
+    "b": "base_card_3"
+   },
+   "op": "<=",
+   "value": 0.025,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/lock_pin_1",
+    "b": "/root/Objects/lock_socket_1"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of string_closure_1 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/lock_pin_2",
+    "b": "/root/Objects/lock_socket_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of string_closure_2 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/lock_pin_3",
+    "b": "/root/Objects/lock_socket_3"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of string_closure_3 (z axes aligned)"
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "3 sets: closed string snaps + base cards on pile; alignment distances DETAIL.",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

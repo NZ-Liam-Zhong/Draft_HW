@@ -1,0 +1,38 @@
+--- routine.e746ac.py	2026-11-19 23:40:32.194341563 +0000
++++ routine.py	2026-11-19 23:40:32.213343462 +0000
+@@ -6,6 +6,9 @@
+ # v4 (f7c diag 2026-11-18T22:08Z): screws turn at hand speed (MACT_HAND_REV_S, default 2 rev/s; 0 = old free torque) with the
+ #   bolt's true axial inertia; direction rule + about the manifest axis loosens (crack/unthread +1 first, seat -1 first);
+ #   seals: the close/hold servo drives the tab with a drag mass so the force reaches its cap at the pre-pose distance.
++# v4.8 (s506): HandDrive targetVelocity sign: drv47 showed every drive phase turning the bolt AGAINST the commanded sign (turn_rev
++#   opposite to sign 9/9; 019fe5ee/019fe636 seat -1 unthreaded+ejected the screw in 1-4 s). MACT_DRIVE_SIGN (default -1) flips it;
++#   phases log turn_dir_ok.
+ # v4.7 (user DECISION A 2026-11-19T21:45Z): non-crack twist phases (unthread / reseat / seat) turn the bolt through an IMPLICIT
+ #   PhysX velocity drive (D6 joint anchor->bolt, all 6 DOFs free, rotX drive target +-HAND_REV_S, maxForce = the same ramped
+ #   torque cap, collisions between the pair kept) that exists only during the phase = a hand gripping and turning at hand speed.
+@@ -34,6 +37,7 @@
+ SWEEP = os.environ.get("MACT_SEAL_SWEEP", "1") == "1"   # v4.5: zipper-sweep close for multi-unit seals
+ ROT_RATE = float(os.environ.get("MACT_ROT_RATE", "1.5"))   # v4.6: sweep-close orientation target ramps from the unit's pose at this rate (rad/s); 0 = off
+ HAND_REV_S = float(os.environ.get("MACT_HAND_REV_S", "2"))
++DRIVE_SIGN = float(os.environ.get("MACT_DRIVE_SIGN", "-1"))   # v4.8: PhysX D6 drive targetVelocity is body0 relative to body1 -> -1 maps the routine sign onto the bolt
+ TWIST_DRIVE = os.environ.get("MACT_TWIST_DRIVE", "1") == "1"   # v4.7: implicit velocity drive for twist phases   # v4: hand-speed limit on free-running threads (rev/s); 0 = off
+ HOLD = HOLD * TX
+ class MechBudget(Exception):
+@@ -168,7 +172,7 @@
+         self._mf = 0.0
+     def on(self, sign, cap):
+         w_deg = HAND_REV_S * 360.0
+-        self.drv.GetDampingAttr().Set(float(cap / (0.1 * w_deg))); self.drv.GetTargetVelocityAttr().Set(float(sign * w_deg))
++        self.drv.GetDampingAttr().Set(float(cap / (0.1 * w_deg))); self.drv.GetTargetVelocityAttr().Set(float(DRIVE_SIGN * sign * w_deg))   # v4.8 (s506 drv47: 9/9 drive phases turned against sign)
+         self.drv.GetMaxForceAttr().Set(0.0); self._mf = 0.0; self.j.GetJointEnabledAttr().Set(True)
+     def cap(self, c):
+         if abs(c - self._mf) > 0.02 * max(abs(c), 1e-12):   # write only on a >2 % change (USD write per step is slow)
+@@ -697,7 +701,7 @@
+         st = state(name)
+         r["phases"].append({"phase": label, "sign": sign, "action": (f"implicit velocity drive {HAND_REV_S:g} rev/s, cap ramp ->{tmax:.3f} N m" if use_drv else
+                             f"torque ramp ->{tmax:.3f} N m" + (f", hand speed <= {HAND_REV_S:g} rev/s" if W_HAND > 0 and label != "crack" else "")),
+-                            "end": st, "ok": st in want, "at_nm": rnd(hit.get("t", 0), 4), "wmax_rev_s": rnd(prev["wmax"] / (2 * math.pi), 2), "held_nm": rnd(prev.get("iimax", 0.0), 5), "turn_rev": rnd(prev.get("turn", 0.0) / (2 * math.pi), 2),
++                            "end": st, "ok": st in want, "at_nm": rnd(hit.get("t", 0), 4), "wmax_rev_s": rnd(prev["wmax"] / (2 * math.pi), 2), "held_nm": rnd(prev.get("iimax", 0.0), 5), "turn_rev": rnd(prev.get("turn", 0.0) / (2 * math.pi), 2), "turn_dir_ok": (None if not use_drv or abs(prev.get("turn", 0.0)) < 0.2 else bool(sign * prev.get("turn", 0.0) > 0)),
+                             "runtime": rep(name)})
+         return st in want
+     if r["start"] == "seated":

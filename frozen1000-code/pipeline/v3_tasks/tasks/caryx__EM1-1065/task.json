@@ -1,0 +1,155 @@
+{
+  "scene_id": "caryx__EM1-1065",
+  "clip_id": "caryx:EM1-1065",
+  "instruction": "Unplug the white charger from the wall outlet and lay it on the wooden floor with its cable still connected.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.5,
+      "action": "observe",
+      "description": "The charger is seated in the left receptacle and its white cable hangs toward the floor."
+    },
+    {
+      "t_start": 1.5,
+      "t_end": 3.35,
+      "action": "approach",
+      "description": "The right hand approaches the charger; the left hand remains unused."
+    },
+    {
+      "t_start": 3.35,
+      "t_end": 4.4,
+      "action": "grasp",
+      "description": "The right thumb contacts the upper housing while the fingers curl beneath and around the charger."
+    },
+    {
+      "t_start": 4.4,
+      "t_end": 6.25,
+      "action": "pull",
+      "description": "The right hand pulls the housing outward from the wall until both flat metal prongs clear the receptacle."
+    },
+    {
+      "t_start": 6.25,
+      "t_end": 8.7,
+      "action": "lower",
+      "description": "The disconnected charger is carried downward toward the floor while the cable follows."
+    },
+    {
+      "t_start": 8.7,
+      "t_end": 10.5,
+      "action": "place",
+      "description": "The charger is laid on its broad side on the wooden floor, with its prongs pointing diagonally toward the wall and left."
+    },
+    {
+      "t_start": 10.5,
+      "t_end": 12.17,
+      "action": "release",
+      "description": "The right hand releases and withdraws, leaving the charger and connected cable resting on the floor."
+    }
+  ],
+  "objects": [
+    {
+      "name": "charger",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "cable",
+      "role": "manipulated",
+      "material": "cable"
+    },
+    {
+      "name": "outlet_plate",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "socket_cavity_back",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "jack_plate_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "jack_plate_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "plaster_wall",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "baseboard",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wood_floor",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The free rigid charger is inserted into the left receptacle of the first wall plate, centred approximately 0.320 m above the floor.",
+    "The charger is retained in the outlet by charger_outlet_plug, initially plugged; both metal blades occupy the existing socket openings.",
+    "The flexible white cable is connected to the charger's outer face and curves down and left toward the floor.",
+    "Both robot hands are clear of the charger; the right arm can reach the work area."
+  ],
+  "final_state": [
+    "Both metal prongs are fully outside the wall receptacle.",
+    "The charger lies on its side on the wooden floor in front of the outlet.",
+    "The white cable remains connected and lies loosely on the floor.",
+    "The working hand has released the charger and withdrawn."
+  ],
+  "success": {
+    "description": "The charger is removed from the wall socket and left resting on the wooden floor with its cable connected and the working hand clear.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "charger_outlet_plug"
+        },
+        "op": "==",
+        "value": "unplugged",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "height",
+        "args": {
+          "a": "charger",
+          "b": "wood_floor"
+        },
+        "op": "<",
+        "value": 0.05,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "The scene is the clip's initial state; no robot routine or demonstrated final state is included. Initial measurements through ./ctl eval: charger centre height 0.3200 m; distance to socket_cavity_back centre (0, 0.012, 0.320) is 0.05061 m. The distance, height and unplugged-state success checks are initially false. Height is vertical clearance/centre height relative to the floor surface, whose top is z=0.0015 m (also false if interpreted relative to the floor slab's centre). The last calibrated phone pose places the reference's final charger centre near (-0.016, -0.093, 0.021) m; this is approximate and is not an additional required region. Phase boundaries are estimated to about 0.2 s. Outlet plates are assumed 118 by 70 mm; charger housing 27.2 by 42 by 42 mm; unseen cable tail route and total 0.726 m length are assumed. Cable uses robosimstudio_materials.rod via rss.rod, with a physical fixed connection representing the USB plug, never a robot grasp latch. Socket retention is the charger_outlet_plug mechanism: a 12 N breakaway plug, extracting along socket-local -y. The charger remains a free rigid body. Distance and height do not independently prove gripper release, broad-side orientation, electrical disconnection, or a secure USB connection; those aspects require visual/contact inspection. No speed or hands_clear check was added because those are already true at the start.",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "charger",
+        "b": "socket_cavity_back"
+      },
+      "op": ">",
+      "value": 0.15,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

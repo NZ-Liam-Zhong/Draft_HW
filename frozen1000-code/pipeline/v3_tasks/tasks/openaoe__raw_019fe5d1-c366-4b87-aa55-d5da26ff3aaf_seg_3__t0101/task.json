@@ -1,0 +1,287 @@
+{
+ "scene_id": "openaoe__raw_019fe5d1-c366-4b87-aa55-d5da26ff3aaf_seg_3__t0101",
+ "clip_id": "openaoe:raw_019fe5d1-c366-4b87-aa55-d5da26ff3aaf_seg_3",
+ "instruction": "Remove the black plastic retainer and metal bracket from the open drive, set them on the bench, and unplug the white ribbon cable from the green board.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.2,
+   "action": "remove",
+   "description": "The left hand lifts a loose retainer from the mechanism while the right hand holds the precision screwdriver."
+  },
+  {
+   "t_start": 1.2,
+   "t_end": 5.4,
+   "action": "place",
+   "description": "The operator works the black plastic piece free and sets it on the rear-left parts area."
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 8.6,
+   "action": "remove",
+   "description": "The left hand removes a thin metal bracket from the lower mechanism and puts it beside the removed parts."
+  },
+  {
+   "t_start": 8.6,
+   "t_end": 10.4,
+   "action": "lift",
+   "description": "Both hands grasp the sides and lift the open drive off the blue organizers."
+  },
+  {
+   "t_start": 10.4,
+   "t_end": 14.2,
+   "action": "inspect",
+   "description": "The operator turns the drive upright and rotates it to inspect the optical mechanism and green circuit board."
+  },
+  {
+   "t_start": 14.2,
+   "t_end": 21.8,
+   "action": "disconnect",
+   "description": "The left hand stabilizes and turns the drive while the right hand works the white ribbon end out of the small green board connector."
+  },
+  {
+   "t_start": 21.8,
+   "t_end": 26.96,
+   "action": "inspect",
+   "description": "The operator turns the drive back toward the bench, inspects the board and detached ribbon, and continues handling the open housing."
+  }
+ ],
+ "objects": [
+  {
+   "name": "device_chassis",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_retainer",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_bracket",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "ribbon_cable",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_organizer_0",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_organizer_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_organizer_2",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_organizer_3",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_organizer_4",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_organizer_5",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_organizer_6",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_closed_drive",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_cover_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_drive_stack_base",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_drive_stack_top",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_open_tray",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_on_bench",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_partition",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "oak_backsplash",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_plate",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_set",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_handled_tool",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_ribbon",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The open drive lies flat on the blue organizers, with the green board at its rear and blue spindle facing upward.",
+  "The black retainer and metal bracket are loose but still seated inside the chassis.",
+  "The white ribbon board end is at the green circuit board connector; the strip rests on the right ledge.",
+  "The screwdriver is staged to the right of the drive instead of being suspended in the omitted hand."
+ ],
+ "final_state": [
+  "The black retainer and metal bracket are outside the drive on the rear-left bench or parts plate.",
+  "The white ribbon board end is clear of its connector; the rest of the ribbon need not be removed from the housing.",
+  "The operator has lifted and turned the drive for inspection and brought it back toward the blue work area."
+ ],
+ "success": {
+  "description": "Both removable retainers are separated from the housing and settled on the bench, and the white ribbon board end is clear of the green board port.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "black_retainer_snap",
+      "metal_bracket_snap"
+     ],
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "separate"
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "black_retainer",
+      "metal_bracket"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "device_chassis"
+      },
+      "op": ">=",
+      "value": 0.17
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "ribbon_cable",
+     "b": "device_chassis",
+     "a_set": "board_end",
+     "b_frame": "body",
+     "point_b": [
+      0.067,
+      0.085,
+      0.021
+     ]
+    },
+    "op": ">=",
+    "value": 0.025,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.7
+     },
+     "statistic": "fraction",
+     "items": [
+      "black_retainer",
+      "device_chassis",
+      "metal_bracket",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.7 m = floor z -0.73 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Times are approximate clip-relative seconds, using the annotations plus visual inspection. Finger occlusion makes the exact two removed retainers uncertain. The initial loose seated parts replace the hand-held instant and omit snap-fit and connector extraction forces. Both ribbon cables are flexible cloth membranes from robosimstudio_materials.cloth, with no pinned particles. For the ribbon distance predicate, a_set selects the mean world position of the named ribbon_cable/board_end particle set; b_point is transformed from the device_chassis body frame. The two rigid distance predicates use body origins as read by Ref.position. These tests are removal and disconnection proxies; they do not certify electrical connectivity or the intermediate inspection rotation. No action routine or end-state rollout is supplied, per the batch instructions. The supplied phone calibration has intrinsics only, so metric scale and camera pose are inferred. Initial conditions measured on saved scene 6904d1930a: retainer and bracket distances 0.05571 m and 0.04950 m; ribbon board-end clearance 0.00397 m. All three predicates are false initially. The unhandled spare ribbon is laid sideways on its board to provide a stable supported initial pose.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

@@ -1,0 +1,299 @@
+{
+ "scene_id": "egoinfinity__GX011128_c1649ebaf7a7",
+ "clip_id": "egoinfinity:GX011128_c1649ebaf7a7",
+ "instruction": "Fold the two purple wrist weights together, seal them in the translucent zipper bag, put that bag inside the white bubble mailer, fold its flap closed, and set the package on the table.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.4,
+   "action": "grasp",
+   "description": "Pick up the two separate purple wrist weights."
+  },
+  {
+   "t_start": 1.4,
+   "t_end": 7.8,
+   "action": "fold",
+   "description": "Align the weights and fold their flexible straps into one compact bundle."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 10.8,
+   "action": "open",
+   "description": "Take the translucent zipper bag and separate its mouth."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 16.2,
+   "action": "insert",
+   "description": "Push the folded purple weights through the mouth of the zipper bag."
+  },
+  {
+   "t_start": 16.2,
+   "t_end": 21.5,
+   "action": "seal",
+   "description": "Press along the zipper closure with both hands."
+  },
+  {
+   "t_start": 21.5,
+   "t_end": 25.8,
+   "action": "insert",
+   "description": "Open the white bubble mailer and slide the packed zipper bag into it."
+  },
+  {
+   "t_start": 25.8,
+   "t_end": 28.8,
+   "action": "fold",
+   "description": "Fold and press the mailer flap over its opening."
+  },
+  {
+   "t_start": 28.8,
+   "t_end": 30.8,
+   "action": "place",
+   "description": "Set the closed mailer flat near the middle of the table."
+  },
+  {
+   "t_start": 30.8,
+   "t_end": 34.17,
+   "action": "release",
+   "description": "Withdraw both hands and leave the package on the table."
+  }
+ ],
+ "objects": [
+  {
+   "name": "wrist_weight_1",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "wrist_weight_2",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "zipper_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "bubble_mailer",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Two unfolded purple wrist weights lie separately near the front middle of the table.",
+  "The empty translucent zipper bag lies flat behind the weights.",
+  "The empty white bubble mailer lies left of the weights with its flap extended."
+ ],
+ "final_state": [
+  "Both wrist weights are folded into one compact bundle inside the zipper bag.",
+  "The zipper mouth is pressed closed.",
+  "The packed zipper bag is inside the bubble mailer.",
+  "The mailer flap is folded closed and the finished package rests on the table with hands clear."
+ ],
+ "success": {
+  "description": "Both folded weights are inside the closed zipper bag, that bag is inside the closed bubble mailer, and the package is resting on the table after release.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "zipper_bag"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "wrist_weight_1",
+      "wrist_weight_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "zipper_bag",
+     "b": "bubble_mailer"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "blue_retail_carton",
+      "small_carton",
+      "white_long_carton"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Dimensions and material properties are estimates from monocular video. Each weight is one continuous tetrahedral soft body with eight thick pads and a thin connecting strap, with no rigid or anchored subset. The two bags are deformable two-layer shells with a real open mouth and an extended lip. The checks use node-centroid distance between the named tail and head particle sets and fraction of material samples inside the deformed container; do not substitute axis-aligned bounding-box containment when evaluating the final state. The mailer flap check compares its free top edge with the top-panel landing row, 3 grid cells behind the mouth; their centroids should approach within 15 mm after folding. Zipper interlocking, adhesive retention and hands-clear require additional geometric/visual judgement: the shells do not implement a bonded zipper or adhesive seal. All listed success predicates are false at the initial scene; see run/initial_audit.json for measured values. No robot motion is supplied in this batch.",
+ "level2_checks_tri1": [
+  {
+   "predicate": "seal_closed",
+   "clause": "zipper bag closed; bubble mailer closed (flap down on landing)",
+   "check": {
+    "measure": "distance",
+    "args": {
+     "a": "bubble_mailer",
+     "b": "bubble_mailer",
+     "a_feature": "flap_edge",
+     "b_feature": "flap_landing"
+    },
+    "op": "<",
+    "value": 0.015,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri1": "moved from Level 1 unchanged: seals that won't close go to Level 2 (precedent); the zipper seal and the mailer flap/seal are closure mechanisms that Level 1 cannot close from a packed goal"
+   },
+   "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
+  },
+  {
+   "predicate": "seal_closed",
+   "clause": "zipper bag closed; bubble mailer closed (flap down on landing)",
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "zipper_bag_seal"
+    },
+    "op": "==",
+    "value": "closed",
+    "level2_tri1": "moved from Level 1 unchanged: seals that won't close go to Level 2 (precedent); the zipper seal and the mailer flap/seal are closure mechanisms that Level 1 cannot close from a packed goal"
+   },
+   "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
+  },
+  {
+   "predicate": "seal_closed",
+   "clause": "zipper bag closed; bubble mailer closed (flap down on landing)",
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "bubble_mailer_seal"
+    },
+    "op": "==",
+    "value": "closed",
+    "level2_tri1": "moved from Level 1 unchanged: seals that won't close go to Level 2 (precedent); the zipper seal and the mailer flap/seal are closure mechanisms that Level 1 cannot close from a packed goal"
+   },
+   "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
+  }
+ ],
+ "native_coverage_tri1": {
+  "zipper bag closed; bubble mailer closed (flap down on landing)": "Level 2: level2_checks_tri1[seal_closed] (3 checks, unchanged); the other clauses stay at Level 1"
+ },
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "wrist_weight_1",
+    "b": "wrist_weight_1",
+    "a_feature": "tail",
+    "b_feature": "head"
+   },
+   "op": "<",
+   "value": 0.13,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "wrist_weight_1",
+    "b": "zipper_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "wrist_weight_2",
+    "b": "wrist_weight_2",
+    "a_feature": "tail",
+    "b_feature": "head"
+   },
+   "op": "<",
+   "value": 0.13,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "wrist_weight_2",
+    "b": "zipper_bag"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "bubble_mailer",
+    "b": "table"
+   },
+   "op": ">=",
+   "value": 0.5,
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE"
+  }
+ ],
+ "not_modelled": [
+  "weight_fold",
+  "bag_seal",
+  "mailer_flap_fold"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

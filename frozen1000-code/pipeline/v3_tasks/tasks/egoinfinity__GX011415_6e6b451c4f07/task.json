@@ -1,0 +1,476 @@
+{
+ "scene_id": "egoinfinity__GX011415_6e6b451c4f07",
+ "clip_id": "egoinfinity:GX011415_6e6b451c4f07",
+ "instruction": "Use the nut driver to fasten four hex nuts onto the four axle ends on both sides of the second caster assembly, then place the completed assembly on the conveyor belt.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.8,
+   "action": "fasten",
+   "description": "The wearer finishes the first caster assembly, collecting nuts with the socket and turning them onto the axle ends on both faces."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 5.75,
+   "action": "place",
+   "description": "The wearer places the first completed caster assembly on the conveyor."
+  },
+  {
+   "t_start": 5.75,
+   "t_end": 6.6,
+   "action": "grasp",
+   "description": "The left hand picks up the second caster assembly from the parts bench."
+  },
+  {
+   "t_start": 6.6,
+   "t_end": 7.8,
+   "action": "fasten",
+   "description": "The right hand collects a nut with the driver socket and fastens the first exposed axle end."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 9.3,
+   "action": "fasten",
+   "description": "The wearer fastens the other axle end on the first face."
+  },
+  {
+   "t_start": 9.3,
+   "t_end": 10.0,
+   "action": "reorient",
+   "description": "The left hand flips the caster assembly to expose the opposite face."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 11.9,
+   "action": "fasten",
+   "description": "The driver picks up and fastens the third nut on the opposite face."
+  },
+  {
+   "t_start": 11.9,
+   "t_end": 13.9,
+   "action": "fasten",
+   "description": "The driver fastens the fourth nut while the left hand supports the assembly."
+  },
+  {
+   "t_start": 13.9,
+   "t_end": 14.46,
+   "action": "place",
+   "description": "The wearer transfers the second completed assembly onto the green conveyor belt."
+  }
+ ],
+ "objects": [
+  {
+   "name": "first_caster",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "second_caster",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "rear_caster",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "staged_caster",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "conveyor_caster_1",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "conveyor_caster_2",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "nut_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "nut_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "nut_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "nut_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_nuts",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pneumatic_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "utility_knife",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "lubricant_can",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "air_hose",
+   "role": "tool",
+   "material": "cable"
+  },
+  {
+   "name": "parts_bench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "conveyor_belt",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "first_caster_rest",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "robot_pedestal",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "overhead_hose_bracket",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The second caster assembly is on the parts bench, with all four axle threads exposed.",
+  "The four task nuts nut_1 through nut_4 lie loose, away from their axle seats.",
+  "The first caster is supported face-up on a small rest instead of being held by a person.",
+  "The driver lies on the parts bench and the conveyor destination for the second assembly is empty."
+ ],
+ "final_state": [
+  "Each of the four task nuts is threaded onto its assigned axle end and seated against the caster housing.",
+  "The completed second caster assembly rests on the conveyor, in the clear destination region.",
+  "The driver and both grippers are clear of the completed assembly."
+ ],
+ "success": {
+  "description": "All four nuts remain seated and aligned on the second caster assembly, and the completed assembly rests within the conveyor destination for at least one second after release.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "nut_1_screw",
+      "nut_2_screw",
+      "nut_3_screw",
+      "nut_4_screw"
+     ],
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "seated"
+     }
+    },
+    "op": ">=",
+    "value": 4
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "second_caster",
+     "b": {
+      "ranges": [
+       -0.75,
+       -0.02,
+       -0.23,
+       0.4
+      ],
+      "z_range": [
+       0.748,
+       0.97
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "VALIDATION LIMIT: complete fastening failed the seating/torque probes and remains unresolved; this scene must not be accepted as a validated fastened_to benchmark from geometric proximity alone. The unstable final contact revision was rolled back to source hash d349b3d0bc, which passes the static gate and retains a partly engaged nut. See REPORT.md for measured failures. Evaluation targets the complete second assembly sequence, approximately 5.75–14.46 s; the first assembly is context. All dimensions are assumed from a monocular clip. distance uses the nut body origin and point_b in the second_caster body frame; upright is the relative angle between the specified body-local axes. The conveyor region is in the void cell/world work frame, with its surface at z=0.75 m. The nuts and bolts have complementary convex helical collision pieces (3 mm pitch, deliberately enlarged), rather than a fastened_to label, latch or screw constraint. Geometric seat and alignment checks alone do not measure thread preload: a later evaluator must additionally release the grippers and verify axial retention under a modest outward pull; see run/thread_probe.json and REPORT.md for the performed mechanism probe and its limits. The powered pneumatic motor is not modeled: torque must come through physical rotation of the open hex socket with the robot wrist. Existing wheel revolute joints retain the wheels even before nut installation. Only nut_1 through nut_4 have mating internal thread geometry; supply_nuts is a collection of independent free hollow hex bodies with simplified bores. No robot routine or successful end-to-end rollout is supplied.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "nut_1",
+    "b": "second_caster",
+    "point_b": [
+     -0.073,
+     0,
+     0.0715
+    ],
+    "frame_b": "body"
+   },
+   "op": "<=",
+   "value": 0.001,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "nut_1",
+    "b": "second_caster",
+    "axis_a": [
+     0,
+     0,
+     1
+    ],
+    "axis_b": [
+     0,
+     0,
+     1
+    ],
+    "relative_axis_angle": true
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "nut_2",
+    "b": "second_caster",
+    "point_b": [
+     0.073,
+     0,
+     0.0715
+    ],
+    "frame_b": "body"
+   },
+   "op": "<=",
+   "value": 0.001,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "nut_2",
+    "b": "second_caster",
+    "axis_a": [
+     0,
+     0,
+     1
+    ],
+    "axis_b": [
+     0,
+     0,
+     1
+    ],
+    "relative_axis_angle": true
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "nut_3",
+    "b": "second_caster",
+    "point_b": [
+     -0.073,
+     0,
+     -0.0715
+    ],
+    "frame_b": "body"
+   },
+   "op": "<=",
+   "value": 0.001,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "nut_3",
+    "b": "second_caster",
+    "axis_a": [
+     0,
+     0,
+     1
+    ],
+    "axis_b": [
+     0,
+     0,
+     -1
+    ],
+    "relative_axis_angle": true
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "nut_4",
+    "b": "second_caster",
+    "point_b": [
+     0.073,
+     0,
+     -0.0715
+    ],
+    "frame_b": "body"
+   },
+   "op": "<=",
+   "value": 0.001,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "nut_4",
+    "b": "second_caster",
+    "axis_a": [
+     0,
+     0,
+     1
+    ],
+    "axis_b": [
+     0,
+     0,
+     -1
+    ],
+    "relative_axis_angle": true
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "nut_1_screw"
+   },
+   "op": "==",
+   "value": "seated",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "nut_2_screw"
+   },
+   "op": "==",
+   "value": "seated",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "nut_3_screw"
+   },
+   "op": "==",
+   "value": "seated",
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "nut_4_screw"
+   },
+   "op": "==",
+   "value": "seated",
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "NEEDS_MEASURE:tool_contact",
+   "args": {
+    "a": "pneumatic_driver",
+    "b": "second_caster"
+   },
+   "op": ">=",
+   "value": 1,
+   "tier": "PROCESS"
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

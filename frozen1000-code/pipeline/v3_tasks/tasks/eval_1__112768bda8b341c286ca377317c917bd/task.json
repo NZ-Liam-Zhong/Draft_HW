@@ -1,0 +1,355 @@
+{
+  "task": "Place two black circular parts from the cardboard box into the rightmost compartment of the first yellow bin, move the full yellow bin onto the left shelf, retrieve the empty yellow bin from the right shelf, and place two black circular parts from the cardboard box into its leftmost compartment.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "/World/asset_0004/authored/base_link",
+          "b": {
+            "frame": "/World/asset_0007/authored/base_link",
+            "xy_ranges": [
+              -0.1537,
+              -0.1193,
+              0.1537,
+              0.1193
+            ],
+            "z_range": [
+              0.0536,
+              0.0596
+            ],
+            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)",
+            "ontop_fixer2m": "fixer2j plan step 3 (ruling 3), minor region tweak: the converted box (x +-0.0637 = shelf hull shrunk by the bin AABB half-size 0.165 at its authored yaw) only admits yellow_bin_1 stacked on left_shelf_yellow_bin (asset_0047, kinematic, x -0.42..-0.26). x now = shelf collision hull (world -0.5983..-0.1417) shrunk by the bin's true half-width 0.0746 -> world -0.5237..-0.2163 (offsets +-0.1537); y unchanged (+-0.1193); z = the native |base - surface| <= 3 mm: shelf top 0.520, bin base 0.0426 below its origin -> origin z 0.5596..0.5656 (offsets 0.0536..0.0596). old: {\"xy\": [-0.0637, -0.1193, 0.0637, 0.1193], \"z\": [0.044, 0.2705]}"
+          }
+        },
+        "op": ">=",
+        "value": 1.0,
+        "hold_s": 1.0,
+        "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+        "predicate": "OnTop",
+        "pred_args": [
+          "yellow_bin_1",
+          "left_shelf"
+        ],
+        "tier": "CORE"
+      },
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0000/authored/base_link",
+            "/World/asset_0001/authored/base_link"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "frame": "/World/asset_0004/authored/base_link",
+                "compartments": [
+                  {
+                    "xy_ranges": [
+                      -0.2052,
+                      -0.1297,
+                      -0.1181,
+                      -0.0266
+                    ],
+                    "z_range": [
+                      -0.0374,
+                      0.0463
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.1212,
+                      -0.0917,
+                      -0.0381,
+                      0.0134
+                    ],
+                    "z_range": [
+                      -0.0374,
+                      0.0463
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0392,
+                      -0.0517,
+                      0.0399,
+                      0.0514
+                    ],
+                    "z_range": [
+                      -0.0374,
+                      0.0463
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      0.0368,
+                      -0.0117,
+                      0.1199,
+                      0.0914
+                    ],
+                    "z_range": [
+                      -0.0374,
+                      0.0463
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      0.1168,
+                      0.0283,
+                      0.2039,
+                      0.1294
+                    ],
+                    "z_range": [
+                      -0.0374,
+                      0.0463
+                    ]
+                  }
+                ],
+                "ordinal": 5,
+                "view_right_world": [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                "view_right_source": "coordinator ruling 3 (fixer2j plan): yellow_bin_1 right = world +y",
+                "corner_fixer2m": "ruling 3: yellow_bin_1 mesh is yawed 26 deg in its body frame, so the body-frame compartment boxes overlap at the corners. Measured (comp_overlap.py): feasible origin set = floor cells eroded by the part half-thickness (10.4 mm); with that, no neighbour cell lies in any box; with a 4 mm smaller erosion (origin-offset margin) 1-2 neighbour corner cells (2 mm grid) fall inside boxes 1,2,4,5 -> those boxes shrunk 2 mm on that side (box1 y1, box2 x1, box4 y0, box5 y0); own feasible cells kept 97-98%. yellow_bin_2 (78 deg yaw): no overlap."
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 2
+      },
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0002/authored/base_link",
+            "/World/asset_0003/authored/base_link"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "frame": "/World/asset_0005/authored/base_link",
+                "compartments": [
+                  {
+                    "xy_ranges": [
+                      -0.2052,
+                      -0.1297,
+                      -0.1181,
+                      -0.0266
+                    ],
+                    "z_range": [
+                      -0.0374,
+                      0.0463
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.1212,
+                      -0.0917,
+                      -0.0381,
+                      0.0134
+                    ],
+                    "z_range": [
+                      -0.0374,
+                      0.0463
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0392,
+                      -0.0517,
+                      0.0399,
+                      0.0514
+                    ],
+                    "z_range": [
+                      -0.0374,
+                      0.0463
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      0.0368,
+                      -0.0117,
+                      0.1199,
+                      0.0914
+                    ],
+                    "z_range": [
+                      -0.0374,
+                      0.0463
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      0.1168,
+                      0.0283,
+                      0.2039,
+                      0.1294
+                    ],
+                    "z_range": [
+                      -0.0374,
+                      0.0463
+                    ]
+                  }
+                ],
+                "ordinal": 1,
+                "view_right_world": [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                "view_right_source": "coordinator ruling 3 (fixer2j plan): yellow_bin_1 right = world +y",
+                "corner_fixer2m": "ruling 3: yellow_bin_1 mesh is yawed 26 deg in its body frame, so the body-frame compartment boxes overlap at the corners. Measured (comp_overlap.py): feasible origin set = floor cells eroded by the part half-thickness (10.4 mm); with that, no neighbour cell lies in any box; with a 4 mm smaller erosion (origin-offset margin) 1-2 neighbour corner cells (2 mm grid) fall inside boxes 1,2,4,5 -> those boxes shrunk 2 mm on that side (box1 y1, box2 x1, box4 y0, box5 y0); own feasible cells kept 97-98%. yellow_bin_2 (78 deg yaw): no overlap."
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "replaced_by_compartment_fixer2": [
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "part_1",
+        "yellow_bin_1"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0004/authored/base_link",
+        "xy_ranges": [
+          -0.0121,
+          -0.0321,
+          0.0121,
+          0.0321
+        ],
+        "z_range": [
+          -0.03,
+          0.0089
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "part_2",
+        "yellow_bin_1"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0004/authored/base_link",
+        "xy_ranges": [
+          -0.0121,
+          -0.0321,
+          0.0121,
+          0.0321
+        ],
+        "z_range": [
+          -0.03,
+          0.0089
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "part_3",
+        "yellow_bin_2"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0005/authored/base_link",
+        "xy_ranges": [
+          -0.0282,
+          -0.0082,
+          0.0282,
+          0.0082
+        ],
+        "z_range": [
+          -0.03,
+          0.0088
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    },
+    {
+      "predicate": "Inside",
+      "pred_args": [
+        "part_4",
+        "yellow_bin_2"
+      ],
+      "old_region": {
+        "frame": "/World/asset_0005/authored/base_link",
+        "xy_ranges": [
+          -0.0281,
+          -0.0081,
+          0.0281,
+          0.0081
+        ],
+        "z_range": [
+          -0.03,
+          0.0089
+        ],
+        "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+      }
+    }
+  ],
+  "native_coverage_fixer2": {
+    "Inside(part_1,yellow_bin_1)": "1 check(s): containment(hold 1.0s)[inside_fifth_compartment]",
+    "Inside(part_2,yellow_bin_1)": "1 check(s): containment(hold 1.0s)[inside_fifth_compartment]",
+    "OnTop(yellow_bin_1,left_shelf)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+    "Inside(part_3,yellow_bin_2)": "1 check(s): containment(hold 1.0s)[inside_leftmost_compartment]",
+    "Inside(part_4,yellow_bin_2)": "1 check(s): containment(hold 1.0s)[inside_leftmost_compartment]",
+    "clause: part_1 and part_2 are inside the rightmost compartment of yellow_bin_1.": "restates native predicates; checked by containment(hold 1.0s)(part_1,yellow_bin_1); containment(hold 1.0s)(part_2,yellow_bin_1); containment(hold 1.0s)(yellow_bin_1,left_shelf); height(hold 1.0s)(yellow_bin_1,left_shelf)",
+    "clause: yellow_bin_1 is resting stably on top of left_shelf with all contained parts intact.": "restates native predicates; checked by containment(hold 1.0s)(part_1,yellow_bin_1); containment(hold 1.0s)(part_2,yellow_bin_1); containment(hold 1.0s)(yellow_bin_1,left_shelf); height(hold 1.0s)(yellow_bin_1,left_shelf)",
+    "clause: part_3 and part_4 are inside the leftmost compartment of yellow_bin_2.": "restates native predicates; checked by containment(hold 1.0s)(part_3,yellow_bin_2); containment(hold 1.0s)(part_4,yellow_bin_2)"
+  },
+  "instruction": "Place two black circular parts from the cardboard box into the rightmost compartment of the first yellow bin, move the full yellow bin onto the left shelf, retrieve the empty yellow bin from the right shelf, and place two black circular parts from the cardboard box into its leftmost compartment.",
+  "scene_id": "eval_1__112768bda8b341c286ca377317c917bd",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.55,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+      "predicate": "OnTop",
+      "pred_args": [
+        "yellow_bin_1",
+        "left_shelf"
+      ],
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "compartment ordinal from detail check region",
+    "compartment ordinal from detail check region"
+  ]
+}

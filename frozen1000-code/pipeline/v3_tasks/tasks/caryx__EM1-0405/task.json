@@ -1,0 +1,177 @@
+{
+ "scene_id": "caryx__EM1-0405",
+ "clip_id": "caryx:EM1-0405",
+ "instruction": "Touch the black action camera, touch the right rim of the white dish, touch the camera again, then withdraw your right hand while leaving the camera lens-up beside the dish.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.2,
+   "action": "wait",
+   "description": "The camera rests lens-up on the glass tabletop to the right of the empty white dish."
+  },
+  {
+   "t_start": 2.2,
+   "t_end": 2.7,
+   "action": "reach",
+   "description": "The right hand approaches the camera with thumb and fingers open; the left hand remains unused."
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 3.2,
+   "action": "grasp",
+   "description": "The right hand closes around or contacts the camera housing; a lift is not clearly visible."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 4.7,
+   "action": "touch",
+   "description": "The hand shifts toward the dish and contacts its right rim while the camera remains beside it."
+  },
+  {
+   "t_start": 4.7,
+   "t_end": 5.35,
+   "action": "touch",
+   "description": "The right hand returns to contact the camera housing and front surface."
+  },
+  {
+   "t_start": 5.35,
+   "t_end": 5.8,
+   "action": "release",
+   "description": "The right hand opens and withdraws from the camera and dish."
+  },
+  {
+   "t_start": 5.8,
+   "t_end": 8.0,
+   "action": "wait",
+   "description": "The hand stays clear and the camera remains lens-up on the tabletop beside the dish."
+  }
+ ],
+ "objects": [
+  {
+   "name": "action_camera",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_dish",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "tool",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "action_camera rests lens-up on glass_table, to the right of white_dish",
+  "white_dish is empty and rests on glass_table",
+  "both robot hands are clear of the props",
+  "the ordered right-hand contact history is empty"
+ ],
+ "final_state": [
+  "action_camera remains lens-up in return_zone beside white_dish on glass_table",
+  "white_dish remains on glass_table",
+  "the right hand has contacted action_camera, white_dish, then action_camera again",
+  "the right hand is clear of action_camera after the contact sequence"
+ ],
+ "success": {
+  "description": "Complete the ordered right-hand camera–dish-rim–camera contact sequence, leave the camera in its tabletop return zone beside the dish, and keep the hand clear for one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "action_camera",
+     "b": "return_zone"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "action_camera"
+    },
+    "op": ">=",
+    "value": 0.9
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "action_camera",
+      "white_dish"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The dataset notes say grasp, lift, place in the white dish, grasp, and return. Inspection does not clearly show a lift or placement in the dish: the device stays beside the rim in the sampled contact frames, and table-registered first/last device features have a sub-pixel median residual. This specification follows the visible contact sequence; event times and actual contact are inferred from the hand images, with about 0.2 s timing uncertainty. IMPORTANT TEMPORAL SEMANTICS: args.after_contact_sequence is a required extension for the later evaluator, not a claim that a built-in backend already implements it. Log contacts of the right gripper with the listed entities in order, each for at least minimum_contact_s. Until the whole sequence is recorded, return 0 for each gated measure; afterward evaluate ordinary geometric containment or minimum right-finger surface clearance. Both full checks are therefore false at reset and can become true after the demonstrated sequence. Raw initial containment is already 1.0 and the hands are already clear; run/task_initial.json records those readings. Final pose alone cannot establish completion of this cyclic contact task. Do not substitute an unobserved intermediate dish-containment event. The scene has no routine or take. Both props are free rigid bodies; table appearance is a coated wood/glass approximation, and dimensions and evaluation tolerances are assumed as detailed in REPORT.md.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "action_camera",
+    "b": "return_zone",
+    "actor": "yam_bimanual",
+    "arm": "right",
+    "after_contact_sequence": [
+     "action_camera",
+     "white_dish",
+     "action_camera"
+    ],
+    "minimum_contact_s": 0.05
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "NEEDS_MEASURE:sequence",
+   "args": {
+    "actor": "yam_bimanual",
+    "arm": "right"
+   },
+   "op": "==",
+   "value": [
+    "action_camera",
+    "white_dish_right_rim",
+    "action_camera"
+   ]
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "no_discriminating_core": true,
+ "no_discriminating_core_note": "every CORE check passes at the start (round-trip, round-trip-by-touch, goal==start, or already-satisfied state); not tightenable by meaning without inventing a different outcome; kept unchanged (FIX2 precedent)"
+}

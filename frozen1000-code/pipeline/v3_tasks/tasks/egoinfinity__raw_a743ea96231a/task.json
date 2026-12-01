@@ -1,0 +1,227 @@
+{
+ "scene_id": "egoinfinity__raw_a743ea96231a",
+ "clip_id": "egoinfinity:raw_a743ea96231a",
+ "instruction": "Place the last black component from the cardboard box into the yellow organizer tray, stack the tray on the shelf organizer, and fold all four cardboard box flaps closed.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.8,
+   "action": "transfer",
+   "description": "The right hand lifts the last black component from the carton and inserts it into the partly filled compartment of the yellow organizer held by the left hand."
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 10.5,
+   "action": "align",
+   "description": "Both hands straighten and nest the black components in the yellow tray."
+  },
+  {
+   "t_start": 10.5,
+   "t_end": 16.8,
+   "action": "stack",
+   "description": "Both hands turn and place the loaded yellow tray on the organizer at the left shelf."
+  },
+  {
+   "t_start": 16.8,
+   "t_end": 23.0,
+   "action": "fold",
+   "description": "The hands fold the two end flaps of the empty carton inward."
+  },
+  {
+   "t_start": 23.0,
+   "t_end": 31.5,
+   "action": "close",
+   "description": "The hands fold the two long side flaps over the end flaps, bringing their edges together."
+  },
+  {
+   "t_start": 31.5,
+   "t_end": 39.63,
+   "action": "release",
+   "description": "The hands press the closed carton, then release it as the camera turns away."
+  }
+ ],
+ "objects": [
+  {
+   "name": "black_component",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_organizer",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "shelf_organizer",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "cardboard_box",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "adjacent_organizer",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "empty_organizer",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "box_work_stand",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tray_work_stand",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The open cardboard box contains the last loose black component.",
+  "All four box flaps are folded outward, at -3.135 rad; their hinges are free and limited.",
+  "The yellow organizer is horizontal in front of the carton and has three full rows, one partly filled row, and an empty end compartment.",
+  "The target shelf organizer is to the left, separate from the working yellow organizer."
+ ],
+ "final_state": [
+  "The last black component is in the partly filled compartment of the yellow organizer.",
+  "The loaded yellow organizer is turned approximately 90 degrees and stacked upright on the shelf organizer.",
+  "The carton is empty and all four flaps are folded inward, approximately pi/2 rad, with the long side flaps on top."
+ ],
+ "success": {
+  "description": "The last component is inside the loaded tray; the tray is stacked on the left shelf organizer; all four passive carton flap hinges are folded closed. These conditions persist for one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "black_component",
+     "b": "yellow_organizer"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "yellow_organizer",
+     "b": "shelf_organizer"
+    },
+    "op": "<=",
+    "value": 0.085,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.615
+     },
+     "statistic": "fraction",
+     "items": [
+      "shelf_row_1",
+      "shelf_row_2",
+      "shelf_row_3",
+      "shelf_row_4",
+      "shelf_row_5",
+      "tray",
+      "working_row_1",
+      "working_row_2",
+      "working_row_3",
+      "working_row_4"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.615 m = floor z 0.585 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The human is omitted. Fixed work stands replace the lap supporting the carton and tray. Corrugated board is approximated by a free rigid shell and four rigid panels with passive revolute score hinges; no motor or latch closes them. Existing rows of nested components are grouped into individual free rigid row bodies. Containment should use the component centre in the tray compartment and permit its upper lip to protrude above the rim. The distance check uses tray body origins, and assumes the loaded tray is oriented along the shelf tray when stacked; orientation and physical support should also be inspected. No robot routine or task execution is supplied in this batch. Metric dimensions and inertial properties are estimates from the monocular clip. All six holds_at_start flags were measured on the final live build (run/live_initial_audit.json); the task end state was not executed.",
+ "detail_checks": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box",
+    "joint": "flap_front_joint"
+   },
+   "op": ">=",
+   "value": 1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box",
+    "joint": "flap_back_joint"
+   },
+   "op": ">=",
+   "value": 1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box",
+    "joint": "flap_left_joint"
+   },
+   "op": ">=",
+   "value": 1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box",
+    "joint": "flap_right_joint"
+   },
+   "op": ">=",
+   "value": 1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "flap_fold"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

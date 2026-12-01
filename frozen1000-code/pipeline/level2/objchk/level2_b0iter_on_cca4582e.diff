@@ -1,0 +1,19 @@
+1517c1517,1532
+<         glayer.Export(str(out / "doab_gripper_layer.usda"))
+---
+>         if a.start_state:
+>             # l2op b0 fix (2026-11-29, inbox 19:47Z): the gripper bodies author PhysX solver iteration counts
+>             # (position 16 / velocity 4). PhysX applies a body's velocity iteration count beyond its own island: one idle
+>             # body with 4 velocity iterations parked 50 m away flips level1.py's own result on eval_1__0e4b68eb
+>             # (goal plug joints break at t=0). A start-state run (robustness: the scene's goal, the gripper never moves)
+>             # must run the scene's physics exactly as level1.py does -> remove the gripper's iteration overrides there.
+>             _stripped = []
+>             for _gp in gpaths:
+>                 for _p in Usd.PrimRange(stage.GetPrimAtPath(_gp)):
+>                     for _an in ("physxRigidBody:solverPositionIterationCount", "physxRigidBody:solverVelocityIterationCount"):
+>                         _spec = glayer.GetAttributeAtPath(_p.GetPath().AppendProperty(_an))
+>                         if _spec is not None:
+>                             glayer.GetPrimAtPath(_p.GetPath()).RemoveProperty(_spec)
+>                             _stripped.append(f"{_p.GetPath()}.{_an}")
+>             log["start_state_gripper_iterations_removed"] = _stripped
+>             glayer.Export(str(out / "doab_gripper_layer.usda"))

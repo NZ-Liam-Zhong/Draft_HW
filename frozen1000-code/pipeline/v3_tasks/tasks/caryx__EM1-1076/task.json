@@ -1,0 +1,177 @@
+{
+  "scene_id": "caryx__EM1-1076",
+  "clip_id": "caryx:EM1-1076",
+  "instruction": "Pick up the white charger and insert its two blades fully into the wall socket while keeping its cable connected.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.7,
+      "action": "approach",
+      "description": "The right hand approaches the charger lying on the wooden floor; the left hand stays idle."
+    },
+    {
+      "t_start": 1.7,
+      "t_end": 2.6,
+      "action": "grasp",
+      "description": "The right thumb and fingers grasp opposite sides of the rigid charger housing."
+    },
+    {
+      "t_start": 2.6,
+      "t_end": 3.9,
+      "action": "lift",
+      "description": "The right hand lifts the charger, with the connected flexible cable trailing behind it."
+    },
+    {
+      "t_start": 3.9,
+      "t_end": 4.7,
+      "action": "align",
+      "description": "The right hand turns the charger and aligns both blades with the lower receptacle in the displayed video."
+    },
+    {
+      "t_start": 4.7,
+      "t_end": 9.1,
+      "action": "insert",
+      "description": "The right hand presses the blades into the receptacle and seats the housing against the outlet."
+    },
+    {
+      "t_start": 9.1,
+      "t_end": 10.3,
+      "action": "release",
+      "description": "The right hand releases the seated charger and withdraws."
+    },
+    {
+      "t_start": 10.3,
+      "t_end": 12.4,
+      "action": "hold",
+      "description": "The charger remains inserted without hand support, with its cable connected and hanging toward the floor."
+    }
+  ],
+  "objects": [
+    {
+      "name": "charger",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "cable",
+      "role": "manipulated",
+      "material": "cable"
+    },
+    {
+      "name": "target_socket_rear",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "spare_socket_rear",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "coax_plate_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "coax_plate_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wood_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "wood_skirting",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The free rigid charger rests on the wooden floor beside the wall, with both blades exposed.",
+    "The flexible cable is connected to the charger's USB connector and lies in a loose loop on the floor.",
+    "Both wall receptacles are empty; the intended target is target_socket_rear.",
+    "The YAM bimanual robot is parked behind the phone camera with no object grasped."
+  ],
+  "final_state": [
+    "Both charger blades are seated in the target receptacle, the lower one in the displayed video.",
+    "The housing is close to the outlet face, centered approximately at (-0.006, 0.031, 0.326) metres.",
+    "The cable remains connected and trails away from the charger.",
+    "The charger remains in the socket after the right hand withdraws."
+  ],
+  "success": {
+    "description": "Seat the charger in the target receptacle and leave it there for at least one second after release, with the cable still connected.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "charger_outlet_plug"
+        },
+        "op": "==",
+        "value": "plugged",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "The video is rolled relative to gravity: its apparent vertical outlet stack runs horizontally in the simulation. The target fixture centre is (-0.006, -0.017, 0.326) m. At insertion the charger's local +x points along world -y, local +y along world +z, and local +z along world -x. Containment means the fraction of the rigid charger's geometry inside the stated work-frame region; the custom floor cell has a zero surface origin, making this the world frame. The start predicates are measured false by ctl eval. Geometric checks approximate seating and cannot certify electrical continuity or human/robot hand release; release requires the evaluator to verify absence of hand contact. The cable-to-USB bond and USB-to-housing connection are retained throughout. The scene contains the start state only, with no routine or recorded motion. Socket contact preload and friction are assumptions, and end-state retention has not been exercised. Phase boundaries are visual estimates from the 30 fps, 12.4 s clip. Cable retrofit 2026-11-07: charger_outlet_plug (rss.plug, 12 N, built unplugged with its mated seat in target_socket_rear) must end plugged.",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "charger",
+        "b": "target_socket_rear"
+      },
+      "op": "<=",
+      "value": 0.052,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "charger"
+      },
+      "op": ">=",
+      "value": 0.3,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "charger",
+        "b": {
+          "ranges": [
+            -0.022,
+            -0.011,
+            0.01,
+            0.08
+          ],
+          "z_range": [
+            0.301,
+            0.351
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.99,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

@@ -1,0 +1,180 @@
+{
+ "scene_id": "openaoe__raw_019fdf3a-798c-43cd-af9f-b24beb165c48_seg_4",
+ "clip_id": "openaoe:raw_019fdf3a-798c-43cd-af9f-b24beb165c48_seg_4",
+ "instruction": "Release the narrow DVD tray fascia from the optical drive and place it flat on the worktop to the drive's right.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 10.5,
+   "action": "grasp",
+   "description": "Left hand steadies the drive housing while the right hand pinches and rocks the narrow DVD fascia."
+  },
+  {
+   "t_start": 10.5,
+   "t_end": 24.0,
+   "action": "release",
+   "description": "Both hands reposition; fingers press the housing and work along the fascia corners to release its clips."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 40.5,
+   "action": "pull",
+   "description": "The housing is held down while the fascia is repeatedly rocked and pulled away from the tray front."
+  },
+  {
+   "t_start": 40.5,
+   "t_end": 42.5,
+   "action": "detach",
+   "description": "Right hand pulls the narrow fascia free and lifts it above the drive."
+  },
+  {
+   "t_start": 42.5,
+   "t_end": 49.8,
+   "action": "inspect",
+   "description": "Left hand holds the housing and the right hand checks the exposed tray-front opening while retaining or repositioning the detached strip."
+  },
+  {
+   "t_start": 49.8,
+   "t_end": 52.43,
+   "action": "place",
+   "description": "Right hand sets the fascia on the worktop beside the screwdriver, to the drive's right, and both hands withdraw."
+  }
+ ],
+ "objects": [
+  {
+   "name": "drive",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "fascia",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "precision_driver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "spare_mechanism",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_rack",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The optical drive rests on the worktop, silver labelled cover upward and black front toward the operator.",
+  "The narrow DVD fascia is seated against the closed tray front.",
+  "An already detached ribbed mechanism lies to the left; the open bit case and silver precision screwdriver are parked to the right.",
+  "The drive housing remains assembled and the tray slide is at its closed limit."
+ ],
+ "final_state": [
+  "The narrow DVD fascia is detached and lies on the worktop to the right of the drive, printed face upward and long axis approximately front to back.",
+  "The main drive housing remains assembled with its exposed tray-front opening visible.",
+  "The spare mechanism, screwdriver, bit case and tissue remain parked."
+ ],
+ "success": {
+  "description": "The fascia is separated from the drive and left inside the empty worktop landing region to its right.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "fascia",
+     "b": "fascia_landing"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "BitCase",
+      "Drive",
+      "driver",
+      "loose_screw",
+      "mechanism",
+      "panel",
+      "rack"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The visible segment removes only the narrow tray fascia; it does not show the full casing/PCB/mechanism disassembly or screwdriver unscrewing described by the dataset summary. Phase times are approximate visual anchors. The drive has a free housing and a passive tray slide; the fascia is a free body retained on drive/tray by the fascia_clips snap, with a 10 N release force. The screwdriver is an untouched static tool in this segment. fascia_landing is an invisible RegionSpec in the work-surface frame: xy [-0.025,-0.240,0.150,-0.160] m, z [0,0.025] m. Initial distance is about 0.0916 m from the final successfully loaded generation's poses; initial containment is zero because the fascia's entire y extent is outside the landing region. An earlier ctl eval measured 0.097536 m before the final dimensional fit. The checks require fascia_clips to be separate, but do not fully measure printed-face-up orientation. No robot routine or take is included. The live process crashed in native USD/renderer code during a later background-cabinet experiment; scene.py was restored to the last successfully built physical scene, but its final gate and side snapshot could not be repeated without the forbidden page restart.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "fascia",
+    "b": "drive"
+   },
+   "op": ">=",
+   "value": 0.13,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "fascia_clips"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "separate state + distance DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

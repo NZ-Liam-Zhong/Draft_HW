@@ -1,0 +1,20 @@
+--- ext_patches.base.py	2026-11-15 12:39:02.997627053 +0000
++++ ext_patches.py	2026-11-15 12:39:03.017629119 +0000
+@@ -392,6 +392,17 @@
+             if len(dbg) < 3:
+                 dbg.append(("pred", [round(v, 3) for v in o + _eoff]))   # level2gap 2f: the evaluator point
+             continue"""),
++    # 2k. a part ALREADY held (place.carry_held, l2a 2026-11-15): the spot must also leave room for the gripper that
++    #     keeps its grasp. The connector sets _EXT["goal_fit"](origin, quat) -> bool for that search only; a spot
++    #     failing it is skipped like one the object does not fit (EM1-1129 g0: the first spot for an unplugged
++    #     adapter put the palm 1 mm from the wall -> palm_contact during the carry).
++    ("""        log(f"planner: derived target for {name} from {m} {op} {val} ({b}): origin {[round(v, 3) for v in o]} \"""",
++     """        _gfit = _EXT.get("goal_fit")   # level2gap 2k: room for the holding gripper at the spot
++        if _gfit is not None and not _gfit(tuple(float(v) for v in o), q):
++            if len(dbg) < 6:
++                dbg.append(("gripper", [round(v, 3) for v in o]))
++            continue
++        log(f"planner: derived target for {name} from {m} {op} {val} ({b}): origin {[round(v, 3) for v in o]} \""""),
+     ("""        if not tmp.clear(tuple(o), q, lift_z=zs + 0.006):
+             if len(dbg) < 6:""",
+      """        if not _fine and not tmp.clear(tuple(o), q, lift_z=zs + 0.006):   # 2j: a hanging seat is checked whole

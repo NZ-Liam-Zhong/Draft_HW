@@ -1,0 +1,879 @@
+{
+ "scene_id": "openaoe__raw_019fd7bc-da9c-4297-90b7-633625326660_seg_9",
+ "clip_id": "openaoe:raw_019fd7bc-da9c-4297-90b7-633625326660_seg_9",
+ "instruction": "Fill the four remaining positions in the third bay of the yellow tray with black circular parts from the carton, aligning and pressing each part into place.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 6.0,
+   "action": "align",
+   "description": "The left hand steadies the partly filled third bay and aligns the existing black parts."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 11.5,
+   "action": "press",
+   "description": "Both hands adjust and seat the existing parts while keeping the tray steady."
+  },
+  {
+   "t_start": 11.5,
+   "t_end": 14.0,
+   "action": "grasp",
+   "description": "The right hand reaches into the carton and retrieves another circular part; the left hand holds the row."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 17.5,
+   "action": "place",
+   "description": "The right hand lowers the retrieved part into the next open position of the third bay."
+  },
+  {
+   "t_start": 17.5,
+   "t_end": 24.8,
+   "action": "align",
+   "description": "The hands align and press the new part against the existing row."
+  },
+  {
+   "t_start": 24.8,
+   "t_end": 27.5,
+   "action": "grasp",
+   "description": "The right hand retrieves a second additional circular part from the carton."
+  },
+  {
+   "t_start": 27.5,
+   "t_end": 30.5,
+   "action": "place",
+   "description": "The right hand inserts the second additional part into the next position."
+  },
+  {
+   "t_start": 30.5,
+   "t_end": 38.0,
+   "action": "press",
+   "description": "The left hand stabilizes the row while the right hand aligns and presses the part into place."
+  },
+  {
+   "t_start": 38.0,
+   "t_end": 40.8,
+   "action": "grasp",
+   "description": "The right hand retrieves a third additional part from the carton."
+  },
+  {
+   "t_start": 40.8,
+   "t_end": 44.0,
+   "action": "place",
+   "description": "The third additional part is lowered into the next empty position in the third bay."
+  },
+  {
+   "t_start": 44.0,
+   "t_end": 51.2,
+   "action": "align",
+   "description": "The operator aligns and presses the row while the other hand braces the neighboring pieces."
+  },
+  {
+   "t_start": 51.2,
+   "t_end": 53.8,
+   "action": "grasp",
+   "description": "The right hand retrieves a fourth additional part from the carton."
+  },
+  {
+   "t_start": 53.8,
+   "t_end": 57.0,
+   "action": "place",
+   "description": "The fourth additional part is placed in the last open position of the third bay."
+  },
+  {
+   "t_start": 57.0,
+   "t_end": 61.64,
+   "action": "press",
+   "description": "The operator finishes aligning and seating the six-part third row; the two rightmost bays remain empty."
+  }
+ ],
+ "objects": [
+  {
+   "name": "packing_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "source_carton",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "loaded_organizer",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "empty_organizer",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "red_left_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "red_right_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "work_pad",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "left_bench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "right_bench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "red_bin_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_near",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_far",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_1_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_1_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_1_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_1_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_1_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_1_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_2_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_2_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_2_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_2_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_2_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_2_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_3_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packed_3_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_16",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_17",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_18",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_19",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_20",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_21",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_22",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_23",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_24",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_25",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_26",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_27",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_28",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_29",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_30",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_31",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_32",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_1_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_1_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_1_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_1_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_1_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_1_6",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_2_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_2_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_2_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_2_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_2_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_2_6",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_3_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_3_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_3_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_3_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_3_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "organizer_stock_3_6",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_left_flap",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "carton_right_flap",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "carton_far_flap",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "cardboard_offcut",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "packing_foam_1",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "packing_foam_2",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "packing_foam_3",
+   "role": "fixture",
+   "material": "soft"
+  }
+ ],
+ "initial_state": [
+  "The central packing_tray has five bays ordered from left to right in camera reference.",
+  "Bays one and two each contain six parts; bay three contains packed_3_1 and packed_3_2 in its two farthest positions; bays four and five are empty.",
+  "Thirty-two free circular stock parts form a settled heap in the source carton assembly.",
+  "The loaded side organizer contains three groups of ribbed rectangular pieces; the other side organizer is empty.",
+  "The central tray rests on a rigid work pad replacing the operator's lap, and the YAM is parked on its nearby mounting bridge."
+ ],
+ "final_state": [
+  "The third bay contains six aligned, seated circular parts: the two existing parts and four parts transferred from the carton.",
+  "The first two loaded bays remain loaded and the two rightmost bays remain empty.",
+  "The four transferred parts remain within their separate destination slots for at least one second."
+ ],
+ "success": {
+  "description": "Complete the third six-part row by placing four distinct loose circular parts in the four empty slots, with their broad faces aligned with the two existing parts and their lower edges seated in the tray.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "stock_17",
+      "stock_18",
+      "stock_19",
+      "stock_20"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "third_slot_3",
+        "third_slot_4",
+        "third_slot_5",
+        "third_slot_6"
+       ]
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 4
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "packed_1_1",
+      "packed_1_2",
+      "packed_1_3",
+      "packed_1_4",
+      "packed_1_5",
+      "packed_1_6",
+      "packed_2_1",
+      "packed_2_2",
+      "packed_2_3",
+      "packed_2_4",
+      "packed_2_5",
+      "packed_2_6",
+      "packed_3_1",
+      "packed_3_2",
+      "packing_tray",
+      "stock_01",
+      "stock_02",
+      "stock_03",
+      "stock_04",
+      "stock_05",
+      "stock_06",
+      "stock_07",
+      "stock_08",
+      "stock_09",
+      "stock_10",
+      "stock_11",
+      "stock_12",
+      "stock_13",
+      "stock_14",
+      "stock_15",
+      "stock_16",
+      "stock_17",
+      "stock_18",
+      "stock_19",
+      "stock_20",
+      "stock_21",
+      "stock_22",
+      "stock_23",
+      "stock_24",
+      "stock_25",
+      "stock_26",
+      "stock_27",
+      "stock_28",
+      "stock_29",
+      "stock_30",
+      "stock_31",
+      "stock_32"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The visible clip ends with three loaded bays and two empty bays, rather than a completely full five-bay tray. Initial third-bay occupancy is assumed to be two because the hand occludes it; four retrieval cycles and six parts at the end support that assumption. All four containment readings were measured as 0.0 with ctl eval; the initial third-bay centre count was measured as two (run/success_baseline.json). third_slot_3 through third_slot_6 are tray-local RegionSpecs, numbered from the far end toward the operator. Use the fraction of the part collision geometry inside the region; the baseline uses convex-collider vertex fraction. The real parts are indistinguishable: stock_17 through stock_20 are canonical evaluation identities only; an evaluator should permit a one-to-one reassignment of any four distinct stock_* parts to these four slots. Preservation of the existing rows is required by the instruction but is not separately encoded as an initially true check. Pressing force and exact individual source-part identities cannot be recovered from the clip; final seating and alignment are their geometric proxies. Phase boundaries are approximate, generally within about 1-2 seconds. The source_carton name denotes the bottom of an assembly with carton_left, carton_right, carton_near and carton_far; its structural panels are rigid, with paper-kind flaps. No robot routine or simulated task completion was produced; the delivered scene is the opening state. Retrofit: each seated circular part is retained by a 5 N tray-to-part snap. The four new snaps seat_third_slot_3 through seat_third_slot_6 use stock_17 through stock_20 respectively, matching the existing canonical containment identities. Reassignment of identical source parts must consistently rebind both the corresponding snap endpoint and its containment check before building; mechanism checks read the actual declared joins. Initial snap states were read with ctl eval and saved in run/retrofit_start_states.json. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_1_1"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_1_2"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_1_3"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_1_4"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_1_5"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_1_6"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_2_1"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_2_2"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_2_3"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_2_4"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_2_5"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_2_6"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_3_1"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_packed_3_2"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "count_interim_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "stock_17",
+    "b": "third_slot_3"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "stock_18",
+    "b": "third_slot_4"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "stock_19",
+    "b": "third_slot_5"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "stock_20",
+    "b": "third_slot_6"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_third_slot_3"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_third_slot_4"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_third_slot_5"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "seat_third_slot_6"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "H packed seats DETAIL | MISSING: count seated in bay (slot-agnostic)",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

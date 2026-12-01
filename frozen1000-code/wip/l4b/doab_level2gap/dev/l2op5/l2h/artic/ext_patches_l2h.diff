@@ -1,0 +1,161 @@
+--- src/ext_patches.py	2026-11-14 00:25:37.621419432 -0500
++++ ext_patches_l2h.py	2026-11-14 01:41:29.926063872 -0500
+@@ -158,6 +158,158 @@
+             dbg.append(("mate_err", str(exc)[:80]))
+     tried = 0
+     for (x, y) in cands:"""),
++    # 5. articulated objects (L2h 2026-11-14, articulated requeue 0/10): grasp_candidates sampled the WHOLE asset
++    #    (parts_of = carton_body + dust flaps + lid, Carrier + key caps, box + lid/side flaps), so the jaws closed on
++    #    hinged links: the flap swung and the frame body stayed (lift 0.0000, "attached" by the object's own hinges),
++    #    or a 2 mm flap at its limit dragged the carton up. Grasps now come from the frame body (+ links welded to it
++    #    by fixed joints) only; the other links stay obstacles for the approach (overlap queries ignore only the frame).
++    ('''_PTS = {}
++''', '''_PTS = {}
++_ARTIC = {}   # level2gap: name -> (frame-body set, movable-link set) of an articulated object
++
++
++def _artic_links(name):
++    """(rigid bodies welded to the frame body, rigid bodies tied to it through non-fixed joints) of the named object,
++    both limited to the frame body's articulation (nearest ancestor with ArticulationRootAPI); ((op,), ()) if none."""
++    if name in _ARTIC:
++        return _ARTIC[name]
++    from pxr import UsdPhysics
++    op = obj_path(name)
++    st = world._stage
++    res = ((op,), ())
++    try:
++        pr = st.GetPrimAtPath(op)
++        root = None
++        while pr and str(pr.GetPath()) != "/":
++            if pr.HasAPI(UsdPhysics.ArticulationRootAPI):
++                root = str(pr.GetPath())
++                break
++            pr = pr.GetParent()
++        if root is not None:
++            edges = []
++            for jp in st.Traverse():
++                if not jp.IsA(UsdPhysics.Joint) or not str(jp.GetPath()).startswith(root + "/"):
++                    continue
++                j = UsdPhysics.Joint(jp)
++                if j.GetJointEnabledAttr().Get() is False:
++                    continue
++                b0 = [str(t) for t in j.GetBody0Rel().GetTargets()]
++                b1 = [str(t) for t in j.GetBody1Rel().GetTargets()]
++                if b0 and b1 and b0[0].startswith(root + "/") and b1[0].startswith(root + "/"):
++                    edges.append((b0[0], b1[0], jp.IsA(UsdPhysics.FixedJoint)))
++            frame, moving, grow = {op}, set(), True
++            while grow:
++                grow = False
++                for a, b, fixed in edges:
++                    for x, y in ((a, b), (b, a)):
++                        if x in frame and y not in frame and y not in moving:
++                            (frame if fixed else moving).add(y)
++                            grow = True
++                        elif x in moving and y not in frame and y not in moving:
++                            moving.add(y)
++                            grow = True
++            if moving:
++                res = (tuple(sorted(frame)), tuple(sorted(moving)))
++    except Exception as exc:  # noqa: BLE001
++        log("planner: articulation links of", name, "failed:", repr(exc)[:200])
++    _ARTIC[name] = res
++    if res[1]:
++        log(f"planner: {name} is articulated: grasps on {list(res[0])}, hinged/sliding links {len(res[1])} kept as obstacles")
++    return res
++
++
++def _frame_body_points(name, p, q):
++    """World points of the frame body's own colliders (+ fixed-welded links) for an articulated object, else None.
++    Authored (time 0) transforms -> body frame by the frame body's authored pose -> live pose (p, q)."""
++    key = ("__frame__", name)
++    if key not in _PTS:
++        L = None
++        frame, moving = _artic_links(name)
++        if moving:
++            from pxr import UsdGeom, UsdPhysics
++            sc = world.scene
++            op = obj_path(name)
++            fp0, fq0 = sc.usd_pose(op)
++            out = []
++            for c in sc.colliders:
++                own = next((f for f in frame if c == f or c.startswith(f + "/")), None)
++                if own is None:
++                    continue
++                prim = world._stage.GetPrimAtPath(c)
++                anc, nested = prim.GetParent(), False   # a collider of a rigid link nested under the frame body
++                while anc and str(anc.GetPath()) != own and str(anc.GetPath()) != "/":
++                    if anc.HasAPI(UsdPhysics.RigidBodyAPI):
++                        nested = True
++                        break
++                    anc = anc.GetParent()
++                if nested:
++                    continue
++                loc = _surface_samples(prim)
++                if loc is None or not len(loc):
++                    continue
++                m = _np.array(UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0), float).T
++                out.append((loc @ m[:3, :3].T + m[:3, 3] - _np.asarray(fp0)) @ Rm(fq0))
++            if out:
++                L = _np.vstack(out)
++                if len(L) > 4000:
++                    L = L[_np.random.RandomState(0).choice(len(L), 4000, replace=False)]
++                if len(L) < 50:
++                    L = None
++            log(f"planner: {name}: frame-body grasp points {0 if L is None else len(L)}")
++        _PTS[key] = L
++    L = _PTS[key]
++    return None if L is None else L @ Rm(q).T + _np.asarray(p)
++'''),
++    ('''    p, q = world.pose(name)
++    P = world_points(name, p, q)
++    zbot = float(P[:, 2].min())
++    com = P.mean(0)''',
++     '''    p, q = world.pose(name)
++    P = world_points(name, p, q)
++    _Pf = _frame_body_points(name, p, q)   # level2gap: articulated -> jaws on the frame body, not on its hinged links
++    if _Pf is not None:
++        P = _Pf
++    zbot = float(P[:, 2].min())
++    com = P.mean(0)'''),
++    # 5b. the object's own hinges / slides do not hold it to the world: "attached" listed them (dust_a_hinge, Travel_003)
++    ('''    op = obj_path(name)
++    out = []
++    st = world._stage
++    for pr in st.Traverse():
++        if not pr.IsA(UsdPhysics.Joint):''',
++     '''    op = obj_path(name)
++    out = []
++    st = world._stage
++    _own = tuple(_artic_links(name)[0]) + tuple(_artic_links(name)[1])   # level2gap: the object's own links
++    for pr in st.Traverse():
++        if not pr.IsA(UsdPhysics.Joint):'''),
++    ('''        mine = lambda ts: any(t == op or t.startswith(op + "/") or op.startswith(t + "/") for t in ts)''',
++     '''        mine = lambda ts: any(t == o or t.startswith(o + "/") or o.startswith(t + "/") for t in ts for o in _own)'''),
++    # 5c. thin walls (2 mm cardboard rims): Gripper.holding() wants the pads > 4 mm apart, but grasp_candidates
++    #     accepts clusters from 1.5 mm. Every rim pinch (closed 1.8 mm, carton lifted 0.0297-0.030 of 0.03) was read
++    #     as "not held" (3da8c7b7 g11..g35, 9+ attempts each). Held = pads stopped at >= half the grasped width
++    #     (>= 0.8 mm, at most the old 4 mm) AND the object came up with the jaws (unchanged lift test).
++    ("""        held = all(gr.holding() for gr in gs) and abs((pz - p_g[2]) - 0.03) < 0.012""",
++     """        held = all(gr.holding(min_width=min(0.004, max(0.0008, 0.5 * c_["width"]))) for gr, c_ in zip(gs, chosen)) \\
++            and abs((pz - p_g[2]) - 0.03) < 0.012"""),
++    # 5d. containment target: the support under a candidate spot must carry the footprint. find_support took the first
++    #     collider from above, so in 3da8c7b7 packed_area (table region) the scene's right_arm link_4 (top z 1.056,
++    #     covering 2 of 9 footprint points) became the "floor": the carton was released 31 cm above the table on the
++    #     arm link, fell (placed xy_err 0.73, dz -0.996) and its dust_a flap swung into the palm (guard, g29 dev run
++    #     06:34Z). A support covering < 6 of 9 footprint points (+-0.4 extent grid) is skipped and the search goes on
++    #     below it; the object-fit test then rejects spots under the arm.
++    ("""        zs = find_support(fx, fy, hx, hy, ztop, (float(lo[2]) - 0.05) if _cont else ztop - 2.0, ign)
++        if zs is None and _cont:""",
++     """        zs = find_support(fx, fy, hx, hy, ztop, (float(lo[2]) - 0.05) if _cont else ztop - 2.0, ign)
++        while zs is not None and _cont:   # level2gap: skip supports that do not carry the footprint
++            _cov = sum(bool(world.overlap((fx + a_ * hx, fy + b_ * hy, zs - 0.004), (0.004, 0.004, 0.003), ignore=ign))
++                       for a_ in (-1, 0, 1) for b_ in (-1, 0, 1))
++            if _cov >= 6:
++                break
++            if len(dbg) < 6:
++                dbg.append(("thin_support", round(zs, 3), _cov))
++            zs = find_support(fx, fy, hx, hy, zs - 0.012, float(lo[2]) - 0.05, ign)
++        if zs is None and _cont:"""),
+ ]
+ 
+ PRIMITIVES = [

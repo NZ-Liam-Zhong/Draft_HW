@@ -1,0 +1,23 @@
+--- a/scene.py
++++ b/scene.py
+@@ -27,15 +27,17 @@
+ 
+ rss.register_cell(rss.CellSpec(name='wiring_desk',surface_z=.75,center=(0,0,0),half=(.60,.225,.015),provenance='Phone clip desk, scale assumed from device size'))
+ # Newton VBD supplies the material cable joints and paper shells.
+-physics=rss.GENERIC.with_backend('*',rss.backend('vbd',rigid_body_contact_buffer_size=1024,rigid_contact_history=True))
+-physics=replace(physics,collision=rss.CollisionSpec(contact_matching='sticky'))
++_soft=rss.backend('vbd',rigid_body_contact_buffer_size=1024,rigid_contact_history=True)
++physics=rss.MUJOCO_500HZ.with_backend('paper',_soft)  # rods on MuJoCo with the parts (probe)
++physics=replace(physics,collision=replace(physics.collision,contact_matching='sticky'))  # keep MuJoCo's contact law
+ scene=rss.Scene(cell='wiring_desk',physics=physics,name='terminal_wiring',render=replace(LAB,scenery='',key_intensity=1.35,ambient=(1.05,1.05,1.05),quality='preview'))
+ 
+ # The manipulated device has a free base and five passive revolute screw spindles.
+ device_at=(-.337,.006,0.)
+ device_yaw=40.1
+ terminal_device=prop('terminal_device','terminal_device.usda',device_at,device_yaw,
+-    joints=tuple(rss.JointSpec(name=f'terminal_screw_{i}',q=0,friction=.015,damping=.003,target_ke=0,target_kd=0) for i in range(5)))
++    joints=tuple(rss.JointSpec(name=f'terminal_screw_{i}',q=0,friction=.015,damping=.003,target_ke=0,target_kd=0) for i in (0,2,3,4)))
++scene.add(rss.screw('terminal_screw_1',part='terminal_device/screw_1',into='terminal_device/housing',pitch=.0005,thread_len=.004,crack_torque=.2,break_force=5.0,state='threaded',travel=.0005))
+ 
+ # A working pair beside the terminal and a spare pair on the right. The working
+ # pair's placement under the absent hands is inferred from later contact frames.

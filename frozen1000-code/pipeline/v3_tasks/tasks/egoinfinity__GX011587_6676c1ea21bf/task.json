@@ -1,0 +1,803 @@
+{
+ "scene_id": "egoinfinity__GX011587_6676c1ea21bf",
+ "clip_id": "egoinfinity:GX011587_6676c1ea21bf",
+ "instruction": "Use the tongs to load the five washers individually from the front tray onto the punch-press die, cycle the press for each washer, and collect all five stamped washers in the pile on the left.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3.2,
+   "action": "load",
+   "description": "Pick washer 1 with the tongs and seat it flat on the cylindrical die."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 4.8,
+   "action": "stamp_and_eject",
+   "description": "Withdraw the tongs, cycle the press, and air-eject washer 1 toward the left pile."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 5.6,
+   "action": "load",
+   "description": "Pick washer 2 with the tongs and seat it flat on the cylindrical die."
+  },
+  {
+   "t_start": 5.6,
+   "t_end": 7.2,
+   "action": "stamp_and_eject",
+   "description": "Withdraw the tongs, cycle the press, and air-eject washer 2 toward the left pile."
+  },
+  {
+   "t_start": 7.2,
+   "t_end": 8.0,
+   "action": "load",
+   "description": "Pick washer 3 with the tongs and seat it flat on the cylindrical die."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 9.6,
+   "action": "stamp_and_eject",
+   "description": "Withdraw the tongs, cycle the press, and air-eject washer 3 toward the left pile."
+  },
+  {
+   "t_start": 9.6,
+   "t_end": 12.8,
+   "action": "resupply",
+   "description": "The operator gathers another stack of blanks; the robot adaptation instead selects individual tray washers."
+  },
+  {
+   "t_start": 12.8,
+   "t_end": 14.4,
+   "action": "load",
+   "description": "Pick washer 4 with the tongs and seat it flat on the cylindrical die."
+  },
+  {
+   "t_start": 14.4,
+   "t_end": 15.8,
+   "action": "stamp_and_eject",
+   "description": "Withdraw the tongs, cycle the press, and air-eject washer 4 toward the left pile."
+  },
+  {
+   "t_start": 15.8,
+   "t_end": 16.8,
+   "action": "load",
+   "description": "Pick washer 5 with the tongs and seat it flat on the cylindrical die."
+  },
+  {
+   "t_start": 16.8,
+   "t_end": 18.4,
+   "action": "stamp_and_eject",
+   "description": "Withdraw the tongs, cycle the press, and air-eject washer 5 toward the left pile."
+  },
+  {
+   "t_start": 18.4,
+   "t_end": 19.2,
+   "action": "finish",
+   "description": "Leave the die clear and the processed washers in the collection area."
+  }
+ ],
+ "objects": [
+  {
+   "name": "washer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "washer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "washer_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "washer_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "washer_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "tongs",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "supply_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_pile",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "press",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "ram",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "die",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cycle_button",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "cycle_switch",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "ram_slide",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "oil_bottle",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_16",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_17",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_18",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_19",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_20",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_21",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_22",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_23",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_24",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_25",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_26",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_27",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_28",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_29",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_30",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_31",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_32",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_33",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_34",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_35",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_36",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_37",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_38",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_39",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_40",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_41",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_42",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_43",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_44",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_45",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Five raw washers lie separately in the front supply tray.",
+  "The die is empty, the ram is retracted, and the cycle button is released.",
+  "Forty-five previously finished washers are already on the left collection surface; they do not count toward task success."
+ ],
+ "final_state": [
+  "All five named raw washers have each completed a press stroke and air ejection.",
+  "All five named washers rest in the left collection region."
+ ],
+ "success": {
+  "description": "Each named blank must be stamped by the press and air-ejected, then remain in the left collection area for at least one second; merely moving an unstamped washer to the pile fails.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.465,
+         -0.23,
+         -0.125,
+         0.39
+        ],
+        "z_range": [
+         0.023,
+         0.09
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "washer_1",
+      "washer_2",
+      "washer_3",
+      "washer_4",
+      "washer_5"
+     ]
+    },
+    "op": ">=",
+    "value": 5,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "cycle_button",
+      "finished_01",
+      "finished_02",
+      "finished_03",
+      "finished_04",
+      "finished_05",
+      "finished_06",
+      "finished_07",
+      "finished_08",
+      "finished_09",
+      "finished_10",
+      "finished_11",
+      "finished_12",
+      "finished_13",
+      "finished_14",
+      "finished_15",
+      "finished_16",
+      "finished_17",
+      "finished_18",
+      "finished_19",
+      "finished_20",
+      "finished_21",
+      "finished_22",
+      "finished_23",
+      "finished_24",
+      "finished_25",
+      "finished_26",
+      "finished_27",
+      "finished_28",
+      "finished_29",
+      "finished_30",
+      "finished_31",
+      "finished_32",
+      "finished_33",
+      "finished_34",
+      "finished_35",
+      "finished_36",
+      "finished_37",
+      "finished_38",
+      "finished_39",
+      "finished_40",
+      "finished_41",
+      "finished_42",
+      "finished_43",
+      "finished_44",
+      "finished_45",
+      "oil_bottle",
+      "ram",
+      "tongs",
+      "washer_1",
+      "washer_2",
+      "washer_3",
+      "washer_4",
+      "washer_5"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The five named task washers are distinct from the 45 pre-existing finished washers. All success checks were false at the measured initial state. Stamping is a persistent process state, not plastic deformation. A scene-local physical-button / force-driven-ram / air-force state machine is in press_device.py; a loaded-device diagnostic completed a stroke and ejected a washer into the collection region, while an empty-die button press was rejected. The cycle trigger and two-stage air pulse are inferred. Custom washer mechanism_state reads each washer Ref.state; the later evaluator/export must preserve that custom state machine and its force hooks. Standard button descriptors or geometry-only export are insufficient; Isaac execution of the custom controller is unverified. Coordinates are metres in the bench work-surface frame. No robot routine is supplied, per batch instruction.",
+ "check_edits_tri2": [
+  {
+   "op": "to_level2",
+   "original_index": 0,
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "washer_1"
+    },
+    "op": "==",
+    "value": "stamped_and_ejected",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "mechanism_state(washer_1) == stamped_and_ejected is an event/history clause (a press stroke + air ejection happened); washers carry no mechanism in the manifest and the final rest state cannot hold that history -> Level 2 (history-clause precedent). Moved unchanged."
+  },
+  {
+   "op": "to_level2",
+   "original_index": 2,
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "washer_2"
+    },
+    "op": "==",
+    "value": "stamped_and_ejected",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "mechanism_state(washer_2) == stamped_and_ejected is an event/history clause (a press stroke + air ejection happened); washers carry no mechanism in the manifest and the final rest state cannot hold that history -> Level 2 (history-clause precedent). Moved unchanged."
+  },
+  {
+   "op": "to_level2",
+   "original_index": 4,
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "washer_3"
+    },
+    "op": "==",
+    "value": "stamped_and_ejected",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "mechanism_state(washer_3) == stamped_and_ejected is an event/history clause (a press stroke + air ejection happened); washers carry no mechanism in the manifest and the final rest state cannot hold that history -> Level 2 (history-clause precedent). Moved unchanged."
+  },
+  {
+   "op": "to_level2",
+   "original_index": 6,
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "washer_4"
+    },
+    "op": "==",
+    "value": "stamped_and_ejected",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "mechanism_state(washer_4) == stamped_and_ejected is an event/history clause (a press stroke + air ejection happened); washers carry no mechanism in the manifest and the final rest state cannot hold that history -> Level 2 (history-clause precedent). Moved unchanged."
+  },
+  {
+   "op": "to_level2",
+   "original_index": 8,
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "washer_5"
+    },
+    "op": "==",
+    "value": "stamped_and_ejected",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   "why": "mechanism_state(washer_5) == stamped_and_ejected is an event/history clause (a press stroke + air ejection happened); washers carry no mechanism in the manifest and the final rest state cannot hold that history -> Level 2 (history-clause precedent). Moved unchanged."
+  }
+ ],
+ "level2_checks_tri2": [
+  {
+   "predicate": "washer_1_stamped_and_ejected",
+   "clause": "All five named raw washers have each completed a press stroke and air ejection.",
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "washer_1"
+    },
+    "op": "==",
+    "value": "stamped_and_ejected",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri2": "mechanism_state(washer_1) == stamped_and_ejected is an event/history clause (a press stroke + air ejection happened); washers carry no mechanism in the manifest and the final rest state cannot hold that history -> Level 2 (history-clause precedent). Moved unchanged."
+   },
+   "note": "moved from Level 1 by tri2 2026-11-14 (held-clause precedent); certified at Level 2, never dropped"
+  },
+  {
+   "predicate": "washer_2_stamped_and_ejected",
+   "clause": "All five named raw washers have each completed a press stroke and air ejection.",
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "washer_2"
+    },
+    "op": "==",
+    "value": "stamped_and_ejected",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri2": "mechanism_state(washer_2) == stamped_and_ejected is an event/history clause (a press stroke + air ejection happened); washers carry no mechanism in the manifest and the final rest state cannot hold that history -> Level 2 (history-clause precedent). Moved unchanged."
+   },
+   "note": "moved from Level 1 by tri2 2026-11-14 (held-clause precedent); certified at Level 2, never dropped"
+  },
+  {
+   "predicate": "washer_3_stamped_and_ejected",
+   "clause": "All five named raw washers have each completed a press stroke and air ejection.",
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "washer_3"
+    },
+    "op": "==",
+    "value": "stamped_and_ejected",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri2": "mechanism_state(washer_3) == stamped_and_ejected is an event/history clause (a press stroke + air ejection happened); washers carry no mechanism in the manifest and the final rest state cannot hold that history -> Level 2 (history-clause precedent). Moved unchanged."
+   },
+   "note": "moved from Level 1 by tri2 2026-11-14 (held-clause precedent); certified at Level 2, never dropped"
+  },
+  {
+   "predicate": "washer_4_stamped_and_ejected",
+   "clause": "All five named raw washers have each completed a press stroke and air ejection.",
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "washer_4"
+    },
+    "op": "==",
+    "value": "stamped_and_ejected",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri2": "mechanism_state(washer_4) == stamped_and_ejected is an event/history clause (a press stroke + air ejection happened); washers carry no mechanism in the manifest and the final rest state cannot hold that history -> Level 2 (history-clause precedent). Moved unchanged."
+   },
+   "note": "moved from Level 1 by tri2 2026-11-14 (held-clause precedent); certified at Level 2, never dropped"
+  },
+  {
+   "predicate": "washer_5_stamped_and_ejected",
+   "clause": "All five named raw washers have each completed a press stroke and air ejection.",
+   "check": {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "washer_5"
+    },
+    "op": "==",
+    "value": "stamped_and_ejected",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri2": "mechanism_state(washer_5) == stamped_and_ejected is an event/history clause (a press stroke + air ejection happened); washers carry no mechanism in the manifest and the final rest state cannot hold that history -> Level 2 (history-clause precedent). Moved unchanged."
+   },
+   "note": "moved from Level 1 by tri2 2026-11-14 (held-clause precedent); certified at Level 2, never dropped"
+  }
+ ],
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "washer_1",
+    "b": {
+     "ranges": [
+      -0.465,
+      -0.23,
+      -0.125,
+      0.39
+     ],
+     "z_range": [
+      0.023,
+      0.09
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "washer_2",
+    "b": {
+     "ranges": [
+      -0.465,
+      -0.23,
+      -0.125,
+      0.39
+     ],
+     "z_range": [
+      0.023,
+      0.09
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "washer_3",
+    "b": {
+     "ranges": [
+      -0.465,
+      -0.23,
+      -0.125,
+      0.39
+     ],
+     "z_range": [
+      0.023,
+      0.09
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "washer_4",
+    "b": {
+     "ranges": [
+      -0.465,
+      -0.23,
+      -0.125,
+      0.39
+     ],
+     "z_range": [
+      0.023,
+      0.09
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "washer_5",
+    "b": {
+     "ranges": [
+      -0.465,
+      -0.23,
+      -0.125,
+      0.39
+     ],
+     "z_range": [
+      0.023,
+      0.09
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "interim_named": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "stamp"
+ ],
+ "rubric": "v3",
+ "v3_notes": "press cycling has no check name (PROCESS not expressible)",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

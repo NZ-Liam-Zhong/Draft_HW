@@ -1,0 +1,23 @@
+--- a/scene.py
++++ b/scene.py
+@@ -22,7 +22,10 @@
+ register_cell(CellSpec(name='wiring_bench', ground_z=0, surface_z=.75,
+                       center=(.65,0,0), half=(.65,.45,.375),
+                       provenance='900 mm table width assumed; first-frame calibrated pinhole fit'))
+-physics=rss.GENERIC.with_backend('*',rss.backend('vbd',rigid_body_contact_buffer_size=2048))
++physics=replace(rss.MUJOCO_500HZ,backends=(
++    ('articulated',rss.backend('mujoco',enable_multiccd=True,nconmax=2048,njmax=2048)),
++    ('rigid',rss.backend('mujoco',enable_multiccd=True,nconmax=2048,njmax=2048)),
++    ('*',rss.backend('mujoco',enable_multiccd=True,nconmax=2048,njmax=2048))))  # rods on MuJoCo too
+ scene=rss.Scene(cell='wiring_bench',name='electrical_terminal_wiring',physics=physics,
+                 render=replace(LAB,scenery='',key_intensity=1.65,ambient=(1.35,1.35,1.35),quality='preview'))
+ # Convert measured world xy into the work-surface frame, centred on the table.
+@@ -36,6 +39,8 @@
+     at=at(.1167,.0816,.0008),quat=qz(math.radians(-70.15)),fixed_base=False,entity='wiring_articulation',
+     joints=tuple([rss.JointSpec(name='cover_hinge',q=0,damping=.004,friction=.008,target_ke=0,target_kd=0)] +
+        [rss.JointSpec(name='terminal_screw_'+str(i),q=0,damping=.0001,friction=.002,target_ke=0,target_kd=0) for i in range(3)])))
++scene.add(rss.screw('terminal_screw_1', part='enclosure/terminal_screw_1', into='enclosure/enclosure_base',
++    pitch=.0008, thread_len=.004, crack_torque=.2, break_force=2.0, state='threaded', travel=.001))
+ 
+ # Evaluation regions follow the enclosure's frame; they are not physical holds.
+ scene.add(rss.RegionSpec(name='brown_terminal_entry',frame='enclosure',

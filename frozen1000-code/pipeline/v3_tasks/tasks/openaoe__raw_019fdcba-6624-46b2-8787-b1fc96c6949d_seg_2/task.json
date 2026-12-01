@@ -1,0 +1,376 @@
+{
+ "scene_id": "openaoe__raw_019fdcba-6624-46b2-8787-b1fc96c6949d_seg_2",
+ "clip_id": "openaoe:raw_019fdcba-6624-46b2-8787-b1fc96c6949d_seg_2",
+ "instruction": "Insert the two metal stud pins into the white rabbit badge, press their retainers onto the backs, seal the badge in a clear pouch, and set the packet down.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "grasp",
+   "description": "The right hand holds the preceding completed rabbit badge while the left opens a pouch."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 8.0,
+   "action": "insert",
+   "description": "The right hand inserts the preceding badge into the pouch held by the left hand."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 11.5,
+   "action": "press",
+   "description": "Both hands press the preceding pouch closed and put it with the packed stock."
+  },
+  {
+   "t_start": 11.5,
+   "t_end": 13.5,
+   "action": "grasp",
+   "description": "The left hand selects and supports a fresh white rabbit plate; the right selects the first metal stud pin."
+  },
+  {
+   "t_start": 13.5,
+   "t_end": 17.5,
+   "action": "insert",
+   "description": "The right hand aligns and inserts the first coloured stud through one eye hole."
+  },
+  {
+   "t_start": 17.5,
+   "t_end": 25.0,
+   "action": "press",
+   "description": "The right hand selects a small back retainer and presses it onto the first protruding shaft while the left supports the plate."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 34.0,
+   "action": "insert",
+   "description": "The right hand selects and aligns the second coloured stud and inserts it through the remaining hole."
+  },
+  {
+   "t_start": 34.0,
+   "t_end": 48.0,
+   "action": "press",
+   "description": "The hands turn the plate, align the second back retainer, and repeatedly press the second fastener together."
+  },
+  {
+   "t_start": 48.0,
+   "t_end": 51.5,
+   "action": "open",
+   "description": "The right hand holds the completed two-stud rabbit badge while the left hand opens a clear pouch."
+  },
+  {
+   "t_start": 51.5,
+   "t_end": 55.0,
+   "action": "insert",
+   "description": "The right hand slides the completed badge into the pouch held by the left."
+  },
+  {
+   "t_start": 55.0,
+   "t_end": 57.48,
+   "action": "place",
+   "description": "Both hands press the pouch lip closed and lower the packet toward the operator side, out of the bottom of the view."
+  }
+ ],
+ "objects": [
+  {
+   "name": "rabbit_badge",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pin_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "pin_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retainer_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "retainer_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "packing_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "parts_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table_cover",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "previous_completed_badge",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_bag_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "spare_bag_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "spare_bag_3",
+   "role": "container",
+   "material": "bag"
+  }
+ ],
+ "initial_state": [
+  "rabbit_badge is unassembled and is staged flat over the bench in front of the tray on its right side.",
+  "pin_1 and pin_2 are separate on the clear front strip of parts_tray; retainer_1 and retainer_2 are separate at its rear-right corner.",
+  "packing_bag is empty and open, behind and to the right of parts_tray.",
+  "Separate rabbit blanks occupy the left side of parts_tray and stock metal pins occupy its right side.",
+  "previous_completed_badge represents the already assembled item being packed in the opening seconds of the clip."
+ ],
+ "final_state": [
+  "pin_1 and pin_2 pass through the two holes in rabbit_badge, with retainer_1 and retainer_2 pressed onto their protruding shafts.",
+  "The completed rabbit badge is enclosed in packing_bag and the pouch lip is pressed closed.",
+  "The packet is lowered and released toward the operator side; its precise final resting location is below the view and cannot be determined from the clip."
+ ],
+ "success": {
+  "description": "Both stud pins and their back retainers remain seated on the rabbit plate, and the completed plate is enclosed in a closed pouch after release.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "rabbit_badge",
+     "b": "packing_bag"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "rabbit_badge"
+      },
+      "op": "<=",
+      "value": 0.015
+     },
+     "items": [
+      "pin_1",
+      "pin_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "retainer_1_snap",
+      "retainer_2_snap"
+     ],
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     }
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "pin_1",
+      "pin_2",
+      "previous_completed_badge",
+      "rabbit_badge",
+      "rabbit_blank_01",
+      "rabbit_blank_02",
+      "rabbit_blank_03",
+      "rabbit_blank_04",
+      "rabbit_blank_05",
+      "rabbit_blank_06",
+      "rabbit_blank_07",
+      "rabbit_blank_08",
+      "rabbit_blank_09",
+      "rabbit_blank_10",
+      "rabbit_blank_11",
+      "rabbit_blank_12",
+      "rabbit_blank_13",
+      "rabbit_blank_14",
+      "rabbit_blank_15",
+      "rabbit_blank_16",
+      "rabbit_blank_17",
+      "rabbit_blank_18",
+      "rabbit_blank_19",
+      "rabbit_blank_20",
+      "rabbit_blank_21",
+      "rabbit_blank_22",
+      "rabbit_blank_23",
+      "rabbit_blank_24",
+      "rabbit_blank_25",
+      "rabbit_blank_26",
+      "rabbit_blank_27",
+      "rabbit_blank_28",
+      "retainer_1",
+      "retainer_2",
+      "side_blank_1",
+      "side_blank_2",
+      "side_blank_3",
+      "side_blank_4",
+      "side_blank_5",
+      "side_blank_6"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The opening 0–11.5 s finishes a previous badge; the full new-badge cycle is approximately 11.5–57.48 s. No human is built, and the target starts supported on the bench instead of in the absent fingers. Metric sizes, thin-film stiffness and the retainer bore are assumed from an uncalibrated single camera; see REPORT.md. The target plate has real open collision holes and the metal shafts and retainers are separate free bodies. Retainers approximate a compliant interference fit with rigid annular geometry; no latch, attachment or object motor is supplied. Pouches use the bag material, with three sewn edges and an open lip; adhesive sealing is not simulated. The distance checks are necessary assembly proxies and do not prove assignment to the two distinct holes or a locked snap. Containment means the fraction of badge surface samples inside the bag shell, closing its mouth only for the evaluator interior test; it does not assert an adhesive seal. Initial containment is certified zero when the badge and bag world-space bounds are disjoint. The one-second goal hold is an evaluation assumption; the clip ends shortly after placement. No robot routine or take is included, as required for this batch. Deformable-to-rigid force feedback is disabled after a shell coupling instability on sub-gram stock: the bags deform against rigid parts but cannot support or carry them through reaction forces. This limits later physical evaluation and must be calibrated before testing pouch lifting. The 24 unhandled reserve stock pins are static background geometry because their native contact simulation was unstable; pin_1, pin_2 and both task retainers remain free. Initial placements include millimetres of vertical clearance and uncompressed reserve-stack spacing, so the rest gate also measures their initial settling; consult the final gate in REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "pin_1_snap"
+   },
+   "op": "==",
+   "value": "snapped"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "pin_2_snap"
+   },
+   "op": "==",
+   "value": "snapped"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "retainer_1_snap"
+   },
+   "op": "==",
+   "value": "snapped"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "retainer_2_snap"
+   },
+   "op": "==",
+   "value": "snapped"
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "packing_bag_seal"
+   },
+   "op": "==",
+   "value": "closed"
+  }
+ ],
+ "level2_checks_v3": [],
+ "count_interim_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "pin_1",
+    "b": "rabbit_badge"
+   },
+   "op": "<=",
+   "value": 0.015,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "pin_2",
+    "b": "rabbit_badge"
+   },
+   "op": "<=",
+   "value": 0.015,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "retainer_1",
+    "b": "pin_1"
+   },
+   "op": "<=",
+   "value": 0.006,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "retainer_2",
+    "b": "pin_2"
+   },
+   "op": "<=",
+   "value": 0.006,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "pouch seal"
+ ],
+ "rubric": "v3",
+ "v3_notes": "snap states DETAIL; seal not modelled",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

@@ -1,0 +1,220 @@
+{
+ "scene_id": "openaoe__raw_150570_seg_3__t0055",
+ "clip_id": "openaoe:raw_150570_seg_3",
+ "instruction": "Press the small kraft cartons onto white adhesive dots on the clear backing sheet, peel them free, and arrange the processed cartons on the right.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.4,
+   "action": "peel",
+   "description": "The left hand steadies the clear backing while the right fingertips separate and align a white adhesive dot."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 5.4,
+   "action": "press",
+   "description": "The right hand brings a small carton to the adhesive dot and presses it against the supported film."
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 6.2,
+   "action": "place",
+   "description": "The right hand sets the first processed carton at the upper right of the printed work sheet."
+  },
+  {
+   "t_start": 6.2,
+   "t_end": 9.6,
+   "action": "press",
+   "description": "The right hand takes another carton from the left group, aligns and presses it at the dot, then places it beside the first carton on the right."
+  },
+  {
+   "t_start": 9.6,
+   "t_end": 11.2,
+   "action": "smooth",
+   "description": "The right fingertips smooth and reposition the clear plastic backing while the left hand holds its edge."
+  },
+  {
+   "t_start": 11.2,
+   "t_end": 14.0,
+   "action": "press",
+   "description": "The right hand brings a third carton to the work point, presses it, and adds it to the right group."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 17.0,
+   "action": "peel",
+   "description": "The right hand presents a white adhesive dot on a fingertip while the left fingertips steady and peel the backing."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 20.0,
+   "action": "press",
+   "description": "The right hand takes the next carton and begins another dot alignment and press; this cycle is still in progress at the clip end."
+  }
+ ],
+ "objects": [
+  {
+   "name": "carton_spare",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_target",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_front_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_graphic",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_back",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_back_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_diagonal",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "carton_lower_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "adhesive_dot",
+   "role": "manipulated",
+   "material": "tape"
+  },
+  {
+   "name": "spare_dot",
+   "role": "manipulated",
+   "material": "tape"
+  },
+  {
+   "name": "release_film",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "portrait_sheet",
+   "role": "support",
+   "material": "paper"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Eight closed kraft cartons occupy the upper-left work area; the lower blank carton and an active white-label carton are mostly occluded by the left hand at the start.",
+  "A clear flexible backing film covers the left part of a large portrait-printed paper sheet on a dark carbon-pattern workbench.",
+  "White circular adhesive patches are available at the central work point; in the twin the patches rest on the film because the human hands are omitted.",
+  "The right-side processed_cartons region is empty."
+ ],
+ "final_state": [
+  "Three processed cartons form a loose group at the upper right of the printed sheet.",
+  "Four supply cartons remain on the left, while the next carton is being pressed at the central dot work point.",
+  "The clear backing has been smoothed and a white adhesive dot has been handled on a fingertip."
+ ],
+ "success": {
+  "description": "Apply the adhesive dots and leave the three completed cartons in the right-side group; the final cycle need only reach the press phase shown at the clip end.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "processed_cartons"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "carton_spare",
+      "carton_target",
+      "carton_back"
+     ]
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "carton_back",
+      "carton_back_left",
+      "carton_diagonal",
+      "carton_front_left",
+      "carton_graphic",
+      "carton_lower_left",
+      "carton_spare",
+      "carton_target"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip begins and ends mid-cycle. Carton identities through hand occlusion and dot transfer onto an unseen carton face are inferred from the visible sequence and dataset notes. The closed cartons are rigid; release_film is a cloth membrane tuned as polymer film, portrait_sheet uses the paper material, and the circular dots retain their tape LABEL material and circular rest mesh, now represented by rss.sheet. The containment checks score the visible arrangement; the two mechanism_state checks additionally score dot-to-carton adhesion. The named processed_cartons region is on the right of workbench. The void cell uses world coordinates, with the tabletop at z=0.750 m. No robot routine or demonstration take is included. A later-frame inventory resolves eight cartons: five remain at the left when three have been placed on the right. The active white-label carton carton_spare is seated beside carton_lower_left instead of being held by the omitted left hand. The three inferred completed identities are carton_spare, carton_target and carton_back; carton_lower_left is the next carton being processed at the end. Retrofit 2026-11-06: the two existing circular dots now use rss.sheet with unchanged LABEL material and mesh on SuperDex. adhesive_dot_to_carton_spare and spare_dot_to_carton_target start peeled and stick on contact (restick=True, 0.05 N per bond). The dot-to-carton assignment is inferred; dot transfer to carton_back is not represented because no third dot exists in this preserved inventory. Peeling from the flexible release_film remains unsupported sheet-to-sheet adhesion. Adhesion is now scored for the two named receiving cartons in addition to the original arrangement checks.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "adhesion/stick effect"
+ ],
+ "not_modelled_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "adhesive_dot_to_carton_spare"
+   },
+   "op": "==",
+   "value": "stuck",
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "spare_dot_to_carton_target"
+   },
+   "op": "==",
+   "value": "stuck",
+   "holds_at_start": false
+  }
+ ],
+ "rubric": "v3",
+ "v3_notes": "3 cartons arranged in processed region; dot-sticking not modelled",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

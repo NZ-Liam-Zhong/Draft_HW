@@ -1,0 +1,160 @@
+{
+ "scene_id": "caryx__EM1-0307",
+ "clip_id": "caryx:EM1-0307",
+ "instruction": "Pick up the green bottle and place it upright in the center of the white dish.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.1,
+   "action": "idle",
+   "description": "The closed green bottle stands on the glass table in front of the empty white dish."
+  },
+  {
+   "t_start": 2.1,
+   "t_end": 3.6,
+   "action": "approach",
+   "description": "The right hand approaches the bottle from the right and front."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 5.9,
+   "action": "grasp",
+   "description": "The right thumb contacts the front side of the bottle while the fingers close around its opposite side."
+  },
+  {
+   "t_start": 5.9,
+   "t_end": 6.6,
+   "action": "lift",
+   "description": "The right hand lifts the bottle clear of the glass table, keeping it upright."
+  },
+  {
+   "t_start": 6.6,
+   "t_end": 9.8,
+   "action": "transport",
+   "description": "The right hand carries the bottle backward over the white dish."
+  },
+  {
+   "t_start": 9.8,
+   "t_end": 11.3,
+   "action": "place",
+   "description": "The right hand lowers the upright bottle until its base meets the dish basin."
+  },
+  {
+   "t_start": 11.3,
+   "t_end": 12.6,
+   "action": "align",
+   "description": "The operator makes a small adjustment to center and straighten the bottle inside the dish."
+  },
+  {
+   "t_start": 12.6,
+   "t_end": 13.4,
+   "action": "release",
+   "description": "The right fingers release the bottle and lift away."
+  },
+  {
+   "t_start": 13.4,
+   "t_end": 16.8,
+   "action": "withdraw",
+   "description": "The hand leaves the work area and the bottle remains upright in the white dish."
+  }
+ ],
+ "objects": [
+  {
+   "name": "green_bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_dish",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "green_bottle is closed, upright and freely resting on glass_table in front of white_dish",
+  "white_dish is empty and freely resting flat on glass_table",
+  "green_bottle and white_dish origins are approximately 0.256 m apart"
+ ],
+ "final_state": [
+  "green_bottle is upright near the center of white_dish with its base supported by the basin floor",
+  "green_bottle remains closed, released and settled",
+  "white_dish remains flat on glass_table and the hands are clear"
+ ],
+ "success": {
+  "description": "The released green bottle stands upright and settled in the central basin of the white dish for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "green_bottle",
+     "b": "dish_interior"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "green_bottle",
+      "white_dish"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is the initial scene only; no robot routine or take is supplied. dish_interior is a named region attached to white_dish: local x and y are within +/-0.063 m and local z is 0.006 to 0.125 m. The bottle mesh origin is at its bottom center; the dish origin is at its underside. The two numeric checks measure task progress: initial containment is 0.0 and measured initial origin distance is 0.255679 m. Uprightness, low speed and hands clear already hold at the start and are additional semantic final requirements. The closed cap is integrated into the bottle; contents and exact brand are unknown. Metric dimensions, masses and friction are inferred assumptions; calibrated phone intrinsics and per-frame poses are retained. Phase times are approximate video seconds; the final extracted still is at 16.73 s. Dataset notes mention slight late left-hand assistance, which is not clear enough in the sampled frames to assign a separate phase.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "green_bottle",
+    "b": "white_dish"
+   },
+   "op": "<=",
+   "value": 0.03,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "green_bottle"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

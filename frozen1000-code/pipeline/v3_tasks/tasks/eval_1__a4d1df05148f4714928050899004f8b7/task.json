@@ -1,0 +1,80 @@
+{
+  "scene_id": "eval_1__a4d1df05148f4714928050899004f8b7",
+  "instruction": "Pick up the green gum bottle from the table and place it upright onto the white plate.",
+  "success": {
+    "checks": [
+      {
+        "measure": "on",
+        "args": {
+          "a": "gum_bottle",
+          "b": "plate"
+        },
+        "op": ">=",
+        "value": 0.5,
+        "note": "native OnTop predicate: supported, >=50% footprint",
+        "hold_s": 1.0,
+        "predicate": "OnTop",
+        "pred_args": [
+          "gum_bottle",
+          "plate"
+        ],
+        "tier": "CORE"
+      },
+      {
+        "measure": "upright",
+        "args": {
+          "a": "gum_bottle"
+        },
+        "op": ">=",
+        "value": 0.9,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "predicate": "Upright",
+        "pred_args": [
+          "gum_bottle"
+        ],
+        "tier": "CORE"
+      }
+    ]
+  },
+  "source": "task_definition.json predicates",
+  "detail_checks": [
+    {
+      "measure": "upright",
+      "args": {
+        "a": "plate"
+      },
+      "op": ">=",
+      "value": 0.9,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "predicate": "Upright",
+      "pred_args": [
+        "plate"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "on",
+      "args": {
+        "a": "plate",
+        "b": "table"
+      },
+      "op": ">=",
+      "value": 0.5,
+      "note": "native OnTop predicate: supported, >=50% footprint",
+      "hold_s": 1.0,
+      "predicate": "OnTop",
+      "pred_args": [
+        "plate",
+        "table"
+      ],
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

@@ -1,0 +1,32 @@
+--- rbee/planner_lib.py	2026-11-15 11:34:39.421538101 +0000
++++ solid/planner_lib.py	2026-11-15 11:52:23.206027498 +0000
+@@ -957,6 +957,19 @@
+     return [tuple(x + (y - x) * k / n for x, y in zip(a, b)) for k in range(n + 1)]
+ 
+ 
++def _inside_self(tp, tq, w, name):
++    """l2d: the target's own colliders (as PhysX sees them) that the open pads or the palm overlap, 1 mm deflated.
++    grasp_candidates works on surface samples, which cannot tell a solid from a shell: on a box/hull collider (an
++    open carton exported collider='aabb', GX010838 transfer_box) sampling gaps and the empty inside of the sampled
++    faces gave pinches with a pad INSIDE the solid -> the pads were driven into it (98-126 N finger_force)."""
++    me = obj_path(name)
++    hs = set()
++    for c, h, q in gripper_boxes(tp, tq, w):
++        hit = world.overlap(c, tuple(max(1e-3, x - 0.001) for x in h), q)
++        hs.update(x for x in hit if x == me or x.startswith(me + "/"))
++    return sorted(hs)
++
++
+ def grasp_ok(c, ign, goal_info, name):
+     """Gripper bodies clear of the scene at the grasp, along the approach (and the drop to the pre-grasp), and at
+     the goal pose with the same grasp."""
+@@ -966,6 +979,9 @@
+         h = hits_gripper(tuple(x), tq, c["w_open"], ign)
+         if h:
+             return False, "start:" + h[0]
++        h = _inside_self(tuple(x), tq, c["w_open"], name)
++        if h:
++            return False, "self:" + h[0]
+     pre = tp + ap * 0.08
+     for z in _np.arange(pre[2], max(pre[2], tp[2] + 0.10) + 1e-6, 0.03):
+         h = hits_gripper((pre[0], pre[1], float(z)), tq, c["w_open"], ign)

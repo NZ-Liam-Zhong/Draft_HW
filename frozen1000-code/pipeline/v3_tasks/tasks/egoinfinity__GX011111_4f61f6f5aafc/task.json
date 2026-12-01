@@ -1,0 +1,260 @@
+{
+ "scene_id": "egoinfinity__GX011111_4f61f6f5aafc",
+ "clip_id": "egoinfinity:GX011111_4f61f6f5aafc",
+ "instruction": "Move the flattened cardboard carton from the workbench to the floor, open its sleeve, and fold the flaps at both ends closed.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.6,
+   "action": "grasp",
+   "description": "Grasp the opposite edges of the flattened carton and lift it off the blue workbench."
+  },
+  {
+   "t_start": 2.6,
+   "t_end": 5.4,
+   "action": "transfer",
+   "description": "Carry the flat carton down into the clear floor area in front of the bench."
+  },
+  {
+   "t_start": 5.4,
+   "t_end": 7.2,
+   "action": "unfold",
+   "description": "Pull the flattened sleeve open into a rectangular cross section."
+  },
+  {
+   "t_start": 7.2,
+   "t_end": 10.9,
+   "action": "fold",
+   "description": "Stabilize the carton and fold the first end's short flaps inward."
+  },
+  {
+   "t_start": 10.9,
+   "t_end": 14.2,
+   "action": "close",
+   "description": "Fold the two long flaps across the first end until their edges meet."
+  },
+  {
+   "t_start": 14.2,
+   "t_end": 16.0,
+   "action": "reorient",
+   "description": "Turn the carton over to expose the opposite open end."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 20.5,
+   "action": "fold",
+   "description": "Fold and adjust the second end's short flaps, then turn the carton for access."
+  },
+  {
+   "t_start": 20.5,
+   "t_end": 25.5,
+   "action": "fold",
+   "description": "Reposition the carton and align the remaining long flaps."
+  },
+  {
+   "t_start": 25.5,
+   "t_end": 29.67,
+   "action": "close",
+   "description": "Press the second end's long flaps closed with the carton on the floor."
+  }
+ ],
+ "objects": [
+  {
+   "name": "carton",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "packing_bench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "concrete_floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tape_roll",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "dispenser_base",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The empty carton is a flattened sleeve with all eight end flaps extended in their wall planes.",
+  "The freely carried carton rests on the blue packing bench; every score joint starts at zero.",
+  "The end flaps are open and the sleeve has only the small clearance required by its cardboard thickness."
+ ],
+ "final_state": [
+  "The empty carton is on the floor in front of the bench.",
+  "The sleeve has a rectangular cross section.",
+  "The short flaps at both ends are folded inward under the long flaps.",
+  "The long flaps at both ends are folded closed; no tape is applied in this clip."
+ ],
+ "success": {
+  "description": "The carton has left the bench for the floor, its sleeve is opened, and all eight end flaps are folded inward by at least 77 degrees for one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "carton",
+     "b": "floor_work_area"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The freely carried carton is a rigid-panel closed-loop linkage, with passive revolute score hinges and no object drives. Joint coordinates are relative to the collapsed authored state: sleeve_open is about 1.54 rad when rectangular; inward flap signs are encoded in the checks. Height is the world z coordinate of the carton root panel, with the void cell floor at z=0. The root starts at z=0.7518 m. The carton is seated 0.20 m farther onto the bench than the hand-supported first reference frame so it rests without a person. Cardboard bending, plastic crease memory, tape adhesion, and actual human or robot motion are not reproduced. The unused tape dispenser and warehouse stock are fixed scenery. Thresholds infer the end state from geometry; a later evaluator should additionally confirm flap ordering and the long flap seams visually. Initial check truth values are verified through the live page and recorded in run/task_start_measurements.json. The floor goal region is x=[-1.25,-0.60], y=[-0.65,0.65], z=[0,0.60] m and clears the robot pedestals; the bimanual robot base is (-0.48,0,0.60) m. The carton mass is 0.551 kg, from an assumed 0.60 kg/m\u00b2 corrugated board area density.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "carton"
+   },
+   "op": "<",
+   "value": 0.35,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "sleeve_open"
+   },
+   "op": ">",
+   "value": 1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "bottom_near_fold"
+   },
+   "op": ">",
+   "value": 1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "bottom_right_fold"
+   },
+   "op": ">",
+   "value": 1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "bottom_far_fold"
+   },
+   "op": "<",
+   "value": -1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "bottom_left_fold"
+   },
+   "op": "<",
+   "value": -1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "top_near_fold"
+   },
+   "op": "<",
+   "value": -1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "top_right_fold"
+   },
+   "op": "<",
+   "value": -1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "top_far_fold"
+   },
+   "op": ">",
+   "value": 1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "carton",
+    "joint": "top_left_fold"
+   },
+   "op": ">",
+   "value": 1.35,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "sleeve_open_erect",
+  "end_flap_fold"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "v3_notes": [
+  "2026-11-29 l2op: no_object_off_surface removed: the only movable task object is the carton (twin body wall_near = its root panel; 'Carton' is a non-rigid Xform that never moves), and the CORE check moves it to the floor (floor_work_area), so the generic rule excludes it; tape_roll is static."
+ ]
+}

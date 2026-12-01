@@ -1,0 +1,649 @@
+{
+ "scene_id": "egoinfinity__c57ac700c57e4ff3bab6759d8c06e1cb",
+ "clip_id": "egoinfinity:c57ac700c57e4ff3bab6759d8c06e1cb",
+ "instruction": "Open the cardboard box, move the empty yellow five-compartment bin into the working area, and place twelve black flange parts upright into its first two leftmost compartments, six per compartment.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 3,
+   "action": "grasp",
+   "description": "Hands steady the closed carton and start lifting its flaps."
+  },
+  {
+   "t_start": 3,
+   "t_end": 15,
+   "action": "open",
+   "description": "Open the four cardboard flaps to expose the bulk flange parts."
+  },
+  {
+   "t_start": 15,
+   "t_end": 23,
+   "action": "move",
+   "description": "Lift the empty yellow bin from the left shelf and bring it across the lap."
+  },
+  {
+   "t_start": 23,
+   "t_end": 70,
+   "action": "pick_and_place",
+   "description": "Inspect and transfer black flange parts into the first compartment."
+  },
+  {
+   "t_start": 70,
+   "t_end": 90,
+   "action": "pick_and_place",
+   "description": "Continue sorting toward the second compartment; benchmark uses twelve sequential transfers."
+  }
+ ],
+ "objects": [
+  {
+   "name": "cardboard_box_1",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "yellow_bin_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "part_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_8",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_9",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_yellow_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_yellow_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "support_carton",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "foam_insert_1",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "foam_insert_2",
+   "role": "fixture",
+   "material": "soft"
+  },
+  {
+   "name": "packing_film_left",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "packing_film_right",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "loose_white_cord",
+   "role": "fixture",
+   "material": "rope"
+  },
+  {
+   "name": "red_bin_left",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_bin_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "small_yellow_bin",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "green_table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_16",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_17",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_18",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_19",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_20",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_21",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_22",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_23",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "supply_part_24",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_01",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_02",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_03",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_04",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_05",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_06",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_07",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_08",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_09",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_10",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_11",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_12",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_13",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_14",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_15",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_16",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_17",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "stock_part_18",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Cardboard box is closed with four hinged flaps.",
+  "Twelve target flange parts and additional stock are inside the box.",
+  "Destination yellow_bin_1 is empty on the left shelf.",
+  "A separate stock bin already contains eighteen parts."
+ ],
+ "final_state": [
+  "All cardboard flaps are open.",
+  "yellow_bin_1 is in the working area.",
+  "part_1 through part_6 are upright in compartment_1; part_7 through part_12 are upright in compartment_2."
+ ],
+ "success": {
+  "description": "Box open and twelve individually transferred flange parts in two upright rows of six in the destination bin.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "compartment_1"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "part_1",
+      "part_2",
+      "part_3",
+      "part_4",
+      "part_5",
+      "part_6"
+     ]
+    },
+    "op": ">=",
+    "value": 6,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "compartment_2"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "part_7",
+      "part_8",
+      "part_9",
+      "part_10",
+      "part_11",
+      "part_12"
+     ]
+    },
+    "op": ">=",
+    "value": 6,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "upright",
+      "args": {
+       "axis": [
+        0,
+        0,
+        1
+       ]
+      },
+      "op": "<=",
+      "value": 0.2
+     },
+     "items": [
+      "part_1",
+      "part_2",
+      "part_3",
+      "part_4",
+      "part_5",
+      "part_6",
+      "part_7",
+      "part_8",
+      "part_9",
+      "part_10",
+      "part_11",
+      "part_12"
+     ]
+    },
+    "op": ">=",
+    "value": 12,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "yellow_bin_1",
+     "b": "working_position"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "bin",
+      "bin_2",
+      "bin_3",
+      "part_1",
+      "part_10",
+      "part_11",
+      "part_12",
+      "part_2",
+      "part_3",
+      "part_4",
+      "part_5",
+      "part_6",
+      "part_7",
+      "part_8",
+      "part_9",
+      "stock_part_01",
+      "stock_part_02",
+      "stock_part_03",
+      "stock_part_04",
+      "stock_part_05",
+      "stock_part_06",
+      "stock_part_07",
+      "stock_part_08",
+      "stock_part_09",
+      "stock_part_10",
+      "stock_part_11",
+      "stock_part_12",
+      "stock_part_13",
+      "stock_part_14",
+      "stock_part_15",
+      "stock_part_16",
+      "stock_part_17",
+      "stock_part_18",
+      "supply_part_01",
+      "supply_part_02",
+      "supply_part_03",
+      "supply_part_04",
+      "supply_part_05",
+      "supply_part_06",
+      "supply_part_07",
+      "supply_part_08",
+      "supply_part_09",
+      "supply_part_10",
+      "supply_part_11",
+      "supply_part_12",
+      "supply_part_13",
+      "supply_part_14",
+      "supply_part_15",
+      "supply_part_16",
+      "supply_part_17",
+      "supply_part_18",
+      "supply_part_19",
+      "supply_part_20",
+      "supply_part_21",
+      "supply_part_22",
+      "supply_part_23",
+      "supply_part_24",
+      "support_carton"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The corrected 2026-11-07 brief governs material classification: cardboard_box_1 is a free rigid carton with four passive revolute flaps, never a soft substitute. Twelve sequential transfers are the benchmark goal, although the 90-second excerpt does not unambiguously show all twelve completed. All twelve targets begin flat inside the closed carton and all goal predicates are false initially. For the upright measure, evaluate the absolute vertical cosine of the specified local axis. A flange stands on its rim when its normal (local z) is horizontal: absolute vertical cosine <=0.2. This allows any rotation about the disc normal. All initial normal cosines are approximately 1, and containment is 0, as recorded in run/initial_goal_readings.json. Regions compartment_1 and compartment_2 move with yellow_bin_1; their order follows the long bin from its negative-x end. The working_position region is in the void/world frame. The labels and shelf stock are not transfer targets. The flange visual retains bore and three molded lobes; the collision hull closes recesses and the 6 mm bore, which are not operated in this task. Foam and loose film are uncertain peripheral identifications, represented as real deformables. No robot routine is part of this delivery.",
+ "detail_checks": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box_1",
+    "joint": "left_flap_hinge"
+   },
+   "op": "<",
+   "value": -1.5,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box_1",
+    "joint": "right_flap_hinge"
+   },
+   "op": ">",
+   "value": 1.5,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box_1",
+    "joint": "back_flap_hinge"
+   },
+   "op": ">",
+   "value": 1.5,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box_1",
+    "joint": "front_flap_hinge"
+   },
+   "op": "<",
+   "value": -1.5,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [
+  "flap_fold"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "6 parts per compartment (two); upright count; bin at working position.",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

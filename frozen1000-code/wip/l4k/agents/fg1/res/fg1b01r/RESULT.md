@@ -1,0 +1,13 @@
+# fg1b01r DONE
+host rss-pool-s11 sid egoinfinity__b9f270766e6b4618bb9c15c7273aa4b2 mode pack pkg ba7a9595e2146e2cf39b57dfdb156787 nl1 2 env 'RSS_FR_REST_BEND=flat ' twin gs://rss-frozen1000-sync/film_reexport/src/egoinfinity__b9f270766e6b4618bb9c15c7273aa4b2/twin+gs://rss-frozen1000-sync/jobpool/inputs/fg1/twins/seal_b9f2 goal gs://rss-frozen1000-sync/from_gcp/doability_level1/egoinfinity__b9f270766e6b4618bb9c15c7273aa4b2/doability/goal.json cfg gs://rss-frozen1000-sync/jobpool/inputs/fg1/cfg/b9f2_s1.json runtime 9 min
+FG1DONE
+md5 91b54a6fee8bdfa8ede47834b358d3d6  /home/test/rss/isaac_doab/level1.py
+md5 3bd43550a483a67d234833ad89064663  /home/test/rss/isaac_doab/doab_eval.py
+md5 dd0878559dcbb4957dffab8bd76bec7d  /home/test/rss/isaac_doab/twin_info.py
+md5 faeb6dd586f730e16e7e23afc58c0010  pipe/rss_isaac_export/usd_export.py
+md5 a81883cec4e9edc6fe880e631e8eff37  pipe/rss_isaac_export/isaac_check.py
+md5 31400aa0dfe0900e9d9093d2e295bcd8  isaac_pack.py
+check ok=True tol=strict
+run/l1_1/level1_result.json pass=False stable=True worst=[{'body': '/root/Rods/band_004/seg_000', 'm': 0.00152}, {'bo 12/18 fails: ['containment:{"a":"bag_1","b":{"ranges":[-0.15,0.072,0.26,0.388],"z_range":[0.008,0.16]}}=0.654846', 'upright:{"a":"bag_1"}=0.56214', 'containment:{"a":"bag_2","b":{"ranges":[-0.15,0.072,0.26,0.388],"z_range":[0.008,0.16]}}=0.654846', 'upright:{"a":"bag_2"}=0.557078', 'containment:{"a":"bag_3","b":{"ranges":[-0.15,0.072,0.26,0.388],"z_range":[0.008,0.16]}}=0.654846', 'upright:{"a":"bag_3"}=0.545305']
+run/l1_2/level1_result.json pass=False stable=True worst=[{'body': '/root/Rods/band_001/seg_007', 'm': 0.00164}, {'bo 12/18 fails: ['containment:{"a":"bag_1","b":{"ranges":[-0.15,0.072,0.26,0.388],"z_range":[0.008,0.16]}}=0.654846', 'upright:{"a":"bag_1"}=0.557522', 'containment:{"a":"bag_2","b":{"ranges":[-0.15,0.072,0.26,0.388],"z_range":[0.008,0.16]}}=0.654846', 'upright:{"a":"bag_2"}=0.556777', 'containment:{"a":"bag_3","b":{"ranges":[-0.15,0.072,0.26,0.388],"z_range":[0.008,0.16]}}=0.654846', 'upright:{"a":"bag_3"}=0.540351']
+run/pack/level1/level1_result.json pass=False stable=True worst=[{'body': '/root/Rods/band_007/seg_006', 'm': 0.0016}, {'bod 12/18 fails: ['containment:{"a":"bag_1","b":{"ranges":[-0.15,0.072,0.26,0.388],"z_range":[0.008,0.16]}}=0.654846', 'upright:{"a":"bag_1"}=0.55986', 'containment:{"a":"bag_2","b":{"ranges":[-0.15,0.072,0.26,0.388],"z_range":[0.008,0.16]}}=0.654846', 'upright:{"a":"bag_2"}=0.561102', 'containment:{"a":"bag_3","b":{"ranges":[-0.15,0.072,0.26,0.388],"z_range":[0.008,0.16]}}=0.654846', 'upright:{"a":"bag_3"}=0.54145']

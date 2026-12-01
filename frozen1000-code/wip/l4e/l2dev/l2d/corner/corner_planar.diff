@@ -1,0 +1,56 @@
+--- ../sink/planner_lib.py	2026-11-15 18:09:12.842317851 +0000
++++ planner_lib.py	2026-11-15 18:13:54.352585874 +0000
+@@ -302,6 +302,19 @@
+     return out
+ 
+ 
++def _planar_2d(Q, n, p0):
++    """l2d: the points within 0.5 mm of the plane (n, p0) form a 2-D patch (>= 3 mm minor extent), not the strip
++    a plane square to the jaw cuts through a vertical corner edge or an oblique face (1-1.5 mm at 0.5 mm)."""
++    Qi = Q[_np.abs((Q - p0) @ n) < 0.0005, :2]
++    if len(Qi) < 4:
++        return False
++    D = Qi - Qi.mean(0)
++    sxx, syy, sxy = (float(x) / (len(Qi) - 1) for x in ((D[:, 0] ** 2).sum(), (D[:, 1] ** 2).sum(),
++                                                        (D[:, 0] * D[:, 1]).sum()))
++    ev0 = 0.5 * (sxx + syy) - math.sqrt(0.25 * (sxx - syy) ** 2 + sxy * sxy)
++    return 4.0 * math.sqrt(max(ev0, 0.0)) >= 0.003
++
++
+ def _wedge_side(iu, iv, iw, v0, v1, width):
+     """l2d: True if a jaw meets the run only on faces steeper than the friction cone (see grasp_candidates)."""
+     amax = math.atan(_MU) - math.radians(5)
+@@ -314,7 +327,9 @@
+         touch = sg * Q[:, 2] >= float((sg * Q[:, 2]).max()) - 0.0015
+         # seated: the pad's first-contact patch (within 1.5 mm of the extreme) is 2-D in the pad plane = a face
+         # square to the jaw, or a round part at its widest. An oblique face only gives a 1-2 mm strip.
+-        Tp = Q[touch, :2]
++        # l2d 2026-11-15 (flat packs / boxes pinched across a vertical corner): the patch is taken within 0.3 mm of
++        # the extreme; at 1.5 mm the two faces of any 90 deg corner spread >= 3 mm along the pad and looked seated.
++        Tp = Q[sg * Q[:, 2] >= float((sg * Q[:, 2]).max()) - 0.0003, :2]
+         if len(Tp) >= 3:
+             # smaller eigenvalue of the 2x2 sample covariance (closed form)
+             Dp = Tp - Tp.mean(0)
+@@ -323,6 +338,13 @@
+             ev0 = 0.5 * (sxx + syy) - math.sqrt(0.25 * (sxx - syy) ** 2 + sxy * sxy)
+             if 4.0 * math.sqrt(max(ev0, 0.0)) >= 0.003:
+                 continue
++        # l2d 2026-11-15 (flat pack pinched across a vertical corner): leave out the end caps along the approach
++        # axis (part top / underside, within 1 mm of the slice's w extremes). A plane through the jaw's touch line
++        # and a strip of the top face was L-shaped, "2-D" and at any angle, so the corner looked seated.
++        cap = (Q[:, 1] > float(Q[:, 1].min()) + 0.001) & (Q[:, 1] < float(Q[:, 1].max()) - 0.001)
++        if cap.sum() >= 4 and (touch & cap).any():
++            Q, touch = Q[cap], touch[cap]
++            n = len(Q)
+         T = rs.randint(0, n, size=(120, 3))
+         nr = _np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]])
+         nn = _np.linalg.norm(nr, axis=1)
+@@ -341,7 +363,7 @@
+         good = _np.zeros(len(m), bool)
+         for i in _np.flatnonzero(m)[_np.argsort(ang[m])]:
+             Qi = Q[d[i], :2]
+-            if float(_np.linalg.norm(Qi.max(0) - Qi.min(0))) >= 0.008:
++            if float(_np.linalg.norm(Qi.max(0) - Qi.min(0))) >= 0.008 and _planar_2d(Q, nr[i], Q[T[i, 0]]):
+                 good[i] = True
+                 break   # planes visited by increasing angle: the first good one is the best
+         best = float(ang[good].min()) if good.any() else None

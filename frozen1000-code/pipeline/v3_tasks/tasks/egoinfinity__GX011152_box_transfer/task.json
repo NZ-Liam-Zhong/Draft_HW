@@ -1,0 +1,372 @@
+{
+  "scene_id": "egoinfinity__GX011152_box_transfer",
+  "clip_id": "egoinfinity:GX011152_box_transfer",
+  "instruction": "Transfer the eight white product boxes from the blue bin into the white plastic basket.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 0.7,
+      "action": "approach",
+      "description": "Both hands approach the source bin."
+    },
+    {
+      "t_start": 0.7,
+      "t_end": 2.5,
+      "action": "grasp",
+      "description": "Pick up two white cartons from the source bin, one in each hand."
+    },
+    {
+      "t_start": 2.5,
+      "t_end": 4.1,
+      "action": "place",
+      "description": "Carry the first two cartons to the right and release them in the white basket."
+    },
+    {
+      "t_start": 4.1,
+      "t_end": 7.4,
+      "action": "grasp",
+      "description": "Return to the blue bin and gather three more cartons with both hands."
+    },
+    {
+      "t_start": 7.4,
+      "t_end": 9.1,
+      "action": "place",
+      "description": "Carry the second batch of three cartons to the white basket and release them."
+    },
+    {
+      "t_start": 9.1,
+      "t_end": 13.4,
+      "action": "grasp",
+      "description": "Return to the blue bin and gather the final batch of three cartons."
+    },
+    {
+      "t_start": 13.4,
+      "t_end": 15.9,
+      "action": "place",
+      "description": "Place the final three cartons into the white basket."
+    },
+    {
+      "t_start": 15.9,
+      "t_end": 17.07,
+      "action": "withdraw",
+      "description": "Withdraw both hands, leaving the eight transferred cartons in the basket."
+    }
+  ],
+  "objects": [
+    {
+      "name": "product_box_01",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "product_box_02",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "product_box_03",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "product_box_04",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "product_box_05",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "product_box_06",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "product_box_07",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "product_box_08",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "blue_bin",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "white_basket",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "basket_support_crate",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "crate_top_support",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "warehouse_floor",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "robot_pedestal",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "source_stock_01",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "source_stock_02",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "source_stock_03",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "source_stock_04",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "source_stock_05",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "source_stock_06",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "source_stock_07",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "source_stock_08",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "source_stock_09",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "source_stock_10",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "basket_stock_01",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "basket_stock_02",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "basket_stock_03",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "basket_stock_04",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "basket_stock_05",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "basket_stock_06",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "basket_stock_07",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "basket_stock_08",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "product_box_01 through product_box_08 are free rigid cartons inside blue_bin.",
+    "Ten other source cartons remain in blue_bin; eight pre-existing cartons are in white_basket.",
+    "white_basket rests on basket_support_crate to the right of blue_bin.",
+    "No target carton is in destination_interior; all eight success checks are false."
+  ],
+  "final_state": [
+    "All eight target cartons are inside white_basket, below its rim, and remain there after release.",
+    "The other source cartons can remain in blue_bin; the task does not require emptying it.",
+    "The pre-existing basket cartons remain in the basket."
+  ],
+  "success": {
+    "description": "All eight named target cartons remain inside the receiving basket for at least one second.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "destination_interior"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "product_box_01",
+            "product_box_02",
+            "product_box_03",
+            "product_box_04",
+            "product_box_05",
+            "product_box_06",
+            "product_box_07",
+            "product_box_08"
+          ]
+        },
+        "op": ">=",
+        "value": 8,
+        "note": "interim: per-item containment in detail",
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "destination_interior is a named rss.RegionSpec attached to the physical white_basket body. Its body-relative xy_ranges are [-0.288,-0.198,0.288,0.198] m and z_range is [0.012,0.25] m; work-surface/world bounds are x [-0.088,0.488], y [-0.848,-0.452], z [0.4125,0.6505] m. Use the named region, not the basket outer convex hull. Containment follows the toolkit rigid-body centre predicate (0 or 1); the final carton should physically rest entirely within the open shell. The stock cartons listed as fixtures are additional free rigid bodies, not target identities; their count and arrangement are assumptions. Target identity is assigned for evaluation because the clip does not identify individual identical cartons. The observed batches are interpreted as 2+3+3. Initial target containment was measured via ctl eval: all 1.0 in source_interior and all 0.0 in destination_interior. No robot routine or task motion is supplied, as requested. No final trajectory or Isaac Sim export was executed. All labels and floor patterns are generated artwork, with no reference-frame projection or photo texture. The formal checks evaluate centre containment only; they do not independently prove hand withdrawal or low speed.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "product_box_01",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "product_box_02",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "product_box_03",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "product_box_04",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "product_box_05",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "product_box_06",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "product_box_07",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "product_box_08",
+        "b": "destination_interior"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

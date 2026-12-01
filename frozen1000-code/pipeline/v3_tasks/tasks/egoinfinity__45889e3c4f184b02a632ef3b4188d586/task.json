@@ -1,0 +1,171 @@
+{
+ "scene_id": "egoinfinity__45889e3c4f184b02a632ef3b4188d586",
+ "clip_id": "egoinfinity:45889e3c4f184b02a632ef3b4188d586",
+ "instruction": "Switch on the drill press, lower the rotating tool into the clamped workpiece to machine its bore, retract the spindle, and switch the machine off.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.2,
+   "action": "power_on",
+   "description": "The left hand presses the side rocker to start the drill press."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 6.4,
+   "action": "position",
+   "description": "The operator checks the clamped hollow workpiece and brings the right hand to the feed handle."
+  },
+  {
+   "t_start": 6.4,
+   "t_end": 11.8,
+   "action": "machine",
+   "description": "The right hand rotates the feed handle to lower the powered spindle into the bore; the left hand steadies the fixture area."
+  },
+  {
+   "t_start": 11.8,
+   "t_end": 13.6,
+   "action": "retract",
+   "description": "The feed handle returns and the spindle rises clear of the bore."
+  },
+  {
+   "t_start": 13.6,
+   "t_end": 17.3,
+   "action": "power_off",
+   "description": "The left hand operates the side rocker to turn off the machine, then withdraws."
+  }
+ ],
+ "objects": [
+  {
+   "name": "drill_press",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "power_rocker",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "machine_housing",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "workpiece",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "three_jaw_chuck",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "drill_base",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The power rocker is off and the spindle is stopped.",
+  "The hollow metal workpiece is clamped upright in the three-jaw chuck.",
+  "The spindle is retracted, with its cutting tip 20 mm above the workpiece rim.",
+  "The device cycle state is unmachined_off; no powered bore engagement has occurred."
+ ],
+ "final_state": [
+  "The spindle is retracted to within 5 mm of its upper stop.",
+  "The power rocker is off.",
+  "The workpiece remains clamped upright in the three-jaw chuck."
+ ],
+ "success": {
+  "description": "End state only (user-approved task edit 2026-11-16): the spindle is within 5 mm of its upper stop (feed_depth <= 5 mm; 0 = upper stop), the workpiece is still clamped upright in the chuck (its axis within 5 deg of vertical), and the power rocker is off. The power-on, bore-depth and power-off sequence is not part of the robot's task, so no cycle history is required; the machine starts off and retracted, so these checks hold at the start.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.027
+     },
+     "statistic": "fraction",
+     "items": [
+      "drill_feed_articulation",
+      "drill_front_articulation",
+      "drill_quill_articulation",
+      "drill_rear_articulation",
+      "power_rocker"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.027 m = floor z -0.003 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Task edit 2026-11-16 (user-approved, tri4): the success checks are end-state only and measurable on the exported scene: joint_position(drill_press, feed_depth) <= 0.005 m (prismatic quill joint, 0 = upper stop, 70 mm travel), upright(workpiece) >= 0.9962 (cos 5 deg), mechanism_state(power) == 'off' (the built-in rss.switch('power', 'power_rocker', on='machine_housing')). The previous composite check mechanism_state(drill_press) == 'powered_off_after_machining' (power on, powered bit >= 25 mm in the bore for >= 0.6 s, retract, power off) was dropped: the sequence is not part of the robot's task. The workpiece is modelled as clamped in the chuck (the clip never releases it), so the upright check confirms it was not disturbed. Scene physics are unchanged: the drill_model.py observer and device_cycle.py adapter still run in the twin and still report the cycle state, but no check reads them. The existing bore is not geometrically enlarged, and cutting forces/chip generation are approximated. Dimensions and process thresholds are visual estimates, not calibrated measurements. No robot routine is supplied.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "workpiece"
+   },
+   "op": ">=",
+   "value": 0.9962,
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "drill_press",
+    "joint": "feed_depth"
+   },
+   "op": "<=",
+   "value": 0.005,
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "power"
+   },
+   "op": "==",
+   "value": "off",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "NEEDS_MEASURE:ever_state",
+   "args": {
+    "a": "drill_press",
+    "joint": "feed_depth",
+    "history": "lowered below 0.02m then retracted"
+   },
+   "op": "<=",
+   "value": 0.02
+  }
+ ],
+ "not_modelled": [
+  "bore_machining"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

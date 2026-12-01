@@ -1,0 +1,265 @@
+{
+ "scene_id": "egoinfinity__GX011074_9c2bcba1cf4b",
+ "clip_id": "egoinfinity:GX011074_9c2bcba1cf4b",
+ "instruction": "Remove the three gold-and-red Lameixiang spicy-snack packets from the grey shopping basket and hang them on the metal display hook on the retail rack.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "grasp",
+   "description": "Steady the basket and gather the gold-and-red snack packets with the hands."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 6.5,
+   "action": "lift",
+   "description": "Lift and separate the packets, then turn towards the retail rack."
+  },
+  {
+   "t_start": 6.5,
+   "t_end": 11.8,
+   "action": "hang",
+   "description": "Align the first packet header opening with the metal peg and thread it onto the hook."
+  },
+  {
+   "t_start": 11.8,
+   "t_end": 19.8,
+   "action": "hang",
+   "description": "Separate and thread the second packet onto the same display hook, sliding the packets back."
+  },
+  {
+   "t_start": 19.8,
+   "t_end": 22.6,
+   "action": "grasp",
+   "description": "Return to the basket and pick up the remaining gold-and-red packet."
+  },
+  {
+   "t_start": 22.6,
+   "t_end": 26.8,
+   "action": "hang",
+   "description": "Bring the last packet to the rack and thread its header opening onto the same hook."
+  },
+  {
+   "t_start": 26.8,
+   "t_end": 27.77,
+   "action": "release",
+   "description": "Release the replenished display packets and withdraw the hands."
+  }
+ ],
+ "objects": [
+  {
+   "name": "snack_packet_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "snack_packet_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "snack_packet_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "shopping_basket",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "red_snack_packet",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "basket_canister",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "display_hook",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "display_hook_tip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_back",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_lameixiang_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "existing_lameixiang_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "basket_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "floor",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "All three named gold-and-red snack packets lie in a supported, slightly fanned stack inside shopping_basket.",
+  "The larger red_snack_packet and small basket_canister remain inside the basket.",
+  "The basket rests on basket_support, which replaces the camera wearer's lap at the start of the reference.",
+  "The display hook already carries two fixed background packets; none of the three named target packets is on it."
+ ],
+ "final_state": [
+  "All three named target packets are outside shopping_basket and hang upright from display_hook through their punched header openings.",
+  "The target packets join the existing display stock and remain on the hook after release.",
+  "The larger red packet and small canister remain in shopping_basket."
+ ],
+ "success": {
+  "description": "All three target packets hang upright on the intended retail peg, outside the basket, and remain there for at least one second after release.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "snack_packet_1",
+      "snack_packet_2",
+      "snack_packet_3"
+     ],
+     "check": {
+      "measure": "distance",
+      "args": {
+       "b": "display_hook"
+      },
+      "op": "<=",
+      "value": 0.155
+     }
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "basket_canister",
+      "red_snack_packet",
+      "shopping_basket",
+      "snack_packet_1",
+      "snack_packet_2",
+      "snack_packet_3"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Initial values were measured through ctl eval and saved in run/initial_audit.json; all nine checks are false. The void work-surface frame equals world coordinates. Distance is between packet body origins and display_hook.handle.xform[:3] (approximately [0.362689,-0.557187,1.2] m); a static fixture has no body_q row. Height is world z. Upright means the dot product of packet local +z (towards its header) with world +z. Together these checks are a spatial and orientation proxy: they cannot independently prove hole engagement, finger clearance, or contact-based suspension; an evaluator should additionally inspect peg/header contact and hands clear after release if those sensors are available. Each target is a free rigid filled-packet approximation, following the supplied rigid material designation, with a real 12 x 12 mm collision opening. No wrapper deformation or opening/sealing action is scored. The basket, red packet, and canister are free bodies; the stand is an initial support approximation. The reference later lowers the basket to the floor; that incidental movement is not scored. The three visually identical packet identities and phase boundaries are approximate, and the two existing fixed packets never count towards success. A yam_bimanual embodiment is present; no robot routine or task execution is supplied.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "snack_packet_1"
+   },
+   "op": ">",
+   "value": 0.95,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "snack_packet_2"
+   },
+   "op": ">",
+   "value": 0.95,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "snack_packet_3"
+   },
+   "op": ">",
+   "value": 0.95,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "snack_packet_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "snack_packet_2"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "snack_packet_3"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

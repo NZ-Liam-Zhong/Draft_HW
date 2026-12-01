@@ -1,0 +1,48 @@
+--- pipe_rest/rss_isaac_export/usd_export.py	2026-11-14 18:58:52.906676355 +0000
++++ pipe_bs/rss_isaac_export/usd_export.py	2026-11-14 20:32:17.130420272 +0000
+@@ -2884,12 +2884,44 @@
+             self.counts["deformable_object_pairs_filtered"] += len(targets)
+ 
+     def _deformable_handles(self) -> dict:
++        if getattr(self, "_physics_handles", None) is not None:
++            return self._physics_handles
+         for owner in (getattr(self.sim, "scene", None), self.sim):
+             h = getattr(getattr(owner, "handles", None), "deformables", None)
+             if isinstance(h, dict):
+-                return h
++                self._physics_handles = {n: self._physics_handle(n, v) for n, v in h.items()}
++                return self._physics_handles
+         return {}
+ 
++    def _physics_handle(self, name: str, h):
++        """The handle a deformable is exported from: its simulation mesh (fx7c, dev 2026-11-14).
++
++        A twin may restyle a film's display handle for its own renderer -- 019fd5ca's clear sleeves drop the
++        handle's triangles and draw seam strips from a ``surface`` callable (film_visual.apply_clear_film_skin) --
++        while the entity, the model and SuperDex keep every shell triangle. Read off that handle, such a bag was a
++        "particles" body and exported visual-only. A sheet-like entity (it has triangles in the model) whose
++        handle carries none is read again from the model (``entity.handle``, the reader that built the handle),
++        so the export gets the bag's own shell, as it does for every other bag. The twin's handle is not touched.
++        """
++        tri = getattr(h, "triangles", None)
++        if tri is not None and np.asarray(tri).size:
++            return h
++        if float(getattr(h, "tube_radius", 0.0) or 0.0) > 0:
++            return h
++        try:
++            ent = self.sim[name].entity
++            remake = getattr(ent, "handle", None)
++            ph = remake(self.model) if remake is not None else None
++        except Exception:  # noqa: BLE001
++            return h
++        if ph is None or not np.asarray(getattr(ph, "triangles", [])).size:
++            return h
++        if not np.array_equal(np.sort(np.asarray(ph.particles).reshape(-1)), np.sort(np.asarray(h.particles).reshape(-1))):
++            return h
++        ph.sets = dict(getattr(h, "sets", {}) or ph.sets)
++        self.counts["deformables_display_handle_restored_to_sim_mesh"] += 1
++        return ph
++
+     def _is_grain_container(self, b: int) -> bool:
+         if not hasattr(self, "_grain_container_names"):
+             names = set()

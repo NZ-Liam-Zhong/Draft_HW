@@ -1,0 +1,222 @@
+{
+  "task": "Pick six black bracket parts one at a time from the cardboard box, arrange five of them in a row inside the third compartment of the yellow storage bin, and place the sixth part into the fourth compartment.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "yellow_bin_compartment_3"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "part_1",
+            "part_2",
+            "part_3",
+            "part_4",
+            "part_5",
+            "part_6"
+          ]
+        },
+        "op": ">=",
+        "value": 5,
+        "hold_s": 1.0,
+        "tier": "CORE"
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "yellow_bin_compartment_4"
+            },
+            "op": ">=",
+            "value": 1.0
+          },
+          "items": [
+            "part_1",
+            "part_2",
+            "part_3",
+            "part_4",
+            "part_5",
+            "part_6"
+          ]
+        },
+        "op": ">=",
+        "value": 1,
+        "hold_s": 1.0,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "native_coverage_fixer2": {
+    "Inside(part_1,yellow_bin_compartment_3)": "1 check(s): containment(hold 1.0s)",
+    "Inside(part_2,yellow_bin_compartment_3)": "1 check(s): containment(hold 1.0s)",
+    "Inside(part_3,yellow_bin_compartment_3)": "1 check(s): containment(hold 1.0s)",
+    "Inside(part_4,yellow_bin_compartment_3)": "1 check(s): containment(hold 1.0s)",
+    "Inside(part_5,yellow_bin_compartment_3)": "1 check(s): containment(hold 1.0s)",
+    "Inside(part_6,yellow_bin_compartment_4)": "1 check(s): containment(hold 1.0s)",
+    "clause: part_1, part_2, part_3, part_4, and part_5 are all inside yellow_bin_compartment_3 arranged in an aligned row.": "restates native predicates; checked by containment(hold 1.0s)(part_1,yellow_bin_compartment_3); containment(hold 1.0s)(part_2,yellow_bin_compartment_3); containment(hold 1.0s)(part_3,yellow_bin_compartment_3); containment(hold 1.0s)(part_4,yellow_bin_compartment_3); containment(hold 1.0s)(part_5,yellow_bin_compartment_3); upright(hold 1.0s)(part_1,yellow_bin_compartment_3); upright(hold 1.0s)(part_2,yellow_bin_compartment_3); upright(hold 1.0s)(part_3,yellow_bin_compartment_3); upright(hold 1.0s)(part_4,yellow_bin_compartment_3); upright(hold 1.0s)(part_5,yellow_bin_compartment_3)",
+    "clause: part_6 is inside yellow_bin_compartment_4.": "restates native predicates; checked by containment(hold 1.0s)(part_6,yellow_bin_compartment_4)",
+    "clause: All six parts remain stably inside their target compartments at the end of the rollout.": "restates the containment predicates with stability: checked by all 6 containment checks held >= 1.0 s"
+  },
+  "instruction": "Pick six black bracket parts one at a time from the cardboard box, arrange five of them in a row inside the third compartment of the yellow storage bin, and place the sixth part into the fourth compartment.",
+  "scene_id": "eval_1__08de7af01bc34bdaa46cb6bc0b5fe7b4",
+  "detail_checks": [
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link",
+        "local_axis": [
+          0.00535,
+          -0.00658,
+          0.99996
+        ],
+        "world_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2c": true,
+      "predicate": "aligned_in_row",
+      "pred_args": [
+        "part_1",
+        "yellow_bin_compartment_3"
+      ],
+      "source": "fixer2c row conversion of aligned_in_row: PCA thin axis within 15 deg of the compartment row axis (compartment body axis 1 at start, world [0.0, 1.0, 0.0]); with Inside(a, compartment) = aligned in the row",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0001/authored/base_link",
+        "local_axis": [
+          0.00112,
+          -0.00293,
+          1.0
+        ],
+        "world_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2c": true,
+      "predicate": "aligned_in_row",
+      "pred_args": [
+        "part_2",
+        "yellow_bin_compartment_3"
+      ],
+      "source": "fixer2c row conversion of aligned_in_row: PCA thin axis within 15 deg of the compartment row axis (compartment body axis 1 at start, world [0.0, 1.0, 0.0]); with Inside(a, compartment) = aligned in the row",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0002/authored/base_link",
+        "local_axis": [
+          -0.00557,
+          0.01217,
+          0.99991
+        ],
+        "world_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2c": true,
+      "predicate": "aligned_in_row",
+      "pred_args": [
+        "part_3",
+        "yellow_bin_compartment_3"
+      ],
+      "source": "fixer2c row conversion of aligned_in_row: PCA thin axis within 15 deg of the compartment row axis (compartment body axis 1 at start, world [0.0, 1.0, 0.0]); with Inside(a, compartment) = aligned in the row",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0003/authored/base_link",
+        "local_axis": [
+          -0.00401,
+          0.00599,
+          0.99997
+        ],
+        "world_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2c": true,
+      "predicate": "aligned_in_row",
+      "pred_args": [
+        "part_4",
+        "yellow_bin_compartment_3"
+      ],
+      "source": "fixer2c row conversion of aligned_in_row: PCA thin axis within 15 deg of the compartment row axis (compartment body axis 1 at start, world [0.0, 1.0, 0.0]); with Inside(a, compartment) = aligned in the row",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link",
+        "local_axis": [
+          -0.00528,
+          -0.00429,
+          0.99998
+        ],
+        "world_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "unsigned": true
+      },
+      "op": ">=",
+      "value": 0.9659,
+      "hold_s": 1.0,
+      "row_fixer2c": true,
+      "predicate": "aligned_in_row",
+      "pred_args": [
+        "part_5",
+        "yellow_bin_compartment_3"
+      ],
+      "source": "fixer2c row conversion of aligned_in_row: PCA thin axis within 15 deg of the compartment row axis (compartment body axis 1 at start, world [0.0, 1.0, 0.0]); with Inside(a, compartment) = aligned in the row",
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

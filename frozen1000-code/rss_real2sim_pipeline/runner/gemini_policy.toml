@@ -1,0 +1,11 @@
+# Gemini CLI policy for RSS agents. The agent runs as the unprivileged `rss` user, which can write only its own twin
+# folders (the same boundary Codex runs under). The CLI's allow rules (0.66) refused ordinary `./ctl check --object`
+# calls and a regex rule removed the shell tool, so -- with the user's permission (2026-11-04) -- the agent runs in
+# yolo mode and only clearly unwanted commands are denied here.
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = ["rm -rf", "rm -r", "sudo", "su ", "ssh", "scp", "rsync", "curl", "wget", "pip", "uv ", "npm", "npx",
+                 "git", "apt", "chmod -R", "chown", "kill", "pkill", "shutdown", "reboot"]
+decision = "deny"
+priority = 200
+modes = ["default", "autoEdit", "yolo"]

@@ -1,0 +1,279 @@
+{
+ "scene_id": "openaoe__raw_019ff5a4-80c0-484d-8e5f-338e67f6ba2d_seg_1__t0000",
+ "clip_id": "openaoe:raw_019ff5a4-80c0-484d-8e5f-338e67f6ba2d_seg_1",
+ "instruction": "Select a precision bit, insert it into the screwdriver, set the bit case down, then lift the phone chassis, separate its display and inspect the interior.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "hold",
+   "description": "Both hands handle a tiny screw above the repair bench."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 6.0,
+   "action": "grasp",
+   "description": "The left hand lifts the open black bit tray while the right hand approaches the bits."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 10.0,
+   "action": "select",
+   "description": "The hands inspect the cassette and remove one precision screwdriver bit."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 13.0,
+   "action": "insert",
+   "description": "Both hands fit the selected bit into the silver screwdriver handle."
+  },
+  {
+   "t_start": 13.0,
+   "t_end": 15.0,
+   "action": "place",
+   "description": "The left hand returns the bit tray to the worktop while the right hand holds the assembled screwdriver."
+  },
+  {
+   "t_start": 15.0,
+   "t_end": 20.0,
+   "action": "lift",
+   "description": "The hands grasp and lift the disassembled phone chassis and display assembly."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 25.0,
+   "action": "inspect",
+   "description": "The hands rotate the phone parts, expose the inner frame and separate the display from the chassis."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 28.0,
+   "action": "place",
+   "description": "The chassis is lowered interior-up onto the table while the display remains raised for inspection and the screwdriver stays in the right hand."
+  }
+ ],
+ "objects": [
+  {
+   "name": "small_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_case",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "case_lid",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "selected_bit",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_chassis",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "display_panel",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery_plate",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "left_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "right_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "lighter",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "black_cap",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_tool",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "pink_box",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "snack_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "clear_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "red_container",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_container_cap",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The open bit tray and its separate removable cover lie on the cream worktop.",
+  "The selected bit rests in the tray and is separate from the screwdriver.",
+  "The display panel rests inside the hollow phone chassis with its patterned back facing up.",
+  "The silver battery plate rests on the end of the case cover beside the phone parts.",
+  "The small screw and screwdriver rest on the table in place of the human-held initial objects, so the unattended scene is stable.",
+  "The other phones, parts tray and packages surround the central repair area."
+ ],
+ "final_state": [
+  "The selected bit is seated in the screwdriver socket.",
+  "The bit tray is back on the table.",
+  "The display is separated from the chassis and held above the work area.",
+  "The phone chassis is interior-up on the table after being lifted and inspected."
+ ],
+ "success": {
+  "description": "The selected bit has been released from the tray and snapped into the screwdriver socket, and the display has been released from the phone chassis for inspection.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "selected_bit",
+     "b": "screwdriver"
+    },
+    "op": "<=",
+    "value": 0.065,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "screwdriver_bit_retention"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "display_panel",
+     "b": "phone_chassis"
+    },
+    "op": ">=",
+    "value": 0.06,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "phone_display_retention"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.714
+     },
+     "statistic": "fraction",
+     "items": [
+      "body",
+      "body_10",
+      "body_11",
+      "body_12",
+      "body_13",
+      "body_14",
+      "body_15",
+      "body_2",
+      "body_3",
+      "body_4",
+      "body_5",
+      "body_6",
+      "body_7",
+      "body_8",
+      "body_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.714 m = floor z -0.744 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This 28 s segment shows tool preparation and phone inspection/separation; the longer recording's screw removal and tightening are not established by this segment. Distance checks use rigid-body origins and are coarse end-state proxies: closeness does not prove socket insertion, selected tip identity, torque, or inspection quality. Initial distances are measured in run/initial_measurements.json. The driver has an open four-wall socket. bit_case_retention and phone_display_retention start snapped; screwdriver_bit_retention starts separate and has an explicit socket-relative mated pose. Mechanism checks require release from the tray, seating in the driver, and release of the display. These snaps approximate retention; detailed magnetism, screw threads and the phone's flexible interconnect remain omitted. Unselected cassette bits and the spare parts in parts_tray share their carrier's rigid body; only selected_bit is individually free. No human or robot routine is included. The two packages use deformable bag shells without simulated food or internal pressure. Camera intrinsics are supplied, but camera pose and metric dimensions are estimated because camera.json contains no camera trajectory. Measured starting origin distances are 0.195038 m for bit/driver and 0.001299 m for display/chassis; both specified success checks are false.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bit_case_retention"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "bit inserted in screwdriver; display separated from chassis; bit_case_retention separate DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

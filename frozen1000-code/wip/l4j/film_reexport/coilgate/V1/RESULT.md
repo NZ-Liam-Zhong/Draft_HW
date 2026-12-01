@@ -1,0 +1,10 @@
+DONE PACK_NOGOAL coilgate_V1 host=rss-fix-l4j
+pack rc=0
+ISAAC_PACK {"error": null, "t_total_s": 481.8, "gate": false, "level1": null}
+gate {"pass": false, "finite": true, "film_points_inside_items": {"red_device|packing_bag": 5}, "checks": [{"a": "red_device", "b": "packing_bag", "value": 0.0, "pass": false, "film_points_inside_item": 5, "film_supports_item": false, "pocket": null}, {"a": "spring_cord", "b": "packing_bag", "value": 0.0, "pass": false, "film_points_inside_item": null, "film_supports_item": null, "pocket": null}]}
+layers {"packing_bag": {"n_points": 246, "top": 116, "bottom": 96, "seam_or_other": 34, "eps_m": 0.0002, "normal": [0.002, -0.0017, 1.0], "interior_uv": [-0.0541, 0.0605, -0.0369, 0.0369], "contact_offset": 0.0012000000569969416, "rest_offset": 9.999999747378752e-05, "clear_m": 0.0035, "rest_to_start_dz_m": 0.00054, "tent_mode": "lifted", "tent_plateau_uv": [-0.0524, 0.0588, -0.029, 0.029], "tent_height_m": 0.0206, "items_to_seam_min_m": 0.0057, "tent_edge_stretch_max_unrelaxed": 2.106, "tent_edge_stretch_max": 2.012, "tent_edge_stretch_p95": 1.055, "start_min_top_film_item_distance_m": [0.00353, "spring_cord"], "start_min_all_film_item_distance_m": [0.00088, "spring_cord"], "tent_clear_ok": true}}
+items {"spring_cord": {"bag": "packing_bag", "carried_by": "red_device", "shift_along_normal_m": 0.00172}, "red_device": {"bag": "packing_bag", "shift_along_normal_m": 0.00172, "rests_on": "bottom film", "footprint_uv": [-0.051, 0.0523, -0.0236, 0.0264], "inside_bag_interior": true, "height_m": 0.016, "bodies": 2}}
+f4912395d44ffc96ecfb5bb594ab2510  /home/test/rss/isaac_doab/doab_eval.py
+91b54a6fee8bdfa8ede47834b358d3d6  /home/test/rss/isaac_doab/level1.py
+a8e6366fcb20b662835b331232284c8b  /home/test/rss/isaac_doab/newton_level1.py
+d60145c75361e3f2f56bf30e5f1744b2  isaac_pack.py

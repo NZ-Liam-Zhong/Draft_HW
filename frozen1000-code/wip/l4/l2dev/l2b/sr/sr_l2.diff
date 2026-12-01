@@ -1,0 +1,34 @@
+--- ../base/level2.py	2026-11-15 12:10:14.526046180 +0000
++++ level2.py	2026-11-15 12:10:22.457865662 +0000
+@@ -781,7 +781,7 @@
+ class World:
+     """Read-only true state for planning, plus stepping."""
+ 
+-    def __init__(self, simobj, stage, physx, manifest, twin):
++    def __init__(self, simobj, stage, physx, manifest, twin, name_map=None):
+         self._s, self._stage, self._physx = simobj, stage, physx
+         self.paths = {}
+         names = set(manifest.get("objects") or [])
+@@ -790,7 +790,11 @@
+             n = p.GetName()
+             if n in names and str(p.GetPath()).startswith("/root") and n not in self.paths:
+                 self.paths[n] = str(p.GetPath())
+-        for n, prims in (manifest.get("_name_map") or {}).items():  # eval package: doab_info.json objects
++        # eval package: doab_info.json objects; twin + start state: the twin info's bundle-keyed pose map, the same
++        # name -> prim map the checks (doab_eval.Scene) read. Without it a task name whose prim was renamed on export
++        # did not resolve (8be693 region frame digital_scale = /root/Robots/Scale/housing: 'invalid prim' in every
++        # probe) or resolved to another body than the checker's (batch1_clasp_10 -> prim batch1_clasp_03)
++        for n, prims in (manifest.get("_name_map") or name_map or {}).items():
+             if prims and stage.GetPrimAtPath(prims[0]):
+                 self.paths[n] = prims[0]
+         self.dynamic = {n for n, p in self.paths.items()
+@@ -1532,7 +1536,8 @@
+         sim.attach_stage(stage_id)
+         hz = float(manifest.get("physics_hz") or 120)
+         sim_obj = Sim(a, stage, physx, sim, hz, app)
+-        world = World(sim_obj, stage, physx, manifest, a.twin)
++        world = World(sim_obj, stage, physx, manifest, a.twin,
++                      name_map=(info0 or {}).get("pose_map") if eval_info is None else None)
+         sim_obj.world, sim_obj.task, sim_obj.manifest = world, task, manifest
+         grippers = [Gripper(i, gp, sim_obj, physx, stage, pk, (0, 0, 0, 1), log["commands"])
+                     for i, (gp, pk) in enumerate(zip(gpaths, parks))]

@@ -1,0 +1,259 @@
+{
+  "scene_id": "egoinfinity__GX011520_eab970b069cf",
+  "clip_id": "egoinfinity:GX011520_eab970b069cf",
+  "instruction": "Remove the two wrapped metal cylinders from the pink crate, unwrap and wipe each with the white cloth, and place them upright on the cardboard tray one at a time.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 1.6,
+      "action": "grasp",
+      "description": "Lift the first wrapped cylinder from beneath the newspaper in the crate."
+    },
+    {
+      "t_start": 1.6,
+      "t_end": 3.8,
+      "action": "unwrap",
+      "description": "Peel the loose protective pouch away from the first cylinder."
+    },
+    {
+      "t_start": 3.8,
+      "t_end": 8.8,
+      "action": "wipe",
+      "description": "Turn the first cylinder while rubbing its end and sides with the white cloth."
+    },
+    {
+      "t_start": 8.8,
+      "t_end": 9.6,
+      "action": "place",
+      "description": "Set the first cylinder upright on the cardboard."
+    },
+    {
+      "t_start": 9.6,
+      "t_end": 11.2,
+      "action": "grasp",
+      "description": "Lift the second wrapped cylinder from the crate."
+    },
+    {
+      "t_start": 11.2,
+      "t_end": 12.4,
+      "action": "unwrap",
+      "description": "Remove the second protective pouch."
+    },
+    {
+      "t_start": 12.4,
+      "t_end": 18.8,
+      "action": "wipe",
+      "description": "Rotate and wipe the second cylinder with the cloth."
+    },
+    {
+      "t_start": 18.8,
+      "t_end": 19.86,
+      "action": "place",
+      "description": "Put the second cylinder on the cardboard beside the first."
+    }
+  ],
+  "objects": [
+    {
+      "name": "cylinder_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "cylinder_2",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "pouch_1",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "pouch_2",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "white_cloth",
+      "role": "tool",
+      "material": "cloth"
+    },
+    {
+      "name": "pink_crate_base",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "cardboard_tray",
+      "role": "support",
+      "material": "paper"
+    },
+    {
+      "name": "green_workbench",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "newspaper",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "clear_crate_liner",
+      "role": "container",
+      "material": "bag"
+    }
+  ],
+  "initial_state": [
+    "Two target cylinders are inside loose protective pouches in the pink crate.",
+    "The white wiping cloth is bunched beside the work area.",
+    "The target cylinders are not on the cardboard tray.",
+    "Thirty wrapped cylinders are in the crate, including the two targets; 26 finished cylinders already stand on the cardboard."
+  ],
+  "final_state": [
+    "Both target cylinders are unwrapped and upright on the cardboard.",
+    "Each cylinder has been wiped on its end and sides, one at a time.",
+    "The protective pouches remain separated from the cylinders."
+  ],
+  "success": {
+    "description": "Both target cylinders are out of their pouches and remain on the cardboard after sequential wiping.",
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "measure": "count",
+        "args": {
+          "items": [
+            "cylinder_1",
+            "cylinder_2"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "ranges": [
+                  -0.1,
+                  -0.04,
+                  0.56,
+                  0.42
+                ],
+                "z_range": [
+                  0.0,
+                  0.08
+                ]
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ]
+  },
+  "notes": "No robot routine is requested. The geometric checks verify target placement and pouch separation; wiping contact and one-at-a-time order require trajectory scoring. Sleeves are loose with their open ends down: their undersides are occluded in the clip. No closure or adhesive is visible. Metric scale is inferred from a cylinder diameter of 58 mm. The flexible newspaper is a SuperDex sheet with paper material. See REPORT.md for contact assumptions and exported physics results. The cardboard uses a thick paper membrane on its rigid bench support. The clear liner retains the visible rim skirt but omits its unseen bottom under the cylinders. Discarded sleeves are individually crumpled and supported, avoiding unstable flat stacks. Initial target checks were measured false on the live page (pouch distances 5.54 and 5.48 mm; both outside goal region). Authored initial meshes come from passive relaxation. Final contact impulse cap is 0.1 m/s; material stiffness is unchanged. Final verification status is in REPORT.md.",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "cylinder_1",
+        "b": {
+          "ranges": [
+            -0.1,
+            -0.04,
+            0.56,
+            0.42
+          ],
+          "z_range": [
+            0.0,
+            0.08
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "cylinder_2",
+        "b": {
+          "ranges": [
+            -0.1,
+            -0.04,
+            0.56,
+            0.42
+          ],
+          "z_range": [
+            0.0,
+            0.08
+          ]
+        }
+      },
+      "op": ">=",
+      "value": 0.95,
+      "units": "fraction",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "interim_named": true
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "cylinder_1",
+        "b": "pouch_1"
+      },
+      "op": ">",
+      "value": 0.12,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "cylinder_2",
+        "b": "pouch_2"
+      },
+      "op": ">",
+      "value": 0.12,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "measure": "count",
+      "args": {
+        "items": [
+          "cylinder_1",
+          "cylinder_2"
+        ],
+        "check": {
+          "measure": "upright",
+          "args": {},
+          "op": ">=",
+          "value": 0.9
+        }
+      },
+      "op": ">=",
+      "value": 2,
+      "tier": "CORE"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "wrap",
+    "wipe"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

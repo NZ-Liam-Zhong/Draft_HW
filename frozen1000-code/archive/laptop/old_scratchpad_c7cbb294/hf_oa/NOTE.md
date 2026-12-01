@@ -1,0 +1,2 @@
+The scene failed Isaac with the 0.5 mm soft-gap cap: its soft wraps started too close to the parts they cover. The wraps were regenerated with proper clearance; nothing else changed.
+Also (2026-11-06): the loose label tape's contact radius 0.5 -> 0.7 mm (it rested at exactly Isaac's 0.5 mm soft rest offset, so Isaac flagged it as not simulated). Still FAILS Isaac: the stock PE bags never come to rest in RoboSimStudio (see hand_fix.txt); not deliverable yet.

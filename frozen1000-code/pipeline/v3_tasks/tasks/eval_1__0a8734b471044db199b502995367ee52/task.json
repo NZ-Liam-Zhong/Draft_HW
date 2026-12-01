@@ -1,0 +1,582 @@
+{
+  "task": "Pick six black plastic parts from the cardboard box one at a time and place four into the first compartment and two into the second compartment of the yellow storage tray.",
+  "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+  "success": {
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0000/authored/base_link",
+            "/World/asset_0001/authored/base_link",
+            "/World/asset_0002/authored/base_link",
+            "/World/asset_0003/authored/base_link",
+            "/World/asset_0004/authored/base_link",
+            "/World/asset_0005/authored/base_link"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "frame": "/World/asset_0007/authored/base_link",
+                "compartments": [
+                  {
+                    "xy_ranges": [
+                      -0.2381,
+                      -0.0087,
+                      -0.1363,
+                      0.115
+                    ],
+                    "z_range": [
+                      -0.039,
+                      0.062
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.1441,
+                      -0.0347,
+                      -0.0423,
+                      0.089
+                    ],
+                    "z_range": [
+                      -0.039,
+                      0.062
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0501,
+                      -0.0607,
+                      0.0517,
+                      0.061
+                    ],
+                    "z_range": [
+                      -0.039,
+                      0.062
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      0.0419,
+                      -0.0887,
+                      0.1457,
+                      0.035
+                    ],
+                    "z_range": [
+                      -0.039,
+                      0.062
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      0.1359,
+                      -0.1147,
+                      0.2377,
+                      0.009
+                    ],
+                    "z_range": [
+                      -0.039,
+                      0.062
+                    ]
+                  }
+                ],
+                "ordinal": 1,
+                "view_right_world": [
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "view_right_source": "no scene camera; default left = world -x (comp_ord convention). Check: compartment 1 is the one holding tray_initial_part_1/2, which the source evidence calls the leftmost compartment",
+                "z_tweak_fixer4d": {
+                  "old_z_top": 0.0483,
+                  "new_z_top": 0.062,
+                  "why": "compartment 1 holds 2 initial + 4 parts; only 3 fit standing beside the initial pair (8.5 cm free, 2.34 cm discs), so the 4th rests on the row; its origin is at floor+8.4 cm"
+                }
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 4
+      },
+      {
+        "hold_s": 1.0,
+        "tier": "CORE",
+        "measure": "count",
+        "args": {
+          "items": [
+            "/World/asset_0000/authored/base_link",
+            "/World/asset_0001/authored/base_link",
+            "/World/asset_0002/authored/base_link",
+            "/World/asset_0003/authored/base_link",
+            "/World/asset_0004/authored/base_link",
+            "/World/asset_0005/authored/base_link"
+          ],
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": {
+                "frame": "/World/asset_0007/authored/base_link",
+                "compartments": [
+                  {
+                    "xy_ranges": [
+                      -0.2381,
+                      -0.0087,
+                      -0.1363,
+                      0.115
+                    ],
+                    "z_range": [
+                      -0.039,
+                      0.062
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.1441,
+                      -0.0347,
+                      -0.0423,
+                      0.089
+                    ],
+                    "z_range": [
+                      -0.039,
+                      0.062
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      -0.0501,
+                      -0.0607,
+                      0.0517,
+                      0.061
+                    ],
+                    "z_range": [
+                      -0.039,
+                      0.062
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      0.0419,
+                      -0.0887,
+                      0.1457,
+                      0.035
+                    ],
+                    "z_range": [
+                      -0.039,
+                      0.062
+                    ]
+                  },
+                  {
+                    "xy_ranges": [
+                      0.1359,
+                      -0.1147,
+                      0.2377,
+                      0.009
+                    ],
+                    "z_range": [
+                      -0.039,
+                      0.062
+                    ]
+                  }
+                ],
+                "ordinal": 2,
+                "view_right_world": [
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                "view_right_source": "no scene camera; default left = world -x (comp_ord convention). Check: compartment 1 is the one holding tray_initial_part_1/2, which the source evidence calls the leftmost compartment",
+                "z_tweak_fixer4d": {
+                  "old_z_top": 0.0483,
+                  "new_z_top": 0.062,
+                  "why": "compartment 1 holds 2 initial + 4 parts; only 3 fit standing beside the initial pair (8.5 cm free, 2.34 cm discs), so the 4th rests on the row; its origin is at floor+8.4 cm"
+                }
+              }
+            },
+            "op": ">=",
+            "value": 0.95
+          }
+        },
+        "op": ">=",
+        "value": 2
+      }
+    ]
+  },
+  "not_converted": [
+    "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+    "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+  ],
+  "replaced_by_compartment_fixer4d": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0007/authored/base_link",
+          "xy_ranges": [
+            -0.0133,
+            -0.0293,
+            0.0133,
+            0.0293
+          ],
+          "z_range": [
+            -0.0215,
+            -0.0065
+          ],
+          "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+      "predicate": "Inside",
+      "pred_args": [
+        "part_1",
+        "yellow_bin_tray"
+      ]
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0001/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0007/authored/base_link",
+          "xy_ranges": [
+            -0.0123,
+            -0.0283,
+            0.0123,
+            0.0283
+          ],
+          "z_range": [
+            -0.0239,
+            0.0119
+          ],
+          "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+      "predicate": "Inside",
+      "pred_args": [
+        "part_2",
+        "yellow_bin_tray"
+      ]
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0002/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0007/authored/base_link",
+          "xy_ranges": [
+            -0.0121,
+            -0.0281,
+            0.0121,
+            0.0281
+          ],
+          "z_range": [
+            -0.0305,
+            0.012
+          ],
+          "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+      "predicate": "Inside",
+      "pred_args": [
+        "part_3",
+        "yellow_bin_tray"
+      ]
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0003/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0007/authored/base_link",
+          "xy_ranges": [
+            -0.0141,
+            -0.0301,
+            0.0141,
+            0.0301
+          ],
+          "z_range": [
+            -0.0199,
+            0.0122
+          ],
+          "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+      "predicate": "Inside",
+      "pred_args": [
+        "part_4",
+        "yellow_bin_tray"
+      ]
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0007/authored/base_link",
+          "xy_ranges": [
+            -0.0121,
+            -0.0281,
+            0.0121,
+            0.0281
+          ],
+          "z_range": [
+            -0.0278,
+            -0.0128
+          ],
+          "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+      "predicate": "Inside",
+      "pred_args": [
+        "part_5",
+        "yellow_bin_tray"
+      ]
+    },
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0005/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0007/authored/base_link",
+          "xy_ranges": [
+            -0.0122,
+            -0.0282,
+            0.0122,
+            0.0282
+          ],
+          "z_range": [
+            -0.0279,
+            0.0121
+          ],
+          "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:430-436 (cavity at floor+0.005..0.025, base<floor+0.005); templates.py:97",
+      "predicate": "Inside",
+      "pred_args": [
+        "part_6",
+        "yellow_bin_tray"
+      ]
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.99619,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:419 tilt<=5deg (config.py:42)",
+      "predicate": "Upright",
+      "pred_args": [
+        "part_1"
+      ]
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.99619,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:419 tilt<=5deg (config.py:42)",
+      "predicate": "Upright",
+      "pred_args": [
+        "part_5"
+      ]
+    }
+  ],
+  "ontop_retarget_fixer4d": {
+    "old": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "/World/asset_0007/authored/base_link",
+          "b": {
+            "frame": "/World/asset_0008/authored/base_link",
+            "xy_ranges": [
+              -1.4622,
+              -1.4622,
+              1.4622,
+              1.4622
+            ],
+            "z_range": [
+              0.048,
+              0.2992
+            ],
+            "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+          }
+        },
+        "op": ">=",
+        "value": 1.0,
+        "hold_s": 1.0,
+        "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+        "predicate": "OnTop",
+        "pred_args": [
+          "yellow_bin_tray",
+          "floor"
+        ]
+      },
+      {
+        "measure": "height",
+        "args": {
+          "a": "/World/asset_0007/authored/base_link"
+        },
+        "op": ">=",
+        "value": 0.028,
+        "hold_s": 1.0,
+        "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+        "predicate": "OnTop",
+        "pred_args": [
+          "yellow_bin_tray",
+          "floor"
+        ]
+      }
+    ],
+    "stand_top_world_z": 0.4399999976158142
+  },
+  "native_coverage_fixer4d": {
+    "Inside(part_1,yellow_bin_tray)": "containment in compartment 1/5",
+    "Upright(part_1)": "upright = standing on edge (disc precedent)",
+    "Inside(part_2,yellow_bin_tray)": "containment in compartment 1/5",
+    "Inside(part_3,yellow_bin_tray)": "containment in compartment 1/5",
+    "Inside(part_4,yellow_bin_tray)": "containment in compartment 1/5",
+    "Inside(part_5,yellow_bin_tray)": "containment in compartment 2/5",
+    "Upright(part_5)": "upright = standing on edge (disc precedent)",
+    "Inside(part_6,yellow_bin_tray)": "containment in compartment 2/5"
+  },
+  "instruction": "Pick six black plastic parts from the cardboard box one at a time and place four into the first compartment and two into the second compartment of the yellow storage tray.",
+  "scene_id": "eval_1__0a8734b471044db199b502995367ee52",
+  "detail_checks": [
+    {
+      "measure": "containment",
+      "args": {
+        "a": "/World/asset_0007/authored/base_link",
+        "b": {
+          "frame": "/World/asset_0023/authored/base_link",
+          "xy_ranges": [
+            -0.2431,
+            -0.1403,
+            0.2431,
+            0.1403
+          ],
+          "z_range": [
+            0.248,
+            0.4992
+          ],
+          "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+        }
+      },
+      "op": ">=",
+      "value": 1.0,
+      "hold_s": 1.0,
+      "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13 | fixer4d: support retargeted floor -> tray_support_stand (the tray rests on its stand; task: tray 'rests on a stable surface'), same band above the support top",
+      "predicate": "OnTop",
+      "pred_args": [
+        "yellow_bin_tray",
+        "tray_support_stand"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "/World/asset_0007/authored/base_link"
+      },
+      "op": ">=",
+      "value": 0.468,
+      "hold_s": 1.0,
+      "source": "OnTop base not below support surface (absolute world z at authored support pose) | fixer4d: support retargeted floor -> tray_support_stand (the tray rests on its stand; task: tray 'rests on a stable surface'), same band above the support top",
+      "predicate": "OnTop",
+      "pred_args": [
+        "yellow_bin_tray",
+        "tray_support_stand"
+      ],
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0000/authored/base_link",
+        "local_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.2588,
+      "hold_s": 1.0,
+      "comp_fixer2": true,
+      "predicate": "Upright",
+      "pred_args": [
+        "part_1"
+      ],
+      "source": "fixer4d (7b2a8919/c780c43d precedent): 'upright' for a disc-like part = standing on edge (thin axis within 15 deg of horizontal), as the task's 'upright row alongside the two initially present parts' and the standing initial parts; the converted tilt-of-local-z check meant lying flat",
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "upright",
+      "args": {
+        "a": "/World/asset_0004/authored/base_link",
+        "local_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "unsigned": true
+      },
+      "op": "<=",
+      "value": 0.2588,
+      "hold_s": 1.0,
+      "comp_fixer2": true,
+      "predicate": "Upright",
+      "pred_args": [
+        "part_5"
+      ],
+      "source": "fixer4d (7b2a8919/c780c43d precedent): 'upright' for a disc-like part = standing on edge (thin axis within 15 deg of horizontal), as the task's 'upright row alongside the two initially present parts' and the standing initial parts; the converted tilt-of-local-z check meant lying flat",
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "core_outcomes_missing_or_unmodelled": "per-compartment regions NEEDS_NAME (only whole yellow_bin_tray exists); fallback total cnt in yellow_bin_tray = 6",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true,
+  "respell2_notes": [
+    "compartment ordinal from detail check region",
+    "compartment ordinal from detail check region"
+  ]
+}

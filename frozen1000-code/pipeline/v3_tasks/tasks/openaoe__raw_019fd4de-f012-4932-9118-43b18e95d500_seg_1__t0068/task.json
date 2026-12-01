@@ -1,0 +1,211 @@
+{
+ "scene_id": "openaoe__raw_019fd4de-f012-4932-9118-43b18e95d500_seg_1__t0068",
+ "clip_id": "openaoe:raw_019fd4de-f012-4932-9118-43b18e95d500_seg_1",
+ "instruction": "Insert a brown lead into the terminal, tighten its screw with the screwdriver, and twist the stripped ends of two brown leads together.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 6.0,
+   "action": "insert",
+   "description": "Support the white enclosure and guide the stripped brown lead into an exposed terminal slot."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 14.0,
+   "action": "tighten",
+   "description": "Keep the lead seated while turning the terminal screw with the screwdriver."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 28.0,
+   "action": "twist",
+   "description": "Align and twist the exposed copper ends of two brown leads together, with further brief screwdriver contacts at the terminal."
+  }
+ ],
+ "objects": [
+  {
+   "name": "terminal_device",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "brown_wire_a",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "brown_wire_b",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "spare_wire_a",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "spare_wire_b",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_case",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue_0",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tissue_1",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tissue_2",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "green_door",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "fixture",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "The white enclosure rests on the desk with its recessed terminal end facing the operator side and its five terminal screws at zero rotation.",
+  "The working brown leads are separate and lie immediately in front of the terminal; their stripped ends are not inserted or twisted together.",
+  "A second pair of brown leads rests to the right of the enclosure.",
+  "The screwdriver rests beside the leads, replacing the unsupported hand-held tool state in the human clip.",
+  "The dark parts case is closed and the green cabinet door is open."
+ ],
+ "final_state": [
+  "The stripped start of brown_wire_a is seated in terminal slot 1 and its screw has been turned to secure it.",
+  "The stripped free ends of brown_wire_a and brown_wire_b are twisted together.",
+  "The enclosure remains supported on the desk and the parts case remains closed."
+ ],
+ "success": {
+  "description": "Seat the lead in the terminal, turn the corresponding screw, and bring the stripped free ends together in a stable splice; the numeric checks are geometric and rotational proxies rather than a measurement of electrical continuity or fastening torque.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "brown_wire_a",
+     "b": "terminal_device",
+     "a_point": "start",
+     "b_point_local": [
+      -0.0128,
+      -0.111,
+      0.01
+     ]
+    },
+    "op": "<=",
+    "value": 0.006,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "brown_wire_a",
+     "b": "brown_wire_b",
+     "a_point": "end",
+     "b_point": "end"
+    },
+    "op": "<=",
+    "value": 0.006,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "note": "fix4: twisted together = stripped ends within ~2 conductor diameters (6 mm); the goal sits at 3.4 mm, 0.6 mm under the old 4 mm, and 3-5 mm nudges give 4.5-5.1 mm with the twist intact (twist tightness not modelled)"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "terminal_screw_1"
+    },
+    "op": "==",
+    "value": "seated",
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.703
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.703 m = floor z -0.733 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The phases follow the dataset's coarse 0/6/14-second labels; the video also shows repeated terminal-tool contacts later in the segment. Cable point selectors mean endpoints of the physical rod centerline, not body centers. b_point_local is expressed in the terminal_device housing frame. Initial authored endpoint distances are 0.025338 m to the slot and 0.020809 m between the free ends; these were calculated from the declarations after the page crashed, not measured in a final live eval. Initial screw q=0 was confirmed by an earlier live eval. The screws have real passive revolute joints and physical cross recesses, but no helical translation, thread contact, or torque-dependent clamp model. End proximity does not prove that copper is wound into a splice; visual or topology-aware evaluation is also needed. Copper ends share the jacket radius and use a homogeneous cable model. No robot routine or end-state animation is supplied. The live page crashed at 17:08:45 UTC and the batch forbade restarting it, so the final scene edits have syntax and asset checks but no final live build/gate confirmation.",
+ "level2_checks_tri1": [
+  {
+   "predicate": "screw_turned",
+   "clause": "The stripped start of brown_wire_a is seated in terminal slot 1 and its screw has been turned to secure it.",
+   "check": {
+    "measure": "joint_position",
+    "args": {
+     "a": "terminal_device",
+     "joint": "terminal_screw_1"
+    },
+    "op": ">=",
+    "value": 1.5707963267948966,
+    "units": "rad",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "level2_tri1": "moved from Level 1 unchanged: history clause: 'its screw has been turned' (joint_position terminal_screw_1 >= pi/2 names the screw's turn, which only exists while threaded; the seated weld replaces it) -- the goal-state part, mechanism_state(terminal_screw_1)==seated, stays at Level 1"
+   },
+   "note": "certified at Level 2, never dropped; precedent: held/history/event clauses go to Level 2 unchanged (tri1 2026-11-14)"
+  }
+ ],
+ "native_coverage_tri1": {
+  "The stripped start of brown_wire_a is seated in terminal slot 1 and its screw has been turned to secure it.": "Level 2: level2_checks_tri1[screw_turned] (1 checks, unchanged); the other clauses stay at Level 1"
+ },
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "twist tightness"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "lead inserted in terminal (point distance <=6mm) + screw seated (state; geometry = lead insertion) + stripped ends together (<=4mm; twist tightness not modelled)",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "fix4": [
+  "fix4: twisted together = stripped ends within ~2 conductor diameters (6 mm); the goal sits at 3.4 mm, 0.6 mm under the old 4 mm, and 3-5 mm nudges give 4.5-5.1 mm with the twist intact (twist tightness not modelled)"
+ ]
+}

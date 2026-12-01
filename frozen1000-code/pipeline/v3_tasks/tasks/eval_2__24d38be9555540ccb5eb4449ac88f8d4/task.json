@@ -1,0 +1,57 @@
+{
+ "scene_id": "eval_2__24d38be9555540ccb5eb4449ac88f8d4",
+ "instruction": "Pick up the black action camera from the table and place it inside the white bowl.",
+ "source": "task_definition.json (native package; no measure checks stored)",
+ "success": {
+  "description": "Pick up the black action camera from the table and place it inside the white bowl.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "action_camera_1",
+     "b": "bowl_1"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "note": "rigid: whole object inside the cavity; grader tests origin only unless vertex mode"
+   }
+  ]
+ },
+ "detail_checks": [
+  {
+   "measure": "on",
+   "args": {
+    "a": "bowl_1",
+    "b": "table_1"
+   },
+   "op": ">=",
+   "value": 0.5
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "bowl_1"
+   },
+   "op": ">=",
+   "value": 0.906,
+   "note": "preservation: container stays upright"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "action_camera_1"
+   },
+   "op": ">=",
+   "value": 0.05,
+   "note": "released/clear: generic settle rule"
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "native predicates rewritten; measure names from released vocabulary; NEEDS_MEASURE:on = support/footprint overlap",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

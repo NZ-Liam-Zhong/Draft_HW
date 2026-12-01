@@ -1,0 +1,340 @@
+{
+ "scene_id": "openaoe__raw_019ff587-6976-441c-84f0-a190ddad8ae4_seg_2__t0175",
+ "clip_id": "openaoe:raw_019ff587-6976-441c-84f0-a190ddad8ae4_seg_2",
+ "instruction": "Wipe around the large coil transformer with the cloth, pick up and wipe the metal tool, then wipe the circuit board near the red connectors.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.8,
+   "action": "wipe",
+   "description": "Wipe the toroidal transformer and the surrounding chassis while the other hand steadies the assembly."
+  },
+  {
+   "t_start": 7.8,
+   "t_end": 10.8,
+   "action": "wipe_tool",
+   "description": "Pick up the silver metal tool and rub it with the folded cloth."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 18.8,
+   "action": "wipe",
+   "description": "Wipe the exposed circuit board, red connector area and adjacent case edge."
+  },
+  {
+   "t_start": 18.8,
+   "t_end": 20.0,
+   "action": "wipe_tool",
+   "description": "Bring the cloth and metal tool together again above the open case."
+  }
+ ],
+ "objects": [
+  {
+   "name": "cleaning_cloth",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "metal_tool",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "transformer",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rear_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "main_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_connector_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_connector_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "rack_strip",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "chassis",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "top_cover",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_organizer",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "tissue_packet",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "loose_tissue",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "packet_tissue_00",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "packet_tissue_01",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "packet_tissue_02",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "packet_tissue_03",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "packet_tissue_04",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "packet_tissue_05",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "packet_tissue_06",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "loose_screw_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_4",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_5",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_6",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "red_lead_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "red_lead_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "yellow_lead",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "ribbon_wire_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "ribbon_wire_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "ribbon_wire_2",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "ribbon_wire_3",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The black electronics chassis is already open with its top cover lying behind it.",
+  "The loose rack strip rests across the chassis; cable tips are visually present but rail-side solder joints are omitted.",
+  "The cloth is folded on the chassis instead of held in the absent person's hands.",
+  "The yellow screwdriver and silver metal tool lie separately in the chassis."
+ ],
+ "final_state": [
+  "The transformer surroundings and circuit board near the red connectors have been wiped.",
+  "The metal tool has been lifted from the right side of the chassis and wiped with the cloth.",
+  "The electronics unit remains open; no screws are removed in this segment."
+ ],
+ "success": {
+  "description": "The cloth contacts all three cleaning targets in sequence; the tool ends lifted and near the cloth. The numeric checks capture only the observable final tool/cloth relation; cleaning coverage requires trajectory review.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.027
+     },
+     "statistic": "fraction",
+     "items": [
+      "loose_screw_0",
+      "loose_screw_1",
+      "loose_screw_2",
+      "loose_screw_3",
+      "loose_screw_4",
+      "loose_screw_5",
+      "loose_screw_6",
+      "metal_tool",
+      "rack_strip",
+      "red_lead_0_edge_body_0",
+      "red_lead_0_edge_body_1",
+      "red_lead_0_edge_body_2",
+      "red_lead_0_edge_body_3",
+      "red_lead_0_edge_body_4",
+      "red_lead_1_edge_body_0",
+      "red_lead_1_edge_body_1",
+      "red_lead_1_edge_body_2",
+      "red_lead_1_edge_body_3",
+      "red_lead_1_edge_body_4",
+      "ribbon_wire_0_edge_body_0",
+      "ribbon_wire_0_edge_body_1",
+      "ribbon_wire_0_edge_body_2",
+      "ribbon_wire_0_edge_body_3",
+      "ribbon_wire_0_edge_body_4",
+      "ribbon_wire_1_edge_body_0",
+      "ribbon_wire_1_edge_body_1",
+      "ribbon_wire_1_edge_body_2",
+      "ribbon_wire_1_edge_body_3",
+      "ribbon_wire_1_edge_body_4",
+      "ribbon_wire_2_edge_body_0",
+      "ribbon_wire_2_edge_body_1",
+      "ribbon_wire_2_edge_body_2",
+      "ribbon_wire_2_edge_body_3",
+      "ribbon_wire_2_edge_body_4",
+      "ribbon_wire_3_edge_body_0",
+      "ribbon_wire_3_edge_body_1",
+      "ribbon_wire_3_edge_body_2",
+      "ribbon_wire_3_edge_body_3",
+      "ribbon_wire_3_edge_body_4",
+      "yellow_lead_edge_body_0",
+      "yellow_lead_edge_body_1",
+      "yellow_lead_edge_body_2",
+      "yellow_lead_edge_body_3",
+      "yellow_lead_edge_body_4",
+      "yellow_screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.027 m = floor z -0.003 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No routine. Wiping has no physical dirt-removal state; final positions cannot certify cleaning coverage. No fastening mechanism is operated in this segment. Camera intrinsics retained; pose and 483 mm rack scale inferred. The initial cloth is supported instead of held; the rack-strip cable terminations are omitted and ribbon cables laid on the board. Height is in the void-cell world/work frame (750 mm workbench); success predicates are false initially by geometry.",
+ "detail_checks": [],
+ "level2_checks_v3": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "metal_tool"
+   },
+   "op": ">",
+   "value": 0.8,
+   "units": "m",
+   "hold_s": 0.3,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "metal_tool",
+    "b": "cleaning_cloth"
+   },
+   "op": "<",
+   "value": 0.07,
+   "units": "m",
+   "hold_s": 0.3,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "wipe effect",
+  "cloth pick-up/wipe"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "only wipe/pick-up named; checks are held-tool/cloth contact = PROCESS",
+ "v3_attention": "NO_CORE: instruction = wipe + pick up tool only",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

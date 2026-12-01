@@ -1,0 +1,156 @@
+{
+ "scene_id": "caryx__EM1-0637",
+ "clip_id": "caryx:EM1-0637",
+ "instruction": "Pick up the green gum container, place it upright near the center of the white plate, and release it.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.3,
+   "action": "approach",
+   "description": "The right hand approaches the green container while the left hand remains unused."
+  },
+  {
+   "t_start": 3.3,
+   "t_end": 4.4,
+   "action": "grasp",
+   "description": "The right thumb and opposing fingers close around the container's cylindrical sides."
+  },
+  {
+   "t_start": 4.4,
+   "t_end": 5.2,
+   "action": "lift",
+   "description": "The right hand lifts the closed container clear of the glass tabletop."
+  },
+  {
+   "t_start": 5.2,
+   "t_end": 7.5,
+   "action": "transport",
+   "description": "The right hand carries the container over the white plate."
+  },
+  {
+   "t_start": 7.5,
+   "t_end": 9.2,
+   "action": "place_and_align",
+   "description": "The container is lowered onto the plate's inner well and aligned near its center."
+  },
+  {
+   "t_start": 9.2,
+   "t_end": 10.1,
+   "action": "release",
+   "description": "The right fingers open and leave the container standing on the plate."
+  },
+  {
+   "t_start": 10.1,
+   "t_end": 11.4,
+   "action": "withdraw",
+   "description": "The right hand withdraws from the plate."
+  },
+  {
+   "t_start": 11.4,
+   "t_end": 14.0,
+   "action": "rest",
+   "description": "The container remains upright on the plate with the hand clear."
+  }
+ ],
+ "objects": [
+  {
+   "name": "gum_container",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "white_plate",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_tabletop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wood_tabletop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The closed green gum container stands upright on the tabletop at work-frame (-0.1091, 0.1259) m.",
+  "The empty white plate is centered at work-frame (0, 0) m.",
+  "The container's base origin is 0.16663 m from the plate's origin."
+ ],
+ "final_state": [
+  "The closed gum container stands upright in the white plate's inner well, near its center.",
+  "The right hand is clear and the plate remains in its original place."
+ ],
+ "success": {
+  "description": "The container's base origin remains within 4 cm of the plate's central origin for at least one second after placement.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "gum_container",
+     "b": "white_plate"
+    },
+    "op": "<=",
+    "value": 0.06,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "Gum"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The visible clip shows a green cylindrical gum jar, contradicting the dataset note about a black square object. Scale assumes a 260 mm plate. The jar has a free rigid base and an unpowered flip-top hinge; the cap stays closed during this task. The jar's origin is its bottom center, and the plate's origin is its bottom center. The distance check was measured false at the delivered start (0.166627 m); it measures arrival, not the grasp sequence, upright orientation, or hand clearance. Those aspects require separate trajectory inspection. This batch contains an initial scene and no robot routine or take.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "gum_container",
+    "b": "white_plate"
+   },
+   "op": "<=",
+   "value": 0.04,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "gum_container"
+   },
+   "op": ">=",
+   "value": 0.9
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

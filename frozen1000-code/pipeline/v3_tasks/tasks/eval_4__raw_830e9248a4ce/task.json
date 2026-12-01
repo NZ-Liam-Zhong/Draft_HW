@@ -1,0 +1,367 @@
+{
+ "task": "Pack fountain pen ink cartridges from the pile into the clear plastic jar until the space next to the insert is filled, then place the jar upright on the table.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "items": [
+      "/World/scene_0/asset_ink_cartridge_001/base_link",
+      "/World/scene_0/asset_ink_cartridge_002/base_link",
+      "/World/scene_0/asset_ink_cartridge_003/base_link",
+      "/World/scene_0/asset_ink_cartridge_004/base_link",
+      "/World/scene_0/asset_ink_cartridge_005/base_link",
+      "/World/scene_0/asset_ink_cartridge_006/base_link",
+      "/World/scene_0/asset_ink_cartridge_007/base_link",
+      "/World/scene_0/asset_ink_cartridge_008/base_link",
+      "/World/scene_0/asset_ink_cartridge_009/base_link",
+      "/World/scene_0/asset_ink_cartridge_010/base_link",
+      "/World/scene_0/asset_ink_cartridge_011/base_link",
+      "/World/scene_0/asset_ink_cartridge_012/base_link",
+      "/World/scene_0/asset_ink_cartridge_013/base_link",
+      "/World/scene_0/asset_ink_cartridge_014/base_link",
+      "/World/scene_0/asset_ink_cartridge_015/base_link",
+      "/World/scene_0/asset_ink_cartridge_016/base_link"
+     ],
+     "check": {
+      "args": {
+       "b": [
+        {
+         "frame": "/World/scene_0/asset_plastic_jar/base_link",
+         "xy_ranges": [
+          -0.0283,
+          -0.0232,
+          0.0355,
+          0.0242
+         ],
+         "z_range": [
+          -0.0378,
+          -0.003
+         ]
+        },
+        {
+         "frame": "/World/scene_0/asset_plastic_jar/base_link",
+         "xy_ranges": [
+          -0.0291,
+          -0.024,
+          0.0363,
+          0.025
+         ],
+         "z_range": [
+          -0.0378,
+          -0.003
+         ]
+        },
+        {
+         "frame": "/World/scene_0/asset_plastic_jar/base_link",
+         "xy_ranges": [
+          -0.0283,
+          -0.0231,
+          0.0354,
+          0.0241
+         ],
+         "z_range": [
+          -0.0378,
+          -0.003
+         ]
+        },
+        {
+         "frame": "/World/scene_0/asset_plastic_jar/base_link",
+         "xy_ranges": [
+          -0.0304,
+          -0.0252,
+          0.0376,
+          0.0262
+         ],
+         "z_range": [
+          -0.0378,
+          -0.003
+         ]
+        },
+        {
+         "frame": "/World/scene_0/asset_plastic_jar/base_link",
+         "xy_ranges": [
+          -0.0288,
+          -0.0236,
+          0.0359,
+          0.0246
+         ],
+         "z_range": [
+          -0.0378,
+          -0.003
+         ]
+        },
+        {
+         "frame": "/World/scene_0/asset_plastic_jar/base_link",
+         "xy_ranges": [
+          -0.0283,
+          -0.0232,
+          0.0355,
+          0.0241
+         ],
+         "z_range": [
+          -0.0378,
+          -0.003
+         ]
+        },
+        {
+         "frame": "/World/scene_0/asset_plastic_jar/base_link",
+         "xy_ranges": [
+          -0.0297,
+          -0.0245,
+          0.0368,
+          0.0255
+         ],
+         "z_range": [
+          -0.0378,
+          -0.003
+         ]
+        },
+        {
+         "frame": "/World/scene_0/asset_plastic_jar/base_link",
+         "xy_ranges": [
+          -0.03,
+          -0.0248,
+          0.0371,
+          0.0258
+         ],
+         "z_range": [
+          -0.0378,
+          -0.003
+         ]
+        },
+        {
+         "frame": "/World/scene_0/asset_plastic_jar/base_link",
+         "xy_ranges": [
+          -0.029,
+          -0.0239,
+          0.0362,
+          0.0248
+         ],
+         "z_range": [
+          -0.0378,
+          -0.003
+         ]
+        },
+        {
+         "frame": "/World/scene_0/asset_plastic_jar/base_link",
+         "xy_ranges": [
+          -0.0315,
+          -0.0356,
+          0.0334,
+          -0.0213
+         ],
+         "z_range": [
+          -0.0148,
+          0.0105
+         ]
+        }
+       ]
+      },
+      "measure": "containment",
+      "op": ">=",
+      "value": 1.0
+     }
+    },
+    "op": ">=",
+    "value": 15
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "/World/scene_0/asset_plastic_jar/base_link",
+     "b": {
+      "frame": "/World/scene_0/asset_table/base_link",
+      "xy_ranges": [
+       -0.73,
+       -0.364,
+       0.73,
+       0.364
+      ],
+      "z_range": [
+       0.4031,
+       0.4331
+      ],
+      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "hold_s": 1.0,
+    "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+    "predicate": "OnTop",
+    "pred_args": [
+     "plastic_jar",
+     "table"
+    ]
+   },
+   {
+    "measure": "upright",
+    "args": {
+     "a": "/World/scene_0/asset_plastic_jar/base_link",
+     "local_axis": [
+      -0.20255,
+      -0.01357,
+      0.97918
+     ]
+    },
+    "op": ">=",
+    "value": 0.906,
+    "hold_s": 1.0,
+    "opt_a": true,
+    "predicate": "Upright",
+    "pred_args": [
+     "plastic_jar"
+    ],
+    "source": "native upright(plastic_jar), restored (user-approved): the jar's own up axis (its mesh sits 11.7 deg tilted in its body frame; local axis = world up at its upright rest) within 5 deg of vertical"
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "user_approved_fixer2": "user-approved: slot-capacity pile cartridges required + upright restored (2026-11-13, option a)",
+ "native_coverage_fixer2": {
+  "inside(ink_cartridge_001..012, plastic_jar)": "12 containment checks (jar interior region)",
+  "inside(ink_cartridge_013..016, plastic_jar)": "4 containment checks (slot next to the insert) + 4 upright checks",
+  "inside(ink_cartridge_017..032, plastic_jar)": "user-approved scope (option a): the modelled jar holds 12 + 4; these 16 pile cartridges are not required (not_required in the package); kept as dynamic scene objects",
+  "ontop(plastic_jar, table)": "containment + height checks (converter)",
+  "upright(plastic_jar) [native goal, dropped by goal-conflict resolution]": "upright check restored",
+  "not grasped(task_robot, plastic_jar)": "excluded_actor_clause: robot grasp state; Level 2 checks release"
+ },
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/scene_0/asset_plastic_jar/base_link"
+   },
+   "op": ">=",
+   "value": 0.7731,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "plastic_jar",
+    "table"
+   ]
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/scene_0/asset_ink_cartridge_013/base_link",
+    "local_axis": [
+     1,
+     0,
+     0
+    ],
+    "unsigned": true
+   },
+   "op": ">=",
+   "value": 0.94,
+   "hold_s": 1.0,
+   "opt_a": true,
+   "predicate": "Upright",
+   "pred_args": [
+    "ink_cartridge_013"
+   ],
+   "source": "native 'placed upright inside the jar': long axis (body x) within 20 deg of vertical (they lean on the slot walls)"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/scene_0/asset_ink_cartridge_014/base_link",
+    "local_axis": [
+     1,
+     0,
+     0
+    ],
+    "unsigned": true
+   },
+   "op": ">=",
+   "value": 0.94,
+   "hold_s": 1.0,
+   "opt_a": true,
+   "predicate": "Upright",
+   "pred_args": [
+    "ink_cartridge_014"
+   ],
+   "source": "native 'placed upright inside the jar': long axis (body x) within 20 deg of vertical (they lean on the slot walls)"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/scene_0/asset_ink_cartridge_015/base_link",
+    "local_axis": [
+     1,
+     0,
+     0
+    ],
+    "unsigned": true
+   },
+   "op": ">=",
+   "value": 0.94,
+   "hold_s": 1.0,
+   "opt_a": true,
+   "predicate": "Upright",
+   "pred_args": [
+    "ink_cartridge_015"
+   ],
+   "source": "native 'placed upright inside the jar': long axis (body x) within 20 deg of vertical (they lean on the slot walls)"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/scene_0/asset_ink_cartridge_016/base_link",
+    "local_axis": [
+     1,
+     0,
+     0
+    ],
+    "unsigned": true
+   },
+   "op": ">=",
+   "value": 0.94,
+   "hold_s": 1.0,
+   "opt_a": true,
+   "predicate": "Upright",
+   "pred_args": [
+    "ink_cartridge_016"
+   ],
+   "source": "native 'placed upright inside the jar': long axis (body x) within 20 deg of vertical (they lean on the slot walls)"
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "/World/scene_0/asset_plastic_jar/base_link",
+    "local_axis": [
+     -0.20255,
+     -0.01357,
+     0.97918
+    ]
+   },
+   "op": ">=",
+   "value": 0.99619,
+   "hold_s": 1.0,
+   "opt_a": true,
+   "predicate": "Upright",
+   "pred_args": [
+    "plastic_jar"
+   ],
+   "source": "native upright(plastic_jar), restored (user-approved): the jar's own up axis (its mesh sits 11.7 deg tilted in its body frame; local axis = world up at its upright rest) within 5 deg of vertical"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "cartridges counted in jar (>=15/16); jar on table + jar upright (25deg); cartridge uprights/jar height DETAIL",
+ "instruction": "Pack fountain pen ink cartridges from the pile into the clear plastic jar until the space next to the insert is filled, then place the jar upright on the table.",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true,
+ "respell2_notes": [
+  "from interim template (target plastic jar /World/scene_0/asset_)"
+ ]
+}

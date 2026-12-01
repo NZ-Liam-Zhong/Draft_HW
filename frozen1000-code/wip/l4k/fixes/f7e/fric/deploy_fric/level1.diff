@@ -1,0 +1,11 @@
+--- /home/test/rss/isaac_doab/level1.py	2026-11-14 09:40:35.607800343 +0000
++++ deploy_fric/level1.py	2026-11-14 20:38:20.418041897 +0000
+@@ -790,6 +790,8 @@
+                             d = float(np.linalg.norm(v - settle_pos[b]))
+                             max_move[b] = max(max_move.get(b, 0.0), d if math.isfinite(d) else float("inf"))
+         result["sim_wall_s"] = round(time.time() - t_wall, 1)
++        if getattr(scene, "_fric", None):  # f7e DEV: friction sticks run by doab_eval.Scene.on_step
++            result["friction_sticks"] = dict(scene.friction_sticks, reports={sk.name: {k: v for k, v in sk.report().items() if k != "events"} | {"events": sk.events[-6:]} for sk in scene._fric})
+         if mode == "start":
+             rec = tracker.verdict(window_from=0.0)
+             # a speed check at the start is judged after the same settle the goal test gets: the first steps' contact

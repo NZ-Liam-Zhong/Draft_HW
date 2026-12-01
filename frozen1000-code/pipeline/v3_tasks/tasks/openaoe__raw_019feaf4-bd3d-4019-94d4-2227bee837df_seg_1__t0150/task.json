@@ -1,0 +1,326 @@
+{
+ "scene_id": "openaoe__raw_019feaf4-bd3d-4019-94d4-2227bee837df_seg_1__t0150",
+ "clip_id": "openaoe:raw_019feaf4-bd3d-4019-94d4-2227bee837df_seg_1",
+ "instruction": "Insert the black liner into the clear phone-case frame, press the edges flush, and place the assembled case against the finished stack.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.0,
+   "action": "place",
+   "description": "Place the previously assembled case onto the finished row."
+  },
+  {
+   "t_start": 1.0,
+   "t_end": 2.7,
+   "action": "grasp",
+   "description": "Pick up the next clear frame and black liner, one in each hand."
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 5.5,
+   "action": "insert",
+   "description": "Align the camera openings and insert the black liner into the clear frame."
+  },
+  {
+   "t_start": 5.5,
+   "t_end": 10.0,
+   "action": "press",
+   "description": "Support the shell with one hand and press the liner along the long edges."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 16.0,
+   "action": "adjust",
+   "description": "Rotate the case and press the rim and corners to correct the fit."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 20.7,
+   "action": "inspect",
+   "description": "Inspect the back and camera opening and press the remaining unseated edge."
+  },
+  {
+   "t_start": 20.7,
+   "t_end": 22.0,
+   "action": "stack",
+   "description": "Place the assembled case upright against the completed-case row."
+  }
+ ],
+ "objects": [
+  {
+   "name": "target_frame",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "target_liner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_1_0",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_stack",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_stack_liner",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "assembly_mat",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "red_packing_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "clear_packing_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "right_packing_bag",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "fan_housing",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "black_binder",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "power_strip",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_power_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "black_power_cable",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "target_frame lies separately on the front work surface with its cavity facing upward.",
+  "target_liner rests on black_1_0 on the right side of the work surface.",
+  "Previously completed cases stand in the receiving row; finished_stack is its front-facing case.",
+  "The prior assembly being deposited at the first frame is represented already at rest so the initial scene can remain still."
+ ],
+ "final_state": [
+  "target_liner is seated inside target_frame with their camera openings aligned and the perimeter flush.",
+  "The newly assembled case stands upright against finished_stack in the completed-case row."
+ ],
+ "success": {
+  "description": "Leave the black liner seated inside the clear shell and the new assembly upright at the finished-case row.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "target_liner_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "target_liner",
+     "b": "target_frame"
+    },
+    "op": "<=",
+    "value": 0.004,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "target_frame",
+     "b": "finished_stack"
+    },
+    "op": "<=",
+    "value": 0.025,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The geometric checks test nesting and placement; target_liner_snap additionally requires actual snap engagement. Both target parts start as separate free rigid bodies, with a 1.5 mm insertion clearance per side; the snap mates the aligned liner 1.7 mm above the frame origin. Completed stock liners are retained by independent snaps. All snaps have a 15 N break force and can re-form. The snap models retention, rather than elastic detents, full corner flushness, or a tactile click. The batch contains no robot routine. Background films and cables use passive one-way contact; the thin mat is excluded from phone-case contact. Phone size, camera pose, stock counts and hidden bag contents are assumptions documented in REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_0"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_1"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_2"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_3"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_4"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_5"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_6"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_7"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_8"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_9"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "assembled_liner_snap_10"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "finished_stack_liner_snap"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

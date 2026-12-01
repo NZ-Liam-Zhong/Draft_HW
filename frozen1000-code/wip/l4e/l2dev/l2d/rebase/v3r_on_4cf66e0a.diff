@@ -1,0 +1,20 @@
+316a317,320
+>             if kind == "top" and top_b - zbot < 0.025:
+>                 # thin parts lying flat (pencils, tags, cards): fingertips just clear of the support (collision
+>                 # inflation + 0.8 mm), so the pads reach below the part's widest point instead of pinching its top
+>                 tzs.append((0.033, zbot + 0.015 + _M[0] + 0.0008))
+340a345,353
+>                   if kind == "top" and top_b - zbot < 0.025:
+>                       # thin part: the pads reach down to their tips only; if it is wider just below the tips than
+>                       # where the pads touch it (a pencil pinched above its equator) the squeeze pops it out
+>                       reach = S & (v >= v0 - 1e-4) & (v <= v1 + 1e-4) & (w >= tz - 0.015)
+>                       below = band & (w < tz - 0.015) & (v > v0 - 0.004) & (v < v1 + 0.004)
+>                       if reach.sum() < 3 or (below.any() and (float(v[below].min()) < float(v[reach].min()) - 0.00025
+>                                                              or float(v[below].max()) > float(v[reach].max()) + 0.00025)):
+>                           rej["below_tips"] = rej.get("below_tips", 0) + 1
+>                           continue
+1184a1198,1201
+>         elif m < 0.02 and float(ext[2]) < 0.025:
+>             # a few-gram thin part (pencil, tag): the hold target sits F/k past first contact; 15 N (3.75 mm) drives
+>             # the pads into the light body until the pinch squeezes it out. 5 N still holds ~150x its weight
+>             force = 5.0

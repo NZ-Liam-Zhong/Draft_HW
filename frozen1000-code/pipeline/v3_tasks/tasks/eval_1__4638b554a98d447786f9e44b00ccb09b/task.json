@@ -1,0 +1,159 @@
+{
+  "scene_id": "egoinfinity__4638b554a98d447786f9e44b00ccb09b",
+  "clip_id": "egoinfinity:4638b554a98d447786f9e44b00ccb09b",
+  "instruction": "Pick up the white power adapter from the wooden floor and plug it into the upper socket of the wall outlet.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 2.0,
+      "action": "idle",
+      "description": "power_adapter lies on wooden_floor ~4 cm in front of wall_baseboard, prongs along the wall, its cable in an S-curve"
+    },
+    {
+      "t_start": 2.0,
+      "t_end": 3.75,
+      "action": "reach",
+      "description": "the right hand reaches down to power_adapter"
+    },
+    {
+      "t_start": 3.75,
+      "t_end": 5.0,
+      "action": "grasp_lift",
+      "description": "the hand grasps power_adapter on wooden_floor and lifts it toward the wall"
+    },
+    {
+      "t_start": 5.0,
+      "t_end": 6.0,
+      "action": "transport",
+      "description": "the hand carries power_adapter up to wall_outlet, the cable trailing"
+    },
+    {
+      "t_start": 6.0,
+      "t_end": 10.0,
+      "action": "insert_release",
+      "description": "the hand aligns the prongs with the upper socket of wall_outlet, pushes them in and withdraws; power_adapter stays plugged"
+    },
+    {
+      "t_start": 10.0,
+      "t_end": 11.33,
+      "action": "hold",
+      "description": "power_adapter hangs plugged in the upper socket, its cable running down to the floor"
+    }
+  ],
+  "objects": [
+    {
+      "name": "power_adapter",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "power_adapter_cable_rope",
+      "role": "manipulated",
+      "material": "cable"
+    },
+    {
+      "name": "wall_outlet",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "outlet_plate",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "coax_outlet_middle",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "coax_outlet_lower",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_baseboard",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "room_wall",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wooden_floor",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "power_adapter lies flat on wooden_floor ~4 cm in front of wall_baseboard, prongs pointing along the wall (-y) (mechanism adapter_in_outlet: unplugged)",
+    "power_adapter_cable_rope is attached to the adapter's USB-C port (mechanism cable_in_adapter: plugged) and lies in an S-curve on the floor"
+  ],
+  "final_state": [
+    "power_adapter plugged into the UPPER (+y) socket of wall_outlet, hanging on its own (adapter_in_outlet: plugged)",
+    "power_adapter_cable_rope still attached to the adapter (cable_in_adapter: plugged), running down to the floor",
+    "the robot's grippers are clear of the adapter"
+  ],
+  "success": {
+    "description": "power_adapter is lifted off wooden_floor, its prongs fully inserted in the upper socket of wall_outlet (plug mechanism plugged, which only seats on the upper socket's axis), it stays plugged on its own after the gripper releases it, and the cable is still attached to it.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "adapter_in_outlet"
+        },
+        "op": "==",
+        "value": "plugged",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "power_adapter",
+          "b": "outlet_slot_upper_0"
+        },
+        "op": "<=",
+        "value": 0.035,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Frame: cell void, floor top z = 0.003, +x toward the wall, wall face x = 0.098 facing -x, +y along the wall (toward the top of the phone image). adapter_in_outlet is an rss.plug (break_force 500 N, see REPORT.md repair 2026-11-13 b: a sim retention far above any robot pull, set so the Isaac mated self-check's snap of the plugged cable holds; insert_axis (-1,0,0) = out of the receptacle) built unplugged with mated = the UPPER (+y, SOCK_DY = +19 mm) socket of wall_outlet, the adapter's back face 1.8 mm off the receptacle face (1.2 mm clear of the 0.6 mm slot / tape decals). It re-seats only lined up on that socket's axis within 2 mm / 0.05 rad, so pushing it into the lower socket or anywhere else never reads plugged; the distance check to the upper socket's slot (<= 35 mm; centre-to-slot is ~25 mm when seated, ~43 mm at the lower socket) also rules out the lower socket. Blades are visual only (collider = the 42.5x42x27 mm block). height >= 0.20 m says it is off wooden_floor (it starts at 0.0165 m; seated it is at ~0.29 m). hands_clear >= 0.08 m held 1 s with plugged + height says it stays plugged after release (a partial insertion that dislodges fails plugged/height). The cable (rss.rod on SuperDex) is held in the adapter's USB-C port by a soft rss.plug cable_in_adapter on its first two nodes (break_force 500 N): if it is pulled out it reads unplugged, failing the task. The coax plates are coax_outlet_middle and coax_outlet_lower (toward -y of the outlet, 'below' it in the clip's end view); the lower socket and these plates never read plugged.",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "power_adapter"
+      },
+      "op": ">=",
+      "value": 0.2,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "cable_in_adapter"
+      },
+      "op": "==",
+      "value": "plugged",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

@@ -1,0 +1,352 @@
+{
+ "scene_id": "egoinfinity__3f8b795cb9d047a893644be68baf79bf",
+ "clip_id": "egoinfinity:3f8b795cb9d047a893644be68baf79bf",
+ "instruction": "Open the upper paper drawer, load the paper stack from the side cabinet and close the drawer, then open the front toner cover, place the old leftmost black cartridge on the cabinet, insert the replacement black cartridge into that slot, and close the cover.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 9,
+   "action": "prepare",
+   "description": "Inspect the printer and cabinet; briefly manipulate the side service-panel handle."
+  },
+  {
+   "t_start": 9,
+   "t_end": 14,
+   "action": "open",
+   "description": "Pull out the upper paper drawer using its front handle."
+  },
+  {
+   "t_start": 14,
+   "t_end": 18,
+   "action": "grasp",
+   "description": "Pick up the loose paper stack from the right side of the cabinet."
+  },
+  {
+   "t_start": 18,
+   "t_end": 23,
+   "action": "insert",
+   "description": "Place the paper flat between the upper drawer guides."
+  },
+  {
+   "t_start": 23,
+   "t_end": 27,
+   "action": "close",
+   "description": "Push the loaded paper drawer fully closed."
+  },
+  {
+   "t_start": 27,
+   "t_end": 40,
+   "action": "inspect",
+   "description": "Pause and inspect the printer and spare black cartridge."
+  },
+  {
+   "t_start": 40,
+   "t_end": 46,
+   "action": "explore",
+   "description": "Lift and close the scanner lid; this exploratory action is omitted from the adapted task."
+  },
+  {
+   "t_start": 46,
+   "t_end": 54,
+   "action": "open",
+   "description": "Release and lower the printer front toner cover."
+  },
+  {
+   "t_start": 54,
+   "t_end": 61,
+   "action": "remove",
+   "description": "Pull the old black toner cartridge from the leftmost bay."
+  },
+  {
+   "t_start": 61,
+   "t_end": 65,
+   "action": "transfer",
+   "description": "Set the old cartridge on the cabinet, then pick up the replacement; the benchmark uses sequential transfers."
+  },
+  {
+   "t_start": 65,
+   "t_end": 69,
+   "action": "insert",
+   "description": "Push the replacement black toner cartridge into the leftmost bay until seated."
+  },
+  {
+   "t_start": 69,
+   "t_end": 72.23,
+   "action": "close",
+   "description": "Raise and close the front toner cover."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "old_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "replacement_black_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "paper_stack_0",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "paper_stack_4",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "side_cabinet",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "office_phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_dish",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "cabinet_documents_0",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_documents_1",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "desk_document",
+   "role": "fixture",
+   "material": "paper"
+  }
+ ],
+ "initial_state": [
+  "Upper paper drawer and front toner cover closed.",
+  "Old black cartridge snapped into the leftmost toner bay.",
+  "Replacement black cartridge separate on the side cabinet, black keyed neck pointing away from the operator.",
+  "Five representative deformable A4 loading sheets on the cabinet, outside the printer."
+ ],
+ "final_state": [
+  "Loading sheets flat inside the closed upper paper drawer.",
+  "Old black cartridge released from its seat and resting on the side cabinet.",
+  "Replacement black cartridge snapped into the printer leftmost bay.",
+  "Front toner cover closed and latched."
+ ],
+ "success": {
+  "description": "All checks must hold simultaneously for one second: paper transferred into the closed drawer, old toner on the cabinet and separate, replacement seated, and front cover latched. The initial scene must fail the combined condition.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "replacement_toner_seat"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "old_black_toner",
+     "b": "used_toner_region"
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "paper_loaded_region"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "prefix": "paper_stack_"
+    },
+    "op": ">=",
+    "value": 5
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "cartridge",
+      "cartridge_2"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The reference lasts 72.23 seconds. No robot routine or completed take is supplied. Five rss.paper sheets represent a much larger stack; containment is the fraction of their particles inside the floor-frame region. The paper_loaded_region is the closed drawer interior, so paper in an open drawer fails that progress check. used_toner_region covers the cabinet top. Drawer joint coordinates are metres, zero closed and -0.47 fully open. Scanner-lid exploration and initial side-panel exploration are omitted from the adapted task. The two closure checks are return-state guards and truthfully hold at the start; every transfer/seating progress check is false initially, and success is their conjunction, never an OR. Temporal completion of the real operation is not demonstrated. Surface artwork is authored, with no frame projection. Two additional narrow paper sheets are moved to the neighboring desk to avoid unstable rigid-on-paper coupling, and a paper document rests on the neighboring desk; these are not the loading stack. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "old_toner_seat"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "cover_latch"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "paper_tray_slide"
+   },
+   "op": ">=",
+   "value": -0.005,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "toner_cover_hinge"
+   },
+   "op": "<=",
+   "value": 0.05,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "interim_core_v2": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_0",
+    "b": "paper_loaded_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_1",
+    "b": "paper_loaded_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_2",
+    "b": "paper_loaded_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_3",
+    "b": "paper_loaded_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "paper_stack_4",
+    "b": "paper_loaded_region"
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

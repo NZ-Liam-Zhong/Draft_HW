@@ -1,0 +1,21 @@
+--- base_45a7.py	2026-11-15 12:14:46.159478883 +0000
++++ planner_lib.py	2026-11-15 12:14:46.178481196 +0000
+@@ -384,6 +384,18 @@
+                   if not flat:
+                       rej["not_antipodal"] = rej.get("not_antipodal", 0) + 1
+                       continue
++                  # l2d 2026-11-15 (GX010838 transfer_box corner wedges): the band is 4 mm wider than the pad. On a face
++                  # oblique to the jaw (box corner) the run's extreme sits at the band edge and the pad only touches the
++                  # face with its own edge -> the squeeze wedges the part away. The points within 1.5 mm of each
++                  # extreme must lie under the pad itself or straddle the pad centre (perpendicular face, coarse samples).
++                  edge = False
++                  for side in (v[inpad] - v0 < 0.0015, v1 - v[inpad] < 0.0015):
++                      du = u[inpad][side] - uc
++                      if len(du) < 1 or not (float(_np.abs(du).min()) < _PAD_H[0] or (du.min() < 0 < du.max())):
++                          edge = True
++                  if edge:
++                      rej["edge_contact"] = rej.get("edge_contact", 0) + 1
++                      continue
+                   # oblique walls (l2op 2026-11-14, 1ddaa tray rim): when the gripped wall runs on past the pad
+                   # (in-pad points span > 15 mm along the pad), each jaw must touch it along at least half that
+                   # span; a jaw closing at an angle to a thin wall only touches a corner strip and slips.

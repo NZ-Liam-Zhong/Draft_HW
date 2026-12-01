@@ -1,0 +1,167 @@
+{
+ "sid": "egoinfinity__fb51a9f7eedf4d93a69f933dcc7d5662",
+ "cls": "PHYSICS",
+ "attempt": 2,
+ "job": "a2_00",
+ "owner": "v3g",
+ "change": "start from the attempt-1 settled stack (good rest, bags already compressed) and re-centre every bag (+its 4 boxes) on x=0.659 using the RESTED extents (bag_3/bag_2 had rested 1.2 mm low-x and bag_3 lost 2 points past the ~340 mm window's low edge); margin still <=1.3 mm/side by geometry",
+ "presettle_goal_md5": "ae9a65b752e3d97ddb67e00d13892704",
+ "settled_goal_md5": "99b47d57ed5ef1f11e3365aadb9c1c88",
+ "core_hold_on_rested": true,
+ "L1_core": "2/2",
+ "L1_pass": true,
+ "L1_stable": true,
+ "L1_detail_score": null,
+ "toolkit_md5": {
+  "level1.py": "41aaeebb",
+  "doab_eval.py": "679a827c",
+  "goal_settle.py": "eb25b6e1",
+  "negative_control.py": "899a827a"
+ },
+ "goal_settle_report": {
+  "poses": {
+   "box_01": {
+    "body": "/root/Objects/box_01",
+    "moved_m": 0.00226,
+    "turned_deg": 0.398
+   },
+   "box_02": {
+    "body": "/root/Objects/box_02",
+    "moved_m": 0.00209,
+    "turned_deg": 0.405
+   },
+   "box_03": {
+    "body": "/root/Objects/box_03",
+    "moved_m": 0.0019,
+    "turned_deg": 0.423
+   },
+   "box_04": {
+    "body": "/root/Objects/box_04",
+    "moved_m": 0.00196,
+    "turned_deg": 0.462
+   },
+   "bag_1": "deformable: pose kept, rested points written",
+   "box_05": {
+    "body": "/root/Objects/box_05",
+    "moved_m": 0.00227,
+    "turned_deg": 0.248
+   },
+   "box_06": {
+    "body": "/root/Objects/box_06",
+    "moved_m": 0.00196,
+    "turned_deg": 0.517
+   },
+   "box_07": {
+    "body": "/root/Objects/box_07",
+    "moved_m": 0.00194,
+    "turned_deg": 0.363
+   },
+   "box_08": {
+    "body": "/root/Objects/box_08",
+    "moved_m": 0.00197,
+    "turned_deg": 0.526
+   },
+   "bag_2": "deformable: pose kept, rested points written",
+   "box_09": {
+    "body": "/root/Objects/box_09",
+    "moved_m": 0.00267,
+    "turned_deg": 0.369
+   },
+   "box_10": {
+    "body": "/root/Objects/box_10",
+    "moved_m": 0.00234,
+    "turned_deg": 0.291
+   },
+   "box_11": {
+    "body": "/root/Objects/box_11",
+    "moved_m": 0.00253,
+    "turned_deg": 0.187
+   },
+   "box_12": {
+    "body": "/root/Objects/box_12",
+    "moved_m": 0.00239,
+    "turned_deg": 0.275
+   },
+   "bag_3": "deformable: pose kept, rested points written",
+   "box_13": {
+    "body": "/root/Objects/box_13",
+    "moved_m": 0.00271,
+    "turned_deg": 0.657
+   },
+   "box_14": {
+    "body": "/root/Objects/box_14",
+    "moved_m": 0.00247,
+    "turned_deg": 0.754
+   },
+   "box_15": {
+    "body": "/root/Objects/box_15",
+    "moved_m": 0.00262,
+    "turned_deg": 0.601
+   },
+   "box_16": {
+    "body": "/root/Objects/box_16",
+    "moved_m": 0.00228,
+    "turned_deg": 0.689
+   },
+   "bag_4": "deformable: pose kept, rested points written",
+   "box_17": {
+    "body": "/root/Objects/box_17",
+    "moved_m": 0.00436,
+    "turned_deg": 0.674
+   },
+   "box_18": {
+    "body": "/root/Objects/box_18",
+    "moved_m": 0.00481,
+    "turned_deg": 1.278
+   },
+   "box_19": {
+    "body": "/root/Objects/box_19",
+    "moved_m": 0.00495,
+    "turned_deg": 1.15
+   },
+   "box_20": {
+    "body": "/root/Objects/box_20",
+    "moved_m": 0.00289,
+    "turned_deg": 0.879
+   },
+   "bag_5": "deformable: pose kept, rested points written"
+  },
+  "deformable_points": {
+   "bag_1": {
+    "n": 819,
+    "file": "bag_1_goal_points.npy",
+    "p95_moved_from_written_m": 0.00301
+   },
+   "bag_2": {
+    "n": 819,
+    "file": "bag_2_goal_points.npy",
+    "p95_moved_from_written_m": 0.00331
+   },
+   "bag_3": {
+    "n": 819,
+    "file": "bag_3_goal_points.npy",
+    "p95_moved_from_written_m": 0.00294
+   },
+   "bag_4": {
+    "n": 819,
+    "file": "bag_4_goal_points.npy",
+    "p95_moved_from_written_m": 0.00421
+   },
+   "bag_5": {
+    "n": 819,
+    "file": "bag_5_goal_points.npy",
+    "p95_moved_from_written_m": 0.00542
+   }
+  },
+  "joints": {},
+  "copied": [
+   "mechanisms"
+  ],
+  "errors": [],
+  "core_hold_on_rested": true,
+  "stable": true,
+  "seconds": 6.0,
+  "failing": []
+ },
+ "note": "goal.json = goal_settle output (rested state) of the corrected goal; L1 x1 run on it"
+}

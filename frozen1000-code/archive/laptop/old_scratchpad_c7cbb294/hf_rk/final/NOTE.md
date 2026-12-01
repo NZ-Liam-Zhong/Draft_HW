@@ -1,0 +1,4 @@
+The scene failed Isaac because the stretching frame tipped and its contacts were dropped. Fixes (2026-11-05/06), no object removed and nothing softened:
+- plate collision proxy matching the perforated plate (stretching_table_plate.usda), second hide set 7.5 mm lower on its underside clips, loose clips kept on the panel's flat top (earlier hand-fix agent);
+- the frame's tilt joint is held level by a holding drive (target_ke 2e5 N m/rad, kd 2e4; before 0/0, friction 30 N m only), standing in for the pivot lock the station has: with friction alone the loaded panel tipped about 4 degrees in Isaac and the hides and clips slid off (clips fell 1.1-1.8 m);
+- MuJoCo-Warp contact buffers raised for this frame (nconmax/njmax 4096 -> 80000/40000): at 4096 contacts overflowed on every step (26,000 overflow warnings in one export), and 6 underside clips fell or were thrown out in the export settle.

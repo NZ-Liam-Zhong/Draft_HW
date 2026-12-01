@@ -1,0 +1,208 @@
+{
+ "scene_id": "egoinfinity__5f8a2edaa1fa4bdf8e5e349e0734f7cb",
+ "clip_id": "egoinfinity:5f8a2edaa1fa4bdf8e5e349e0734f7cb",
+ "instruction": "Lift the top small cardboard box from the white crate, open its tucked lid, remove the packaged blue lock hardware, and place the hardware and empty box separately on the adjacent black surface.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.8,
+   "action": "grasp",
+   "description": "Grasp and lift the top box from the crate with both hands."
+  },
+  {
+   "t_start": 1.8,
+   "t_end": 3.6,
+   "action": "open",
+   "description": "Release the cardboard tuck and fold the attached lid open."
+  },
+  {
+   "t_start": 3.6,
+   "t_end": 6.6,
+   "action": "extract",
+   "description": "Support the carton while lifting out the packaged blue lock hardware."
+  },
+  {
+   "t_start": 6.6,
+   "t_end": 9.6,
+   "action": "inspect",
+   "description": "Turn the packaged hardware in the hands without opening its protective wrapping or operating the lock."
+  },
+  {
+   "t_start": 9.6,
+   "t_end": 10.8,
+   "action": "place",
+   "description": "Set the packaged hardware on the black surface to the right of the crate."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 14.3,
+   "action": "place",
+   "description": "Move the empty open carton onto the same black surface and withdraw both hands."
+  }
+ ],
+ "objects": [
+  {
+   "name": "carton",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "packaged_hardware",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_crate",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_box_front",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_box_rear",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "black_surface",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "protective_bag",
+   "role": "container",
+   "material": "bag"
+  }
+ ],
+ "initial_state": [
+  "The selected carton is closed and stacked on the rear spare box near the front-left part of the white crate.",
+  "carton_tuck is snapped and carton/lid_hinge is at zero radians.",
+  "Packaged hardware rests freely inside the carton.",
+  "Two other closed boxes remain in the crate; the black destination area is empty.",
+  "The hardware is beneath a transparent deformable protective bag folded across its upper face."
+ ],
+ "final_state": [
+  "Packaged hardware rests on the adjacent black surface outside the crate.",
+  "The empty carton rests separately on the black surface with its tuck released and its lid attached.",
+  "The spare boxes remain in the white crate.",
+  "The protective bag remains with the hardware on the black surface."
+ ],
+ "success": {
+  "description": "Both the packaged hardware and the emptied carton are on the black surface outside the crate, separated from one another, and the carton tuck has been released.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "packaged_hardware",
+     "b": "hardware_destination"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "carton",
+     "b": "box_destination"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "apart",
+    "args": {
+     "a": "packaged_hardware",
+     "b": "carton"
+    },
+    "op": ">",
+    "value": 0.002
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.025
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "basket",
+      "box",
+      "box_2",
+      "hardware"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.025 m = floor z -0.005 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The clip unpacks lock hardware; no screw, key, latch bolt, or lock control is operated. The operated mechanism is the carton's fold hinge and tuck closure, modeled by a free articulated carton with passive lid_hinge and a 5 N carton_tuck snap. Protective wrapping is a real unsealed SuperDex bag folded flat across the hardware. This preserves deformable wrapping and stable contact but approximates the full enclosing sleeve: a tight sleeve around the rigid contents was unstable. The bag is free, has no pins, and is not attached to the hardware. Its mouth is not operated. The destination regions are explicit scene regions in world/work-surface coordinates (void cell). All four goal checks measured false after sim.reset(): each destination containment is 0, hardware-to-carton origin distance is 0.003000 m (threshold >0.13 m), and carton_tuck is snapped (goal separate). Live measurements and stability results are recorded in REPORT.md. No robot routine is supplied for this batch. Final live rest/penetration checks and the independent Isaac strict rest check pass, including the actual deformable bag. See REPORT.md and run/isaac_check_final.json. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "protective_bag",
+    "b": "hardware_destination"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "carton_tuck"
+   },
+   "op": "==",
+   "value": "separate",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "interim_core_v2": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "packaged_hardware",
+    "b": "carton"
+   },
+   "op": ">",
+   "value": 0.13,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [
+  "carton_tuck_lid_fold"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,136 @@
+{
+  "scene_id": "egoinfinity__GX011164_34ae243a564a",
+  "clip_id": "egoinfinity:GX011164_34ae243a564a",
+  "instruction": "Operate the press controls to process the metal flask, lift it off the spindle, and place it in the white crate on the right.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 2.3,
+      "action": "grasp",
+      "description": "Grasp and lift the flask from the spindle to inspect its mouth."
+    },
+    {
+      "t_start": 2.3,
+      "t_end": 4.5,
+      "action": "place",
+      "description": "Reseat the flask over the press spindle."
+    },
+    {
+      "t_start": 4.5,
+      "t_end": 6.5,
+      "action": "operate",
+      "description": "Press the machine control and allow the press cycle."
+    },
+    {
+      "t_start": 6.5,
+      "t_end": 8.6,
+      "action": "remove",
+      "description": "Grasp the processed flask and lift it clear of the spindle."
+    },
+    {
+      "t_start": 8.6,
+      "t_end": 11.27,
+      "action": "place",
+      "description": "Carry the flask to the right and lay it inside the white receiving crate."
+    }
+  ],
+  "objects": [
+    {
+      "name": "metal_flask_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "press_machine_1",
+      "role": "fixture",
+      "material": "jointed"
+    },
+    {
+      "name": "plastic_crate_1",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "feed_crate",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "control_cabinet",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "start_cap",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "stop_cap",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "red_air_hose",
+      "role": "fixture",
+      "material": "rope"
+    },
+    {
+      "name": "green_air_hose",
+      "role": "fixture",
+      "material": "rope"
+    },
+    {
+      "name": "yellow_air_hose",
+      "role": "fixture",
+      "material": "rope"
+    }
+  ],
+  "initial_state": [
+    "Flask upright over the mandrel with a hollow interior and no attachment.",
+    "Press ram raised; start and stop controls released; press_cycle idle.",
+    "Right white receiving crate contains three processed flask shells."
+  ],
+  "final_state": [
+    "Start control has been pressed at least once.",
+    "Target flask is off the spindle and resting inside the right receiving crate."
+  ],
+  "success": {
+    "description": "The start control was operated and the flask is stably inside the receiving crate, clear of the spindle.",
+    "checks": [
+      {
+        "measure": "containment",
+        "args": {
+          "a": "metal_flask_1",
+          "b": "plastic_crate_1"
+        },
+        "op": ">=",
+        "value": 0.95,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Corrected brief takes precedence: both press and metal flask are rigid. No robot routine is supplied. The press has a real vertical ram joint and spring-return buttons; press_cycle records control activation, not metallurgical processing. Hydraulic actuation and permanent metal forming are not simulated. Counts and dimensions are estimates from the monocular clip; see REPORT.md and FIDELITY.md. The articulated press root is at floor level, so a distance from that root is not a valid spindle-clearance measure; containment in the separate right crate establishes removal. FINAL VALIDATION: generation 8 builds and remains finite; penetration 0.09 mm passes. Strict local rest fails: red hose 12.92 mm and some inventory shells 2\u20138.43 mm. Isaac result pending. This twin is incomplete; see FIDELITY.md for missing objects and appearance differences.",
+  "detail_checks": [],
+  "level2_checks_v3": [
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "press_cycle"
+      },
+      "op": "==",
+      "value": "started",
+      "holds_at_start": false,
+      "tier": "PROCESS"
+    }
+  ],
+  "not_modelled": [
+    "press_processing_effect"
+  ],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

@@ -1,0 +1,509 @@
+{
+ "scene_id": "egoinfinity__GX011094_65bebd7c6b4f",
+ "clip_id": "egoinfinity:GX011094_65bebd7c6b4f",
+ "instruction": "Dispense the blue fuse beads onto the unfinished upper band of the pegboard, then lay the dispenser on the table to the left of the board.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 1.2,
+   "action": "position",
+   "description": "Position the loaded blue dispenser at the upper edge of the picture."
+  },
+  {
+   "t_start": 1.2,
+   "t_end": 11.8,
+   "action": "dispense",
+   "description": "Place blue beads along the unfinished upper band while the other hand steadies the board."
+  },
+  {
+   "t_start": 11.8,
+   "t_end": 25.8,
+   "action": "dispense",
+   "description": "Change the tool angle and continue placing beads."
+  },
+  {
+   "t_start": 25.8,
+   "t_end": 28.47,
+   "action": "place",
+   "description": "Withdraw the dispenser and place it flat on the table left of the picture."
+  }
+ ],
+ "objects": [
+  {
+   "name": "dispenser",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "pegboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_bead_11",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Partly completed coloured fuse-bead picture on the pegboard.",
+  "Twelve blue beads are in the open dispenser channel, outside the target band.",
+  "The dispenser is supported above the board, away from its final parking region; the human-held starting pose is not reproduced."
+ ],
+ "final_state": [
+  "Blue beads transferred to the upper band of the pegboard.",
+  "Dispenser lying flat on the table left of the board."
+ ],
+ "success": {
+  "description": "All twelve loose blue beads are in the unfinished upper band and the dispenser is parked left of the board.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "prefix": "blue_bead_",
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.13,
+         0.055,
+         0.08,
+         0.105
+        ],
+        "z_range": [
+         0.002,
+         0.012
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 11
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "dispenser",
+     "b": {
+      "ranges": [
+       -0.255,
+       -0.14,
+       -0.175,
+       0.12
+      ],
+      "z_range": [
+       0,
+       0.015
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "blue_bead_00",
+      "blue_bead_01",
+      "blue_bead_02",
+      "blue_bead_03",
+      "blue_bead_04",
+      "blue_bead_05",
+      "blue_bead_06",
+      "blue_bead_07",
+      "blue_bead_08",
+      "blue_bead_09",
+      "blue_bead_10",
+      "blue_bead_11",
+      "dispenser"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "All thirteen placement checks were measured false after reset using ./ctl eval; see run/initial_goal_check.json. Work-surface frame origin is table centre at world z=.75. Twelve newly dispensed beads are rigid hollow parts, initially in the free pen channel. No routine or internal escapement is implemented. Existing beads and board are static fixtures; new beads remain free. The pen begins supported beyond the board instead of held. Exact bead count is obscured by fingers; twelve is assumed. Success region tests placement, not exact one-bead-per-peg seating. No mechanism is claimed.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_00",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_01",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_02",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_03",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_04",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_05",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_06",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_07",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_08",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_09",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_10",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "blue_bead_11",
+    "b": {
+     "ranges": [
+      -0.13,
+      0.055,
+      0.08,
+      0.105
+     ],
+     "z_range": [
+      0.002,
+      0.012
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

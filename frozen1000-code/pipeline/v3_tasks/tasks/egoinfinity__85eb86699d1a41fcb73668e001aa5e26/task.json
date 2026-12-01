@@ -1,0 +1,490 @@
+{
+ "scene_id": "egoinfinity__85eb86699d1a41fcb73668e001aa5e26",
+ "clip_id": "egoinfinity:85eb86699d1a41fcb73668e001aa5e26",
+ "instruction": "Mount each of the three beaded hair ties onto its matching backing card, insert each mounted card into a clear sleeve, and place all three packaged units into the cardboard box.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 1.3,
+   "action": "place",
+   "description": "Finish placing an already packaged unit in the box; this unit is not one of the three targets."
+  },
+  {
+   "t_start": 1.3,
+   "t_end": 3.5,
+   "action": "grasp",
+   "description": "Pick the first pink card and a beaded hair tie."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 11.5,
+   "action": "assemble",
+   "description": "Stretch and seat the first hair tie across the notched card."
+  },
+  {
+   "t_start": 11.5,
+   "t_end": 17.5,
+   "action": "insert",
+   "description": "Open a clear sleeve and slide the first mounted card into it."
+  },
+  {
+   "t_start": 17.5,
+   "t_end": 20.5,
+   "action": "place",
+   "description": "Place the first packaged unit in the cardboard box."
+  },
+  {
+   "t_start": 20.5,
+   "t_end": 25.8,
+   "action": "assemble",
+   "description": "Select a yellow card and mount the second hair tie."
+  },
+  {
+   "t_start": 25.8,
+   "t_end": 34.3,
+   "action": "insert",
+   "description": "Insert the second mounted card into a clear sleeve."
+  },
+  {
+   "t_start": 34.3,
+   "t_end": 38.0,
+   "action": "place",
+   "description": "Place the second packaged unit in the box."
+  },
+  {
+   "t_start": 38.0,
+   "t_end": 44.5,
+   "action": "assemble",
+   "description": "Select a pink card and mount the third hair tie."
+  },
+  {
+   "t_start": 44.5,
+   "t_end": 52.0,
+   "action": "insert",
+   "description": "Insert the third mounted card into a clear sleeve."
+  },
+  {
+   "t_start": 52.0,
+   "t_end": 54.37,
+   "action": "place",
+   "description": "Place the third packaged unit in the cardboard box."
+  }
+ ],
+ "objects": [
+  {
+   "name": "card_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hair_tie_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "sleeve_1",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "card_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hair_tie_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "sleeve_2",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "card_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hair_tie_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "sleeve_3",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "cardboard_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "foam_board",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "previous_package_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "previous_package_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "previous_package_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_card_1",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "spare_card_2",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "spare_card_3",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "spare_tie_1",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "spare_tie_2",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "spare_tie_3",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "spare_tie_4",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "spare_tie_5",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "spare_tie_6",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "spare_tie_7",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "spare_tie_8",
+   "role": "manipulated",
+   "material": "rope"
+  },
+  {
+   "name": "spare_tie_9",
+   "role": "manipulated",
+   "material": "rope"
+  }
+ ],
+ "initial_state": [
+  "Three target hair ties lie beside three unmounted backing cards.",
+  "Each handled hair tie and its decorative bead form one free compound rigid body.",
+  "Mounting mechanisms mount_1, mount_2 and mount_3 are separate.",
+  "Three clear sleeves are empty and open.",
+  "Three prior packages already lie in the cardboard box and do not count toward success."
+ ],
+ "final_state": [
+  "Each target hair tie is retained on its corresponding card.",
+  "Each mounted card and hair tie is inside its corresponding sleeve.",
+  "All three filled sleeves are inside the cardboard box."
+ ],
+ "success": {
+  "description": "All three target mounts are engaged and all three mounted units are sleeved and deposited in the box.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "snapped"
+     },
+     "items": [
+      "mount_1",
+      "mount_2",
+      "mount_3"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "card_1",
+      "card_2",
+      "card_3"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "sleeve_1",
+        "sleeve_2",
+        "sleeve_3"
+       ]
+      },
+      "op": ">=",
+      "value": 0.9
+     }
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "cardboard_box"
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "items": [
+      "sleeve_1",
+      "sleeve_2",
+      "sleeve_3"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "units": "count",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/hair_tie_1",
+     "b": "/root/Objects/card_1",
+     "b_offset": [
+      -0.01,
+      0.003,
+      0.0025
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of mount_1: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/hair_tie_2",
+     "b": "/root/Objects/card_2",
+     "b_offset": [
+      -0.01,
+      0.003,
+      0.0025
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of mount_2: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE",
+    "measure": "distance",
+    "args": {
+     "a": "/root/Objects/hair_tie_3",
+     "b": "/root/Objects/card_3",
+     "b_offset": [
+      -0.01,
+      0.003,
+      0.0025
+     ]
+    },
+    "op": "<=",
+    "value": 0.005,
+    "note": "mated pose of mount_3: part origin at the mate point (rel_pose from manifest mechanism)"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "card_1",
+      "card_2",
+      "card_3",
+      "hair_tie_1",
+      "hair_tie_2",
+      "hair_tie_3",
+      "phone",
+      "previous_package_1",
+      "previous_package_2",
+      "previous_package_3",
+      "spare_tie_1",
+      "spare_tie_2",
+      "spare_tie_3",
+      "spare_tie_4",
+      "spare_tie_5",
+      "spare_tie_6",
+      "spare_tie_7",
+      "spare_tie_8",
+      "spare_tie_9"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The camera moves in the source; ego approximates its first-frame pose. The three handled hair ties (beads included) and backing cards are rigid approximations. The handled loops do not stretch; the attempted deformable cord-to-bead coupling was unstable at rest and was replaced, not frozen. Spare ties use elastic Cosserat rods and spare cards use paper-material sheets. mount_1..3 are reversible 3 N snaps between free card and free tie, approximating retention by card notches rather than literal elastic threading. Sleeves are unsealed deformable bags. For containment, use the bag interior, not merely its external bounding box; box interior is x=(0.032,0.298), y=(-0.446,-0.114), z=(0.004,0.149) in the work-surface frame. Initial flags will be verified through the live scene. No robot routine is supplied. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): LDPE/LLDPE film E 1.8e8 Pa: NOVA NOVAPOL LF-0219-A LDPE film datasheet, ASTM D882 1% secant MD 170 / TD 190 MPa | paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hair_tie_1",
+    "b": "sleeve_1"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hair_tie_2",
+    "b": "sleeve_2"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "hair_tie_3",
+    "b": "sleeve_3"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/hair_tie_1",
+    "b": "/root/Objects/card_1"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of mount_1 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/hair_tie_2",
+    "b": "/root/Objects/card_2"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of mount_2 (z axes aligned)"
+  },
+  {
+   "hold_s": 1.0,
+   "holds_at_start": true,
+   "tier": "CORE",
+   "measure": "upright",
+   "args": {
+    "a": "/root/Objects/hair_tie_3",
+    "b": "/root/Objects/card_3"
+   },
+   "units": "deg",
+   "op": "<=",
+   "value": 10.0,
+   "note": "mated orientation of mount_3 (z axes aligned)"
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

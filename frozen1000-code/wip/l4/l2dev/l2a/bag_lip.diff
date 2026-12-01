@@ -1,0 +1,30 @@
+--- work/gap_connector.base.py	2026-11-14 23:53:32.381286179 +0000
++++ work/gap_connector.py	2026-11-14 23:53:37.391803862 +0000
+@@ -1044,6 +1044,27 @@
+         perp = np.array([-d[1], d[0]])
+         side = max(range(len(S)), key=lambda k: abs((S[k][:2] - M[:2]) @ perp))
+         sp = S[side]
++        if strips:
++            # lip strip choice: the outermost strip can sit against a bin wall / camera post, and the blind pinch
++            # descent then drives the palm into it (palm guard). Try the outer strips of BOTH ends (outermost first,
++            # within the outer half of the lip so the item gripper keeps the middle of the mouth) and take the first
++            # whose pinch and lifted palm poses are clear of the scene; none clear -> the outermost (as before).
++            ext = max(abs((S[k][:2] - M[:2]) @ perp) for k in range(len(S)))
++            cands = sorted((k for k in range(len(S)) if abs((S[k][:2] - M[:2]) @ perp) >= 0.5 * ext),
++                           key=lambda k: -abs((S[k][:2] - M[:2]) @ perp))
++            for k in cands:
++                x, y, z, ww = w.pose(f"/root/Mechanisms/{seal}/top_{k}")[1]
++                qk = self.ns["yaw_quat"](math.degrees(math.atan2(2 * (ww * z + x * y), 1 - 2 * (y * y + z * z))) + 90.0)
++                pk = S[k]
++                tk_ = float(pk[2]) - 0.00075 - 0.0015
++                offk = pk[:2] - d * 0.005
++                poses = [(pk[0], pk[1], tk_ + dz) for dz in (0.0, 0.035, 0.07, 0.12)] + \
++                        [(offk[0], offk[1], float(pk[2]) + float(lift))]
++                if all(self.P._clear(w, tuple(map(float, p_)), qk, 0.0, (), palm_only=True) for p_ in poses):
++                    if k != side:
++                        self.ns["log"](f"bag_open_insert: lip strip top_{side} palm blocked, using top_{k}")
++                    side, sp = k, S[k]
++                    break
+         near = B[np.linalg.norm(B[:, :2] - C[:2], axis=1) < 0.03]
+         z0 = float(np.percentile(near[:, 2], 10)) if len(near) else float(B[:, 2].min())
+         self.ns["log"](f"bag_open_insert: mouth from {lip_from}: middle {_r(M)} inward {_r(d)} pinch {_r(sp)}")

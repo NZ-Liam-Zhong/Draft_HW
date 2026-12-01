@@ -1,0 +1,253 @@
+{
+ "scene_id": "openaoe__raw_019fd643-290f-4c19-9c71-f4a3b9123e03_seg_3__t0000",
+ "clip_id": "openaoe:raw_019fd643-290f-4c19-9c71-f4a3b9123e03_seg_3",
+ "instruction": "Loosen the folding lamp's hinge screw, remove its arm cover, inspect the exposed wires with the yellow voltage tester, and clean the wires and arm channel with a cotton swab and tissue.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "unscrew",
+   "description": "Support the lamp and loosen the hinge screw with the yellow screwdriver, placing the removed screw in the green dish."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 8.0,
+   "action": "unfold",
+   "description": "Set the screwdriver down and lay the folding lamp flat on the table."
+  },
+  {
+   "t_start": 8.0,
+   "t_end": 14.0,
+   "action": "remove_cover",
+   "description": "Separate the long white arm cover from the wire channel and set it above the lamp."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 28.0,
+   "action": "probe",
+   "description": "Support the lamp with the left hand while checking the exposed conductors with the yellow voltage tester."
+  },
+  {
+   "t_start": 28.0,
+   "t_end": 63.0,
+   "action": "scrub",
+   "description": "Take a cotton swab and scrub along the wires and components inside the arm channel."
+  },
+  {
+   "t_start": 63.0,
+   "t_end": 88.0,
+   "action": "wipe",
+   "description": "Wipe the conductors and the inside of the open arm with a white tissue; leave the cover separated."
+  }
+ ],
+ "objects": [
+  {
+   "name": "lamp",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "arm_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hinge_screw",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "red_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "black_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "white_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "voltage_tester",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cotton_swab",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "cleaning_tissue",
+   "role": "tool",
+   "material": "paper"
+  },
+  {
+   "name": "green_dish",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "wipes_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "wipes_lid",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "swab_packet",
+   "role": "container",
+   "material": "bag"
+  },
+  {
+   "name": "swab_bundle",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "tablecloth",
+   "role": "support",
+   "material": "cloth"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The white arm cover closes the lamp's wire channel.",
+  "The hinge screw rests at its fastener location on the closed lamp.",
+  "Three flexible conductors lie inside the channel, beneath the cover.",
+  "Yellow tools, cotton swabs, a tissue and wipes are available on the table.",
+  "Five previously removed screws are already in the green dish.",
+  "For unattended stability, the lamp and the initially hand-held screwdriver start on the tabletop; the lamp is already laid flat."
+ ],
+ "final_state": [
+  "The hinge screw is in the green dish.",
+  "The arm cover is separated from the lamp and placed above it on the table.",
+  "The wire channel is exposed and has been probed, scrubbed with a swab and wiped with tissue.",
+  "The lamp remains disassembled; this clip does not include its later reassembly."
+ ],
+ "success": {
+  "description": "The hinge screw is deposited in the dish and the cover is separated, with the exposed wires and channel having been inspected and cleaned in the demonstrated order.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "arm_cover",
+     "b": "lamp"
+    },
+    "op": ">=",
+    "value": 0.17,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "hinge_screw",
+     "b": "green_dish"
+    },
+    "op": "<=",
+    "value": 0.04,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.405
+     },
+     "statistic": "fraction",
+     "items": [
+      "asset",
+      "asset_2",
+      "black_wire",
+      "cotton_swab",
+      "dish",
+      "hinge_screw",
+      "hinge_screw_2",
+      "hinge_screw_3",
+      "hinge_screw_4",
+      "hinge_screw_5",
+      "hinge_screw_6",
+      "red_wire",
+      "screwdriver",
+      "spare_screwdriver",
+      "swab_bundle",
+      "voltage_tester",
+      "white_wire"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.405 m = floor z -0.435 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The scene builds, but its final rest gate is unresolved: wipes packet 8.18 mm, tissue 5.95 mm and tablecloth 5.22 mm drift over 100 steps exceed the 2 mm gate. All rigid parts stay within 0.70 mm. Measured initial checks are false: cover-to-lamp 0.144391826 m, screw-to-dish 0.365145846 m, cover height above the table 0.028199971 m. The lamp and initially held screwdriver start supported on the table, with the lamp already laid flat. The screw has no helical thread constraint, the cover has no snap latch, and the conductors are loose deformable Cosserat cables without electrical simulation or solder bonds. The swab bundle is one loose compound rigid object and cotton tips are rigid approximations. The free wipes closure frame is thickened to 12 mm. A fixed geometric grid supplies the appearance of the physical cloth; its duplicate display mesh is suppressed while its particles and triangles remain in the Newton model. Deformable force feedback to rigid bodies is disabled. The checks score screw placement and cover separation/height only; voltage testing, scrubbing, wiping coverage and actual cleanliness need trajectory/contact-history or visual evaluation. This clip ends with the cover removed and does not include reassembly. No robot routine or take is included.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "arm_cover",
+    "b": "table"
+   },
+   "op": "<=",
+   "value": 0.01,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "hinge_screw_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "inspect wires (process)",
+  "clean wires/channel (wipe)"
+ ],
+ "rubric": "v3",
+ "v3_notes": "height arm_cover DETAIL; hinge loose state DETAIL (screw deposited in dish)",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

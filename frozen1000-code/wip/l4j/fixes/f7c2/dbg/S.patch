@@ -1,0 +1,80 @@
+--- /home/test/rss/robosimstudio/robosimstudio/engines/superdex/bridge.py	2026-11-13 06:04:44.096496974 +0000
++++ stageS/robosimstudio/engines/superdex/bridge.py	2026-11-15 20:28:52.731654608 +0000
+@@ -134,6 +134,61 @@
+     return rot, np.asarray(list(root.translation), float)
+ 
+ 
++# **A shell's contact surface is a cloud of spheres**, not its triangles. SuperDex
++# tests the colliding shell's per-triangle quadrature samples (``contact_element_type``)
++# against spheres of ``particle_radius`` on the collider's samples, which are its
++# *vertices* unless ``collider_triangle_element_type`` says otherwise. On a cell much
++# wider than the radius that is a sparse bed of beads: a sample misses them, or meets
++# one off-centre and slides into the gap. Two 1 mm cards (R 0.5 mm) one over the
++# other, shifted by a third of a cell, held apart only up to these cell edges
++# (``f7c2/stack/rig/sc.py``, scan2): default 5R (P1Q3 on vertices), P1Q6 5-6R,
++# P1Q7 8-10R, P1Q12 12R, P1Q16 12R (16R half-held); the same multiples at R 1 mm.
++# Separate shells meet through the same test, so stacked cards of one sheet and a
++# bag's two layers alike fell coincident at the engine's sampling on 17 mm / 14.5 mm
++# cells (8b05e381, fc14daef), whatever the radius or self_contact said. So: a shell
++# whose cell is wider than the default's reach gets matching P1Q12 samples on both
++# sides, and one wider than that is reported with the cells it would need.
++_SAMPLE_REACH = {"DEFAULT": 5.0, "P1Q1": 3.0, "P1Q3": 5.0, "P1Q6": 5.0, "EXPERIMENTAL_P1Q7": 8.0,
++                 "EXPERIMENTAL_P1Q12": 12.0, "EXPERIMENTAL_P1Q16": 12.0}
++"""Largest cell edge, in particle radii, at which a shell's samples held a shifted card (measured, see above)."""
++
++
++def _shell_contact_samples(physics, shell_params, params, rest, tris, name) -> str | None:
++    """Pick a shell's contact sampling from its cell and radius; return the element type set, if any.
++
++    ``contact_samples`` on the params names an ``ActorBoundaryElementType`` outright
++    (both sides); unstated, the engine default stays wherever it reaches the cell.
++    ``ROBOSIMSTUDIO_SHELL_SAMPLES=0`` keeps the engine default everywhere.
++    """
++    radius = float(shell_params.point_cloud_collider.radius)
++    tri = np.asarray(tris, dtype=np.int64).reshape(-1, 3)
++    if radius <= 0.0 or not len(tri):
++        return None
++    pts = np.asarray(rest, dtype=np.float64).reshape(-1, 3)
++    edges = np.concatenate([pts[tri[:, 1]] - pts[tri[:, 0]], pts[tri[:, 2]] - pts[tri[:, 1]], pts[tri[:, 0]] - pts[tri[:, 2]]])
++    cell = float(np.median(np.linalg.norm(edges, axis=1)))
++    stated = params.get("contact_samples")
++    if stated is not None:
++        chosen = str(stated).upper()
++    elif os.environ.get("ROBOSIMSTUDIO_SHELL_SAMPLES", "1") == "0" or cell <= _SAMPLE_REACH["DEFAULT"] * radius:
++        return None
++    else:
++        chosen = "EXPERIMENTAL_P1Q12"
++    element = _named(physics.ActorBoundaryElementType, chosen, "contact_samples")
++    shell_params.contact_element_type = element
++    shell_params.point_cloud_collider.collider_triangle_element_type = element
++    reach = _SAMPLE_REACH.get(chosen, 12.0)
++    log.info("shell %r: cell %.1f mm = %.1f particle radii -> contact samples %s on both sides", name, cell * 1e3, cell / radius, chosen)
++    if cell > reach * radius:
++        log.warning(
++            "shell %r: cell %.1f mm is %.0f particle radii (%.2f mm); its contact samples (%s) hold a layer "
++            "against another only up to %.0f radii, so layers and bodies resting on it can pass through. "
++            "Refine its cells about %.1fx (or state a radius from the real thickness that covers them).",
++            name, cell * 1e3, cell / radius, radius * 1e3, chosen, reach, cell / (reach * radius),
++        )
++    return chosen
++
++
+ def _root_reader(actor):
+     """Node positions in the scene's world frame through an actor's root as it stands.
+ 
+@@ -875,6 +930,7 @@
+         )
+         shell_params.point_cloud_collider.radius = float(params.get("particle_radius", 0.002))
+         shell_params.point_cloud_collider.self_contact = bool(params.get("self_contact", False))
++        _shell_contact_samples(physics, shell_params, params, rest, tris, str(record.get("name", "")))
+         engine = shell_params.contact  # what an unstated key keeps
+         shell_params.contact = _contact_params(
+             physics,
+@@ -1910,6 +1966,7 @@
+     "shell": (
+         "areal_density",
+         "contact_padding",
++        "contact_samples",
+         "contact_penalty",
+         "contact_smoothing",
+         "contact_threshold",

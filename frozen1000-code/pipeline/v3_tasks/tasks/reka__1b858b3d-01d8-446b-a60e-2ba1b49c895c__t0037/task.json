@@ -1,0 +1,211 @@
+{
+ "scene_id": "reka__1b858b3d-01d8-446b-a60e-2ba1b49c895c__t0037",
+ "clip_id": "reka:1b858b3d-01d8-446b-a60e-2ba1b49c895c",
+ "instruction": "Use the two pliers to untwist the wire from the electronic component, then place the separated wire and component in different piles on the counter.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 4.0,
+   "action": "hold",
+   "description": "Left-hand needle-nose pliers hold the wire near the work area."
+  },
+  {
+   "t_start": 4.0,
+   "t_end": 6.0,
+   "action": "grasp",
+   "description": "The right hand picks up the electronic component."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 9.0,
+   "action": "align_grip",
+   "description": "Right-hand pliers grip the wire and component against the left-hand hold."
+  },
+  {
+   "t_start": 9.0,
+   "t_end": 21.0,
+   "action": "twist_pull",
+   "description": "The right-hand pliers repeatedly twist and pull to loosen the wire."
+  },
+  {
+   "t_start": 21.0,
+   "t_end": 31.0,
+   "action": "regrasp_untwist",
+   "description": "Reposition the pliers and continue untwisting."
+  },
+  {
+   "t_start": 31.0,
+   "t_end": 32.0,
+   "action": "separate_place",
+   "description": "Separate the wire and component and put them into different piles, as annotated."
+  }
+ ],
+ "objects": [
+  {
+   "name": "electronic_component",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "working_wire",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "needle_pliers",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "wire_stripper",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "bench_vise",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "vise_board",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "counter",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "parts_box",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "left_organizer",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "component_cup_bottom",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "power_cord_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "power_cord_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "power_cord_2",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "power_cord_3",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "power_cord_4",
+   "role": "fixture",
+   "material": "cable"
+  }
+ ],
+ "initial_state": [
+  "The free wire makes two loose turns around the rigid electronic component on vise_board.",
+  "The component rests on bent lead ends; neither manipulated part is attached to the scene.",
+  "Both passive plier tools rest on the counter rather than being held as in the clip.",
+  "The bench vise is fixed to its board and its jaws are open."
+ ],
+ "final_state": [
+  "The wire is clear of the electronic component.",
+  "The separated wire and component are placed in different piles on the counter, at least 0.08 m apart."
+ ],
+ "success": {
+  "description": "The wire and component have been separated into distinct piles.",
+  "checks": [
+   {
+    "measure": "apart",
+    "args": {
+     "a": "working_wire",
+     "b": "electronic_component"
+    },
+    "op": ">",
+    "value": 0.002,
+    "interim_permutation_tolerant": [
+     {
+      "measure": "distance",
+      "args": {
+       "a": "working_wire",
+       "b": "electronic_component"
+      },
+      "op": ">=",
+      "value": 0.08,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+     }
+    ]
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "Asset_10",
+      "Asset_11",
+      "Asset_2",
+      "Asset_3",
+      "Asset_4",
+      "Asset_5",
+      "Asset_6",
+      "Asset_7",
+      "Asset_8",
+      "Asset_9",
+      "power_cord_0",
+      "power_cord_1",
+      "power_cord_2",
+      "power_cord_3",
+      "power_cord_4",
+      "resistor",
+      "working_wire"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Distance is the minimum distance from a wire centerline node to the electronic_component origin; measured initial value is 0.0045 m. The component is an assumed axial resistor-like part because the contact is occluded. Two turns, bent lead supports, dimensions and the 80 mm pile separation are assumptions. The final placement phase follows the dataset annotation; the last visible frame still shows handling and does not clearly establish finished piles. The success proxy does not score the twist direction, grasp sequence or metal plastic deformation. Tools are laid down for a passive stable initial scene; no routine or take is supplied. The void cell uses ground coordinates and the counter top is z=0.75 m.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wire untwist"
+ ],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "wire and component in separate piles (apart); untwist not modelled; pliers PROCESS",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

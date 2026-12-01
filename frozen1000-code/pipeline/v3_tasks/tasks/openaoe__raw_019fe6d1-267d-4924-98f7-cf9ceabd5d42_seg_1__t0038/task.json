@@ -1,0 +1,138 @@
+{
+ "scene_id": "openaoe__raw_019fe6d1-267d-4924-98f7-cf9ceabd5d42_seg_1__t0038",
+ "clip_id": "openaoe:raw_019fe6d1-267d-4924-98f7-cf9ceabd5d42_seg_1",
+ "instruction": "Loosen the back and side screws of the black electronic enclosure with the screwdriver, repositioning the enclosure to reach each fastener.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 7.0,
+   "action": "reposition",
+   "description": "Rotate and reposition the upside-down enclosure on the worktop to expose the back-panel fastener."
+  },
+  {
+   "t_start": 7.0,
+   "t_end": 15.0,
+   "action": "unscrew",
+   "description": "Turn the screwdriver with the left hand at a back-panel fastener while the right hand steadies the enclosure."
+  },
+  {
+   "t_start": 15.0,
+   "t_end": 17.0,
+   "action": "reposition",
+   "description": "Turn the enclosure and transfer the screwdriver to the right hand to access a side screw."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 38.0,
+   "action": "unscrew",
+   "description": "Repeatedly turn the screwdriver with the right hand at the side screw while supporting the enclosure with the left hand."
+  },
+  {
+   "t_start": 38.0,
+   "t_end": 40.0,
+   "action": "align",
+   "description": "Reposition the enclosure and align the screwdriver with the next side fastener."
+  },
+  {
+   "t_start": 40.0,
+   "t_end": 52.03,
+   "action": "unscrew",
+   "description": "Continue turning the screwdriver at the next side fastener while the other hand stabilizes the enclosure; the clip ends during this work."
+  }
+ ],
+ "objects": [
+  {
+   "name": "enclosure",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_drawers",
+   "role": "fixture",
+   "material": "jointed"
+  }
+ ],
+ "initial_state": [
+  "The black enclosure rests upside down near the front edge of the cream worktop, with its rubber feet facing upward.",
+  "The three selected fasteners (screw_1, screw_2, screw_3) start seated in the enclosure chassis.",
+  "The silver precision screwdriver rests beside the enclosure as a stable substitute for the human-held initial tool pose.",
+  "The desk drawers are closed."
+ ],
+ "final_state": [
+  "The enclosure remains closed and upside down after being repositioned to expose successive fasteners.",
+  "The selected back and side fasteners (screw_1, screw_2, screw_3) have been loosened from seated to threaded.",
+  "The screwdriver has been used at the final side fastener; the recording ends without a clearly demonstrated lid removal or final tool placement."
+ ],
+ "success": {
+  "description": "Loosen each of the three selected fasteners (screw_1, screw_2, screw_3) from seated into threaded using the screwdriver.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "measure": "count",
+    "args": {
+     "items": [
+      "screw_1",
+      "screw_2",
+      "screw_3"
+     ],
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "threaded"
+     }
+    },
+    "op": ">=",
+    "value": 3
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.032
+     },
+     "statistic": "fraction",
+     "items": [
+      "chassis",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screwdriver"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.032 m = floor z 0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The enclosure is one scene entity with a free rigid chassis and three free screw bodies (enclosure/screw_1, enclosure/screw_2, enclosure/screw_3) joined to enclosure/chassis via rss.screw mechanisms (screw_1, screw_2, screw_3). Screws screw_1 and screw_2 are on the near short side with outward hole axis (0, -1, 0), and screw_3 is on the left long side with outward hole axis (-1, 0, 0). Each M3 screw has pitch 0.0005 m, thread_len 0.005 m, and crack_torque 0.2 N m, starting in state seated and transitioning to threaded when loosened past crack_torque. The video ends while loosening without full screw extraction, so the target end state for each fastener is threaded. The clip has a person, omitted under the batch rules, and the retained yam_bimanual starts at home on a separate support rail. No task routine or motion demonstration was created. Phase boundaries follow the supplied annotations and contact-sheet inspection, approximately to the nearest second.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

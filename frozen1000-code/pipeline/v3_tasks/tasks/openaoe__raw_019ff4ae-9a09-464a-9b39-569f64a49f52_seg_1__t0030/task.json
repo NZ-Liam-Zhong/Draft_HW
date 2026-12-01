@@ -1,0 +1,326 @@
+{
+ "scene_id": "openaoe__raw_019ff4ae-9a09-464a-9b39-569f64a49f52_seg_1__t0030",
+ "clip_id": "openaoe:raw_019ff4ae-9a09-464a-9b39-569f64a49f52_seg_1",
+ "instruction": "Turn the black enclosure to expose its rear panel and remove the panel fasteners with the cordless drill while steadying the enclosure with the other hand.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "action": "place",
+   "description": "The right hand sets the cordless drill on its side on the table while the left hand steadies the enclosure."
+  },
+  {
+   "t_start": 2.0,
+   "t_end": 5.0,
+   "action": "lift",
+   "description": "The hands lift the loose top cover slightly and reposition the enclosure."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 10.0,
+   "action": "rotate",
+   "description": "The hands turn the enclosure until the rear connector panel faces the operator."
+  },
+  {
+   "t_start": 10.0,
+   "t_end": 12.0,
+   "action": "grasp",
+   "description": "The right hand picks up the drill and aligns its bit with a rear-panel fastener; the left hand braces the cover and chassis."
+  },
+  {
+   "t_start": 12.0,
+   "t_end": 22.0,
+   "action": "unscrew",
+   "description": "The drill engages the first rear-panel fastening point while the left hand prevents the enclosure from moving."
+  },
+  {
+   "t_start": 22.0,
+   "t_end": 40.0,
+   "action": "unscrew",
+   "description": "The operator repositions the drill and works across the left and middle rear fastening points."
+  },
+  {
+   "t_start": 40.0,
+   "t_end": 62.0,
+   "action": "unscrew",
+   "description": "The right hand works around the connector section, withdrawing and realigning the bit between fastening points."
+  },
+  {
+   "t_start": 62.0,
+   "t_end": 78.0,
+   "action": "unscrew",
+   "description": "The drill progresses to the right rear fastening points; the clip ends during this work, with the cover still seated."
+  }
+ ],
+ "objects": [
+  {
+   "name": "chassis",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "power_drill",
+   "role": "tool",
+   "material": "jointed"
+  },
+  {
+   "name": "panel_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "panel_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "panel_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "panel_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "panel_screw_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "panel_screw_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_8",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "driver_extension",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_tray",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "red_washer",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "smartphone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "green_backdrop",
+   "role": "fixture",
+   "material": "cloth"
+  }
+ ],
+ "initial_state": [
+  "The black chassis rests on the table at an angle, with its vented short side facing the operator.",
+  "The separate removable cover is seated on the chassis.",
+  "Six representative panel fasteners sit in clearance bores in the rear panel.",
+  "The drill rests on its side at the front right, with its bit pointing toward the enclosure.",
+  "Loose screws, a washer, the driver extension, the bit tray and the phone lie on the table."
+ ],
+ "final_state": [
+  "The rear connector panel faces the operator.",
+  "The represented left and middle rear-panel fasteners have been withdrawn from their seats and placed on the table.",
+  "The top cover remains on the enclosure.",
+  "The operator holds the drill near the right rear fastening point when the clip ends."
+ ],
+ "success": {
+  "description": "The rear panel is exposed and the four represented left-to-middle fasteners have been extracted from their seats; the cover need not be removed.",
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "loose"
+     },
+     "items": [
+      "panel_screw_1_screw",
+      "panel_screw_2_screw",
+      "panel_screw_3_screw",
+      "panel_screw_4_screw",
+      "panel_screw_5_screw",
+      "panel_screw_6_screw"
+     ]
+    },
+    "op": ">=",
+    "value": 6
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Object",
+      "Object_10",
+      "Object_11",
+      "Object_12",
+      "Object_13",
+      "Object_14",
+      "Object_15",
+      "Object_16",
+      "Object_17",
+      "Object_18",
+      "Object_19",
+      "Object_2",
+      "Object_3",
+      "Object_4",
+      "Object_5",
+      "Object_6",
+      "Object_7",
+      "Object_8",
+      "Object_9",
+      "Washer"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This is a scene-only reconstruction, with no robot routine or take. The local clip shows progressive disassembly despite the whole-recording notes referring to fastening. Six representative rear fasteners are assumed; the exact count, thread pitches and correspondence to individual connector screws are obscured. The last right-hand operation is still in progress at the cut, so success checks cover only four left-to-middle fasteners. Each distance check measures a fastener body origin against the chassis body origin and requires a 5 mm increase over its initial radial distance. A rigid rotation of the enclosure with the seated fasteners preserves these distances. These are extraction proxies and can also pass for other sufficiently large relative displacements; they do not locate the exact threaded seat. Extraction is a geometric proxy: no helical threads, release torque or powered bit motor is simulated, and the checks do not independently prove bit alignment, rear-panel exposure or screw rotation. Initial distance predicates were verified directly from body poses through ctl eval; all four are false at the start (see run/task_start_measurements.json). The first frame still has the drill in the hand; the twin starts it settled on the table to satisfy unattended rest stability.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "panel_screw_1",
+    "b": "chassis"
+   },
+   "op": ">=",
+   "value": 0.216139,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "panel_screw_2",
+    "b": "chassis"
+   },
+   "op": ">=",
+   "value": 0.156324,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "panel_screw_3",
+    "b": "chassis"
+   },
+   "op": ">=",
+   "value": 0.113622,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "panel_screw_4",
+    "b": "chassis"
+   },
+   "op": ">=",
+   "value": 0.113622,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "power_drill",
+    "joint": "trigger_slide"
+   },
+   "op": ">=",
+   "value": 0.002,
+   "units": "m",
+   "hold_s": 0.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "6 panel fasteners removed counted (state); per-screw distance thresholds from video -> DETAIL; drill trigger PROCESS; turning enclosure over has no check (ambiguous)",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

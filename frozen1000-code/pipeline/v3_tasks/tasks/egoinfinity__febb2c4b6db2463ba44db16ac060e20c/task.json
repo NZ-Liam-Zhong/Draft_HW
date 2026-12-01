@@ -1,0 +1,461 @@
+{
+ "scene_id": "egoinfinity__febb2c4b6db2463ba44db16ac060e20c",
+ "clip_id": "egoinfinity:febb2c4b6db2463ba44db16ac060e20c",
+ "instruction": "Transfer the five black mechanical parts from the cardboard box into the third and fourth compartments of the yellow organizer, stack the organizer on the bin on the left shelf, and fold the cardboard box flaps closed.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.5,
+   "action": "grasp",
+   "description": "Right hand picks the first loose black part from the cardboard box while the left hand steadies the organizer."
+  },
+  {
+   "t_start": 1.5,
+   "t_end": 14.0,
+   "action": "place",
+   "description": "Place and align the first part in the organizer's third compartment."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 17.5,
+   "action": "grasp",
+   "description": "Pick the second black part from the box."
+  },
+  {
+   "t_start": 17.5,
+   "t_end": 22.5,
+   "action": "place",
+   "description": "Place the second part in the fourth compartment."
+  },
+  {
+   "t_start": 22.5,
+   "t_end": 25.0,
+   "action": "grasp",
+   "description": "Pick the third black part from the box."
+  },
+  {
+   "t_start": 25.0,
+   "t_end": 31.5,
+   "action": "place",
+   "description": "Place and align the third part in the fourth compartment."
+  },
+  {
+   "t_start": 31.5,
+   "t_end": 34.5,
+   "action": "grasp",
+   "description": "Pick the fourth black part from the box."
+  },
+  {
+   "t_start": 34.5,
+   "t_end": 40.5,
+   "action": "place",
+   "description": "Place the fourth part beside the preceding parts in the fourth compartment."
+  },
+  {
+   "t_start": 40.5,
+   "t_end": 44.0,
+   "action": "grasp",
+   "description": "Pick the fifth and last loose black part from the box."
+  },
+  {
+   "t_start": 44.0,
+   "t_end": 54.0,
+   "action": "place",
+   "description": "Turn and insert the last part into the fourth compartment."
+  },
+  {
+   "t_start": 54.0,
+   "t_end": 58.0,
+   "action": "stack",
+   "description": "Carry the loaded organizer to the left shelf and stack it on the existing yellow bin."
+  },
+  {
+   "t_start": 58.0,
+   "t_end": 61.0,
+   "action": "reposition",
+   "description": "Bring the now-empty cardboard box into reach and grasp its near flap."
+  },
+  {
+   "t_start": 61.0,
+   "t_end": 67.0,
+   "action": "fold",
+   "description": "Fold the short inner cardboard flaps inward along their creases."
+  },
+  {
+   "t_start": 67.0,
+   "t_end": 75.5,
+   "action": "fold",
+   "description": "Fold and press the long outer flaps over the box opening."
+  },
+  {
+   "t_start": 75.5,
+   "t_end": 78.67,
+   "action": "release",
+   "description": "Leave the box closed as the wearer turns away."
+  }
+ ],
+ "objects": [
+  {
+   "name": "part_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "part_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "yellow_bin_active",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "cardboard_box",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "yellow_bin_shelf",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "left_shelf",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "bin_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "box_support",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "yam_bimanual",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_1_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_1_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_1_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_1_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_1_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_1_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_1_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_1_8",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_2_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_2_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_2_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_2_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_2_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_2_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_2_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_2_8",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_3_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_3_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_3_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_3_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_3_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_3_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "preload_3_7",
+   "role": "manipulated",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Five separate task parts lie in the open cardboard box.",
+  "The five-compartment yellow organizer rests on bin_support, replacing the human lap.",
+  "Compartments one, two and three contain eight, eight and seven preloaded black parts; compartments four and five are empty.",
+  "The organizer is away from the left shelf stacking target.",
+  "The cardboard box has four passive flap hinges: front open at 2.70 radians, right at 2.72 radians, back and left at 2.50 radians."
+ ],
+ "final_state": [
+  "part_1 is in compartment three and part_2 through part_5 are in compartment four of yellow_bin_active.",
+  "The five original task parts are out of the cardboard box.",
+  "yellow_bin_active rests on yellow_bin_shelf on the left shelf with its contents retained.",
+  "All four cardboard box flaps are folded inward, covering the opening."
+ ],
+ "success": {
+  "description": "All five transferred parts remain in their receiving compartments, the organizer is stacked at the left shelf bin, and all four box flap hinges remain closed for one second.",
+  "checks": [
+   {
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "measure": "count",
+    "args": {
+     "items": [
+      "part_1",
+      "part_2",
+      "part_3",
+      "part_4",
+      "part_5"
+     ],
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": [
+        "compartment_3",
+        "compartment_4"
+       ]
+      },
+      "op": ">=",
+      "value": 0.95
+     }
+    },
+    "op": ">=",
+    "value": 5
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "yellow_bin_active",
+     "b": "yellow_bin_shelf"
+    },
+    "op": "<=",
+    "value": 0.095,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.036
+     },
+     "statistic": "fraction",
+     "items": [
+      "Asset",
+      "part",
+      "part_10",
+      "part_11",
+      "part_12",
+      "part_13",
+      "part_14",
+      "part_15",
+      "part_16",
+      "part_17",
+      "part_18",
+      "part_19",
+      "part_2",
+      "part_20",
+      "part_21",
+      "part_22",
+      "part_23",
+      "part_24",
+      "part_25",
+      "part_26",
+      "part_27",
+      "part_28",
+      "part_3",
+      "part_4",
+      "part_5",
+      "part_6",
+      "part_7",
+      "part_8",
+      "part_9",
+      "tray"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.036 m = floor z 0.006 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "No robot routine is supplied. Compartment numbers run from image-left to image-right in the initial active organizer (+y toward -y). The compartment regions are attached to yellow_bin_active and must rotate and translate with it. Rigid containment uses the part center. For joint_position, args.a names the articulated object and args.joint names its actual revolute joint; 0 rad is closed and 2.50 rad is open. Height is world z of the active bin body origin (the void cell has no work-surface offset). Stacking is gravity contact, not a snap or glued assembly. The task folds cardboard_box, never yellow_bin_active: the yellow organizer is correctly rigid, and the cardboard has four real hinges. Inner cardboard buckling, worn tape and labels are not modeled. Phase boundaries, metric scale and preloaded stock counts are estimated from an occluded, moving ego camera. All listed success checks are false in the declared initial layout; live verification is recorded separately in REPORT.md.",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "yellow_bin_active"
+   },
+   "op": ">=",
+   "value": 0.785,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box",
+    "joint": "fold_front"
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box",
+    "joint": "fold_back"
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box",
+    "joint": "fold_left"
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "cardboard_box",
+    "joint": "fold_right"
+   },
+   "op": "<=",
+   "value": 0.15,
+   "units": "rad",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "cardboard_flap_fold"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true,
+ "respell2": true
+}

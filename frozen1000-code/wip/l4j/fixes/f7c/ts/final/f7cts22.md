@@ -1,0 +1,9 @@
+# f7cts22 DONE
+host rss-pool-s6 sid openaoe__raw_150570_seg_3__t0055 pkg ba746272a6885cd3a41ea12d8c6d72f5 runtime 10 min
+TSDONE
+old: sticks=[('adhesive_dot_to_carton_spare', 'peeled', 0, None, True, 0.05, None), ('spare_dot_to_carton_target', 'peeled', 0, None, True, 0.05, None)] counts={'mechanism_attachments': 2, 'stick_empty_attachments': 2, 'mechanisms': 2, 'mechanism_resticks': 2} unsup={}
+old: check={'ok': True, 'rigid_ok': True, 'deformables_ok': True, 'mechanisms_ok': True, 'finite': True, 'max_rest_drift_m': 0.0016518219627535597, 'worst_drift': [{'body': '/root/Objects/carton_graphic', 'drift_m': 0.00165}, {'body': '/root/Objects/carton_back_left', 'drift_m': 0.00149}, {'body': '/root/Objects/carton_back', 'drift_m': 0.0014}, {'body': '/root/Objects/carton_diagonal', 'drift_m': 0.00134}, {'body': '/root/Objects/carton_front_left', 'drift_m': 0.00134}], 'n_bodies_over_rest_tol': 0}
+old: L1={'pass': True, 'n': '5/5', 'unstable': None, 'fails': []}
+new: sticks=[('adhesive_dot_to_carton_spare', 'peeled', 0, None, True, 0.05, None), ('spare_dot_to_carton_target', 'peeled', 0, None, True, 0.05, None)] counts={'mechanism_attachments': 2, 'stick_empty_attachments': 2, 'mechanisms': 2, 'mechanism_resticks': 2} unsup={}
+new: check={'ok': True, 'rigid_ok': True, 'deformables_ok': True, 'mechanisms_ok': True, 'finite': True, 'max_rest_drift_m': 0.0016531384325517804, 'worst_drift': [{'body': '/root/Objects/carton_graphic', 'drift_m': 0.00165}, {'body': '/root/Objects/carton_back_left', 'drift_m': 0.00148}, {'body': '/root/Objects/carton_back', 'drift_m': 0.0014}, {'body': '/root/Objects/carton_diagonal', 'drift_m': 0.00134}, {'body': '/root/Objects/carton_front_left', 'drift_m': 0.00134}], 'n_bodies_over_rest_tol': 0}
+new: L1={'pass': True, 'n': '5/5', 'unstable': None, 'fails': []}

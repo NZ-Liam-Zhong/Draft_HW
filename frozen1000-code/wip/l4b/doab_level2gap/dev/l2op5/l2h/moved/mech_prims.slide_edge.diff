@@ -1,0 +1,59 @@
+--- mech_prims.fleet_d8057606.py	2026-11-14 00:27:18.777246849 -0500
++++ mech_prims.py	2026-11-14 00:27:18.797246814 -0500
+@@ -434,7 +434,23 @@
+ 
+ 
+ # -------------------------------------------------------------------------------------------------- flat parts
+-def slide_to_edge(g, world, obj, overhang=0.015, force=8.0, step=0.01, max_travel=0.4):
++def _edge_blocked(world, path, sup, ax, sgn, edge, lo, hi, reach=0.05):
++    """Colliders (other than the part and its support) in the strip just past a support edge, where the part will
++    overhang and the gripper's lower pad must come in: a wall 15 mm behind a desk edge leaves no room (EM1-0770)."""
++    o = 1 - ax
++    c = [0.0, 0.0, 0.0]
++    h = [0.0, 0.0, 0.0]
++    c[ax] = float(edge) + sgn * (reach / 2 + 0.001)
++    h[ax] = reach / 2
++    c[o] = 0.5 * float(lo[o] + hi[o])
++    h[o] = 0.5 * float(hi[o] - lo[o]) + 0.01
++    c[2] = float(lo[2]) + 0.01
++    h[2] = 0.035
++    hits = world.overlap(tuple(c), tuple(h), ignore=("/World/Doab", path))
++    return [x for x in hits if not (x == sup or x.startswith(sup + "/"))]
++
++
++def slide_to_edge(g, world, obj, overhang=0.015, force=8.0, step=0.01, max_travel=0.4, edge="auto"):
+     """Make a flat part (sheet, card, membrane) graspable: press a closed fingertip on it (force-limited g.press,
+     friction) and drag it across its support until it overhangs the support's nearest edge by `overhang` m, then lift
+     off. A person does this to pick up a card lying flat. Contact only. The support is the body under the part's
+@@ -465,12 +481,27 @@
+     if best is None:
+         return P._res(world, t0, "no_engage", f"{obj}: support {sup} has no bounds")
+     _, sup, slo, shi = best
+-    # nearest support edge from the part (xy): travel needed so the part's far side passes the edge by `overhang`
+-    cands = []
+-    for ax, sgn, edge in ((0, 1, shi[0]), (0, -1, slo[0]), (1, 1, shi[1]), (1, -1, slo[1])):
++    try:   # the support's true world AABB (a collider's own offset / scale included), else the body bound
++        slo, shi = world_aabb(world, sup)
++    except Exception:  # noqa: BLE001
++        pass
++    # support edges (xy): travel needed so the part's far side passes the edge by `overhang`; `edge` = auto (nearest
++    # edge with room past it for the lower pad) or one of +x -x +y -y
++    cands, blocked = [], []
++    for ax, sgn, e_ in ((0, 1, shi[0]), (0, -1, slo[0]), (1, 1, shi[1]), (1, -1, slo[1])):
++        tag = ("+" if sgn > 0 else "-") + "xy"[ax]
++        if edge not in ("auto", "", None) and tag != edge:
++            continue
+         far = hi[ax] if sgn > 0 else lo[ax]
+-        need = sgn * (edge - far) + overhang
++        need = sgn * (e_ - far) + overhang
++        bl = _edge_blocked(world, path, sup, ax, sgn, e_, lo, hi)
++        if bl:
++            blocked.append(f"{tag} ({bl[0].split('/')[-1]})")
++            if edge in ("auto", "", None):
++                continue
+         cands.append((need, ax, sgn))
++    if not cands:
++        return P._res(world, t0, "no_engage", f"{obj}: no usable edge of {sup.split('/')[-1]} (blocked: {blocked})")
+     need, ax, sgn = min(cands)
+     if need > max_travel:
+         return P._res(world, t0, "no_engage", f"{obj}: nearest edge of {sup.split('/')[-1]} is {need:.3f} m away")

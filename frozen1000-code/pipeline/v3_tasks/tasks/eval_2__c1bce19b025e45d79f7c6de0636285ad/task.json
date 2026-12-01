@@ -1,0 +1,408 @@
+{
+ "scene_id": "egoinfinity__c1bce19b025e45d79f7c6de0636285ad",
+ "clip_id": "egoinfinity:c1bce19b025e45d79f7c6de0636285ad",
+ "instruction": "Take one empty ziplock bag from the cardboard box, open it, place four brass hex nuts from the left cubby bin, two brass spring clips from the cardboard box, and two silver nail brackets from the blue box into the bag one at a time, seal the bag, and place it into the right cubby bin.",
+ "phases": [
+  {
+   "t_start": 0.25,
+   "t_end": 9.5,
+   "action": "open",
+   "description": "Retrieve ziplock_bag_1 from clip_box (separating it from the spare bag) and open its mouth."
+  },
+  {
+   "t_start": 10.25,
+   "t_end": 19.5,
+   "action": "place",
+   "description": "Pick hex_nut_1..4 from hex_nut_bin and drop them into ziplock_bag_1 one at a time; return excess nuts."
+  },
+  {
+   "t_start": 20.25,
+   "t_end": 25.5,
+   "action": "place",
+   "description": "Pick brass_clip_1 and brass_clip_2 from clip_box and insert them into ziplock_bag_1."
+  },
+  {
+   "t_start": 26.5,
+   "t_end": 33.5,
+   "action": "place",
+   "description": "Pick nail_bracket_1 and nail_bracket_2 from nail_bracket_box and insert them into ziplock_bag_1."
+  },
+  {
+   "t_start": 34.0,
+   "t_end": 43.0,
+   "action": "seal",
+   "description": "Press the zipper track (bag_zip) shut and toss the sealed bag into finished_kit_bin."
+  }
+ ],
+ "objects": [
+  {
+   "name": "ziplock_bag_1",
+   "role": "manipulated",
+   "material": "bag"
+  },
+  {
+   "name": "spare_bag_2",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "hex_nut_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hex_nut_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hex_nut_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "hex_nut_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "brass_clip_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "brass_clip_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "nail_bracket_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "nail_bracket_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "clip_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "hex_nut_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "nail_bracket_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "finished_kit_bin",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "left_silver_bin_mesh",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "right_shipping_box",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "cubby_shelf_structure",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "back_wall",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "room_shell",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "work_platform",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "plaid_cloth_bundle",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "brown_knit_cap",
+   "role": "fixture",
+   "material": "soft"
+  }
+ ],
+ "initial_state": [
+  "ziplock_bag_1 and spare_bag_2 lie empty and open in clip_box (bag_zip open)",
+  "hex_nut_1..4 in hex_nut_bin among bulk nuts",
+  "brass_clip_1..2 in clip_box beside the rows of bulk clips",
+  "nail_bracket_1..2 in nail_bracket_box",
+  "finished_kit_bin holds two earlier finished kits"
+ ],
+ "final_state": [
+  "ziplock_bag_1 sealed (bag_zip closed) holding the 4 nuts, 2 clips and 2 brackets",
+  "ziplock_bag_1 inside finished_kit_bin",
+  "spare_bag_2 still in clip_box; nothing on the floor"
+ ],
+ "success": {
+  "description": "ziplock_bag_1 is sealed (bag_zip closed), contains all eight listed fasteners, and lies inside finished_kit_bin; the spare bag stays in clip_box and no listed item has fallen to the floor (height above the bench top > 0).",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "ziplock_bag_1",
+     "b": "finished_kit_bin"
+    },
+    "op": ">=",
+    "value": 0.9,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "ziplock_bag_1"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "hex_nut_1",
+      "hex_nut_2",
+      "hex_nut_3",
+      "hex_nut_4"
+     ]
+    },
+    "op": ">=",
+    "value": 4
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "ziplock_bag_1"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "brass_clip_1",
+      "brass_clip_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "ziplock_bag_1"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "nail_bracket_1",
+      "nail_bracket_2"
+     ]
+    },
+    "op": ">=",
+    "value": 2
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "bracket",
+      "bracket_2",
+      "clip",
+      "clip_2",
+      "nut",
+      "nut_2",
+      "nut_3",
+      "nut_4"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Heights are in the work-surface frame (bench top = 0, floor at -0.75 m): height > 0 means not on the floor. The bench top stands in for the 0.45 m wooden work platform. Bulk inventory (other nuts, clips, bolts, brackets, finished kits) is static scenery (bulk_contents_static_*), as in the original package, so 'no loose hardware displaced' is measured on the free targets and the spare bag. 'Exact required set' is enforced by the eight containment checks; extra bulk items cannot enter the bag because they are static.",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "spare_bag_2",
+    "b": "clip_box"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "hex_nut_1"
+   },
+   "op": ">",
+   "value": 0.0,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "hex_nut_2"
+   },
+   "op": ">",
+   "value": 0.0,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "hex_nut_3"
+   },
+   "op": ">",
+   "value": 0.0,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "hex_nut_4"
+   },
+   "op": ">",
+   "value": 0.0,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "brass_clip_1"
+   },
+   "op": ">",
+   "value": 0.0,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "brass_clip_2"
+   },
+   "op": ">",
+   "value": 0.0,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "nail_bracket_1"
+   },
+   "op": ">",
+   "value": 0.0,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "nail_bracket_2"
+   },
+   "op": ">",
+   "value": 0.0,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "spare_bag_2"
+   },
+   "op": ">",
+   "value": 0.0,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "seal"
+ ],
+ "not_modelled_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "bag_zip"
+   },
+   "op": "==",
+   "value": "closed",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "rubric": "v3",
+ "v3_notes": "seal not modelled; bag in right bin + 4 nuts, 2 clips, 2 brackets counted into the bag (interim per-item containment kept, permutation within each group); spare bag + height H0 -> DETAIL",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

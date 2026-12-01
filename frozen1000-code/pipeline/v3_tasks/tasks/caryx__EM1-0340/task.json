@@ -1,0 +1,147 @@
+{
+ "scene_id": "caryx__EM1-0340",
+ "clip_id": "caryx:EM1-0340",
+ "instruction": "Pick up the green gum bottle from the glass table and place it upright in the white square bowl.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 1.6,
+   "action": "approach",
+   "description": "The right hand approaches the green bottle behind the empty bowl."
+  },
+  {
+   "t_start": 1.6,
+   "t_end": 2.7,
+   "action": "grasp",
+   "description": "The right thumb and fingers close around the bottle body and shoulder."
+  },
+  {
+   "t_start": 2.7,
+   "t_end": 3.5,
+   "action": "lift",
+   "description": "The right hand lifts the bottle clear of the glass tabletop."
+  },
+  {
+   "t_start": 3.5,
+   "t_end": 4.8,
+   "action": "transport",
+   "description": "The right hand carries the upright bottle forward over the bowl."
+  },
+  {
+   "t_start": 4.8,
+   "t_end": 6.2,
+   "action": "place",
+   "description": "The right hand lowers the bottle onto the center well of the bowl."
+  },
+  {
+   "t_start": 6.2,
+   "t_end": 6.5,
+   "action": "release",
+   "description": "The right fingers release the bottle, leaving it upright in the bowl."
+  },
+  {
+   "t_start": 6.5,
+   "t_end": 7.87,
+   "action": "withdraw",
+   "description": "The right hand withdraws and the bottle remains in the bowl."
+  }
+ ],
+ "objects": [
+  {
+   "name": "green_bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_bowl",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "glass_table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The closed green gum bottle stands upright on the glass table behind the bowl.",
+  "The white square bowl is empty and stationary.",
+  "Neither hand touches the bottle."
+ ],
+ "final_state": [
+  "The green bottle stands upright with its base on the inner well of the white bowl.",
+  "The right hand has released the bottle and withdrawn.",
+  "The bowl and table remain in their initial positions."
+ ],
+ "success": {
+  "description": "The released bottle remains upright and seated in the central well of the bowl for at least one second.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "green_bottle",
+     "b": "bowl_interior"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.72
+     },
+     "statistic": "fraction",
+     "items": [
+      "green_bottle"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.72 m = floor z -0.75 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Phase times use MP4 playback seconds: 118 frames at 15 fps, about 7.87 s. The supplied camera metadata spans about 15.70 s, approximately twice the playback clock. The actual clip shows one continuous pickup and placement; generic dataset notes suggesting a repeated transfer were not followed. The bottle body origin is at its bottom center. bowl_interior is a named 75 x 75 mm seat region, 5.25 to 12.75 mm above the bowl body origin; the bowl body origin lies 0.75 mm below the table top. Rigid containment scores the bottle body origin, not its complete mesh. The narrow height window identifies seating rather than hovering high above the bowl. Uprightness and release remain final-state requirements for the evaluator to inspect in addition to these location checks. Both numerical checks are false at start: measured containment 0 and origin distance about 0.23388 m. Bowl size is approximately 0.19 x 0.20 m and bottle diameter/height approximately 0.052/0.077 m, with about 20 percent scale uncertainty from camera-baseline reconstruction. The bowl is stationary; the bottle is a free 75 g rigid body. Its closed cap is integral, and contents are not modeled. No robot routine or scripted item motion is supplied.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "green_bottle",
+    "b": "white_bowl"
+   },
+   "op": "<=",
+   "value": 0.04125,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "upright",
+   "args": {
+    "a": "green_bottle"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

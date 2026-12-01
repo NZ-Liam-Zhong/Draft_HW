@@ -1,0 +1,9969 @@
+[
+ {
+  "id": "region_video1317",
+  "sid": "egoinfinity__Video_1317d1b38976",
+  "kind": "goal",
+  "covers": "named region with frame (parts_area, frame desk)",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "ring_screw_left_thread"
+     },
+     "value": "loose",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "ring_screw_right_thread"
+     },
+     "value": "loose",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "cross_screw_top_thread"
+     },
+     "value": "loose",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "cross_screw_bottom_thread"
+     },
+     "value": "loose",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "ring_clamp"
+     },
+     "value": "separate",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "frame_clamp"
+     },
+     "value": "separate",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "height",
+     "args": {
+      "a": "tray"
+     },
+     "value": 0.745,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "tray",
+      "b": "parts_area"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "support_ring",
+      "b": "parts_area"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "frame_a",
+      "b": "parts_area"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "frame_b",
+      "b": "parts_area"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "region_59e417b6",
+  "sid": "egoinfinity__59e417b6107c438dba0a1ec0ae81d9ed",
+  "kind": "goal",
+  "covers": "named regions counter_toner_region, tray1_interior",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "display_power",
+      "sequence": [
+       "awake",
+       "asleep"
+      ],
+      "min_presses": 2
+     },
+     "value": "asleep",
+     "pass": true,
+     "measurable": true,
+     "pass_by_feature": {
+      "history_pending": null
+     }
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "replacement_black_lock"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "old_black_lock"
+     },
+     "value": "separate",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "old_black_toner",
+      "b": "counter_toner_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "paper_stack",
+      "b": "tray1_interior"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "region_9b0e9e45",
+  "sid": "egoinfinity__9b0e9e45016c4820a312c21cd75c7577",
+  "kind": "goal",
+  "covers": "named regions cabinet_drop_region, loaded_paper_region",
+  "expect": {
+   "pass": true,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "printer_sleep",
+      "sequence": [
+       "awake",
+       "asleep"
+      ],
+      "min_presses": 2
+     },
+     "value": "asleep",
+     "pass": null,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "old_toner_seat"
+     },
+     "value": "separate",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "replacement_toner_seat"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "black_toner_old",
+      "b": "cabinet_drop_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "paper_1",
+      "b": "loaded_paper_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "paper_2",
+      "b": "loaded_paper_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "paper_3",
+      "b": "loaded_paper_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 7,
+     "measure": "joint_position",
+     "args": {
+      "a": "printer",
+      "joint": "front_cover_hinge"
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "joint_position",
+     "args": {
+      "a": "printer",
+      "joint": "paper_drawer_4"
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "front_cover_latch"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    }
+   ]
+  },
+  "recorded_with": "ed87e362",
+  "pin_checks": [
+   {
+    "measure": "mechanism_state",
+    "a": "front_cover_latch",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "id": "region_ae9b57fe",
+  "sid": "egoinfinity__ae9b57fed79c4c63a6a3f2f330bca223",
+  "kind": "goal",
+  "covers": "named region paper_target",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "printer_power",
+      "sequence": [
+       "awake",
+       "asleep"
+      ],
+      "min_presses": 2
+     },
+     "value": "asleep",
+     "pass": true,
+     "measurable": true,
+     "pass_by_feature": {
+      "history_pending": null
+     }
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "old_toner_seat"
+     },
+     "value": "separate",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "new_toner_seat"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "paper_stack",
+      "b": "paper_target"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 4,
+     "measure": "distance",
+     "args": {
+      "a": "old_black_toner",
+      "b": "cabinet_top"
+     },
+     "value": 0.155834,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "region_91ab9c25",
+  "sid": "egoinfinity__91ab9c2539bd46ebaf0843b5df371dbd",
+  "kind": "goal",
+  "covers": "named region packaged_pile (bags into a region)",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "capsule_snap_1"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_1"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "capsule_base_1",
+      "b": "zip_bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "zip_bag_1",
+      "b": "packaged_pile"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 4,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "capsule_snap_2"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_2"
+     },
+     "value": "open",
+     "pass": false,
+     "measurable": true,
+     "volatile": true,
+     "why_volatile": "zip closes in some sim runs and not others on the same toolkit (physics, not the evaluator)"
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "capsule_base_2",
+      "b": "zip_bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "zip_bag_2",
+      "b": "packaged_pile"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true,
+     "volatile": "value"
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "charm_00",
+      "b": "capsule_base_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "charm_01",
+      "b": "capsule_base_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "charm_02",
+      "b": "capsule_base_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "containment",
+     "args": {
+      "a": "charm_03",
+      "b": "capsule_base_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "charm_04",
+      "b": "capsule_base_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "containment",
+     "args": {
+      "a": "charm_05",
+      "b": "capsule_base_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "charm_06",
+      "b": "capsule_base_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 15,
+     "measure": "containment",
+     "args": {
+      "a": "charm_07",
+      "b": "capsule_base_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 16,
+     "measure": "containment",
+     "args": {
+      "a": "charm_08",
+      "b": "capsule_base_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 17,
+     "measure": "containment",
+     "args": {
+      "a": "charm_09",
+      "b": "capsule_base_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "name_videoed2a_goal",
+  "sid": "egoinfinity__Video_ed2a305838d7",
+  "kind": "goal",
+  "covers": "exact name vs prefix namesake (cartridge / cartridge_2); toner seat snap",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "old_toner_seat"
+     },
+     "value": "separate",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "replacement_toner_seat"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "printer_sleep",
+      "sequence": [
+       "awake",
+       "asleep"
+      ],
+      "min_presses": 2
+     },
+     "value": "asleep",
+     "pass": true,
+     "measurable": true,
+     "pass_by_feature": {
+      "history_pending": null
+     }
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "paper_load_0",
+      "b": {
+       "ranges": [
+        -0.265,
+        -0.25,
+        0.265,
+        0.25
+       ],
+       "z_range": [
+        0.66,
+        0.72
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "paper_load_1",
+      "b": {
+       "ranges": [
+        -0.265,
+        -0.25,
+        0.265,
+        0.25
+       ],
+       "z_range": [
+        0.66,
+        0.72
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "paper_load_2",
+      "b": {
+       "ranges": [
+        -0.265,
+        -0.25,
+        0.265,
+        0.25
+       ],
+       "z_range": [
+        0.66,
+        0.72
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "distance",
+     "args": {
+      "a": "old_black_toner",
+      "b": "cabinet_top"
+     },
+     "value": 0.083078,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "seal_d678_goal",
+  "sid": "egoinfinity__d678405760db4f82855fd276fce34f86",
+  "kind": "goal",
+  "covers": "seals closed in goal; rigid tray NOT enclosed by film bag (stands on table, pokes out)",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "ring_1",
+      "b": "plastic_box_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "box_latch_1"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_box_1",
+      "b": "plastic_bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 3,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_1"
+     },
+     "value": "open",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_1",
+      "b": "white_storage_bin"
+     },
+     "value": 0.520147,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "ring_2",
+      "b": "plastic_box_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "box_latch_2"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_box_2",
+      "b": "plastic_bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 8,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_2"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_2",
+      "b": "white_storage_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "ring_3",
+      "b": "plastic_box_3"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "box_latch_3"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_box_3",
+      "b": "plastic_bag_3"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 13,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_3"
+     },
+     "value": "open",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_3",
+      "b": "white_storage_bin"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c",
+  "volatile_note": "deformable physics differs run to run on the same toolkit: values of volatile checks not compared"
+ },
+ {
+  "id": "filmthrough_00be8c5b",
+  "sid": "egoinfinity__00be8c5b61e74e00a2a598187f1d63e3",
+  "kind": "goal",
+  "covers": "film runs through a shut case: case-in-bag must fail",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "ring_1",
+      "b": "case_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "case_1",
+      "b": "bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "bag_1",
+      "b": "white_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "case_latch_1"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_1"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "ring_2",
+      "b": "case_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "case_2",
+      "b": "bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "bag_2",
+      "b": "white_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "case_latch_2"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_2"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "ring_3",
+      "b": "case_3"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "containment",
+     "args": {
+      "a": "case_3",
+      "b": "bag_3"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "bag_3",
+      "b": "white_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "case_latch_3"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_3"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "onbag_6899141a",
+  "sid": "egoinfinity__6899141aafdd41e298a1194e814aa69e",
+  "kind": "goal",
+  "covers": "thing lying ON the empty bag: must not count as inside",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "latch_1"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "seal_1"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "ring_1",
+      "b": "case_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "case_1",
+      "b": "bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "bag_1",
+      "b": "output_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "latch_2"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "seal_2"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "ring_2",
+      "b": "case_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "case_2",
+      "b": "bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "bag_2",
+      "b": "output_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "latch_3"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "seal_3"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "ring_3",
+      "b": "case_3"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "containment",
+     "args": {
+      "a": "case_3",
+      "b": "bag_3"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "bag_3",
+      "b": "output_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 15,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "initial_seal"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 16,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "initial_latch"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 17,
+     "measure": "containment",
+     "args": {
+      "a": "initial_bag",
+      "b": "output_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 18,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "finished_latch_1"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 19,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "finished_latch_2"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 20,
+     "measure": "containment",
+     "args": {
+      "a": "initial_ring",
+      "b": "initial_case"
+     },
+     "pass": null,
+     "measurable": false,
+     "why_pinned": "initial_ring and initial_case both fall back to /root/Robots/base_4: was a false pass (the case 'containing' itself); must be UNMEASURABLE (name map ambiguous)",
+     "volatile": true,
+     "why_volatile": "with a pose map: ring in its case 1.0; without: UNMEASURABLE (ambiguous fallback). Never the old fallback reading."
+    },
+    {
+     "i": 21,
+     "measure": "containment",
+     "args": {
+      "a": "initial_case",
+      "b": "initial_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "why_pinned": "case held in the bag's pocket: must pass",
+     "volatile": true,
+     "why_volatile": "pocket-held case reads 1.0 or 0.0 across runs on identical evaluator code (G run 1 vs 2): physics"
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "bag_fcf71dbd",
+  "sid": "egoinfinity__fcf71dbdd2ef4d87811873388324f9e9",
+  "kind": "goal",
+  "covers": "bag strict case (fails), articulation by order",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_0"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_box_0",
+      "b": "plastic_bag_0"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_0",
+      "b": "bin_interior"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_1"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "box_clasp_1"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "ring_1",
+      "b": "plastic_box_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_box_1",
+      "b": "plastic_bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_1",
+      "b": "bin_interior"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_2"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "box_clasp_2"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "ring_2",
+      "b": "plastic_box_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_box_2",
+      "b": "plastic_bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "why_pinned": "film-through / not enclosed: must fail",
+     "pinned": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_2",
+      "b": "bin_interior"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "clasps_5c4a7756",
+  "sid": "egoinfinity__5c4a7756929b483c8b1c59e1b05bf7ad",
+  "kind": "goal",
+  "covers": "rigid clasps in bag (origin on the film base)",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_1_01",
+      "b": "plastic_bag_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_1_02",
+      "b": "plastic_bag_1"
+     },
+     "value": 1.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_1_03",
+      "b": "plastic_bag_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_1_04",
+      "b": "plastic_bag_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_1_05",
+      "b": "plastic_bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_1_06",
+      "b": "plastic_bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_1_07",
+      "b": "plastic_bag_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_1_08",
+      "b": "plastic_bag_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_1_09",
+      "b": "plastic_bag_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_1_10",
+      "b": "plastic_bag_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_1",
+      "b": "packet_area"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_2_01",
+      "b": "plastic_bag_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_2_02",
+      "b": "plastic_bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 13,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_2_03",
+      "b": "plastic_bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_2_04",
+      "b": "plastic_bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 15,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_2_05",
+      "b": "plastic_bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 16,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_2_06",
+      "b": "plastic_bag_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 17,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_2_07",
+      "b": "plastic_bag_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 18,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_2_08",
+      "b": "plastic_bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 19,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_2_09",
+      "b": "plastic_bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 20,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_batch_2_10",
+      "b": "plastic_bag_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 21,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_2",
+      "b": "packet_area"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c",
+  "volatile_note": "deformable physics differs run to run on the same toolkit: values of volatile checks not compared",
+  "timeout_s": 3900,
+  "env": {
+   "DOAB_POSE_MAP_TIMEOUT_S": "3000"
+  },
+  "budget_note": "twin build is heavy: 8 bags at ~5.6R get P1Q7 contact (gate Q7): uncached build 1620 s on l4j at load 30-40 (pre-S2 667 s); level1 itself ~80 s. Cached runs (twin_cache) skip the build. f7c2 2026-11-17."
+ },
+ {
+  "id": "bands_b0d62d1d",
+  "sid": "egoinfinity__b0d62d1d5d9e4c649f0a8d58043c6084",
+  "kind": "goal",
+  "covers": "zip seals closed; rod bands in bag",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "zip_1"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "bag_1",
+      "b": {
+       "ranges": [
+        -0.194,
+        0.074,
+        0.194,
+        0.388
+       ],
+       "z_range": [
+        0.008,
+        0.23
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "band_01",
+      "b": "bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": "value"
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "band_02",
+      "b": "bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": "value"
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "band_03",
+      "b": "bag_1"
+     },
+     "value": 0.947917,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "band_04",
+      "b": "bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": "value"
+    },
+    {
+     "i": 6,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "zip_2"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "bag_2",
+      "b": {
+       "ranges": [
+        -0.194,
+        0.074,
+        0.194,
+        0.388
+       ],
+       "z_range": [
+        0.008,
+        0.23
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "band_05",
+      "b": "bag_2"
+     },
+     "value": 0.78125,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "band_06",
+      "b": "bag_2"
+     },
+     "value": 0.708333,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "band_07",
+      "b": "bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 11,
+     "measure": "containment",
+     "args": {
+      "a": "band_08",
+      "b": "bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": "value"
+    },
+    {
+     "i": 12,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "zip_3"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "containment",
+     "args": {
+      "a": "bag_3",
+      "b": {
+       "ranges": [
+        -0.194,
+        0.074,
+        0.194,
+        0.388
+       ],
+       "z_range": [
+        0.008,
+        0.23
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "band_09",
+      "b": "bag_3"
+     },
+     "value": 0.520833,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 15,
+     "measure": "containment",
+     "args": {
+      "a": "band_10",
+      "b": "bag_3"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": "value"
+    },
+    {
+     "i": 16,
+     "measure": "containment",
+     "args": {
+      "a": "band_11",
+      "b": "bag_3"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": "value"
+    },
+    {
+     "i": 17,
+     "measure": "containment",
+     "args": {
+      "a": "band_12",
+      "b": "bag_3"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 18,
+     "measure": "upright",
+     "args": {
+      "a": "bag_1",
+      "axis": "sewn_bottom_to_mouth"
+     },
+     "value": 0.985613,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 19,
+     "measure": "upright",
+     "args": {
+      "a": "bag_2",
+      "axis": "sewn_bottom_to_mouth"
+     },
+     "value": 0.979959,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 20,
+     "measure": "upright",
+     "args": {
+      "a": "bag_3",
+      "axis": "sewn_bottom_to_mouth"
+     },
+     "value": 0.982649,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c",
+  "volatile_note": "deformable physics differs run to run on the same toolkit: values of volatile checks not compared"
+ },
+ {
+  "id": "chains_raw81aae",
+  "sid": "egoinfinity__raw_81aae0002258",
+  "kind": "goal",
+  "covers": "chains (link families) + charms in a pouch; bag upright axis",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "charm_01",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "charm_02",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "charm_03",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "charm_04",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "charm_05",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "charm_06",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "chain_01",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "chain_02",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "chain_03",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "chain_04",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "chain_05",
+      "b": "packing_pouch"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "height",
+     "args": {
+      "a": "packing_pouch"
+     },
+     "value": 0.086904,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 12,
+     "measure": "distance",
+     "args": {
+      "a": "packing_pouch",
+      "b": "cardboard_box"
+     },
+     "value": 1.554176,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "upright",
+     "args": {
+      "a": "packing_pouch"
+     },
+     "value": -0.987893,
+     "pass": false,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "stick_GX011526",
+  "sid": "egoinfinity__GX011526_83140aaf8abb",
+  "kind": "goal",
+  "covers": "stick stuck in goal",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "liner_adhesion"
+     },
+     "value": null,
+     "pass": null,
+     "measurable": false
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "pad_bottle_adhesion"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "release_liner",
+      "b": {
+       "ranges": [
+        0.18,
+        -0.2,
+        0.42,
+        0.09
+       ],
+       "z_range": [
+        0.758,
+        0.84
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "bottle",
+      "b": {
+       "ranges": [
+        0.03,
+        0.29,
+        0.4,
+        0.64
+       ],
+       "z_range": [
+        0.755,
+        0.97
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "unwrap_GX011212",
+  "sid": "egoinfinity__GX011212_d29fc8bb7779",
+  "kind": "goal",
+  "covers": "multi-turn revolute unwrap",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "distance",
+     "args": {
+      "a": "latch_pin",
+      "b": "tape_measure"
+     },
+     "value": 0.159414,
+     "pass": false,
+     "measurable": true,
+     "volatile": "value"
+    },
+    {
+     "i": 1,
+     "measure": "joint_position",
+     "args": {
+      "a": "tape_measure",
+      "joint": "winding_reel"
+     },
+     "value": -17.208586,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "pin_latch"
+     },
+     "value": "separate",
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "encircles_8b05e381",
+  "sid": "egoinfinity__8b05e381eb0b419486478931465e9359",
+  "kind": "goal",
+  "covers": "rod band encircles / band scene",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "black_bundle",
+      "b": "black_bundle_row_slot"
+     },
+     "value": 0.9375,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "loose_half_a",
+      "b": "loose_half_a_row_slot"
+     },
+     "value": 0.997024,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "white_bundle_1",
+      "b": "white_bundle_1_row_slot"
+     },
+     "value": 0.886161,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "white_bundle_2",
+      "b": "white_bundle_2_row_slot"
+     },
+     "value": 0.886161,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "white_bundle_3",
+      "b": "white_bundle_3_row_slot"
+     },
+     "value": 0.886161,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "white_bundle_4",
+      "b": "white_bundle_4_row_slot"
+     },
+     "value": 0.886161,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "elastic_band",
+      "b": "loose_half_a"
+     },
+     "value": null,
+     "pass": null,
+     "measurable": false
+    },
+    {
+     "i": 7,
+     "measure": "distance",
+     "args": {
+      "a": "loose_half_a",
+      "b": "loose_half_b"
+     },
+     "value": 0.385587,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "near_GX011603",
+  "sid": "egoinfinity__GX011603_c4c0e498b527",
+  "kind": "goal",
+  "covers": "history minimum_while_near (near_m)",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "distance",
+     "args": {
+      "a": "source_strip_01",
+      "b": "press_slot",
+      "history": "minimum_over_episode"
+     },
+     "value": 0.217223,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "joint_position",
+     "args": {
+      "a": "punch_press",
+      "joint": "ram_slide",
+      "history": "minimum_while_near",
+      "part": "source_strip_01",
+      "region": "press_slot",
+      "near_m": 0.03
+     },
+     "value": Infinity,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "distance",
+     "args": {
+      "a": "source_strip_01",
+      "b": "finished_area"
+     },
+     "value": 0.050853,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "jointbreak_45867f5c",
+  "sid": "egoinfinity__45867f5cecf14286a1bf9a792aa0dfd8",
+  "kind": "goal",
+  "covers": "joint break recorded -> verdict false",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_1"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "lid_catch_1"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "ring_1",
+      "b": "case_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "case_1",
+      "b": "bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "bag_1",
+      "b": "left_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_2"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "lid_catch_2"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "ring_2",
+      "b": "case_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "case_2",
+      "b": "bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "bag_2",
+      "b": "left_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_3"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "lid_catch_3"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "ring_3",
+      "b": "case_3"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "containment",
+     "args": {
+      "a": "case_3",
+      "b": "bag_3"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "bag_3",
+      "b": "left_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "jointbreak_019fd53a",
+  "sid": "openaoe__raw_019fd53a-7188-42a5-b58d-d98a5f08594b_seg_1__t0201",
+  "kind": "goal",
+  "covers": "joint break listener payload decode",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "distance",
+     "args": {
+      "a": "wipe",
+      "b": "battery"
+     },
+     "value": 0.114022,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "battery_cradle_plug"
+     },
+     "value": "unplugged",
+     "pass": false,
+     "measurable": true,
+     "volatile": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "landmarks_EM1-0616",
+  "sid": "caryx__EM1-0616",
+  "kind": "goal",
+  "covers": "landmark points in body frames",
+  "expect": {
+   "pass": true,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "green_bottle",
+      "b": "plate_goal",
+      "geometry": "collision_vertices"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "distance",
+     "args": {
+      "a": "green_bottle",
+      "b": "white_plate",
+      "point_a": [
+       0.0,
+       0.0,
+       -0.03749278163754925
+      ],
+      "point_b": [
+       0.0,
+       0.0,
+       0.004944
+      ]
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "distance",
+     "args": {
+      "a": "green_bottle",
+      "b": "white_plate",
+      "point_a": [
+       0.0,
+       0.0,
+       0.03749278163754925
+      ],
+      "point_b": [
+       0.0,
+       0.0,
+       0.07992956327509851
+      ]
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "height",
+     "args": {
+      "a": "green_bottle",
+      "b": "white_plate",
+      "point_a": [
+       0.0,
+       0.0,
+       -0.03749278163754925
+      ],
+      "point_b": [
+       0.0,
+       0.0,
+       0.004944
+      ],
+      "axis": "z",
+      "absolute": true
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "history_EM1-0306",
+  "sid": "caryx__EM1-0306",
+  "kind": "goal",
+  "covers": "history args deferred to Level 2",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "height",
+     "args": {
+      "a": "green_bottle",
+      "b": "glass_table",
+      "point": "lowest_collision_point",
+      "relative_to": "support_top",
+      "temporal": "ever_for_hold_s"
+     },
+     "value": -0.003053,
+     "pass": null,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "distance",
+     "args": {
+      "a": "green_bottle",
+      "b": "return_region",
+      "point_a": "body_origin",
+      "point_b": "center",
+      "requires_prior_lift_m": 0.035,
+      "prior_lift_hold_s": 0.2
+     },
+     "value": 0.005368,
+     "pass": true,
+     "measurable": true,
+     "pass_by_feature": {
+      "history_pending": null
+     }
+    },
+    {
+     "i": 2,
+     "measure": "height",
+     "args": {
+      "a": "green_bottle",
+      "b": "glass_table",
+      "point": "lowest_collision_point",
+      "relative_to": "support_top",
+      "requires_prior_lift_m": 0.035,
+      "prior_lift_hold_s": 0.2
+     },
+     "value": -0.003053,
+     "pass": true,
+     "measurable": true,
+     "pass_by_feature": {
+      "history_pending": null
+     }
+    },
+    {
+     "i": 3,
+     "measure": "upright",
+     "args": {
+      "a": "green_bottle",
+      "b": "glass_table",
+      "definition": "angle_between_bottle_local_z_and_support_normal",
+      "requires_prior_lift_m": 0.035,
+      "prior_lift_hold_s": 0.2
+     },
+     "measurable": false,
+     "pass_by_feature": {
+      "history_pending": null
+     },
+     "note": "Release K: args the measure never read (upright definition / hands_clear parts) are refused, not ignored (coordinator 2026-11-13); fix-queue row ignored-task-args"
+    },
+    {
+     "i": 4,
+     "measure": "speed",
+     "args": {
+      "a": "green_bottle",
+      "b": "glass_table",
+      "definition": "relative_linear_speed",
+      "requires_prior_lift_m": 0.035,
+      "prior_lift_hold_s": 0.2
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true,
+     "pass_by_feature": {
+      "history_pending": null
+     }
+    },
+    {
+     "i": 5,
+     "measure": "hands_clear",
+     "args": {
+      "a": "green_bottle",
+      "b": "yam_bimanual",
+      "parts": "both_grippers",
+      "definition": "minimum_collision_surface_distance",
+      "requires_prior_lift_m": 0.035,
+      "prior_lift_hold_s": 0.2
+     },
+     "measurable": false,
+     "pass_by_feature": {
+      "history_pending": null
+     },
+     "note": "Release K: args the measure never read (upright definition / hands_clear parts) are refused, not ignored (coordinator 2026-11-13); fix-queue row ignored-task-args"
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c",
+  "note_k": "verdict False under K by design: c3/c5 unmeasurable until the task is converted"
+ },
+ {
+  "id": "seal_d678_start",
+  "sid": "egoinfinity__d678405760db4f82855fd276fce34f86",
+  "kind": "start",
+  "covers": "seals open at the settled start",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "ring_1",
+      "b": "plastic_box_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "box_latch_1"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_box_1",
+      "b": "plastic_bag_1"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_1"
+     },
+     "value": "open",
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_1",
+      "b": "white_storage_bin"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "ring_2",
+      "b": "plastic_box_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "box_latch_2"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_box_2",
+      "b": "plastic_bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_2"
+     },
+     "value": "open",
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_2",
+      "b": "white_storage_bin"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "ring_3",
+      "b": "plastic_box_3"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "box_latch_3"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_box_3",
+      "b": "plastic_bag_3"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "bag_seal_3"
+     },
+     "value": "open",
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "plastic_bag_3",
+      "b": "white_storage_bin"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "name_videoed2a_start",
+  "sid": "egoinfinity__Video_ed2a305838d7",
+  "kind": "start",
+  "covers": "start state of the cartridge scene",
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "old_toner_seat"
+     },
+     "value": "snapped",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "replacement_toner_seat"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "printer_sleep",
+      "sequence": [
+       "awake",
+       "asleep"
+      ],
+      "min_presses": 2
+     },
+     "value": "asleep",
+     "pass": true,
+     "measurable": true,
+     "pass_by_feature": {
+      "history_pending": null
+     }
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "paper_load_0",
+      "b": {
+       "ranges": [
+        -0.265,
+        -0.25,
+        0.265,
+        0.25
+       ],
+       "z_range": [
+        0.66,
+        0.72
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "paper_load_1",
+      "b": {
+       "ranges": [
+        -0.265,
+        -0.25,
+        0.265,
+        0.25
+       ],
+       "z_range": [
+        0.66,
+        0.72
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "paper_load_2",
+      "b": {
+       "ranges": [
+        -0.265,
+        -0.25,
+        0.265,
+        0.25
+       ],
+       "z_range": [
+        0.66,
+        0.72
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "distance",
+     "args": {
+      "a": "old_black_toner",
+      "b": "cabinet_top"
+     },
+     "value": 0.791654,
+     "pass": false,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "static_seal_d678",
+  "sid": "egoinfinity__d678405760db4f82855fd276fce34f86",
+  "kind": "static",
+  "covers": "seal reads open at start (not 'closed' via its always-on strip attachments)",
+  "ops": [
+   {
+    "op": "state",
+    "key": "bag_seal_1",
+    "mech": "bag_seal_1"
+   },
+   {
+    "op": "state",
+    "key": "bag_seal_2",
+    "mech": "bag_seal_2"
+   }
+  ],
+  "expect": {
+   "results": {
+    "bag_seal_1": "open",
+    "bag_seal_2": "open"
+   },
+   "pinned_keys": [
+    "bag_seal_1",
+    "bag_seal_2"
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "static_stick_GX011526",
+  "sid": "egoinfinity__GX011526_83140aaf8abb",
+  "kind": "static",
+  "covers": "0-bond stick export (scene defect): mechanism_state must stay UNMEASURABLE, not guessed",
+  "ops": [
+   {
+    "op": "state",
+    "key": "before",
+    "mech": "liner_adhesion"
+   }
+  ],
+  "expect": {
+   "results": {
+    "before": "UNMEASURABLE"
+   },
+   "pinned_keys": [
+    "before"
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "static_name_cartridge",
+  "sid": "egoinfinity__Video_ed2a305838d7",
+  "kind": "static",
+  "covers": "exact prim name wins over prefix namesake",
+  "ops": [
+   {
+    "op": "prim_of",
+    "key": "cartridge",
+    "name": "cartridge"
+   }
+  ],
+  "expect": {
+   "results": {
+    "cartridge": "/root/Objects/cartridge"
+   },
+   "pinned_keys": [
+    "cartridge"
+   ]
+  },
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "static_region_91ab9c25",
+  "sid": "egoinfinity__91ab9c2539bd46ebaf0843b5df371dbd",
+  "kind": "static",
+  "covers": "containment in a named region measurable at start",
+  "ops": [
+   {
+    "op": "measure",
+    "key": "zip_bag_1_in_packaged_pile",
+    "check": {
+     "measure": "containment",
+     "args": {
+      "a": "zip_bag_1",
+      "b": "packaged_pile"
+     },
+     "op": ">=",
+     "value": 0.9
+    }
+   }
+  ],
+  "expect": {
+   "results": {
+    "zip_bag_1_in_packaged_pile": 0.0
+   },
+   "pinned_keys": []
+  },
+  "must_be_measurable": [
+   "zip_bag_1_in_packaged_pile"
+  ],
+  "recorded_with": "ebf6a22c"
+ },
+ {
+  "id": "stamp_GX011519_both",
+  "sid": "egoinfinity__GX011519_24339eb3df01",
+  "kind": "script",
+  "cwd": "stamp_GX011519",
+  "argv": [
+   "{py}",
+   "stamp_demo.py",
+   "--bundle",
+   "isaac",
+   "--twin",
+   "twin",
+   "--doab",
+   "{doab}",
+   "--out",
+   "{out}"
+  ],
+  "covers": "stamp latch: both cards pressed under the face -> mechanism_state stamped true (fixer's stamp_demo.py, latch_runtime 1.1.0)",
+  "expect": {
+   "pass": true,
+   "pinned_pass": true,
+   "checks": []
+  },
+  "pin_stamped": true,
+  "requires": [
+   "stamped"
+  ]
+ },
+ {
+  "id": "stamp_GX011519_air",
+  "sid": "egoinfinity__GX011519_24339eb3df01",
+  "kind": "script",
+  "cwd": "stamp_GX011519",
+  "argv": [
+   "{py}",
+   "stamp_demo.py",
+   "--bundle",
+   "isaac",
+   "--twin",
+   "twin",
+   "--doab",
+   "{doab}",
+   "--out",
+   "{out}",
+   "--air-only"
+  ],
+  "covers": "stamp latch: press in the air only -> card_1 / card_2 stamped false",
+  "expect": {
+   "pass": false,
+   "pinned_pass": true,
+   "checks": []
+  },
+  "pin_stamped": false,
+  "requires": [
+   "stamped"
+  ]
+ },
+ {
+  "id": "pocketheld_019fdcba",
+  "sid": "openaoe__raw_019fdcba-6624-46b2-8787-b1fc96c6949d_seg_2",
+  "kind": "goal",
+  "covers": "badge held in a packing bag pocket (pass): film both sides, film under it, none inside",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "distance",
+     "args": {
+      "a": "pin_1",
+      "b": "rabbit_badge"
+     },
+     "value": 0.012107,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "distance",
+     "args": {
+      "a": "pin_2",
+      "b": "rabbit_badge"
+     },
+     "value": 0.012105,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "distance",
+     "args": {
+      "a": "retainer_1",
+      "b": "pin_1"
+     },
+     "value": 0.004082,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "distance",
+     "args": {
+      "a": "retainer_2",
+      "b": "pin_2"
+     },
+     "value": 0.004061,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "rabbit_badge",
+      "b": "packing_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "why_pinned": "held in the bag pocket: film both sides, film under it, none inside (film agent: no evidence of through-film) -> must pass",
+     "volatile": true,
+     "why_volatile": "badge in its pocket in some runs, out in others on identical evaluator logic (F run: 0.0, earlier runs 1.0): physics"
+    },
+    {
+     "i": 5,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "pin_1_snap"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "pin_2_snap"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "retainer_1_snap"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "retainer_2_snap"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "packing_bag_seal"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "requires": [
+   "film_support"
+  ],
+  "recorded_with": "7640d816"
+ },
+ {
+  "id": "ringbox_26d5",
+  "sid": "egoinfinity__26d5f0149cbb4564b69b189133dd4c96",
+  "kind": "goal",
+  "covers": "ring box under the work bag film, not in it (fail) -- film agent patch_eval evidence",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "ring",
+      "b": "ring_box"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "joint_position",
+     "args": {
+      "a": "ring_box",
+      "joint": "hinge"
+     },
+     "value": 6e-06,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "box_latch"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "ring_box",
+      "b": "work_bag"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "pinned": true,
+     "why_pinned": "ring_box ends under the film (film agent patch_eval: bottom 0.764, film under it 0.7654-0.785) -> must fail"
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "work_bag",
+      "b": "left_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pass": false
+  },
+  "requires": [
+   "film_support"
+  ],
+  "recorded_with": "7640d816"
+ },
+ {
+  "id": "static_encircles_8b05e381",
+  "sid": "egoinfinity__8b05e381eb0b419486478931465e9359",
+  "kind": "static",
+  "covers": "encircles(axis auto) on the start USD: each band round its own bundle 1 turn; elastic band (unwrapped) and a band vs another bundle 0; boolean form",
+  "ops": [
+   {
+    "op": "measure",
+    "key": "white_bundle_1_band@white_bundle_1",
+    "check": {
+     "measure": "encircles",
+     "args": {
+      "a": "white_bundle_1_band",
+      "b": "white_bundle_1",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9
+    }
+   },
+   {
+    "op": "measure",
+    "key": "white_bundle_2_band@white_bundle_2",
+    "check": {
+     "measure": "encircles",
+     "args": {
+      "a": "white_bundle_2_band",
+      "b": "white_bundle_2",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9
+    }
+   },
+   {
+    "op": "measure",
+    "key": "white_bundle_3_band@white_bundle_3",
+    "check": {
+     "measure": "encircles",
+     "args": {
+      "a": "white_bundle_3_band",
+      "b": "white_bundle_3",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9
+    }
+   },
+   {
+    "op": "measure",
+    "key": "white_bundle_4_band@white_bundle_4",
+    "check": {
+     "measure": "encircles",
+     "args": {
+      "a": "white_bundle_4_band",
+      "b": "white_bundle_4",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9
+    }
+   },
+   {
+    "op": "measure",
+    "key": "black_bundle_band@black_bundle",
+    "check": {
+     "measure": "encircles",
+     "args": {
+      "a": "black_bundle_band",
+      "b": "black_bundle",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9
+    }
+   },
+   {
+    "op": "measure",
+    "key": "elastic_band@loose_half_a",
+    "check": {
+     "measure": "encircles",
+     "args": {
+      "a": "elastic_band",
+      "b": "loose_half_a",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9
+    }
+   },
+   {
+    "op": "measure",
+    "key": "white_bundle_1_band@white_bundle_2",
+    "check": {
+     "measure": "encircles",
+     "args": {
+      "a": "white_bundle_1_band",
+      "b": "white_bundle_2",
+      "axis": "auto"
+     },
+     "op": ">=",
+     "value": 0.9
+    }
+   },
+   {
+    "op": "measure",
+    "key": "white_bundle_1_band@white_bundle_1#bool",
+    "check": {
+     "measure": "encircles",
+     "args": {
+      "a": "white_bundle_1_band",
+      "b": "white_bundle_1",
+      "axis": "auto"
+     },
+     "op": "==",
+     "value": true
+    }
+   }
+  ],
+  "expect": {
+   "results": {
+    "white_bundle_1_band@white_bundle_1": 1.0,
+    "white_bundle_2_band@white_bundle_2": 1.0,
+    "white_bundle_3_band@white_bundle_3": 1.0,
+    "white_bundle_4_band@white_bundle_4": 1.0,
+    "black_bundle_band@black_bundle": 1.0,
+    "elastic_band@loose_half_a": 0.0,
+    "white_bundle_1_band@white_bundle_2": 0.0,
+    "white_bundle_1_band@white_bundle_1#bool": true
+   },
+   "pinned_keys": [
+    "white_bundle_1_band@white_bundle_1",
+    "white_bundle_2_band@white_bundle_2",
+    "white_bundle_3_band@white_bundle_3",
+    "white_bundle_4_band@white_bundle_4",
+    "black_bundle_band@black_bundle",
+    "elastic_band@loose_half_a",
+    "white_bundle_1_band@white_bundle_2",
+    "white_bundle_1_band@white_bundle_1#bool"
+   ]
+  }
+ },
+ {
+  "id": "static_stick_705bcec1",
+  "sid": "egoinfinity__705bcec19338431896d11305420affa1",
+  "kind": "static",
+  "covers": "bonded stick: stuck, then peeled when its attachment is disabled",
+  "ops": [
+   {
+    "op": "state",
+    "key": "before",
+    "mech": "card_lamination_1"
+   },
+   {
+    "op": "disable_bonds",
+    "mech": "card_lamination_1"
+   },
+   {
+    "op": "state",
+    "key": "after",
+    "mech": "card_lamination_1"
+   }
+  ],
+  "expect": {
+   "results": {
+    "before": "stuck",
+    "after": "peeled"
+   },
+   "pinned_keys": [
+    "before",
+    "after"
+   ]
+  }
+ },
+ {
+  "id": "unit_speed_window",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_speed.py",
+  "prefix": "SPEEDTEST",
+  "requires": [
+   "speed_window"
+  ],
+  "covers": "at-rest speed: one-frame jitter with zero net motion < 0.02 m/s (pass); sustained 0.03 m/s slide > 0.02 (fail)",
+  "expect": {
+   "n_min": 2
+  }
+ },
+ {
+  "id": "unit_film_enclosure",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_enclosure.py",
+  "prefix": "ENCTEST",
+  "requires": [
+   "film_support"
+  ],
+  "covers": "film in an open tray's hollow is not inside it; in a shut case's hollow / through a solid case it is",
+  "expect": {
+   "n_min": 5
+  }
+ },
+ {
+  "id": "atrest_8752272_start",
+  "sid": "egoinfinity__8752272df3db47fc9b4b738500f72b23__fixed",
+  "kind": "start",
+  "twin_dir": "egoinfinity__8752272df3db47fc9b4b738500f72b23__fixed__level1",
+  "requires": [
+   "speed_window"
+  ],
+  "covers": "loose pile tags at rest at start: one-frame jitter must not fail speed <= bar (net displacement over 0.2 s)",
+  "pin_measure_pass": {
+   "speed": true
+  },
+  "expect": {
+   "checks": []
+  }
+ },
+ {
+  "id": "static_psets_019fe0df",
+  "sid": "ps_019fe0df",
+  "kind": "static",
+  "requires": [
+   "particle_sets"
+  ],
+  "covers": "named particle sets from manifest particle_sets: open wallet's left_panel vs photo_panel ~0.25 m apart (the < 0.04 fold check must be measurable and false); <set>_centroid landmarks; a missing set stays UNMEASURABLE",
+  "ops": [
+   {
+    "op": "measure",
+    "key": "sets_distance",
+    "check": {
+     "measure": "distance",
+     "args": {
+      "a": "wallet",
+      "b": "wallet",
+      "a_set": "left_panel",
+      "b_set": "photo_panel"
+     },
+     "op": "<",
+     "value": 0.04
+    }
+   },
+   {
+    "op": "measure",
+    "key": "centroid_landmarks",
+    "check": {
+     "measure": "distance",
+     "args": {
+      "a": "wallet",
+      "b": "wallet",
+      "point_a": "left_panel_centroid",
+      "point_b": "photo_panel_centroid"
+     },
+     "op": "<",
+     "value": 0.04
+    }
+   },
+   {
+    "op": "measure",
+    "key": "missing_set",
+    "check": {
+     "measure": "distance",
+     "args": {
+      "a": "wallet",
+      "b": "wallet",
+      "a_set": "no_such_set",
+      "b_set": "photo_panel"
+     },
+     "op": "<",
+     "value": 0.04
+    }
+   }
+  ],
+  "expect": {
+   "results": {
+    "missing_set": "UNMEASURABLE"
+   },
+   "pinned_keys": [
+    "missing_set"
+   ],
+   "ranges": {
+    "sets_distance": [
+     0.1,
+     0.5
+    ],
+    "centroid_landmarks": [
+     0.1,
+     0.5
+    ]
+   }
+  }
+ },
+ {
+  "id": "upright_019fef18",
+  "sid": "openaoe__raw_019fef18-e4f2-4598-8360-333686684785_seg_2__t0000",
+  "kind": "goal",
+  "requires": [
+   "upright_axis"
+  ],
+  "covers": "upright(a, b, axis=[0,0,-1]): a's given local axis vs b's +z (the axis was dropped with b)",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "upright",
+     "args": {
+      "a": "hard_drive",
+      "b": "countertop",
+      "axis": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "screw_1",
+      "b": "screw_seat_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "screw_2",
+      "b": "screw_seat_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "screw_3",
+      "b": "screw_seat_3"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "screw_4",
+      "b": "screw_seat_4"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "screw_5",
+      "b": "screw_seat_5"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "screw_1_joint"
+     },
+     "value": "seated",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "screw_2_joint"
+     },
+     "value": "seated",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "screw_3_joint"
+     },
+     "value": "seated",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "screw_4_joint"
+     },
+     "value": "seated",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "screw_5_joint"
+     },
+     "value": "seated",
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pass": true
+  },
+  "pin_checks": [
+   {
+    "measure": "upright",
+    "a": "hard_drive",
+    "b": "countertop",
+    "pass": true
+   }
+  ],
+  "recorded_with": "acf5b8cc"
+ },
+ {
+  "id": "switch_83e3e570_goal",
+  "sid": "egoinfinity__83e3e5707ea94373a3758269bd250c0e",
+  "kind": "goal",
+  "requires": [
+   "lever_switch"
+  ],
+  "covers": "lever switch at its OFF stop reads off (was 'on' either way)",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "main_disconnect"
+     },
+     "value": "off",
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "joint_position",
+     "args": {
+      "a": "cabinet_door",
+      "joint": "door_hinge"
+     },
+     "value": -1.5708,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "relay_connection"
+     },
+     "value": "unplugged",
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pass": true
+  },
+  "pin_checks": [
+   {
+    "measure": "mechanism_state",
+    "a": "main_disconnect",
+    "b": null,
+    "pass": true,
+    "value": "off"
+   }
+  ],
+  "recorded_with": "acf5b8cc"
+ },
+ {
+  "id": "switch_83e3e570_start",
+  "sid": "egoinfinity__83e3e5707ea94373a3758269bd250c0e",
+  "kind": "start",
+  "requires": [
+   "lever_switch"
+  ],
+  "covers": "lever switch at its ON stop reads on",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "main_disconnect"
+     },
+     "value": "on",
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "joint_position",
+     "args": {
+      "a": "cabinet_door",
+      "joint": "door_hinge"
+     },
+     "value": -0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "relay_connection"
+     },
+     "value": "plugged",
+     "pass": false,
+     "measurable": true
+    }
+   ],
+   "pass": false
+  },
+  "pin_checks": [
+   {
+    "measure": "mechanism_state",
+    "a": "main_disconnect",
+    "b": null,
+    "pass": false,
+    "value": "on"
+   }
+  ],
+  "recorded_with": "acf5b8cc"
+ },
+ {
+  "id": "fill_GX011574",
+  "sid": "egoinfinity__GX011574_5ebbae78be99",
+  "kind": "goal",
+  "requires": [
+   "fill_fraction"
+  ],
+  "covers": "fill_fraction of MPM pins in the bowl cavity box: measurable (was not implemented)",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "fill_fraction",
+     "args": {
+      "a": "metal_pins",
+      "b": {
+       "ranges": [
+        -1.039,
+        -1.079,
+        -0.441,
+        -0.481
+       ],
+       "z_range": [
+        0.8,
+        1.02
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "distance",
+     "args": {
+      "a": "wooden_box",
+      "b": "box_stack"
+     },
+     "value": 0.084,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "upright",
+     "args": {
+      "a": "wooden_box"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "speed",
+     "args": {
+      "a": "wooden_box"
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pass": false
+  },
+  "pin_checks": [
+   {
+    "measure": "fill_fraction",
+    "a": "metal_pins",
+    "b": null,
+    "measurable": true
+   }
+  ],
+  "recorded_with": "acf5b8cc"
+ },
+ {
+  "id": "dustpan_fe5f0e5e",
+  "sid": "egoinfinity__fe5f0e5ed62c40d9839b5d814c700572",
+  "kind": "goal",
+  "requires": [
+   "open_top"
+  ],
+  "covers": "tissues piled in an open dustpan with no cavity: footprint + rim window, supported -> inside",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "tissue_1",
+      "b": "dustpan"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "tissue_2",
+      "b": "dustpan"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "tissue_3",
+      "b": "dustpan"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "tissue_4",
+      "b": "dustpan"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 4,
+     "measure": "speed",
+     "args": {
+      "a": "hand_broom"
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "speed",
+     "args": {
+      "a": "dustpan"
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "height",
+     "args": {
+      "a": "hand_broom",
+      "b": "table"
+     },
+     "value": -0.001,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "height",
+     "args": {
+      "a": "dustpan",
+      "b": "table"
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pass": true
+  },
+  "pin_checks": [
+   {
+    "measure": "containment",
+    "a": "tissue_1",
+    "b": "dustpan",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "tissue_2",
+    "b": "dustpan",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "tissue_3",
+    "b": "dustpan",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "tissue_4",
+    "b": "dustpan",
+    "pass": true
+   }
+  ],
+  "recorded_with": "acf5b8cc"
+ },
+ {
+  "id": "zextent_GX011139",
+  "sid": "egoinfinity__GX011139_a19bd67c8d4b",
+  "kind": "goal",
+  "requires": [
+   "z_extent"
+  ],
+  "covers": "height(statistic=z_extent) on an inflatable shell: max z - min z of its vertices (statistic was ignored)",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "height",
+     "args": {
+      "a": "purple_ball_1",
+      "b": "table",
+      "statistic": "z_extent"
+     },
+     "value": 0.030087,
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "distance",
+     "args": {
+      "a": "hand_pump",
+      "b": "purple_ball_1"
+     },
+     "value": 0.153086,
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pass": false
+  },
+  "pin_checks": [
+   {
+    "measure": "height",
+    "a": "purple_ball_1",
+    "b": "table",
+    "measurable": true
+   }
+  ],
+  "recorded_with": "acf5b8cc"
+ },
+ {
+  "id": "static_zextent_GX011139",
+  "sid": "egoinfinity__GX011139_a19bd67c8d4b",
+  "kind": "static",
+  "requires": [
+   "z_extent"
+  ],
+  "covers": "z_extent on the start USD: a positive extent below 1 m; an unknown statistic stays UNMEASURABLE",
+  "ops": [
+   {
+    "op": "measure",
+    "key": "z_extent",
+    "check": {
+     "measure": "height",
+     "args": {
+      "a": "purple_ball_1",
+      "b": "table",
+      "statistic": "z_extent"
+     },
+     "op": ">=",
+     "value": 0.08
+    }
+   },
+   {
+    "op": "measure",
+    "key": "bad_stat",
+    "check": {
+     "measure": "height",
+     "args": {
+      "a": "purple_ball_1",
+      "statistic": "median_z"
+     },
+     "op": ">=",
+     "value": 0.08
+    }
+   }
+  ],
+  "expect": {
+   "results": {
+    "bad_stat": "UNMEASURABLE"
+   },
+   "pinned_keys": [
+    "bad_stat"
+   ],
+   "ranges": {
+    "z_extent": [
+     0.001,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "rt_stick_GX011526",
+  "kind": "script",
+  "sid": "rt_GX011526",
+  "argv": [
+   "{py}",
+   "stick_test.py",
+   "--bundle",
+   "rt_GX011526/isaac",
+   "--stick",
+   "liner_adhesion",
+   "--rt",
+   "{rt}",
+   "--hold-body",
+   "--edge-mm",
+   "15",
+   "--peel-up",
+   "0.08",
+   "--peel-back",
+   "0.22",
+   "--restick",
+   "--out",
+   "{out}"
+  ],
+  "result_fields": [
+   "summary.settle.state_end",
+   "summary.settle.bonds_end",
+   "summary.peel.bonds_min",
+   "summary.release.state_end"
+  ],
+  "covers": "runtime stick: holds at rest (193 bonds), a peel breaks bonds, re-laid it re-sticks (the full-peel bond count is chaotic: 0 or ~12)",
+  "expect": {
+   "results": {
+    "summary.settle.state_end": "stuck",
+    "summary.settle.bonds_end": 193,
+    "summary.release.state_end": "stuck"
+   },
+   "pinned_keys": [
+    "summary.settle.state_end",
+    "summary.settle.bonds_end",
+    "summary.release.state_end"
+   ],
+   "ranges": {
+    "summary.peel.bonds_min": [
+     0,
+     150
+    ]
+   }
+  }
+ },
+ {
+  "id": "rt_catch_a0b9",
+  "kind": "script",
+  "sid": "rt_a0b9",
+  "argv": [
+   "{py}",
+   "catch_test.py",
+   "--bundle",
+   "rt_a0b9/isaac",
+   "--snap",
+   "cover_latch",
+   "--cover",
+   "/root/Robots/Asset/front_cover",
+   "--chassis",
+   "/root/Robots/Asset/frame",
+   "--rt",
+   "{rt}",
+   "--out",
+   "{out}"
+  ],
+  "result_fields": [
+   "pass",
+   "holds_at_rest",
+   "opens_over_cap",
+   "relatches_on_close"
+  ],
+  "covers": "runtime snap catch (cover_latch): holds at rest, opens over its torque cap, re-latches on close (fixer's catch_test.py)",
+  "expect": {
+   "results": {
+    "pass": true,
+    "holds_at_rest": true,
+    "opens_over_cap": true,
+    "relatches_on_close": true
+   },
+   "pinned_keys": [
+    "pass",
+    "holds_at_rest",
+    "opens_over_cap",
+    "relatches_on_close"
+   ]
+  },
+  "requires_rt": [
+   "rt_catch"
+  ]
+ },
+ {
+  "id": "rt_catch_9b0e",
+  "kind": "script",
+  "sid": "rt_9b0e",
+  "argv": [
+   "{py}",
+   "catch_test.py",
+   "--bundle",
+   "rt_9b0e/isaac",
+   "--snap",
+   "front_cover_latch",
+   "--cover",
+   "/root/Robots/Asset/toner_cover",
+   "--chassis",
+   "/root/Robots/Asset/chassis",
+   "--rt",
+   "{rt}",
+   "--out",
+   "{out}"
+  ],
+  "result_fields": [
+   "pass",
+   "holds_at_rest",
+   "opens_over_cap",
+   "relatches_on_close"
+  ],
+  "covers": "runtime snap catch (front_cover_latch): holds at rest, opens over its torque cap, re-latches on close (fixer's catch_test.py)",
+  "expect": {
+   "results": {
+    "pass": true,
+    "holds_at_rest": true,
+    "opens_over_cap": true,
+    "relatches_on_close": true
+   },
+   "pinned_keys": [
+    "pass",
+    "holds_at_rest",
+    "opens_over_cap",
+    "relatches_on_close"
+   ]
+  },
+  "requires_rt": [
+   "rt_catch"
+  ]
+ },
+ {
+  "id": "rt_catch_59e4",
+  "kind": "script",
+  "sid": "rt_59e4",
+  "argv": [
+   "{py}",
+   "catch_test.py",
+   "--bundle",
+   "rt_59e4/isaac",
+   "--snap",
+   "front_door_latch",
+   "--cover",
+   "/root/Robots/Asset/front_door",
+   "--chassis",
+   "/root/Robots/Asset/chassis",
+   "--rt",
+   "{rt}",
+   "--out",
+   "{out}"
+  ],
+  "result_fields": [
+   "pass",
+   "holds_at_rest",
+   "opens_over_cap",
+   "relatches_on_close"
+  ],
+  "covers": "runtime snap catch (front_door_latch): holds at rest, opens over its torque cap, re-latches on close (fixer's catch_test.py)",
+  "expect": {
+   "results": {
+    "pass": true,
+    "holds_at_rest": true,
+    "opens_over_cap": true,
+    "relatches_on_close": true
+   },
+   "pinned_keys": [
+    "pass",
+    "holds_at_rest",
+    "opens_over_cap",
+    "relatches_on_close"
+   ]
+  },
+  "requires_rt": [
+   "rt_catch"
+  ]
+ },
+ {
+  "id": "film_0ead91b2",
+  "sid": "egoinfinity__0ead91b2452b423b95dbc2f85821c0ea__film",
+  "kind": "goal",
+  "requires": [
+   "film_support"
+  ],
+  "covers": "20 clasps with the two films placed around them (goal posed by placing the films): no film may pass through any clasp",
+  "keep_detail": [
+   "film_points_inside_item",
+   "film_supports_item"
+  ],
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "scale_power"
+     },
+     "value": "on",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "scale_key",
+      "sequence": [
+       "pressed",
+       "released"
+      ],
+      "min_presses": 1
+     },
+     "value": "released",
+     "pass": true,
+     "measurable": true,
+     "pass_by_feature": {
+      "history_pending": null
+     }
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "zip_seal"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "zip_bag",
+      "b": "left_destination"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_01",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_02",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_03",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_04",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_05",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_06",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_07",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 11,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_08",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_09",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 13,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_10",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_11",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 15,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_12",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 16,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_13",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 17,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_14",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 18,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_15",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 19,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_16",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 20,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_17",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 21,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_18",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 22,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_19",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    },
+    {
+     "i": 23,
+     "measure": "containment",
+     "args": {
+      "a": "clasp_20",
+      "b": "zip_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "detail_expect": {
+      "film_points_inside_item": 0
+     },
+     "pinned": true
+    }
+   ],
+   "pass": true
+  },
+  "pin_detail": [
+   {
+    "measure": "containment",
+    "a_prefix": "clasp_",
+    "detail": {
+     "film_points_inside_item": 0
+    }
+   }
+  ],
+  "recorded_with": "7640d816"
+ },
+ {
+  "id": "goalshape_d678_apply",
+  "sid": "goalshape_d678",
+  "kind": "static",
+  "requires": [
+   "goal_shape"
+  ],
+  "covers": "deformable_points goal: all 273 points per bag written exactly into the sim mesh; each bag's 6 seal strips moved with its lips",
+  "ops": [
+   {
+    "op": "apply_goal_points",
+    "key": "apply",
+    "goal": "goal_a1.json"
+   }
+  ],
+  "expect": {
+   "results": {
+    "apply": {
+     "max_err_ok": true,
+     "strips_moved": {
+      "plastic_bag_1": 6,
+      "plastic_bag_2": 6,
+      "plastic_bag_3": 6
+     },
+     "errors": null
+    }
+   },
+   "pinned_keys": [
+    "apply"
+   ]
+  }
+ },
+ {
+  "id": "goalshape_d678_neg",
+  "sid": "goalshape_d678",
+  "kind": "goal",
+  "goal_file": "goal_a1_neg.json",
+  "requires": [
+   "goal_shape"
+  ],
+  "covers": "packed-bag goal shape with the case shifted 5 mm into its film: interpenetration -> must fail (deformable_goal_ok false)",
+  "expect": {
+   "pass": false,
+   "pinned_pass": true,
+   "checks": []
+  }
+ },
+ {
+  "id": "hist_EM1-0405_start",
+  "sid": "caryx__EM1-0405",
+  "kind": "start",
+  "requires": [
+   "history_pending"
+  ],
+  "covers": "after_contact_sequence checks are history: pending (pass None) at the start, never passed",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "action_camera",
+      "b": "return_zone",
+      "actor": "yam_bimanual",
+      "arm": "right",
+      "after_contact_sequence": [
+       "action_camera",
+       "white_dish",
+       "action_camera"
+      ],
+      "minimum_contact_s": 0.05
+     },
+     "value": 1.0,
+     "pass": null,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "hands_clear",
+     "args": {
+      "a": "yam_bimanual",
+      "b": "action_camera",
+      "arm": "right",
+      "after_contact_sequence": [
+       "action_camera",
+       "white_dish",
+       "action_camera"
+      ],
+      "minimum_contact_s": 0.05
+     },
+     "value": 0.774863,
+     "pass": null,
+     "measurable": true,
+     "pinned": true
+    }
+   ],
+   "pass": true
+  },
+  "pin_checks": [
+   {
+    "measure": "containment",
+    "a": "action_camera",
+    "pass": null
+   },
+   {
+    "measure": "hands_clear",
+    "a": "yam_bimanual",
+    "pass": null
+   }
+  ],
+  "recorded_with": "9831a772"
+ },
+ {
+  "id": "buttons_019fe9be_start",
+  "sid": "openaoe__raw_019fe9be-e888-441d-9d6e-f2a27ec3f194_seg_2__t0054",
+  "kind": "start",
+  "requires": [
+   "history_pending"
+  ],
+  "covers": "button sequence [pressed, released] x2: pending at the start (was 'released' = passed)",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "shift_press",
+      "sequence": [
+       "pressed",
+       "released"
+      ],
+      "min_presses": 2
+     },
+     "value": "released",
+     "pass": null,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "ctrl_press",
+      "sequence": [
+       "pressed",
+       "released"
+      ],
+      "min_presses": 2
+     },
+     "value": "released",
+     "pass": null,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "win_press",
+      "sequence": [
+       "pressed",
+       "released"
+      ],
+      "min_presses": 2
+     },
+     "value": "released",
+     "pass": null,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 3,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "alt_press",
+      "sequence": [
+       "pressed",
+       "released"
+      ],
+      "min_presses": 2
+     },
+     "value": "released",
+     "pass": null,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 4,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "shift_cap_fit"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pass": true
+  },
+  "pin_checks": [
+   {
+    "measure": "mechanism_state",
+    "a": "shift_press",
+    "pass": null
+   },
+   {
+    "measure": "mechanism_state",
+    "a": "ctrl_press",
+    "pass": null
+   },
+   {
+    "measure": "mechanism_state",
+    "a": "win_press",
+    "pass": null
+   },
+   {
+    "measure": "mechanism_state",
+    "a": "alt_press",
+    "pass": null
+   }
+  ],
+  "recorded_with": "9831a772"
+ },
+ {
+  "id": "softsnap_019fea0b_start",
+  "sid": "openaoe__raw_019fea0b-93d7-4d59-9171-d177b67c5ade_seg_4__t0223",
+  "kind": "start",
+  "covers": "soft snap built separate (no joints, soft attachment off) reads separate, not snapped",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "membrane_seat"
+     },
+     "value": "separate",
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    }
+   ],
+   "pass": false
+  },
+  "pin_checks": [
+   {
+    "measure": "mechanism_state",
+    "a": "membrane_seat",
+    "pass": false,
+    "value": "separate"
+   }
+  ],
+  "recorded_with": "9831a772"
+ },
+ {
+  "id": "static_GX011116",
+  "sid": "egoinfinity__GX011116_745262965fe7",
+  "kind": "static",
+  "requires": [
+   "height_feature_guard"
+  ],
+  "covers": "particle_set_a/b alias resolves (unmeasurable without manifest sets, never origin-to-origin); height(feature=...) unmeasurable, not the origin",
+  "ops": [
+   {
+    "op": "measure",
+    "key": "tuck_distance",
+    "check": {
+     "measure": "distance",
+     "args": {
+      "a": "cardboard_blank_1",
+      "b": "cardboard_blank_1",
+      "particle_set_a": "end0_tuck",
+      "particle_set_b": "end0_lip"
+     },
+     "op": "<=",
+     "value": 0.02
+    }
+   },
+   {
+    "op": "measure",
+    "key": "feature_height",
+    "check": {
+     "measure": "height",
+     "args": {
+      "a": "cardboard_blank_1",
+      "reference": "cardboard_blank_1",
+      "feature": "sleeve_opening_height",
+      "method": "x"
+     },
+     "op": ">=",
+     "value": 0.03
+    }
+   }
+  ],
+  "expect": {
+   "results": {
+    "tuck_distance": "UNMEASURABLE",
+    "feature_height": "UNMEASURABLE"
+   },
+   "pinned_keys": [
+    "tuck_distance",
+    "feature_height"
+   ]
+  }
+ },
+ {
+  "id": "unit_wipe",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_wipe.py",
+  "prefix": "WIPETEST",
+  "requires": [
+   "wiped_with"
+  ],
+  "covers": "wiped_with contact-sweep coverage: a cloth swept across a device top covers it (>=0.95); beside it or hovering 5 cm above: 0",
+  "expect": {
+   "n_min": 3
+  }
+ },
+ {
+  "id": "static_wipe_81aae",
+  "sid": "egoinfinity__raw_81aae0002258",
+  "kind": "static",
+  "requires": [
+   "wiped_with"
+  ],
+  "covers": "wiped_with on a real twin: measured, then deferred to Level 2 (pass None, never UNMEASURABLE)",
+  "ops": [
+   {
+    "op": "measure",
+    "key": "wipe",
+    "check": {
+     "measure": "wiped_with",
+     "args": {
+      "a": "packing_pouch",
+      "b": "charm_01"
+     },
+     "op": ">=",
+     "value": 0.8
+    }
+   }
+  ],
+  "expect": {
+   "results": {
+    "wipe": null
+   },
+   "pinned_keys": [
+    "wipe"
+   ]
+  }
+ },
+ {
+  "id": "carriers_z095",
+  "sid": "carriers_z095",
+  "kind": "static",
+  "requires": [
+   "screw_carriers"
+  ],
+  "covers": "apply_goal places every screw carrier (6) on its threaded_slide at its screw (nut on bolt on frame): none left at its build pose",
+  "ops": [
+   {
+    "op": "apply_goal_carriers",
+    "key": "carriers",
+    "goal": "goal_fixer2_nocarrier.json"
+   }
+  ],
+  "expect": {
+   "results": {
+    "carriers": {
+     "placed": 6,
+     "all_within_5mm": true,
+     "errors": null
+    }
+   },
+   "pinned_keys": [
+    "carriers"
+   ]
+  }
+ },
+ {
+  "id": "namecollapse_GX011109",
+  "sid": "namecollapse_GX011109",
+  "kind": "static",
+  "requires": [
+   "name_collapse_guard"
+  ],
+  "covers": "no pose map (timed out): blue_latch and carton both fall back to the carton's articulation root -> distance UNMEASURABLE (ambiguous), never 0",
+  "ops": [
+   {
+    "op": "measure",
+    "key": "latch_to_carton",
+    "check": {
+     "measure": "distance",
+     "args": {
+      "a": "blue_latch",
+      "b": "carton"
+     },
+     "op": ">",
+     "value": 0.12
+    }
+   }
+  ],
+  "expect": {
+   "results": {
+    "latch_to_carton": "UNMEASURABLE"
+   },
+   "pinned_keys": [
+    "latch_to_carton"
+   ]
+  }
+ },
+ {
+  "id": "anyof_GX011078_start",
+  "sid": "anyof_GX011078",
+  "kind": "start",
+  "eval": true,
+  "requires": [
+   "region_any_of"
+  ],
+  "covers": "containment over 48 inline ring regions (any_of, rack body frame): at start all 7 containers are in the basket -> each any_of measurable and 0",
+  "expect": {
+   "checks": []
+  },
+  "pin_checks": [
+   {
+    "measure": "containment",
+    "a": "/World/asset_0002/authored/base_link",
+    "pass": false,
+    "value": 0.0,
+    "measurable": true
+   },
+   {
+    "measure": "containment",
+    "a": "/World/asset_0003/authored/base_link",
+    "pass": false,
+    "value": 0.0,
+    "measurable": true
+   },
+   {
+    "measure": "containment",
+    "a": "/World/asset_0004/authored/base_link",
+    "pass": false,
+    "value": 0.0,
+    "measurable": true
+   },
+   {
+    "measure": "containment",
+    "a": "/World/asset_0005/authored/base_link",
+    "pass": false,
+    "value": 0.0,
+    "measurable": true
+   },
+   {
+    "measure": "containment",
+    "a": "/World/asset_0006/authored/base_link",
+    "pass": false,
+    "value": 0.0,
+    "measurable": true
+   },
+   {
+    "measure": "containment",
+    "a": "/World/asset_0007/authored/base_link",
+    "pass": false,
+    "value": 0.0,
+    "measurable": true
+   },
+   {
+    "measure": "containment",
+    "a": "/World/asset_0008/authored/base_link",
+    "pass": false,
+    "value": 0.0,
+    "measurable": true
+   }
+  ]
+ },
+ {
+  "id": "unit_compartments",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_compartments.py",
+  "prefix": "COMPTEST",
+  "requires": [
+   "compartments"
+  ],
+  "covers": "compartment ordinal from the container's pose now: leftmost along the viewer's right, flips with a 180 deg turn, middle of an odd count, unmeasurable when pointing along the view axis",
+  "expect": {
+   "n_min": 6
+  }
+ },
+ {
+  "id": "grain_pass_EM1-0649",
+  "sid": "caryx__EM1-0649",
+  "kind": "goal",
+  "goal_file": "pass_in_pan.json",
+  "requires": [
+   "newton_grain"
+  ],
+  "env": {
+   "DOAB_NEWTON_GRAIN": "1",
+   "DOAB_GRAIN_CHECK": "{regress}/deps/grain_check_dedf1fe7.py"
+  },
+  "covers": "newton_level1: 15% of the rice posed in the saucepan, Newton MPM settle keeps fill >= 0.10 [grain_check dedf1fe7 frozen in regress/deps until fixer 1 deploys it]",
+  "expect": {
+   "pass": true,
+   "pinned_pass": true,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "fill_fraction",
+     "args": {
+      "a": "rice"
+     },
+     "value": 0.141,
+     "tol": 0.03,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    }
+   ]
+  }
+ },
+ {
+  "id": "grain_fail_EM1-0649",
+  "sid": "caryx__EM1-0649",
+  "kind": "goal",
+  "goal_file": "fail_on_table.json",
+  "requires": [
+   "newton_grain"
+  ],
+  "env": {
+   "DOAB_NEWTON_GRAIN": "1",
+   "DOAB_GRAIN_CHECK": "{regress}/deps/grain_check_dedf1fe7.py"
+  },
+  "covers": "newton_level1: the same grains posed on the table outside the pan: fill 0, fail [grain_check dedf1fe7 frozen in regress/deps until fixer 1 deploys it]",
+  "expect": {
+   "pass": false,
+   "pinned_pass": true,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "fill_fraction",
+     "args": {
+      "a": "rice"
+     },
+     "value": 0.0,
+     "tol": 0.005,
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    }
+   ]
+  }
+ },
+ {
+  "id": "grain_flagoff_EM1-0649",
+  "sid": "caryx__EM1-0649",
+  "kind": "goal",
+  "goal_file": "pass_in_pan.json",
+  "requires": [
+   "newton_grain"
+  ],
+  "covers": "newton_level1 behind DOAB_NEWTON_GRAIN: flag off, grain_points ignored, Isaac reads the export (fill 0)",
+  "expect": {
+   "pass": false,
+   "pinned_pass": true,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "fill_fraction",
+     "args": {
+      "a": "rice"
+     },
+     "value": 0.0,
+     "tol": 0.005,
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    }
+   ]
+  }
+ },
+ {
+  "id": "grain_tmpl_EM1-0956",
+  "sid": "caryx__EM1-0956",
+  "kind": "goal",
+  "goal_file": "rice_to_pan.json",
+  "requires": [
+   "newton_grain"
+  ],
+  "env": {
+   "DOAB_NEWTON_GRAIN": "1",
+   "DOAB_GRAIN_CHECK": "{regress}/deps/grain_check_dedf1fe7.py"
+  },
+  "covers": "newton_level1 on a template RSS rice scene: 30% in the pan (>= 0.2), 70% left in the bin (<= 0.9) [grain_check dedf1fe7 frozen in regress/deps until fixer 1 deploys it]",
+  "expect": {
+   "pass": true,
+   "pinned_pass": true,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "fill_fraction",
+     "args": {
+      "a": "rice"
+     },
+     "value": 0.3,
+     "tol": 0.03,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "fill_fraction",
+     "args": {
+      "a": "rice"
+     },
+     "value": 0.7,
+     "tol": 0.03,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    }
+   ]
+  },
+  "quarantined": "intermittent: a cold run returns no check rows (grain-L1 agent's open issue 6); reported, not gating, until fixed"
+ },
+ {
+  "id": "namemap_flag_cached",
+  "sid": "namecollapse_GX011109",
+  "kind": "start",
+  "requires": [
+   "name_map_flag"
+  ],
+  "covers": "a cached pose-map error with checks resolved by fallback: result reports pose_map_error + name_map_degraded and does NOT pass",
+  "expect": {
+   "pass": false,
+   "pinned_pass": true,
+   "flags": {
+    "pose_map_error": true,
+    "name_map_degraded": true
+   },
+   "checks": []
+  }
+ },
+ {
+  "id": "namemap_flag_cold",
+  "sid": "namecollapse_GX011109",
+  "kind": "start",
+  "twin_dir": "namecollapse_GX011109__level1_cold",
+  "requires": [
+   "name_map_flag"
+  ],
+  "env": {
+   "DOAB_POSE_MAP_TIMEOUT_S": "1"
+  },
+  "covers": "cold cache + a build that cannot finish (1 s limit): never a silent fallback -- pose_map_error and name_map_degraded reported, not passed",
+  "expect": {
+   "pass": false,
+   "pinned_pass": true,
+   "flags": {
+    "pose_map_error": true,
+    "name_map_degraded": true
+   },
+   "checks": []
+  }
+ },
+ {
+  "id": "upright_ab_GX011103",
+  "sid": "egoinfinity__GX011103_e02b3d733f7c",
+  "kind": "goal",
+  "requires": [
+   "upright_axis_ab"
+  ],
+  "covers": "upright(a, b, axis_a=[0,0,-1], axis_b=[0,0,1]): the snapped (X-flipped) fasteners read +1 (axis_a/axis_b were ignored -> -1)",
+  "expect": {
+   "checks": []
+  },
+  "pin_checks": [
+   {
+    "measure": "upright",
+    "a": "fastener_1",
+    "b": "pad_backing",
+    "pass": true
+   },
+   {
+    "measure": "upright",
+    "a": "fastener_2",
+    "b": "pad_backing",
+    "pass": true
+   },
+   {
+    "measure": "upright",
+    "a": "fastener_3",
+    "b": "pad_backing",
+    "pass": true
+   },
+   {
+    "measure": "upright",
+    "a": "fastener_4",
+    "b": "pad_backing",
+    "pass": true
+   },
+   {
+    "measure": "upright",
+    "a": "fastener_5",
+    "b": "pad_backing",
+    "pass": true
+   },
+   {
+    "measure": "upright",
+    "a": "fastener_6",
+    "b": "pad_backing",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "id": "unit_args",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_args.py",
+  "prefix": "ARGTEST",
+  "requires": [
+   "arg_refusal"
+  ],
+  "covers": "distance args that would change the meaning but are not implemented (frame, surface_offset_b, metric) are refused (UNMEASURABLE); synonyms a_local/b_point accepted",
+  "expect": {
+   "n_min": 4
+  }
+ },
+ {
+  "id": "static_contact_trace",
+  "sid": "egoinfinity__raw_81aae0002258",
+  "kind": "static",
+  "requires": [
+   "contact_trace"
+  ],
+  "covers": "distance with metric directed_hausdorff_contact_coverage is history: deferred to Level 2 (value None), never measured as an instantaneous distance or refused",
+  "ops": [
+   {
+    "op": "measure",
+    "key": "trace",
+    "check": {
+     "measure": "distance",
+     "args": {
+      "a": "charm_01",
+      "b": "packing_pouch",
+      "metric": "directed_hausdorff_contact_coverage"
+     },
+     "op": ">=",
+     "value": 0.8
+    }
+   },
+   {
+    "op": "measure",
+    "key": "other_metric",
+    "check": {
+     "measure": "distance",
+     "args": {
+      "a": "charm_01",
+      "b": "packing_pouch",
+      "metric": "chamfer"
+     },
+     "op": "<=",
+     "value": 0.01
+    }
+   }
+  ],
+  "expect": {
+   "results": {
+    "trace": null,
+    "other_metric": "UNMEASURABLE"
+   },
+   "pinned_keys": [
+    "trace",
+    "other_metric"
+   ]
+  }
+ },
+ {
+  "id": "unit_support",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_support.py",
+  "prefix": "SUPTEST",
+  "requires": [
+   "support_option"
+  ],
+  "covers": "containment support option: resting on a collider under the footprint (gap within 5 mm) supports; floating or no collider under it does not; a basket floor spanning the footprint with no vertex under it (20747e74); convex-decomposed collider hull slack 12 mm",
+  "expect": {
+   "n_min": 8
+  }
+ },
+ {
+  "id": "threaded_damping_c1b3",
+  "sid": "egoinfinity__Video_c1b3487b4439",
+  "kind": "goal",
+  "requires": [
+   "thread_damping"
+  ],
+  "covers": "goal 'threaded' screws: turn-joint damping restored from rss:drive_damping when enabled (else they wind out ~32 mm)",
+  "expect": {
+   "pass": true,
+   "pinned_pass": true,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "center_thread"
+     },
+     "value": "threaded",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "thread_a_far"
+     },
+     "value": "threaded",
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "9961dcb2"
+ },
+ {
+  "id": "unit_hold_value",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_hold.py",
+  "prefix": "HOLDTEST",
+  "requires": [
+   "hold_value"
+  ],
+  "covers": "a check's reported value is the one its hold-window decision rests on (worst against the op / first failing state), final sample kept as final_value",
+  "expect": {
+   "n_min": 3
+  }
+ },
+ {
+  "id": "jointscope_019fd7c0",
+  "sid": "jointscope_019fd7c0",
+  "kind": "goal",
+  "requires": [
+   "joint_scope"
+  ],
+  "covers": "joint_position(carton, flap_*) reads the task carton's flaps (its articulation root /root/Robots/Asset), not the background carton the manifest name maps to",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "distance",
+     "args": {
+      "a": "yellow_tray",
+      "b": "tray_stack_top"
+     },
+     "value": 0.076007,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "joint_position",
+     "args": {
+      "a": "carton",
+      "joint": "flap_front"
+     },
+     "value": 1.605703,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 2,
+     "measure": "joint_position",
+     "args": {
+      "a": "carton",
+      "joint": "flap_back"
+     },
+     "value": 1.605703,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 3,
+     "measure": "joint_position",
+     "args": {
+      "a": "carton",
+      "joint": "flap_left"
+     },
+     "value": 1.605703,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 4,
+     "measure": "joint_position",
+     "args": {
+      "a": "carton",
+      "joint": "flap_right"
+     },
+     "value": 1.605703,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 5,
+     "measure": "height",
+     "args": {
+      "a": "carton",
+      "b": "floor"
+     },
+     "value": 0.2,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "carton",
+      "b": "carton_floor_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pass": true
+  },
+  "pin_checks": [
+   {
+    "measure": "joint_position",
+    "a": "carton",
+    "pass": true
+   }
+  ],
+  "recorded_with": "9961dcb2"
+ },
+ {
+  "id": "jointdeco_019fee26",
+  "sid": "jointdeco_019fee26",
+  "kind": "goal",
+  "requires": [
+   "joint_scope"
+  ],
+  "covers": "joint 'flap' of active_carton resolves to the exporter-decorated joint_active_carton_flap_hinge within its own articulation",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "bundle_pen_0",
+      "b": "carton_interior"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "bundle_pen_1",
+      "b": "carton_interior"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "bundle_pen_2",
+      "b": "carton_interior"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "bundle_pen_3",
+      "b": "carton_interior"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "bundle_pen_4",
+      "b": "carton_interior"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "joint_position",
+     "args": {
+      "a": "active_carton",
+      "joint": "flap"
+     },
+     "value": -1.5708,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "active_carton",
+      "b": "tray_interior"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pass": true
+  },
+  "pin_checks": [
+   {
+    "measure": "joint_position",
+    "a": "active_carton",
+    "pass": true
+   }
+  ],
+  "recorded_with": "9961dcb2"
+ },
+ {
+  "id": "jointscope_162253",
+  "sid": "jointscope_162253",
+  "kind": "goal",
+  "requires": [
+   "joint_scope"
+  ],
+  "covers": "joint_position(carton, front/back) reads the task carton's joints, not spare_carton's",
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "product_04",
+      "b": "shelf_target"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "product_05",
+      "b": "shelf_target"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "product_06",
+      "b": "shelf_target"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "product_07",
+      "b": "shelf_target"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "product_08",
+      "b": "shelf_target"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "height",
+     "args": {
+      "a": "product_01"
+     },
+     "value": 0.9745,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "height",
+     "args": {
+      "a": "product_02"
+     },
+     "value": 0.9745,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "height",
+     "args": {
+      "a": "product_03"
+     },
+     "value": 0.9745,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "height",
+     "args": {
+      "a": "product_09"
+     },
+     "value": 0.9745,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "height",
+     "args": {
+      "a": "product_10"
+     },
+     "value": 0.9745,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "joint_position",
+     "args": {
+      "a": "carton",
+      "joint": "front"
+     },
+     "value": 2.672123,
+     "pass": true,
+     "measurable": true,
+     "pinned": true,
+     "note": "3 identical repeat runs with J (9961dcb2/50e42044) on l4i 2026-11-13: 2.672123 each"
+    },
+    {
+     "i": 11,
+     "measure": "joint_position",
+     "args": {
+      "a": "carton",
+      "joint": "back"
+     },
+     "value": 1.766162,
+     "pass": true,
+     "measurable": true,
+     "pinned": true,
+     "note": "3 identical repeat runs with J on l4i 2026-11-13: 1.766162 each (the record run's 1.9 was not reproducible)"
+    }
+   ],
+   "pass": true
+  },
+  "pin_checks": [
+   {
+    "measure": "joint_position",
+    "a": "carton",
+    "pass": true
+   }
+  ],
+  "recorded_with": "9961dcb2"
+ },
+ {
+  "id": "unit_collapse",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_collapse.py",
+  "prefix": "COLLAPSETEST",
+  "requires": [
+   "goal_collapse"
+  ],
+  "covers": "a goal-shaped deformable whose settle shrinks/blows up its tets vs the WRITTEN goal shape is flagged collapsed (fixer 4c GX011151); rigid motion is not",
+  "expect": {
+   "n_min": 3,
+   "pass": null,
+   "checks": []
+  },
+  "recorded_with": "c9e82518"
+ },
+ {
+  "id": "unit_erun_predargs",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_erun_predargs.py",
+  "prefix": "ERUNTEST",
+  "covers": "e_run.goals() on a fixer-edited task: containment checks without pred_args derive subject/support from args a / b.frame, named-region or underivable checks are skipped (GX011579 KeyError 'pred_args', 2026-11-13)",
+  "expect": {
+   "n_min": 2,
+   "pass": null,
+   "checks": []
+  },
+  "recorded_with": "c9e82518"
+ },
+ {
+  "id": "cavity_7ea35b0d",
+  "sid": "cavity_7ea35b0d",
+  "kind": "goal",
+  "requires": [
+   "cavity_follow"
+  ],
+  "covers": "soft case cavity (twin_info_overrides) follows the case's points: insert in posed case passes",
+  "pin_checks": [
+   {
+    "measure": "containment",
+    "a": "insert_01",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "insert_02",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "insert_03",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "insert_04",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "insert_05",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "insert_06",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "insert_07",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "insert_08",
+    "pass": true
+   }
+  ],
+  "expect": {
+   "pass": true,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "insert_01",
+      "b": "case_01"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "foam_01",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "insert_02",
+      "b": "case_02"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "foam_02",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "case_02",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "insert_03",
+      "b": "case_03"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "foam_03",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "case_03",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "insert_04",
+      "b": "case_04"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "foam_04",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "case_04",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "containment",
+     "args": {
+      "a": "insert_05",
+      "b": "case_05"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "foam_05",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "containment",
+     "args": {
+      "a": "case_05",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "insert_06",
+      "b": "case_06"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 15,
+     "measure": "containment",
+     "args": {
+      "a": "foam_06",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 16,
+     "measure": "containment",
+     "args": {
+      "a": "case_06",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 17,
+     "measure": "containment",
+     "args": {
+      "a": "insert_07",
+      "b": "case_07"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 18,
+     "measure": "containment",
+     "args": {
+      "a": "foam_07",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 19,
+     "measure": "containment",
+     "args": {
+      "a": "case_07",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 20,
+     "measure": "containment",
+     "args": {
+      "a": "insert_08",
+      "b": "case_08"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 21,
+     "measure": "containment",
+     "args": {
+      "a": "foam_08",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 22,
+     "measure": "containment",
+     "args": {
+      "a": "case_08",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "55662132",
+  "note_rec": "insert_01 1.0 in 3 repeat K runs + the gate compare; the record run's 0.0 was not reproduced"
+ },
+ {
+  "id": "cavity_7ea35b0d_moved",
+  "sid": "cavity_7ea35b0d",
+  "kind": "goal",
+  "goal_file": "goal_case_moved.json",
+  "requires": [
+   "cavity_follow"
+  ],
+  "covers": "case moved 0.25 m after the goal (insert left behind) must FAIL insert_01-in-case_01",
+  "pin_checks": [
+   {
+    "measure": "containment",
+    "a": "insert_01",
+    "pass": false
+   }
+  ],
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "insert_01",
+      "b": "case_01"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "foam_01",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "insert_02",
+      "b": "case_02"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "foam_02",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "case_02",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "insert_03",
+      "b": "case_03"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "foam_03",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "case_03",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "insert_04",
+      "b": "case_04"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "foam_04",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "case_04",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "containment",
+     "args": {
+      "a": "insert_05",
+      "b": "case_05"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "foam_05",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "containment",
+     "args": {
+      "a": "case_05",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "insert_06",
+      "b": "case_06"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 15,
+     "measure": "containment",
+     "args": {
+      "a": "foam_06",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 16,
+     "measure": "containment",
+     "args": {
+      "a": "case_06",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 17,
+     "measure": "containment",
+     "args": {
+      "a": "insert_07",
+      "b": "case_07"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 18,
+     "measure": "containment",
+     "args": {
+      "a": "foam_07",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 19,
+     "measure": "containment",
+     "args": {
+      "a": "case_07",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 20,
+     "measure": "containment",
+     "args": {
+      "a": "insert_08",
+      "b": "case_08"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 21,
+     "measure": "containment",
+     "args": {
+      "a": "foam_08",
+      "b": "discard_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 22,
+     "measure": "containment",
+     "args": {
+      "a": "case_08",
+      "b": "assembled_region"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "55662132"
+ },
+ {
+  "id": "startspeed_GX011216",
+  "sid": "startspeed_GX011216",
+  "kind": "start",
+  "covers": "start-mode speed checks judged after the 0.5 s settle: the bands' contact-settling transient is not start motion",
+  "requires": [
+   "start_speed_settle"
+  ],
+  "expect": {
+   "pass": false,
+   "joint_breaks_min": 1,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "carton_tuck"
+     },
+     "value": "separate",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "joint_position",
+     "args": {
+      "a": "product_box",
+      "joint": "lid_hinge"
+     },
+     "value": -0.0,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "distance",
+     "args": {
+      "a": "handle_left",
+      "b": "handle_right"
+     },
+     "value": 0.018,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "distance",
+     "args": {
+      "a": "zipper_bag",
+      "b": "product_box"
+     },
+     "value": 0.04116,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "distance",
+     "args": {
+      "a": "instruction_sheet",
+      "b": "product_box"
+     },
+     "value": 0.039559,
+     "pass": false,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "band_0_left"
+     },
+     "value": "joined",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "band_0_right"
+     },
+     "value": "joined",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "band_1_left"
+     },
+     "value": "joined",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "band_1_right"
+     },
+     "value": "joined",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "band_2_left"
+     },
+     "value": "joined",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "band_2_right"
+     },
+     "value": "joined",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "strap_0_anchor"
+     },
+     "value": "joined",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 12,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "strap_1_anchor"
+     },
+     "value": "joined",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "containment",
+     "args": {
+      "a": "product_box",
+      "b": {
+       "ranges": [
+        -0.49,
+        -0.38,
+        0.49,
+        0.38
+       ],
+       "z_range": [
+        0.187,
+        0.33
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "speed",
+     "args": {
+      "a": "product_box"
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 15,
+     "measure": "containment",
+     "args": {
+      "a": "zipper_bag",
+      "b": {
+       "ranges": [
+        -0.49,
+        -0.38,
+        0.49,
+        0.38
+       ],
+       "z_range": [
+        0.187,
+        0.33
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 16,
+     "measure": "speed",
+     "args": {
+      "a": "zipper_bag"
+     },
+     "value": 0.000125,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 17,
+     "measure": "containment",
+     "args": {
+      "a": "instruction_sheet",
+      "b": {
+       "ranges": [
+        -0.49,
+        -0.38,
+        0.49,
+        0.38
+       ],
+       "z_range": [
+        0.187,
+        0.33
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 18,
+     "measure": "speed",
+     "args": {
+      "a": "instruction_sheet"
+     },
+     "value": 0.000224,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 19,
+     "measure": "containment",
+     "args": {
+      "a": "handle_left",
+      "b": {
+       "ranges": [
+        -0.49,
+        -0.38,
+        0.49,
+        0.38
+       ],
+       "z_range": [
+        0.187,
+        0.33
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 20,
+     "measure": "speed",
+     "args": {
+      "a": "handle_left"
+     },
+     "value": 9e-06,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 21,
+     "measure": "containment",
+     "args": {
+      "a": "handle_right",
+      "b": {
+       "ranges": [
+        -0.49,
+        -0.38,
+        0.49,
+        0.38
+       ],
+       "z_range": [
+        0.187,
+        0.33
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 22,
+     "measure": "speed",
+     "args": {
+      "a": "handle_right"
+     },
+     "value": 8e-06,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 23,
+     "measure": "containment",
+     "args": {
+      "a": "puller_band_0",
+      "b": {
+       "ranges": [
+        -0.49,
+        -0.38,
+        0.49,
+        0.38
+       ],
+       "z_range": [
+        0.187,
+        0.33
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 24,
+     "measure": "speed",
+     "args": {
+      "a": "puller_band_0"
+     },
+     "value": 0.00068,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 25,
+     "measure": "containment",
+     "args": {
+      "a": "puller_band_1",
+      "b": {
+       "ranges": [
+        -0.49,
+        -0.38,
+        0.49,
+        0.38
+       ],
+       "z_range": [
+        0.187,
+        0.33
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 26,
+     "measure": "speed",
+     "args": {
+      "a": "puller_band_1"
+     },
+     "value": 0.001413,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 27,
+     "measure": "containment",
+     "args": {
+      "a": "puller_band_2",
+      "b": {
+       "ranges": [
+        -0.49,
+        -0.38,
+        0.49,
+        0.38
+       ],
+       "z_range": [
+        0.187,
+        0.33
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 28,
+     "measure": "speed",
+     "args": {
+      "a": "puller_band_2"
+     },
+     "value": 0.002304,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 29,
+     "measure": "containment",
+     "args": {
+      "a": "handle_strap_0",
+      "b": {
+       "ranges": [
+        -0.49,
+        -0.38,
+        0.49,
+        0.38
+       ],
+       "z_range": [
+        0.187,
+        0.33
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 30,
+     "measure": "speed",
+     "args": {
+      "a": "handle_strap_0"
+     },
+     "value": 0.000906,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 31,
+     "measure": "containment",
+     "args": {
+      "a": "handle_strap_1",
+      "b": {
+       "ranges": [
+        -0.49,
+        -0.38,
+        0.49,
+        0.38
+       ],
+       "z_range": [
+        0.187,
+        0.33
+       ]
+      }
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 32,
+     "measure": "speed",
+     "args": {
+      "a": "handle_strap_1"
+     },
+     "value": 0.00076,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "c9e82518"
+ },
+ {
+  "id": "ropefam_t0094",
+  "sid": "ropefam_t0094",
+  "kind": "goal",
+  "requires": [
+   "rope_pose_map_family"
+  ],
+  "covers": "a pose_map rope (87 edge_body links) is one family: distance(flower_center, flower) reads centroids (~8 mm), not link 0",
+  "pin_checks": [
+   {
+    "measure": "distance",
+    "a": "flower_center",
+    "pass": true
+   }
+  ],
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "distance",
+     "args": {
+      "a": "flower_center",
+      "b": "flower"
+     },
+     "value": 0.007685,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "distance",
+     "args": {
+      "a": "scrap_00",
+      "b": "flower"
+     },
+     "value": 0.422246,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "distance",
+     "args": {
+      "a": "scrap_01",
+      "b": "flower"
+     },
+     "value": 0.38205,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "distance",
+     "args": {
+      "a": "scrap_02",
+      "b": "flower"
+     },
+     "value": 0.342482,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "distance",
+     "args": {
+      "a": "scrap_03",
+      "b": "flower"
+     },
+     "value": 0.30316,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "distance",
+     "args": {
+      "a": "scrap_04",
+      "b": "flower"
+     },
+     "value": 0.373576,
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pass": true
+  },
+  "recorded_with": "c9e82518",
+  "goal_file": "goal_fin.json",
+  "note_goal": "goal = suite goal + 7 settled glue_cord edge-body poses (fixer 2o, staged ACCEPTED; 6/6 stable on 55662132)"
+ },
+ {
+  "id": "unit_hproject",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_hproject.py",
+  "prefix": "HPROJTEST",
+  "requires": [
+   "horizontal_project"
+  ],
+  "covers": "upright horizontal_project (yaw only; lean ignored; vertical axis / with b -> unmeasurable; off = unchanged) for fixer 2l e77b8baf",
+  "expect": {
+   "n_min": 4
+  }
+ },
+ {
+  "id": "unit_pointargs",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_pointargs.py",
+  "prefix": "POINTARGTEST",
+  "requires": [
+   "point_arg_guard"
+  ],
+  "covers": "point args: aliases (a_point/b_point/offset_a/local_point_a/b_point_local...) measure the landmark; misspelled point-like keys and a non-body *_frame are Unmeasurable, never a centroid fallback (fixer 4e 019fe5d1)",
+  "expect": {
+   "n_min": 14
+  }
+ },
+ {
+  "id": "unit_unknownargs_containment",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_unknownargs.py",
+  "prefix": "UNKARGTEST containment:",
+  "requires": [
+   "unknown_arg_guard"
+  ],
+  "covers": "containment: an args key the measure does not read is Unmeasurable, never silently ignored (coordinator 2026-11-13); default-restating keys still measured",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_unknownargs_distance",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_unknownargs.py",
+  "prefix": "UNKARGTEST distance:",
+  "requires": [
+   "unknown_arg_guard"
+  ],
+  "covers": "distance: an args key the measure does not read is Unmeasurable, never silently ignored (coordinator 2026-11-13); default-restating keys still measured",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_unknownargs_hands_clear",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_unknownargs.py",
+  "prefix": "UNKARGTEST hands_clear:",
+  "requires": [
+   "unknown_arg_guard"
+  ],
+  "covers": "hands_clear: an args key the measure does not read is Unmeasurable, never silently ignored (coordinator 2026-11-13); default-restating keys still measured",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_unknownargs_height",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_unknownargs.py",
+  "prefix": "UNKARGTEST height:",
+  "requires": [
+   "unknown_arg_guard"
+  ],
+  "covers": "height: an args key the measure does not read is Unmeasurable, never silently ignored (coordinator 2026-11-13); default-restating keys still measured",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_unknownargs_joint_cycles",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_unknownargs.py",
+  "prefix": "UNKARGTEST joint_cycles:",
+  "requires": [
+   "unknown_arg_guard"
+  ],
+  "covers": "joint_cycles: an args key the measure does not read is Unmeasurable, never silently ignored (coordinator 2026-11-13); default-restating keys still measured",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_unknownargs_joint_position",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_unknownargs.py",
+  "prefix": "UNKARGTEST joint_position:",
+  "requires": [
+   "unknown_arg_guard"
+  ],
+  "covers": "joint_position: an args key the measure does not read is Unmeasurable, never silently ignored (coordinator 2026-11-13); default-restating keys still measured",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_unknownargs_mechanism_state",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_unknownargs.py",
+  "prefix": "UNKARGTEST mechanism_state:",
+  "requires": [
+   "unknown_arg_guard"
+  ],
+  "covers": "mechanism_state: an args key the measure does not read is Unmeasurable, never silently ignored (coordinator 2026-11-13); default-restating keys still measured",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_unknownargs_speed",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_unknownargs.py",
+  "prefix": "UNKARGTEST speed:",
+  "requires": [
+   "unknown_arg_guard"
+  ],
+  "covers": "speed: an args key the measure does not read is Unmeasurable, never silently ignored (coordinator 2026-11-13); default-restating keys still measured",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_unknownargs_upright",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_unknownargs.py",
+  "prefix": "UNKARGTEST upright:",
+  "requires": [
+   "unknown_arg_guard"
+  ],
+  "covers": "upright: an args key the measure does not read is Unmeasurable, never silently ignored (coordinator 2026-11-13); default-restating keys still measured",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_unknownargs_wiped_with",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_unknownargs.py",
+  "prefix": "UNKARGTEST wiped_with:",
+  "requires": [
+   "unknown_arg_guard"
+  ],
+  "covers": "wiped_with: an args key the measure does not read is Unmeasurable, never silently ignored (coordinator 2026-11-13); default-restating keys still measured",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_kgeom_cylinder",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_kgeom.py",
+  "prefix": "KGEOMTEST cylinder",
+  "requires": [
+   "kgeom"
+  ],
+  "covers": "containment cylinder in b's body frame (radius/z_min/z_max/samples corners; point_a + radius_b/z_range_b) -- 019fdc6e, GX015699",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_kgeom_upright",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_kgeom.py",
+  "prefix": "KGEOMTEST upright",
+  "requires": [
+   "kgeom"
+  ],
+  "covers": "upright reference_axis = world_axis alias; relative_axis_angle (rad/deg with b) = the angle branch; otherwise unmeasurable -- t0135, GX011415",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_kgeom_region",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_kgeom.py",
+  "prefix": "KGEOMTEST top-level",
+  "requires": [
+   "kgeom"
+  ],
+  "covers": "containment ranges/z_range at the top level = region relative to b -- Video_8256",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_kgeom_frame",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_kgeom.py",
+  "prefix": "KGEOMTEST containment frame",
+  "requires": [
+   "kgeom"
+  ],
+  "covers": "containment frame 'b' with a region dict = region relative to b; another body -> unmeasurable -- 8e3d47c6",
+  "expect": {
+   "n_min": 1
+  }
+ },
+ {
+  "id": "unit_softframe",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_softframe.py",
+  "prefix": "SOFTFRAMETEST",
+  "requires": [
+   "soft_start_frame"
+  ],
+  "covers": "a soft body's cavity start frame = its asset rest nodes fitted onto the settled start points (7ea35b0d stacked cases sit 0.4-2.9 mm below the spec pose; fixer 1m)",
+  "expect": {
+   "n_min": 3
+  }
+ },
+ {
+  "id": "unit_filmdeform",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_filmdeform.py",
+  "prefix": "FILMDEFTEST",
+  "requires": [
+   "film_inside_deformable"
+  ],
+  "covers": "bag_pocket film-in-item for a DEFORMABLE item uses its deformed mesh (tets: inside + deeper than FILM_PEN_M from the boundary; closed surface: winding number; open sheet: nothing inside) -- GX011138 rolled band false positive; a real penetration still counts",
+  "expect": {
+   "n_min": 4
+  }
+ },
+ {
+  "id": "unit_heightworld",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_heightworld.py",
+  "prefix": "HWTEST",
+  "requires": [
+   "height_frame_world"
+  ],
+  "covers": "height frame:'world' reads world z (07fba252's 0.745 under a 0.75 table); no frame keeps the threshold rule",
+  "expect": {
+   "n_min": 2
+  }
+ },
+ {
+  "id": "unit_tiremap",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_tiremap.py",
+  "prefix": "TIREMAPTEST",
+  "requires": [
+   "ti_remap"
+  ],
+  "covers": "twin_info maps another host's absolute asset paths in scene.py onto this twin (977511c0 pose map failed on /autodl-fs/.../__codex/assets)",
+  "expect": {
+   "n_min": 2
+  }
+ },
+ {
+  "id": "unit_regionkeys",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_regionkeys.py",
+  "prefix": "REGKEYTEST",
+  "requires": [
+   "region_key_guard"
+  ],
+  "covers": "region-dict keys: annotations (note*, comment*, *_source, *_fixer<N>, convention) allowed; any other key (radius, z_min, y_range, shape; also in compartments) Unmeasurable; region type cylinder (EM1-0369) -> cylinder containment",
+  "expect": {
+   "n_min": 7
+  }
+ },
+ {
+  "id": "ringpocket_0953fb97",
+  "sid": "ringpocket_0953fb97",
+  "kind": "goal",
+  "requires": [
+   "film_plane_support"
+  ],
+  "covers": "TRUE NEGATIVE kept: rings 01/02 tipped onto their edge through bag_2's bottom film stay unsupported under the film-plane rule; ring_03 on the film passes (0953fb97, fixer 1y)",
+  "pin_checks": [
+   {
+    "measure": "containment",
+    "a": "ring_01",
+    "b": "bag_2",
+    "pass": false
+   },
+   {
+    "measure": "containment",
+    "a": "ring_02",
+    "b": "bag_2",
+    "pass": false
+   },
+   {
+    "measure": "containment",
+    "a": "ring_03",
+    "b": "bag_2",
+    "pass": true
+   }
+  ],
+  "expect": {
+   "pass": false,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "zip_seal_1"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "bag_1",
+      "b": "white_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "zip_seal_2"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "bag_2",
+      "b": "white_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "zip_seal_3"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "bag_3",
+      "b": "white_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "zip_seal_4"
+     },
+     "value": "closed",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "containment",
+     "args": {
+      "a": "bag_4",
+      "b": "white_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "ring_box",
+      "b": "bag_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "ring_01",
+      "b": "bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "ring_02",
+      "b": "bag_2"
+     },
+     "value": 0.0,
+     "pass": false,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 11,
+     "measure": "containment",
+     "args": {
+      "a": "ring_03",
+      "b": "bag_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "ring_04",
+      "b": "bag_3"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "containment",
+     "args": {
+      "a": "ring_05",
+      "b": "bag_3"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "ring_06",
+      "b": "bag_3"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 15,
+     "measure": "containment",
+     "args": {
+      "a": "ring_07",
+      "b": "bag_4"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 16,
+     "measure": "containment",
+     "args": {
+      "a": "ring_08",
+      "b": "bag_4"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 17,
+     "measure": "containment",
+     "args": {
+      "a": "ring_09",
+      "b": "bag_4"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "9187b244"
+ },
+ {
+  "id": "unit_volume",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_volume.py",
+  "prefix": "VOLTEST",
+  "requires": [
+   "volume_mode"
+  ],
+  "covers": "containment mode volume: grid samples inside a's convex colliders (EM1-0316: fraction of bottle volume in the bowl cavity)",
+  "expect": {
+   "n_min": 4
+  }
+ },
+ {
+  "id": "filmplane_c06c7816",
+  "sid": "filmplane_c06c7816",
+  "kind": "goal",
+  "requires": [
+   "film_plane_support"
+  ],
+  "covers": "wallets flat on flat bottom film read supported against the film's own plane, not the tilted START-inherited bag normal (c06c7816, fixer 1ab)",
+  "pin_checks": [
+   {
+    "measure": "containment",
+    "a": "wallet_01",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "wallet_02",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "wallet_03",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "wallet_04",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "wallet_05",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "wallet_06",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "wallet_07",
+    "pass": true
+   },
+   {
+    "measure": "containment",
+    "a": "wallet_08",
+    "pass": true
+   }
+  ],
+  "expect": {
+   "pass": true,
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "wallet_01",
+      "b": "mailer_01"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 1,
+     "measure": "distance",
+     "args": {
+      "a": "mailer_01",
+      "b": {
+       "ranges": [
+        -0.15,
+        0.26,
+        0.25,
+        0.65
+       ],
+       "z_range": [
+        0,
+        0.25
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "wallet_02",
+      "b": "mailer_02"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 3,
+     "measure": "distance",
+     "args": {
+      "a": "mailer_02",
+      "b": {
+       "ranges": [
+        -0.15,
+        0.26,
+        0.25,
+        0.65
+       ],
+       "z_range": [
+        0,
+        0.25
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 4,
+     "measure": "containment",
+     "args": {
+      "a": "wallet_03",
+      "b": "mailer_03"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 5,
+     "measure": "distance",
+     "args": {
+      "a": "mailer_03",
+      "b": {
+       "ranges": [
+        -0.15,
+        0.26,
+        0.25,
+        0.65
+       ],
+       "z_range": [
+        0,
+        0.25
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "wallet_04",
+      "b": "mailer_04"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 7,
+     "measure": "distance",
+     "args": {
+      "a": "mailer_04",
+      "b": {
+       "ranges": [
+        -0.15,
+        0.26,
+        0.25,
+        0.65
+       ],
+       "z_range": [
+        0,
+        0.25
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "wallet_05",
+      "b": "mailer_05"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 9,
+     "measure": "distance",
+     "args": {
+      "a": "mailer_05",
+      "b": {
+       "ranges": [
+        -0.15,
+        0.26,
+        0.25,
+        0.65
+       ],
+       "z_range": [
+        0,
+        0.25
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "containment",
+     "args": {
+      "a": "wallet_06",
+      "b": "mailer_06"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 11,
+     "measure": "distance",
+     "args": {
+      "a": "mailer_06",
+      "b": {
+       "ranges": [
+        -0.15,
+        0.26,
+        0.25,
+        0.65
+       ],
+       "z_range": [
+        0,
+        0.25
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 12,
+     "measure": "containment",
+     "args": {
+      "a": "wallet_07",
+      "b": "mailer_07"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 13,
+     "measure": "distance",
+     "args": {
+      "a": "mailer_07",
+      "b": {
+       "ranges": [
+        -0.15,
+        0.26,
+        0.25,
+        0.65
+       ],
+       "z_range": [
+        0,
+        0.25
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "containment",
+     "args": {
+      "a": "wallet_08",
+      "b": "mailer_08"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 15,
+     "measure": "distance",
+     "args": {
+      "a": "mailer_08",
+      "b": {
+       "ranges": [
+        -0.15,
+        0.26,
+        0.25,
+        0.65
+       ],
+       "z_range": [
+        0,
+        0.25
+       ]
+      }
+     },
+     "value": 0.0,
+     "pass": true,
+     "measurable": true
+    }
+   ]
+  },
+  "recorded_with": "9187b244"
+ },
+ {
+  "id": "unit_filmsupport",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_filmsupport.py",
+  "prefix": "FILMSUPTEST",
+  "requires": [
+   "film_plane_support"
+  ],
+  "covers": "film holds an item up: resting on the bottom film passes (true or 5-deg-off inherited normal); pushed 2-5 mm through fails under both; floating keeps K's base-rule verdict (the fallback is reached only when the base rule fails, and needs <= 3 mm contact)",
+  "expect": {
+   "n_min": 6
+  }
+ },
+ {
+  "id": "unit_striplayer",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_striplayer.py",
+  "prefix": "STRIPTEST",
+  "requires": [
+   "strip_own_layer"
+  ],
+  "covers": "goal-shaped bag: each seal strip follows its OWN film layer (two films split at the widest gap along their thinnest direction); a strip posed explicitly by the goal keeps its pose (GX011136, fixer 1aa)",
+  "expect": {
+   "n_min": 4
+  }
+ },
+ {
+  "id": "unit_planeoffset",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_planeoffset.py",
+  "prefix": "PLANETEST",
+  "requires": [
+   "plane_offset"
+  ],
+  "covers": "height method plane_offset: mean perpendicular distance of a_set from b_set's fitted plane (GX011116 sleeve: erect 54 mm passes, sheared-flat reads its 1.6 mm gap); other methods stay refused (fixer 6b)",
+  "expect": {
+   "n_min": 3
+  }
+ },
+ {
+  "id": "unit_arttie",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_arttie.py",
+  "prefix": "ARTTIETEST",
+  "requires": [
+   "articulation_tie"
+  ],
+  "covers": "a pose-map tie between links of ONE articulation at the same origin resolves to the articulation (its parent prim), so the goal poses the whole clip (raw_df2bca5499d8, fixer 6b)",
+  "expect": {
+   "n_min": 3
+  }
+ },
+ {
+  "id": "unit_coldrun",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_coldrun.py",
+  "prefix": "COLDTEST",
+  "requires": [
+   "cold_run_flag"
+  ],
+  "covers": "a DOAB_POSE_MAP_* limit set for a run (or DOAB_NO_WARM) forces level1/measure_start to run cold: the warm worker would ignore the limit (fixer 6, Release N)",
+  "expect": {
+   "n_min": 3
+  }
+ },
+ {
+  "id": "unit_layeraxis",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_layeraxis.py",
+  "prefix": "LAYERAXIS",
+  "requires": [
+   "layer_axis"
+  ],
+  "covers": "bag_pocket layer axis from twin_info (Release O, 1ak 2dc16d71): stock bag identical to the film normal; standing sack +y; spec quat; unreadable axis refused; eval package keeps +z",
+  "expect": {
+   "n_min": 7
+  }
+ },
+ {
+  "id": "sack_layers_2dc16d71",
+  "sid": "egoinfinity__2dc16d710a1942b8bec0a8cfe82b0f5f",
+  "kind": "goal",
+  "requires": [
+   "layer_axis"
+  ],
+  "covers": "standing open_collection_bag (layers = its +-y walls): zip bags between its walls ARE in its pocket; the stock zip bags (+z layers) holding the cases are unchanged (regression); twin_info cache without layer_axes is topped up",
+  "pin_checks": [
+   {
+    "measure": "containment",
+    "a": "zip_bag_1",
+    "b": "collection_bag",
+    "pass": true,
+    "measurable": true
+   },
+   {
+    "measure": "containment",
+    "a": "zip_bag_2",
+    "b": "collection_bag",
+    "pass": true,
+    "measurable": true
+   },
+   {
+    "measure": "containment",
+    "a": "case_1",
+    "b": "zip_bag_1",
+    "pass": true,
+    "measurable": true
+   },
+   {
+    "measure": "containment",
+    "a": "case_2",
+    "b": "zip_bag_2",
+    "pass": true,
+    "measurable": true
+   }
+  ],
+  "keep_detail": [
+   "box"
+  ],
+  "expect": {
+   "checks": [
+    {
+     "i": 0,
+     "measure": "containment",
+     "args": {
+      "a": "ring_01",
+      "b": "case_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 1,
+     "measure": "containment",
+     "args": {
+      "a": "ring_02",
+      "b": "case_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 2,
+     "measure": "containment",
+     "args": {
+      "a": "ring_03",
+      "b": "case_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 3,
+     "measure": "containment",
+     "args": {
+      "a": "ring_04",
+      "b": "case_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "volatile": true
+    },
+    {
+     "i": 4,
+     "measure": "joint_position",
+     "args": {
+      "a": "case_1",
+      "joint": "hinge"
+     },
+     "value": 3.141593,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 5,
+     "measure": "containment",
+     "args": {
+      "a": "case_1",
+      "b": "zip_bag_1"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 6,
+     "measure": "containment",
+     "args": {
+      "a": "zip_bag_1",
+      "b": "white_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 7,
+     "measure": "joint_position",
+     "args": {
+      "a": "case_2",
+      "joint": "hinge"
+     },
+     "value": 3.141594,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 8,
+     "measure": "containment",
+     "args": {
+      "a": "case_2",
+      "b": "zip_bag_2"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 9,
+     "measure": "containment",
+     "args": {
+      "a": "zip_bag_2",
+      "b": "white_bin"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 10,
+     "measure": "upright",
+     "args": {
+      "a": "ring_05"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 11,
+     "measure": "upright",
+     "args": {
+      "a": "ring_06"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 12,
+     "measure": "upright",
+     "args": {
+      "a": "ring_07"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 13,
+     "measure": "upright",
+     "args": {
+      "a": "ring_08"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 14,
+     "measure": "upright",
+     "args": {
+      "a": "ring_09"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 15,
+     "measure": "upright",
+     "args": {
+      "a": "ring_10"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 16,
+     "measure": "upright",
+     "args": {
+      "a": "ring_11"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 17,
+     "measure": "upright",
+     "args": {
+      "a": "ring_12"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 18,
+     "measure": "upright",
+     "args": {
+      "a": "ring_13"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 19,
+     "measure": "upright",
+     "args": {
+      "a": "ring_14"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 20,
+     "measure": "upright",
+     "args": {
+      "a": "ring_15"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 21,
+     "measure": "upright",
+     "args": {
+      "a": "ring_16"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 22,
+     "measure": "upright",
+     "args": {
+      "a": "ring_17"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 23,
+     "measure": "upright",
+     "args": {
+      "a": "ring_18"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 24,
+     "measure": "upright",
+     "args": {
+      "a": "ring_19"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 25,
+     "measure": "upright",
+     "args": {
+      "a": "ring_20"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 26,
+     "measure": "upright",
+     "args": {
+      "a": "ring_21"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 27,
+     "measure": "upright",
+     "args": {
+      "a": "ring_22"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 28,
+     "measure": "upright",
+     "args": {
+      "a": "ring_23"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 29,
+     "measure": "upright",
+     "args": {
+      "a": "ring_24"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 30,
+     "measure": "upright",
+     "args": {
+      "a": "ring_25"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 31,
+     "measure": "upright",
+     "args": {
+      "a": "ring_26"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 32,
+     "measure": "upright",
+     "args": {
+      "a": "ring_27"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 33,
+     "measure": "upright",
+     "args": {
+      "a": "ring_28"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 34,
+     "measure": "upright",
+     "args": {
+      "a": "ring_29"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 35,
+     "measure": "upright",
+     "args": {
+      "a": "ring_30"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 36,
+     "measure": "upright",
+     "args": {
+      "a": "ring_31"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 37,
+     "measure": "upright",
+     "args": {
+      "a": "ring_32"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 38,
+     "measure": "upright",
+     "args": {
+      "a": "ring_33"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 39,
+     "measure": "upright",
+     "args": {
+      "a": "ring_34"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 40,
+     "measure": "upright",
+     "args": {
+      "a": "ring_35"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 41,
+     "measure": "upright",
+     "args": {
+      "a": "ring_36"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 42,
+     "measure": "upright",
+     "args": {
+      "a": "ring_37"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 43,
+     "measure": "upright",
+     "args": {
+      "a": "ring_38"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 44,
+     "measure": "upright",
+     "args": {
+      "a": "ring_39"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 45,
+     "measure": "upright",
+     "args": {
+      "a": "ring_40"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 46,
+     "measure": "upright",
+     "args": {
+      "a": "ring_41"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 47,
+     "measure": "upright",
+     "args": {
+      "a": "ring_42"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 48,
+     "measure": "upright",
+     "args": {
+      "a": "ring_43"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 49,
+     "measure": "upright",
+     "args": {
+      "a": "ring_44"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 50,
+     "measure": "upright",
+     "args": {
+      "a": "ring_45"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 51,
+     "measure": "upright",
+     "args": {
+      "a": "ring_46"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 52,
+     "measure": "upright",
+     "args": {
+      "a": "ring_47"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 53,
+     "measure": "upright",
+     "args": {
+      "a": "ring_48"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 54,
+     "measure": "containment",
+     "args": {
+      "a": "zip_bag_1",
+      "b": "collection_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 55,
+     "measure": "containment",
+     "args": {
+      "a": "zip_bag_2",
+      "b": "collection_bag"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true,
+     "pinned": true
+    },
+    {
+     "i": 56,
+     "measure": "containment",
+     "args": {
+      "a": "ring_05",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 57,
+     "measure": "containment",
+     "args": {
+      "a": "ring_06",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 58,
+     "measure": "containment",
+     "args": {
+      "a": "ring_07",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 59,
+     "measure": "containment",
+     "args": {
+      "a": "ring_08",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 60,
+     "measure": "containment",
+     "args": {
+      "a": "ring_09",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 61,
+     "measure": "containment",
+     "args": {
+      "a": "ring_10",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 62,
+     "measure": "containment",
+     "args": {
+      "a": "ring_11",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 63,
+     "measure": "containment",
+     "args": {
+      "a": "ring_12",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 64,
+     "measure": "containment",
+     "args": {
+      "a": "ring_13",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 65,
+     "measure": "containment",
+     "args": {
+      "a": "ring_14",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 66,
+     "measure": "containment",
+     "args": {
+      "a": "ring_15",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 67,
+     "measure": "containment",
+     "args": {
+      "a": "ring_16",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 68,
+     "measure": "containment",
+     "args": {
+      "a": "ring_17",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 69,
+     "measure": "containment",
+     "args": {
+      "a": "ring_18",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 70,
+     "measure": "containment",
+     "args": {
+      "a": "ring_19",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 71,
+     "measure": "containment",
+     "args": {
+      "a": "ring_20",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 72,
+     "measure": "containment",
+     "args": {
+      "a": "ring_21",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 73,
+     "measure": "containment",
+     "args": {
+      "a": "ring_22",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 74,
+     "measure": "containment",
+     "args": {
+      "a": "ring_23",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 75,
+     "measure": "containment",
+     "args": {
+      "a": "ring_24",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 76,
+     "measure": "containment",
+     "args": {
+      "a": "ring_25",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 77,
+     "measure": "containment",
+     "args": {
+      "a": "ring_26",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 78,
+     "measure": "containment",
+     "args": {
+      "a": "ring_27",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 79,
+     "measure": "containment",
+     "args": {
+      "a": "ring_28",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 80,
+     "measure": "containment",
+     "args": {
+      "a": "ring_29",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 81,
+     "measure": "containment",
+     "args": {
+      "a": "ring_30",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 82,
+     "measure": "containment",
+     "args": {
+      "a": "ring_31",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 83,
+     "measure": "containment",
+     "args": {
+      "a": "ring_32",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 84,
+     "measure": "containment",
+     "args": {
+      "a": "ring_33",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 85,
+     "measure": "containment",
+     "args": {
+      "a": "ring_34",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 86,
+     "measure": "containment",
+     "args": {
+      "a": "ring_35",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 87,
+     "measure": "containment",
+     "args": {
+      "a": "ring_36",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 88,
+     "measure": "containment",
+     "args": {
+      "a": "ring_37",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 89,
+     "measure": "containment",
+     "args": {
+      "a": "ring_38",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 90,
+     "measure": "containment",
+     "args": {
+      "a": "ring_39",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 91,
+     "measure": "containment",
+     "args": {
+      "a": "ring_40",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 92,
+     "measure": "containment",
+     "args": {
+      "a": "ring_41",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 93,
+     "measure": "containment",
+     "args": {
+      "a": "ring_42",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 94,
+     "measure": "containment",
+     "args": {
+      "a": "ring_43",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 95,
+     "measure": "containment",
+     "args": {
+      "a": "ring_44",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 96,
+     "measure": "containment",
+     "args": {
+      "a": "ring_45",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 97,
+     "measure": "containment",
+     "args": {
+      "a": "ring_46",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 98,
+     "measure": "containment",
+     "args": {
+      "a": "ring_47",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 99,
+     "measure": "containment",
+     "args": {
+      "a": "ring_48",
+      "b": "display_tray"
+     },
+     "value": 1.0,
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 100,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "case_1_latch"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    },
+    {
+     "i": 101,
+     "measure": "mechanism_state",
+     "args": {
+      "a": "case_2_latch"
+     },
+     "value": "snapped",
+     "pass": true,
+     "measurable": true
+    }
+   ],
+   "pinned_pass": true
+  },
+  "recorded_with": "bcd49be9",
+  "note": "rings in the rigid cases (checks 0-3) and the overall verdict vary run to run (4 runs, 2026-11-14): volatile; the bag pocket checks are pinned"
+ },
+ {
+  "id": "unit_hullfilm",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_hullfilm.py",
+  "prefix": "HULLFILM",
+  "requires": [
+   "hull_film"
+  ],
+  "covers": "film-inside-item on a convexHull collider uses its hull (fixer 7c, 0ebed0ea: box corners 4 mm past a 20 mm ring); film just outside the hull 0, inside 1; box colliders unchanged; enclosure rays over hull plates",
+  "expect": {
+   "n_min": 8
+  }
+ },
+ {
+  "id": "unit_reapgroup",
+  "kind": "unit",
+  "sid": "-",
+  "file": "test_reapgroup.py",
+  "prefix": "REAPGROUP",
+  "requires": [
+   "reap_group"
+  ],
+  "covers": "a SIGTERM to level1 kills its pose-map build group (019fe12e orphan); restore() puts handlers back",
+  "expect": {
+   "n_min": 3
+  }
+ },
+ {
+  "id": "crease_7543_open110",
+  "kind": "script",
+  "sid": "egoinfinity__raw_7543ceeac700",
+  "cwd": "crease_7543",
+  "requires": [
+   "crease"
+  ],
+  "argv": [
+   "{py}",
+   "run_case.py",
+   "{py}",
+   "{doab}",
+   "goal_110",
+   "{out}"
+  ],
+  "result_fields": [
+   "creased_n",
+   "error",
+   "vs_written.cardboard_box.aligned_err_p95_m"
+  ],
+  "covers": "crease: carton flaps opened 110 deg (past CARDBOARD yield 0.25 rad) are creased before attach and HOLD (final vs written goal p95 0.028 m; elastic 0.184 m = flaps shut)",
+  "expect": {
+   "results": {
+    "creased_n": 1,
+    "error": null
+   },
+   "pinned_keys": [
+    "creased_n",
+    "error"
+   ],
+   "ranges": {
+    "vs_written.cardboard_box.aligned_err_p95_m": [
+     0,
+     0.08
+    ]
+   }
+  }
+ },
+ {
+  "id": "crease_7543_sub10",
+  "kind": "script",
+  "sid": "egoinfinity__raw_7543ceeac700",
+  "cwd": "crease_7543",
+  "requires": [
+   "crease"
+  ],
+  "argv": [
+   "{py}",
+   "run_case.py",
+   "{py}",
+   "{doab}",
+   "goal_10",
+   "{out}"
+  ],
+  "result_fields": [
+   "creased_n",
+   "error",
+   "vs_written.cardboard_box.aligned_err_p95_m"
+  ],
+  "covers": "crease: flaps opened 8-10 deg (under the yield) are not creased and spring back as before (p95 0.017 m both ways)",
+  "expect": {
+   "results": {
+    "creased_n": 0,
+    "error": null
+   },
+   "pinned_keys": [
+    "creased_n",
+    "error"
+   ],
+   "ranges": {
+    "vs_written.cardboard_box.aligned_err_p95_m": [
+     0,
+     0.05
+    ]
+   }
+  }
+ },
+ {
+  "id": "rt_jolt_1ddaa_none",
+  "kind": "script",
+  "sid": "egoinfinity__Video_1ddaa6de304d",
+  "cwd": "jolt_1ddaa",
+  "requires_rt": [
+   "rt_host_frame"
+  ],
+  "argv": [
+   "{py}",
+   "jolt_test.py",
+   "--bundle",
+   "isaac",
+   "--twin",
+   "twin",
+   "--rt",
+   "{rt}",
+   "--phase",
+   "none",
+   "--force",
+   "10",
+   "--torque",
+   "1",
+   "--out",
+   "{out}",
+   "--doab",
+   "{doab}"
+  ],
+  "result_fields": [
+   "pass",
+   "after.ring_screw_left_thread",
+   "after.ring_screw_right_thread",
+   "after.frame_screw_top_thread",
+   "after.frame_screw_bottom_thread",
+   "seated_breaks"
+  ],
+  "covers": "runtime screws judged in the host frame (fixer 1zb 10991b7b): phase none at 10 N / 1 N.m -- nothing touches the screws: all stay seated, no seated-joint breaks",
+  "expect": {
+   "results": {
+    "pass": true,
+    "after.ring_screw_left_thread": "seated",
+    "after.ring_screw_right_thread": "seated",
+    "after.frame_screw_top_thread": "seated",
+    "after.frame_screw_bottom_thread": "seated",
+    "seated_breaks": []
+   },
+   "pinned_keys": [
+    "pass",
+    "after.ring_screw_left_thread",
+    "after.ring_screw_right_thread",
+    "after.frame_screw_top_thread",
+    "after.frame_screw_bottom_thread",
+    "seated_breaks"
+   ]
+  }
+ },
+ {
+  "id": "rt_jolt_1ddaa_tray",
+  "kind": "script",
+  "sid": "egoinfinity__Video_1ddaa6de304d",
+  "cwd": "jolt_1ddaa",
+  "requires_rt": [
+   "rt_host_frame"
+  ],
+  "argv": [
+   "{py}",
+   "jolt_test.py",
+   "--bundle",
+   "isaac",
+   "--twin",
+   "twin",
+   "--rt",
+   "{rt}",
+   "--phase",
+   "tray",
+   "--force",
+   "10",
+   "--torque",
+   "1",
+   "--out",
+   "{out}",
+   "--doab",
+   "{doab}"
+  ],
+  "result_fields": [
+   "pass",
+   "after.ring_screw_left_thread",
+   "after.ring_screw_right_thread",
+   "after.frame_screw_top_thread",
+   "after.frame_screw_bottom_thread",
+   "seated_breaks"
+  ],
+  "covers": "runtime screws judged in the host frame (fixer 1zb 10991b7b): phase tray at 10 N / 1 N.m -- nothing touches the screws: all stay seated, no seated-joint breaks",
+  "expect": {
+   "results": {
+    "pass": true,
+    "after.ring_screw_left_thread": "seated",
+    "after.ring_screw_right_thread": "seated",
+    "after.frame_screw_top_thread": "seated",
+    "after.frame_screw_bottom_thread": "seated",
+    "seated_breaks": []
+   },
+   "pinned_keys": [
+    "pass",
+    "after.ring_screw_left_thread",
+    "after.ring_screw_right_thread",
+    "after.frame_screw_top_thread",
+    "after.frame_screw_bottom_thread",
+    "seated_breaks"
+   ]
+  }
+ },
+ {
+  "id": "rt_jolt_1ddaa_frame_push",
+  "kind": "script",
+  "sid": "egoinfinity__Video_1ddaa6de304d",
+  "cwd": "jolt_1ddaa",
+  "requires_rt": [
+   "rt_host_frame"
+  ],
+  "argv": [
+   "{py}",
+   "jolt_test.py",
+   "--bundle",
+   "isaac",
+   "--twin",
+   "twin",
+   "--rt",
+   "{rt}",
+   "--phase",
+   "frame_push",
+   "--force",
+   "10",
+   "--torque",
+   "1",
+   "--out",
+   "{out}",
+   "--doab",
+   "{doab}"
+  ],
+  "result_fields": [
+   "pass",
+   "after.ring_screw_left_thread",
+   "after.ring_screw_right_thread",
+   "after.frame_screw_top_thread",
+   "after.frame_screw_bottom_thread",
+   "seated_breaks"
+  ],
+  "covers": "runtime screws judged in the host frame (fixer 1zb 10991b7b): phase frame_push at 10 N / 1 N.m -- nothing touches the screws: all stay seated, no seated-joint breaks",
+  "expect": {
+   "results": {
+    "pass": true,
+    "after.ring_screw_left_thread": "seated",
+    "after.ring_screw_right_thread": "seated",
+    "after.frame_screw_top_thread": "seated",
+    "after.frame_screw_bottom_thread": "seated",
+    "seated_breaks": []
+   },
+   "pinned_keys": [
+    "pass",
+    "after.ring_screw_left_thread",
+    "after.ring_screw_right_thread",
+    "after.frame_screw_top_thread",
+    "after.frame_screw_bottom_thread",
+    "seated_breaks"
+   ]
+  }
+ },
+ {
+  "id": "rt_jolt_1ddaa_frame_twist",
+  "kind": "script",
+  "sid": "egoinfinity__Video_1ddaa6de304d",
+  "cwd": "jolt_1ddaa",
+  "requires_rt": [
+   "rt_host_frame"
+  ],
+  "argv": [
+   "{py}",
+   "jolt_test.py",
+   "--bundle",
+   "isaac",
+   "--twin",
+   "twin",
+   "--rt",
+   "{rt}",
+   "--phase",
+   "frame_twist",
+   "--force",
+   "10",
+   "--torque",
+   "1",
+   "--out",
+   "{out}",
+   "--doab",
+   "{doab}"
+  ],
+  "result_fields": [
+   "pass",
+   "after.ring_screw_left_thread",
+   "after.ring_screw_right_thread",
+   "after.frame_screw_top_thread",
+   "after.frame_screw_bottom_thread",
+   "seated_breaks"
+  ],
+  "covers": "runtime screws judged in the host frame (fixer 1zb 10991b7b): phase frame_twist at 10 N / 1 N.m -- nothing touches the screws: all stay seated, no seated-joint breaks",
+  "expect": {
+   "results": {
+    "pass": true,
+    "after.ring_screw_left_thread": "seated",
+    "after.ring_screw_right_thread": "seated",
+    "after.frame_screw_top_thread": "seated",
+    "after.frame_screw_bottom_thread": "seated",
+    "seated_breaks": []
+   },
+   "pinned_keys": [
+    "pass",
+    "after.ring_screw_left_thread",
+    "after.ring_screw_right_thread",
+    "after.frame_screw_top_thread",
+    "after.frame_screw_bottom_thread",
+    "seated_breaks"
+   ]
+  }
+ },
+ {
+  "id": "rt_jolt_1ddaa_screw_below",
+  "kind": "script",
+  "sid": "egoinfinity__Video_1ddaa6de304d",
+  "cwd": "jolt_1ddaa",
+  "requires_rt": [
+   "rt_host_frame"
+  ],
+  "argv": [
+   "{py}",
+   "jolt_test.py",
+   "--bundle",
+   "isaac",
+   "--twin",
+   "twin",
+   "--rt",
+   "{rt}",
+   "--phase",
+   "screw_below",
+   "--force",
+   "10",
+   "--torque",
+   "1",
+   "--out",
+   "{out}",
+   "--doab",
+   "{doab}"
+  ],
+  "result_fields": [
+   "pass",
+   "after.ring_screw_left_thread",
+   "after.ring_screw_right_thread",
+   "after.frame_screw_top_thread",
+   "after.frame_screw_bottom_thread",
+   "seated_breaks"
+  ],
+  "covers": "runtime screws judged in the host frame (fixer 1zb 10991b7b): phase screw_below at 10 N / 1 N.m -- 0.8x crack: all hold",
+  "expect": {
+   "results": {
+    "pass": true,
+    "after.ring_screw_left_thread": "seated",
+    "after.ring_screw_right_thread": "seated",
+    "after.frame_screw_top_thread": "seated",
+    "after.frame_screw_bottom_thread": "seated",
+    "seated_breaks": []
+   },
+   "pinned_keys": [
+    "pass",
+    "after.ring_screw_left_thread",
+    "after.ring_screw_right_thread",
+    "after.frame_screw_top_thread",
+    "after.frame_screw_bottom_thread",
+    "seated_breaks"
+   ]
+  }
+ },
+ {
+  "id": "rt_jolt_1ddaa_screw_above",
+  "kind": "script",
+  "sid": "egoinfinity__Video_1ddaa6de304d",
+  "cwd": "jolt_1ddaa",
+  "requires_rt": [
+   "rt_host_frame"
+  ],
+  "argv": [
+   "{py}",
+   "jolt_test.py",
+   "--bundle",
+   "isaac",
+   "--twin",
+   "twin",
+   "--rt",
+   "{rt}",
+   "--phase",
+   "screw_above",
+   "--force",
+   "10",
+   "--torque",
+   "1",
+   "--out",
+   "{out}",
+   "--doab",
+   "{doab}"
+  ],
+  "result_fields": [
+   "pass",
+   "after.ring_screw_left_thread",
+   "after.ring_screw_right_thread",
+   "after.frame_screw_top_thread",
+   "after.frame_screw_bottom_thread"
+  ],
+  "covers": "runtime screws judged in the host frame (fixer 1zb 10991b7b): phase screw_above at 10 N / 1 N.m -- 1.5x crack on frame_screw_top: only it unseats",
+  "expect": {
+   "results": {
+    "pass": true,
+    "after.ring_screw_left_thread": "seated",
+    "after.ring_screw_right_thread": "seated",
+    "after.frame_screw_top_thread": "loose",
+    "after.frame_screw_bottom_thread": "seated"
+   },
+   "pinned_keys": [
+    "pass",
+    "after.ring_screw_left_thread",
+    "after.ring_screw_right_thread",
+    "after.frame_screw_top_thread",
+    "after.frame_screw_bottom_thread"
+   ]
+  }
+ },
+ {
+  "id": "volbind_beam",
+  "kind": "script",
+  "sid": "-",
+  "cwd": "volbind",
+  "requires": [
+   "volbind"
+  ],
+  "argv": [
+   "{py}",
+   "volbind_case.py",
+   "--doab",
+   "{doab}",
+   "--out",
+   "{out}"
+  ],
+  "result_fields": [
+   "pass",
+   "bound_n",
+   "second_call_bound",
+   "skipped_with_graphics_mesh_flagged",
+   "bound_bend90",
+   "bound_scale08",
+   "nobind_bend90",
+   "nobind_scale08"
+  ],
+  "covers": "volume bind pose (fixer 7d): a TetMesh started bent / scaled keeps its REST shape when level1.volume_bind_pose binds it (edge ratio ~1.0); unbound PhysX rescales it (0.5 / 0.8 -- the control); idempotent; a body with a graphics mesh under it is skipped AND reported as unbound_rescaled (level1 refuses the run)",
+  "expect": {
+   "results": {
+    "pass": true,
+    "bound_n": 2,
+    "second_call_bound": 0,
+    "skipped_with_graphics_mesh_flagged": true
+   },
+   "pinned_keys": [
+    "pass",
+    "bound_n",
+    "second_call_bound",
+    "skipped_with_graphics_mesh_flagged"
+   ],
+   "ranges": {
+    "bound_bend90": [
+     0.97,
+     1.03
+    ],
+    "bound_scale08": [
+     0.97,
+     1.03
+    ],
+    "nobind_bend90": [
+     0.48,
+     0.52
+    ],
+    "nobind_scale08": [
+     0.78,
+     0.82
+    ]
+   }
+  }
+ }
+]

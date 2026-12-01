@@ -1,0 +1,43 @@
+--- a/isaac/manifest.json	2026-11-14 04:50:11.038711041 +0000
++++ b/isaac/manifest.json	2026-11-14 04:50:11.040711217 +0000
+@@ -579,5 +579,14 @@
+     "cloth_render_levels": 1,
+     "cloth_rest_bend": "auto",
+     "cloth_bend": "calibrated"
++  },
++  "particle_sets": {
++    "ribbon_cable": {
++      "board_end": [
++        66,
++        67,
++        68
++      ]
++    }
+   }
+ }
+\ No newline at end of file
+--- a/twin/task.json	2026-11-14 04:50:11.033710602 +0000
++++ b/twin/task.json	2026-11-14 04:50:11.036710865 +0000
+@@ -217,12 +217,12 @@
+           "a": "ribbon_cable",
+           "b": "device_chassis",
+           "a_set": "board_end",
+-          "b_point": [
++          "b_frame": "body",
++          "point_b": [
+             0.067,
+             0.085,
+             0.021
+-          ],
+-          "b_frame": "body"
++          ]
+         },
+         "op": ">=",
+         "value": 0.025,
+@@ -253,4 +253,4 @@
+     ]
+   },
+   "notes": "Times are approximate clip-relative seconds, using the annotations plus visual inspection. Finger occlusion makes the exact two removed retainers uncertain. The initial loose seated parts replace the hand-held instant and omit snap-fit and connector extraction forces. Both ribbon cables are flexible cloth membranes from robosimstudio_materials.cloth, with no pinned particles. For the ribbon distance predicate, a_set selects the mean world position of the named ribbon_cable/board_end particle set; b_point is transformed from the device_chassis body frame. The two rigid distance predicates use body origins as read by Ref.position. These tests are removal and disconnection proxies; they do not certify electrical connectivity or the intermediate inspection rotation. No action routine or end-state rollout is supplied, per the batch instructions. The supplied phone calibration has intrinsics only, so metric scale and camera pose are inferred. Initial conditions measured on saved scene 6904d1930a: retainer and bracket distances 0.05571 m and 0.04950 m; ribbon board-end clearance 0.00397 m. All three predicates are false initially. The unhandled spare ribbon is laid sideways on its board to provide a stable supported initial pose."
+-}
++}
+\ No newline at end of file

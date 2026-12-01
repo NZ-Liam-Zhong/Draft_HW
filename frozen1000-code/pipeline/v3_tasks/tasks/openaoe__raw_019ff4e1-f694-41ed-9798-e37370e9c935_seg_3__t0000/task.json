@@ -1,0 +1,222 @@
+{
+  "scene_id": "openaoe__raw_019ff4e1-f694-41ed-9798-e37370e9c935_seg_3__t0000",
+  "clip_id": "openaoe:raw_019ff4e1-f694-41ed-9798-e37370e9c935_seg_3",
+  "instruction": "Open the white camera carton, remove its inner packaging, and set the shallow tray on the table to the right of the carton.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 7.0,
+      "action": "prepare",
+      "description": "The person sits, adjusts their clothing and the head-mounted viewpoint, and faces the table."
+    },
+    {
+      "t_start": 7.0,
+      "t_end": 9.0,
+      "action": "grasp",
+      "description": "Both hands grasp the sides of the upright white carton and lift it."
+    },
+    {
+      "t_start": 9.0,
+      "t_end": 13.0,
+      "action": "inspect",
+      "description": "The hands rotate the carton to inspect its printing and top closure."
+    },
+    {
+      "t_start": 13.0,
+      "t_end": 16.0,
+      "action": "open",
+      "description": "The left hand steadies the carton while the right fingers release the top tuck flap and spread the flaps."
+    },
+    {
+      "t_start": 16.0,
+      "t_end": 19.0,
+      "action": "extract",
+      "description": "The right hand draws a narrow folded white packing insert out of the carton."
+    },
+    {
+      "t_start": 19.0,
+      "t_end": 23.0,
+      "action": "extract",
+      "description": "The left hand holds the open carton while the right hand pulls out the shallow inner tray."
+    },
+    {
+      "t_start": 23.0,
+      "t_end": 24.07,
+      "action": "place",
+      "description": "The tray is placed open side upward on the table to the right, then the right hand returns to the carton."
+    }
+  ],
+  "objects": [
+    {
+      "name": "product_box",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "inner_tray",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "packing_band",
+      "role": "manipulated",
+      "material": "paper"
+    },
+    {
+      "name": "packaged_camera",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "worktable",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "spare_box",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "precision_driver",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "cordless_drill",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "mounting_plate",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "mounting_plate_upper",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_plug_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_plug_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "loose_screw",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "protective_bag",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "anchor_bag",
+      "role": "container",
+      "material": "bag"
+    },
+    {
+      "name": "green_curtain",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "operator_chair",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "The closed white product carton stands upright on the table.",
+    "The shallow tray and folded cushioning band are inside the carton, above the packaged camera.",
+    "The spare box, tools, mounting plates, wall plugs and packaging bags lie around the carton."
+  ],
+  "final_state": [
+    "The product carton is open and held on its side.",
+    "The folded cushioning band has been pulled out.",
+    "The shallow tray rests open side upward on the table to the right of the carton.",
+    "The hands return to the carton; camera disassembly is outside this clip."
+  ],
+  "success": {
+    "description": "The carton lid is open and the removed shallow tray rests on the tabletop, clear of the carton on its right.",
+    "checks": [
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "product_box",
+          "joint": "lid_hinge"
+        },
+        "op": "<=",
+        "value": -1.0,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "measure": "containment",
+        "args": {
+          "a": "inner_tray",
+          "b": {
+            "ranges": [
+              0.12,
+              -0.25,
+              0.4,
+              0.03
+            ],
+            "z_range": [
+              0,
+              0.08
+            ]
+          }
+        },
+        "op": ">=",
+        "value": 0.9,
+        "units": "fraction",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      }
+    ]
+  },
+  "notes": "This 24-second excerpt shows unpacking, not the screw-removal task described for the longer recording. The initial viewpoint is a close downward view of the box; phone uses the supplied intrinsics and an estimated pose, while workspace matches the pre-contact view. The carton is approximated as stiff rigid panels with passive scored-fold joints, and the tray as rigid paperboard. The narrow white insert is assumed to be a paperboard cushioning band; its exact construction is obscured. No robot routine is included. Height is world-frame height, with the table at z=0.73 m; distance is between body origins. The containment region is on the table to the right of the initial carton, in the work-surface frame. The camera may remain inside the carton; extracting it is not required in this excerpt. The delivered scene builds and remains finite, but its final 100-step rest gate fails: curtain drift 191.42 mm and clear-bag drift 5.90 mm. It is not stability-complete; do not treat these as accepted exceptions.",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "inner_tray",
+        "b": "product_box"
+      },
+      "op": ">=",
+      "value": 0.18,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "inner_tray"
+      },
+      "op": "<=",
+      "value": 0.765,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [
+    "box flap fold"
+  ],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "carton opened (hinge) and inner tray in right-of-carton region; distance/height from video -> DETAIL",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

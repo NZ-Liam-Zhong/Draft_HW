@@ -1,0 +1,299 @@
+{
+ "task": "Pick up ten loose paper clothing tags from the desk one at a time, place the first two onto the left tag stack and the remaining eight onto the center-left tag stack, and move the small stack of jewelry cards from the back right to the center of the desk.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "on",
+      "args": {
+       "b": "left_tag_stack_1"
+      },
+      "op": ">=",
+      "value": 0.5
+     },
+     "items": [
+      "tag_1",
+      "tag_2",
+      "tag_3",
+      "tag_4",
+      "tag_5",
+      "tag_6",
+      "tag_7",
+      "tag_8",
+      "tag_9",
+      "tag_10"
+     ]
+    },
+    "op": ">=",
+    "value": 2,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "on",
+      "args": {
+       "b": "center_tag_stack_1",
+       "support_gap_m": 0.03
+      },
+      "op": ">=",
+      "value": 0.5
+     },
+     "items": [
+      "tag_1",
+      "tag_2",
+      "tag_3",
+      "tag_4",
+      "tag_5",
+      "tag_6",
+      "tag_7",
+      "tag_8",
+      "tag_9",
+      "tag_10"
+     ]
+    },
+    "op": ">=",
+    "value": 8,
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "note": "8 tags stacked: support gap scales with the pile (tag thickness x 8 + margin): support_gap_m 0.03"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "/World/asset_0010/authored/base_link",
+     "b": {
+      "frame": "/World/asset_0015/authored/base_link",
+      "xy_ranges": [
+       -0.1717,
+       -0.115,
+       0.1717,
+       0.115
+      ],
+      "z_range": [
+       0.3663,
+       0.4313
+      ],
+      "convention": "offsets in the support BODY frame (frame pose applied)"
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "hold_s": 1.0,
+    "ctr_fixer2b": true,
+    "predicate": "on_center_of",
+    "pred_args": [
+     "jewelry_card_stack_1",
+     "desk_1"
+    ],
+    "source": "fixer2b: on_center_of -> origin in the middle 0.33 of desk_1's top footprint (each axis), top to +60 mm",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "native_coverage_fixer2": {
+  "OnTop(tag_1,left_tag_stack_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(tag_2,left_tag_stack_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(tag_3,center_tag_stack_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(tag_4,center_tag_stack_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(tag_5,center_tag_stack_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(tag_6,center_tag_stack_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(tag_7,center_tag_stack_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(tag_8,center_tag_stack_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(tag_9,center_tag_stack_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "OnTop(tag_10,center_tag_stack_1)": "2 check(s): containment(hold 1.0s), height(hold 1.0s)",
+  "clause: tag_1 and tag_2 rest stably on top of left_tag_stack_1.": "restates native predicates; checked by containment(hold 1.0s)(tag_1,left_tag_stack_1); containment(hold 1.0s)(tag_2,left_tag_stack_1); height(hold 1.0s)(tag_1,left_tag_stack_1); height(hold 1.0s)(tag_2,left_tag_stack_1)",
+  "clause: tag_3, tag_4, tag_5, tag_6, tag_7, tag_8, tag_9, and tag_10 rest stably on top of center_tag_stack_1.": "restates native predicates; checked by containment(hold 1.0s)(tag_10,center_tag_stack_1); containment(hold 1.0s)(tag_3,center_tag_stack_1); containment(hold 1.0s)(tag_4,center_tag_stack_1); containment(hold 1.0s)(tag_5,center_tag_stack_1); containment(hold 1.0s)(tag_6,center_tag_stack_1); containment(hold 1.0s)(tag_7,center_tag_stack_1); containment(hold 1.0s)(tag_8,center_tag_stack_1); containment(hold 1.0s)(tag_9,center_tag_stack_1); height(hold 1.0s)(tag_10,center_tag_stack_1); height(hold 1.0s)(tag_3,center_tag_stack_1); height(hold 1.0s)(tag_4,center_tag_stack_1); height(hold 1.0s)(tag_5,center_tag_stack_1); height(hold 1.0s)(tag_6,center_tag_stack_1); height(hold 1.0s)(tag_7,center_tag_stack_1); height(hold 1.0s)(tag_8,center_tag_stack_1); height(hold 1.0s)(tag_9,center_tag_stack_1)",
+  "clause: No loose tags from tag_1 through tag_10 remain unstacked on desk_1.": "restates native predicates; checked by containment(hold 1.0s)(jewelry_card_stack_1,desk_1); containment(hold 1.0s)(tag_1,left_tag_stack_1); containment(hold 1.0s)(tag_10,center_tag_stack_1); height(hold 1.0s)(tag_1,left_tag_stack_1); height(hold 1.0s)(tag_10,center_tag_stack_1)",
+  "clause: jewelry_card_stack_1 rests intact on the center of desk_1 behind center_tag_stack_1.": "restates native predicates; checked by containment(hold 1.0s)(jewelry_card_stack_1,desk_1); containment(hold 1.0s)(tag_10,center_tag_stack_1); containment(hold 1.0s)(tag_3,center_tag_stack_1); containment(hold 1.0s)(tag_4,center_tag_stack_1); containment(hold 1.0s)(tag_5,center_tag_stack_1); containment(hold 1.0s)(tag_6,center_tag_stack_1); containment(hold 1.0s)(tag_7,center_tag_stack_1); containment(hold 1.0s)(tag_8,center_tag_stack_1); containment(hold 1.0s)(tag_9,center_tag_stack_1); height(hold 1.0s)(tag_10,center_tag_stack_1); height(hold 1.0s)(tag_3,center_tag_stack_1); height(hold 1.0s)(tag_4,center_tag_stack_1); height(hold 1.0s)(tag_5,center_tag_stack_1); height(hold 1.0s)(tag_6,center_tag_stack_1); height(hold 1.0s)(tag_7,center_tag_stack_1); height(hold 1.0s)(tag_8,center_tag_stack_1); height(hold 1.0s)(tag_9,center_tag_stack_1)",
+  "clause: Existing stacks left_tag_stack_1 and center_tag_stack_1 remain neat and un-scattered.": "restates native predicates; checked by containment(hold 1.0s)(tag_1,left_tag_stack_1); containment(hold 1.0s)(tag_10,center_tag_stack_1); containment(hold 1.0s)(tag_2,left_tag_stack_1); containment(hold 1.0s)(tag_3,center_tag_stack_1); containment(hold 1.0s)(tag_4,center_tag_stack_1); containment(hold 1.0s)(tag_5,center_tag_stack_1); containment(hold 1.0s)(tag_6,center_tag_stack_1); containment(hold 1.0s)(tag_7,center_tag_stack_1); containment(hold 1.0s)(tag_8,center_tag_stack_1); containment(hold 1.0s)(tag_9,center_tag_stack_1); height(hold 1.0s)(tag_1,left_tag_stack_1); height(hold 1.0s)(tag_10,center_tag_stack_1); height(hold 1.0s)(tag_2,left_tag_stack_1); height(hold 1.0s)(tag_3,center_tag_stack_1); height(hold 1.0s)(tag_4,center_tag_stack_1); height(hold 1.0s)(tag_5,center_tag_stack_1); height(hold 1.0s)(tag_6,center_tag_stack_1); height(hold 1.0s)(tag_7,center_tag_stack_1); height(hold 1.0s)(tag_8,center_tag_stack_1); height(hold 1.0s)(tag_9,center_tag_stack_1)"
+ },
+ "instruction": "Pick up ten loose paper clothing tags from the desk one at a time, place the first two onto the left tag stack and the remaining eight onto the center-left tag stack, and move the small stack of jewelry cards from the back right to the center of the desk.",
+ "scene_id": "eval_1__8686c06e095f4c538500aa9e933d195c",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0000/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.754,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z: support origin z + z_range[0]); fixer2f: re-derived after the stack was laid flat (user decision 2026-11-13, option B)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "tag_1",
+    "left_tag_stack_1"
+   ],
+   "value_pre_fixer2f": 0.8085,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0001/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.754,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z: support origin z + z_range[0]); fixer2f: re-derived after the stack was laid flat (user decision 2026-11-13, option B)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "tag_2",
+    "left_tag_stack_1"
+   ],
+   "value_pre_fixer2f": 0.8085,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0002/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7555,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z: support origin z + z_range[0]); fixer2f: re-derived after the stack was laid flat (user decision 2026-11-13, option B)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "tag_3",
+    "center_tag_stack_1"
+   ],
+   "value_pre_fixer2f": 0.7974,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0003/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7555,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z: support origin z + z_range[0]); fixer2f: re-derived after the stack was laid flat (user decision 2026-11-13, option B)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "tag_4",
+    "center_tag_stack_1"
+   ],
+   "value_pre_fixer2f": 0.7974,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0004/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7555,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z: support origin z + z_range[0]); fixer2f: re-derived after the stack was laid flat (user decision 2026-11-13, option B)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "tag_5",
+    "center_tag_stack_1"
+   ],
+   "value_pre_fixer2f": 0.7974,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0005/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7555,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z: support origin z + z_range[0]); fixer2f: re-derived after the stack was laid flat (user decision 2026-11-13, option B)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "tag_6",
+    "center_tag_stack_1"
+   ],
+   "value_pre_fixer2f": 0.7974,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0006/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7555,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z: support origin z + z_range[0]); fixer2f: re-derived after the stack was laid flat (user decision 2026-11-13, option B)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "tag_7",
+    "center_tag_stack_1"
+   ],
+   "value_pre_fixer2f": 0.7974,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0007/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7555,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z: support origin z + z_range[0]); fixer2f: re-derived after the stack was laid flat (user decision 2026-11-13, option B)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "tag_8",
+    "center_tag_stack_1"
+   ],
+   "value_pre_fixer2f": 0.7974,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0008/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7555,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z: support origin z + z_range[0]); fixer2f: re-derived after the stack was laid flat (user decision 2026-11-13, option B)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "tag_9",
+    "center_tag_stack_1"
+   ],
+   "value_pre_fixer2f": 0.7974,
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0009/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.7555,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z: support origin z + z_range[0]); fixer2f: re-derived after the stack was laid flat (user decision 2026-11-13, option B)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "tag_10",
+    "center_tag_stack_1"
+   ],
+   "value_pre_fixer2f": 0.7974,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

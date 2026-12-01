@@ -1,0 +1,45 @@
+--- ov_flat/rss/isaac_doab/level2gap/gap_connector.py	2026-11-15 01:33:45.582829651 +0000
++++ ov_auto/rss/isaac_doab/level2gap/gap_connector.py	2026-11-15 01:53:50.929548689 +0000
+@@ -692,15 +692,21 @@
+         try:
+             return self._pick_place(object, goal, check_indices, grip_mode, margin_level, skip_grasps, attempts, slow)
+         except OpFailure as exc:
+-            if exc.label != "grasp" or clear_blockers <= 0:
++            auto = clear_blockers <= 0 and exc.label == "grasp" and "all collide" in str(exc.detail)
++            if exc.label != "grasp" or (clear_blockers <= 0 and not auto):
+                 raise
+-            blockers = self._blockers(object, exc.detail)[:int(clear_blockers)]
++            # l2c: with no collision-free grasp the planner itself moves up to 2 loose blocking neighbours aside (the
++            # existing clear_blockers sub-operation), never the part's own support/container.
++            blockers = [b for b in self._blockers(object, exc.detail) if not self._supports(b, object)]
++            blockers = blockers[:2 if auto else int(clear_blockers)]
+             if not blockers:
+                 raise
+             moved = []
+             for bname in blockers:
+                 chk = {"measure": "distance", "args": {"a": bname, "b": self._name(object)}, "op": ">=", "value": 0.12}
+                 try:
++                    if auto:
++                        self.ns["log"](f"clear_blockers(auto): moving {bname} aside")
+                     self._pick_place(bname, None, None, "hold", 1, 0, 3, True, derive=[chk])
+                     moved.append(bname)
+                 except OpFailure as e2:
+@@ -712,6 +718,18 @@
+             r["detail"] = json.dumps({"moved_aside": moved, **json.loads(r.get("detail") or "{}")})
+             return r
+ 
++    def _supports(self, bname, object):
++        """True when loose object `bname` holds `object` up (its xy footprint covers the part's centre and it reaches
++        below the part's centre): moving it would carry or tip the part, so it is not cleared aside."""
++        import numpy as np
++        try:
++            B = np.asarray(self.ns["world_points"](bname)); P = np.asarray(self.ns["world_points"](self._name(object)))
++        except Exception:
++            return True
++        c = (P.min(0) + P.max(0)) / 2.0
++        lo, hi = B.min(0), B.max(0)
++        return bool(lo[0] <= c[0] <= hi[0] and lo[1] <= c[1] <= hi[1] and lo[2] < c[2])
++
+     def _blockers(self, object, detail):
+         """Named loose objects that block the grasps, most frequent first, from the planner's reject list."""
+         import re

@@ -1,0 +1,188 @@
+--- logs/usd_export.after_patch01.py	2026-11-07 13:55:50.930291963 +0800
++++ dev/rss_isaac_export/usd_export.py	2026-11-07 14:32:42.454213903 +0800
+@@ -1362,6 +1362,10 @@
+     """A seal's strip in the stage [kg]: a zip track's few grams."""
+     SEAL_STRIP_HALF_THICKNESS = 7.5e-4
+     SEAL_ZIP_IN_S = 0.2
++    SEAL_COUPLING = "pairs"
++    """How a closed seal is held (dev/seal 2026-11-07): ``pairs`` -- one breakable tie per lip node pair, break_force
++    split over the point's pairs, as RoboSimStudio ties them (seal_ties.py); ``strips`` -- the earlier two rigid strips
++    per point and one FixedJoint. RSS_SEAL_COUPLING overrides."""
+     SEAL_STRIP_COLLIDES = False
+     """A seal's strips carry no collider (dev/seal 2026-11-07): their box is a visual guide, mass and inertia authored.
+     PhysX's breakForce counts every constraint force on the closed joint, contact pushes included, and the strips are
+@@ -1509,6 +1513,10 @@
+         half_t = self.SEAL_STRIP_HALF_THICKNESS
+         import os as _os
+         collides = bool(int(_os.environ.get("RSS_SEAL_STRIP_COLLIDE", "1" if self.SEAL_STRIP_COLLIDES else "0") or 0))
++        coupling = (_os.environ.get("RSS_SEAL_COUPLING", self.SEAL_COUPLING) or self.SEAL_COUPLING).strip().lower()
++        if coupling == "pairs":
++            self._seal_pair_ties(m, scope, bag, local_of, tops, bots, rot, closed)
++            return
+         UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(bag))
+         filtered = UsdPhysics.FilteredPairsAPI(self.stage.GetPrimAtPath(bag)).CreateFilteredPairsRel()
+         joints, point_params, attachments = [], [], []
+@@ -1602,6 +1610,48 @@
+             f"{spec.break_force} N (re-closed by the rss_mechanisms controller)"
+             + ("" if collides else "; the strips have no collider (the bag's cloth carries the contact)"))
+ 
++    def _seal_pair_ties(self, m, scope: str, bag: str, local_of: dict, tops, bots, rot, closed: bool) -> None:
++        """A seal as RoboSimStudio holds it: per lip node pair a tie (seal_ties.build_pair_ties)."""
++        from pxr import UsdPhysics
++
++        from .seal_ties import TIE_MASS_KG, build_pair_ties
++
++        spec = m.spec
++        points = list(m.points)
++        vt = [[local_of[int(g)] for g in p.a_nodes] for p in points]
++        vb = [[local_of[int(g)] for g in p.b_nodes] for p in points]
++        joints, point_params, attachments, first, n_bodies = build_pair_ties(
++            self.stage, scope, bag, tops, bots, vt, vb, rot, closed, spec.break_force)
++        # the bag never collides with its own ties (they have no collider; kept for a strips/ties mix)
++        UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(bag))
++        self.counts["seal_tie_bodies"] += n_bodies
++        self.counts["mechanism_attachments"] += len(attachments)
++        self.counts["mechanism_joints"] += len(joints)
++        extra = {
++            "bag": bag,
++            "coupling": "pairs",
++            "points": point_params,
++            "attachments": attachments,
++            "tie": {"mass_kg": TIE_MASS_KG, "collides": False},
++            "zip_in_s": self.SEAL_ZIP_IN_S,
++        }
++        descriptor = spec.descriptor(
++            bodies=first,
++            joints={spec.joined_state: joints, spec.free_state: []},
++            rel_pose=None,
++            extra_params=extra,
++        )
++        descriptor["params"]["rel_pose"] = point_params[0]["rel_pose"]
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        npairs = sum(p["nodes"] for p in point_params)
++        self.notes.append(
++            f"seal {spec.name!r}: tied as RoboSimStudio ties it, lip node to lip node: {npairs} pairs over "
++            f"{len(points)} points, each pair two {TIE_MASS_KG * 1e3:g} g tie bodies (no collider) on its nodes and a "
++            f"FixedJoint breaking at break_force / pairs ({point_params[0]['pair_break_force_n']} N; a point pulled "
++            f"evenly opens at {spec.break_force} N)")
++
+     def _stick(self, m, scope: str, sheet: str, local_of: dict) -> None:
+         spec = m.spec
+         body = int(m.body_b)
+--- /dev/null
++++ dev/rss_isaac_export/seal_ties.py
+@@ -0,0 +1,112 @@
++"""A seal held the RoboSimStudio way in PhysX: one breakable tie per lip node pair (dev/seal 2026-11-07).
++
++RoboSimStudio ties a closed seal's lips node to node (``SealPoint``: top node i <-> bottom node i, ``hold`` N/m each) and
++a point peels when its pairs' pull, summed, passes ``break_force``. The earlier export held each point with two rigid
++strips over the point's 2x3 lip nodes and one 6-DOF FixedJoint: the strips made each lip patch rigid, and the bent
++lips of a pouch under a stack loaded that joint with 3-6 N at rest (egoinfinity__043d8f03). Here every pair gets its
++own two tie bodies, each attached to ONE lip node at the body's origin (a single-point attachment carries no moment),
++joined by a FixedJoint breaking at ``break_force / pairs`` -- a pull spread over the point's pairs opens it at
++``break_force``; a pull on one node opens that pair first (a zip peeling from its end). The tie bodies carry no
++collider (the bag's cloth carries the contact) and their centre of mass is on their node, so gravity puts no torque
++on a pair. Pair 0 of point k keeps the strip names ``bottom_k`` / ``top_k`` / ``closed_k`` (descriptors, checks).
++"""
++
++from __future__ import annotations
++
++import numpy as np
++
++TIE_MASS_KG = 3.0e-4
++"""Each tie body [kg]: a 2 g strip's share per node (6 nodes a lip a point)."""
++TIE_INERTIA_RADIUS_M = 3.0e-3
++"""Inertia of a solid sphere of this radius (no shape; only the mass properties)."""
++
++
++def _mat_to_quat_xyzw(r):
++    r = np.asarray(r, float)
++    t = np.trace(r)
++    if t > 0:
++        s = 2.0 * np.sqrt(t + 1.0)
++        return np.array([(r[2, 1] - r[1, 2]) / s, (r[0, 2] - r[2, 0]) / s, (r[1, 0] - r[0, 1]) / s, 0.25 * s])
++    i = int(np.argmax(np.diag(r)))
++    j, k = (i + 1) % 3, (i + 2) % 3
++    s = 2.0 * np.sqrt(max(1e-12, 1.0 + r[i, i] - r[j, j] - r[k, k]))
++    q = np.zeros(4)
++    q[i] = 0.25 * s
++    q[j] = (r[j, i] + r[i, j]) / s
++    q[k] = (r[k, i] + r[i, k]) / s
++    q[3] = (r[k, j] - r[j, k]) / s
++    return q / np.linalg.norm(q)
++
++
++def build_pair_ties(stage, scope: str, bag: str, tops, bots, vtx_tops, vtx_bots, rot, closed: bool,
++                    break_force, mass: float = TIE_MASS_KG, radius: float = TIE_INERTIA_RADIUS_M):
++    """Author the ties of one seal. ``tops[k]`` / ``bots[k]``: point k's top / bottom lip node positions (pairs by
++    index), ``vtx_tops[k]`` / ``vtx_bots[k]``: their vertex indices in the bag's mesh, ``rot``: the seal frame (columns
++    along, across, normal bottom -> top). Returns (joints, point_params, attachments, (bottom_0, top_0), n_bodies)."""
++    from pxr import Gf, Sdf, UsdGeom, UsdPhysics
++
++    rot = np.asarray(rot, float)
++    q = _mat_to_quat_xyzw(rot)
++    gq = Gf.Quatf(float(q[3]), Gf.Vec3f(float(q[0]), float(q[1]), float(q[2])))
++    inertia = 0.4 * mass * radius * radius
++    joints, point_params, attachments = [], [], []
++    n_bodies = 0
++    for k, (top, bot, vt, vb) in enumerate(zip(tops, bots, vtx_tops, vtx_bots)):
++        top, bot = np.asarray(top, float), np.asarray(bot, float)
++        n = int(min(len(top), len(bot)))
++        brk = None if break_force is None else float(break_force) / n
++        pj, pairs = [], []
++        for i in range(n):
++            sfx = "" if i == 0 else f"_{i}"
++            paths = {}
++            for side, x, v in (("bottom", bot[i], vb[i]), ("top", top[i], vt[i])):
++                body = f"{scope}/{side}_{k}{sfx}"
++                xf = UsdGeom.Xform.Define(stage, body)
++                xf.AddTranslateOp().Set(Gf.Vec3d(*map(float, x)))
++                xf.AddOrientOp().Set(gq)
++                prim = xf.GetPrim()
++                UsdPhysics.RigidBodyAPI.Apply(prim)
++                ma = UsdPhysics.MassAPI.Apply(prim)
++                ma.CreateMassAttr(float(mass))
++                ma.CreateDiagonalInertiaAttr(Gf.Vec3f(inertia, inertia, inertia))
++                ma.CreateCenterOfMassAttr(Gf.Vec3f(0.0, 0.0, 0.0))
++                ma.CreatePrincipalAxesAttr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
++                prim.AddAppliedSchema("PhysxRigidBodyAPI")
++                prim.CreateAttribute("physxRigidBody:enableCCD", Sdf.ValueTypeNames.Bool).Set(False)
++                att = stage.DefinePrim(f"{body}_attachment", "OmniPhysicsVtxXformAttachment")
++                att.CreateRelationship("omniphysics:src0").SetTargets([Sdf.Path(bag)])
++                att.CreateRelationship("omniphysics:src1").SetTargets([Sdf.Path(body)])
++                att.CreateAttribute("omniphysics:vtxIndicesSrc0", Sdf.ValueTypeNames.IntArray).Set([int(v)])
++                att.CreateAttribute("omniphysics:localPositionsSrc1", Sdf.ValueTypeNames.Point3fArray).Set(
++                    [Gf.Vec3f(0.0, 0.0, 0.0)])
++                att.CreateAttribute("omniphysics:attachmentEnabled", Sdf.ValueTypeNames.Bool).Set(True)
++                attachments.append(str(att.GetPath()))
++                paths[side] = body
++                n_bodies += 1
++            rel = rot.T @ (top[i] - bot[i])  # top in the bottom body's frame (both bodies share the seal frame)
++            joint = UsdPhysics.FixedJoint.Define(stage, f"{scope}/closed_{k}{sfx}")
++            joint.CreateExcludeFromArticulationAttr(True)
++            joint.CreateJointEnabledAttr(bool(closed))
++            joint.CreateBody0Rel().SetTargets([Sdf.Path(paths["bottom"])])
++            joint.CreateBody1Rel().SetTargets([Sdf.Path(paths["top"])])
++            joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, rel)))
++            joint.CreateLocalRot0Attr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
++            joint.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0))
++            joint.CreateLocalRot1Attr(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
++            if brk is not None:
++                joint.CreateBreakForceAttr(brk)
++            pj.append(str(joint.GetPath()))
++            pairs.append([paths["bottom"], paths["top"]])
++            if i == 0:
++                rel0 = rel
++        joints.extend(pj)
++        point_params.append({
++            "bodies": pairs[0],
++            "joint": pj[0],
++            "joints": pj,
++            "pair_bodies": pairs,
++            "pair_break_force_n": brk,
++            "rel_pose": {"p": [float(v) for v in rel0], "q": [0.0, 0.0, 0.0, 1.0]},
++            "nodes": n,
++        })
++    return joints, point_params, attachments, tuple(point_params[0]["bodies"]), n_bodies

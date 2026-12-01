@@ -1,0 +1,406 @@
+diff -urN a/doab_eval.py b/doab_eval.py
+--- a/doab_eval.py	2026-11-29 15:52:11.400719057 -0500
++++ b/doab_eval.py	2026-11-29 15:52:11.400719057 -0500
+@@ -2009,6 +2009,9 @@
+         prim = self.stage.GetPrimAtPath(path)
+         if not prim or not prim.IsA(UsdPhysics.Joint):
+             return None
++        logical = prim.GetCustomDataByKey("rss:logical_enabled")
++        if logical is not None:  # a joint the mechanism runtime stands in for (mech_runtime's thread servo: the gear)
++            return bool(logical)
+         attr = UsdPhysics.Joint(prim).GetJointEnabledAttr()
+         return bool(attr.Get()) if attr and attr.HasAuthoredValue() else True
+ 
+diff -urN a/level1.py b/level1.py
+--- a/level1.py	2026-11-29 15:52:11.400719057 -0500
++++ b/level1.py	2026-11-29 15:52:11.400719057 -0500
+@@ -946,6 +946,15 @@
+         pre = de.Scene(bundle, twin, stage, twin_info=info, physx=None, manifest=manifest)  # name index only (USD poses)
+         if goal:
+             result["goal_applied"] = apply_goal(stage, manifest, goal, pre)
++        # snap_hold (2026-11-29): rigid snap / join / plug welds as force-capped holds, not PhysX breakForce welds (which
++        # break on one step's impulse / dt: a 0.2 mm landing). In memory, before attach_stage; see snap_hold.py
++        import snap_hold as _snap_hold
++        _held = _snap_hold.soften_snap_welds(stage, manifest)
++        if _held:
++            result["snap_hold"] = _held
++        _fric = _snap_hold.coulomb_joint_friction(stage, manifest)  # passive joints: frictionloss as a Coulomb effort
++        if _fric:
++            result["joint_friction"] = _fric
+         try:  # crease: a paper / cardboard sheet bent past its yield keeps the bend (rss_isaac_export/crease.py); PhysX
+             # takes a rest shape only when it parses the stage, so this runs before attach_stage
+             sys.path.insert(0, str(Path.home() / "rss/rss_real2sim_pipeline"))
+diff -urN a/level2/level2.py b/level2/level2.py
+--- a/level2/level2.py	2026-11-29 15:52:11.400719057 -0500
++++ b/level2/level2.py	2026-11-29 15:52:11.404719037 -0500
+@@ -1535,6 +1535,18 @@
+                                        "skipped": _vbp["skipped"] or None}
+         except Exception as exc:  # noqa: BLE001
+             log.setdefault("errors", []).append(f"volume_bind_pose: {type(exc).__name__}: {exc}")
++        # snap_hold (2026-11-29): rigid snap / join / plug welds as force-capped holds, not PhysX breakForce welds (which
++        # break on one step's impulse / dt: a 0.2 mm landing). Session layer, before attach_stage; see snap_hold.py
++        if a.doab_dir not in sys.path:
++            sys.path.insert(0, a.doab_dir)
++        import snap_hold as _snap_hold
++        if manifest.get("mechanisms") and not a.no_mechanisms:  # without the runtime nothing would free a held snap
++            _held = _snap_hold.soften_snap_welds(stage, manifest)
++            if _held:
++                log["snap_hold"] = _held
++        _fric = _snap_hold.coulomb_joint_friction(stage, manifest)  # passive joints: frictionloss as a Coulomb effort
++        if _fric:
++            log["joint_friction"] = _fric
+         physx, sim = get_physx_interface(), get_physx_simulation_interface()
+         sim.attach_stage(stage_id)
+         hz = float(manifest.get("physics_hz") or 120)
+diff -urN a/level2/mech_runtime.py b/level2/mech_runtime.py
+--- a/level2/mech_runtime.py	2026-11-29 15:52:11.400719057 -0500
++++ b/level2/mech_runtime.py	2026-11-29 17:16:58.771909328 -0500
+@@ -139,9 +139,31 @@
+         thr_on = bool(self.j_thread) and all(
+             bool(self._J(j).GetJointEnabledAttr().Get()) if self._J(j).GetJointEnabledAttr().HasAuthoredValue() else True
+             for j in self.j_thread)
++        # thread servo (2026-11-29, snapdbg): PhysX's rack-and-pinion ties the screw's spin to the carrier's velocity in the
++        # WORLD, not along the slide on its host. On a host that moves along the axis (a part lifted, dropped, carried) a
++        # threaded screw whose thread friction stops it turning is therefore held still in the world and the host leaves it:
++        # 019fea63's carrier_screw_3 "unthreaded" 5 mm in 28 ms with 0.0 deg of turn when its 0.22 kg host fell 4 mm.
++        # So when the hole's part is a dynamic body the gear stays OFF and the runtime is the thread: every step the
++        # carrier's slide (host -> carrier, relative) is driven to  x_engage + turn x pitch / 2 pi  (turn = the screw's
++        # twist about the axis in the host's frame since the thread engaged). Turning moves it by the pitch; pushing or
++        # pulling along the axis does not (a self-locking thread). A static or kinematic host keeps the exported gear.
++        _host = stage.GetPrimAtPath(self.a)
++        _dyn = bool(_host) and _host.HasAPI(UsdPhysics.RigidBodyAPI) and not bool(
++            UsdPhysics.RigidBodyAPI(_host).GetKinematicEnabledAttr().Get())
++        self.j_gear = [j for j in self.j_thread
++                       if stage.GetPrimAtPath(j) and stage.GetPrimAtPath(j).GetTypeName() == "PhysxPhysicsRackAndPinionJoint"]
++        self.j_slide = [j for j in ((pr.get("carrier") or {}).get("joints") or [])
++                        if stage.GetPrimAtPath(j) and stage.GetPrimAtPath(j).IsA(UsdPhysics.PrismaticJoint)]
++        self.servo = bool(_dyn and self.j_gear and len(self.j_slide) == 1 and float(pr.get("pitch_m") or 0.0) > 0.0)
++        self._sx0, self._stw, self._servo_on = None, 0.0, False
+         for j in self.j_thread:   # the thread's friction as a Coulomb drive, on with the thread
+             self._friction(stage.GetPrimAtPath(j), thr_on)
+         self._slide_hold(not thr_on)
++        if self.servo:
++            for j in self.j_gear:   # the gear is never on in PhysX; its logical state is kept for the evaluator
++                self._J(j).GetJointEnabledAttr().Set(False)
++                stage.GetPrimAtPath(j).SetCustomDataByKey("rss:logical_enabled", bool(thr_on))
++            self._servo_arm(thr_on)
+         self.armed = False
+         self.weld_broken = False
+         self.seat_armed = True
+@@ -195,13 +217,93 @@
+             if drv:
+                 (drv.GetDampingAttr() or drv.CreateDampingAttr()).Set(float(c) if on else 0.0)
+ 
++    SERVO_SAT_M = 2.5e-4     # the slide servo saturates at SERVO_HOLD_G x the screw's weight within this lag
++    SERVO_HOLD_G = 200.0     # ... and holds the screw + carrier on the thread against that many g
++    SERVO_MIN_N = 2.0
++    SERVO_TURN_OK = 1.0      # rad per runtime step (80 rev/s at 500 Hz): a turn read from two poses is trusted up to
++                             # here. The exporter raises a screw's spin limit to ~1e8 deg/s so a seated weld can crack; a
++                             # cracked screw still under that torque spins past pi per step and its turn cannot be read
++                             # (aliases), while the servo holds it in the thread: its spin then shook the host
++                             # (rt_jolt screw_above: the two ring screws' welds moved 2.9 mm). A screw turning faster than
++                             # this leaves its thread at once (unthread), as the gear lets it within ~0.1 s. Capping the
++                             # spin instead (physxRigidBody:maxAngularVelocity) does not work: PhysX clamps the velocity
++                             # an applied torque adds before solving, so a light screw could no longer be turned at all.
++
+     def _set(self, joints, on):
+         for j in joints:
+             J = self._J(j)
+-            J.GetJointEnabledAttr().Set(bool(on))
++            J.GetJointEnabledAttr().Set(bool(on) and not (self.servo and j in self.j_gear))
++            if self.servo and j in self.j_gear:
++                J.GetPrim().SetCustomDataByKey("rss:logical_enabled", bool(on))
+             self._friction(J.GetPrim(), on)
+         if joints is self.j_thread:
+             self._slide_hold(not on)
++            if self.servo:
++                self._servo_arm(on)
++
++    def _servo_arm(self, on):
++        """The slide's drive as the thread: armed (its hold is switched on in the next step(), at the carrier's place
++        then, and its target follows the turn while threaded) or released."""
++        from pxr import UsdPhysics
++        self._sx0, self._stw = None, 0.0
++        self._servo_on = bool(on)
++        if not on:
++            prim = self.stage.GetPrimAtPath(self.j_slide[0])
++            drv = UsdPhysics.DriveAPI.Get(prim, "linear") or UsdPhysics.DriveAPI.Apply(prim, "linear")
++            (drv.GetStiffnessAttr() or drv.CreateStiffnessAttr()).Set(0.0)
++            (drv.GetMaxForceAttr() or drv.CreateMaxForceAttr()).Set(float("inf"))
++            (drv.GetTargetVelocityAttr() or drv.CreateTargetVelocityAttr()).Set(0.0)
++            self._slide_hold(not self._thread_on())
++
++    def _slide_x(self, pose):
++        """The carrier's coordinate on its slide (m): joint frame 1's origin in frame 0, along the joint's X."""
++        from pxr import Gf
++        J = self._J(self.j_slide[0])
++
++        def frame(rel, pos, rot):
++            p = pos.Get() or Gf.Vec3f(0, 0, 0)
++            r = rot.Get() or Gf.Quatf(1, 0, 0, 0)
++            q = (r.GetImaginary()[0], r.GetImaginary()[1], r.GetImaginary()[2], r.GetReal())
++            tg = rel.GetTargets()
++            if not tg:
++                return tuple(p), q
++            bp, bq = pose(str(tg[0]))
++            return tuple(x + y for x, y in zip(bp, _rot(bq, tuple(p)))), _qmul(bq, q)
++        p0, q0 = frame(J.GetBody0Rel(), J.GetLocalPos0Attr(), J.GetLocalRot0Attr())
++        p1, _ = frame(J.GetBody1Rel(), J.GetLocalPos1Attr(), J.GetLocalRot1Attr())
++        return _rot(_conj(q0), tuple(x - y for x, y in zip(p1, p0)))[0]
++
++    def _servo_step(self, pose, twist):
++        from pxr import UsdPhysics
++        prim = self.stage.GetPrimAtPath(self.j_slide[0])
++        drv = UsdPhysics.DriveAPI.Get(prim, "linear") or UsdPhysics.DriveAPI.Apply(prim, "linear")
++        if self._sx0 is None:   # engaged this step (or at the start): the thread holds the screw where it is
++            self._sx0, self._stw = self._slide_x(pose), 0.0
++            (drv.GetTargetPositionAttr() or drv.CreateTargetPositionAttr()).Set(float(self._sx0))
++            (drv.GetTargetVelocityAttr() or drv.CreateTargetVelocityAttr()).Set(0.0)
++            m = 0.0
++            for b in (self.b, ((self.d.get("params") or {}).get("carrier") or {}).get("body")):
++                bp = self.stage.GetPrimAtPath(b) if b else None
++                a = UsdPhysics.MassAPI(bp).GetMassAttr() if bp else None
++                m += float(a.Get() or 0.0) if a and a.HasAuthoredValue() else 0.0
++            cap = max(self.SERVO_MIN_N, self.SERVO_HOLD_G * 9.81 * m)
++            k = cap / self.SERVO_SAT_M
++            (drv.GetStiffnessAttr() or drv.CreateStiffnessAttr()).Set(float(k))
++            (drv.GetDampingAttr() or drv.CreateDampingAttr()).Set(float(2.0 * math.sqrt(k * max(m, 1e-4))))
++            (drv.GetMaxForceAttr() or drv.CreateMaxForceAttr()).Set(float(cap))
++            return
++        tv = drv.GetTargetVelocityAttr() or drv.CreateTargetVelocityAttr()
++        if self.state != "threaded":   # seated: the weld holds the screw, the carrier stays with it
++            if tv.Get():
++                tv.Set(0.0)
++            return
++        self._stw += twist
++        lead = self.pitch / (2.0 * math.pi)
++        tgt = self._sx0 + self._stw * lead
++        drv.GetTargetPositionAttr().Set(float(tgt))
++        dt = getattr(self, "_dt_rt", None)
++        tv.Set(float(twist * lead / dt) if dt else 0.0)   # the thread's own axial speed: the damper acts on the lag only
++        self.last["servo_target_m"] = round(tgt, 6)
+ 
+     def _clamps(self, on, pose=None):
+         """A clamping screw's clamp joints: off; or on, each only if its part stands at its hole (its two frames
+@@ -229,7 +331,8 @@
+             self.events.append({"event": "clamp_on" if ok else "clamp_off", "joint": j})
+ 
+     def _thread_on(self):
+-        return bool(self.j_thread) and all(bool(self._J(j).GetJointEnabledAttr().Get()) for j in self.j_thread)
++        js = [j for j in self.j_thread if not (self.servo and j in self.j_gear)]
++        return bool(js) and all(bool(self._J(j).GetJointEnabledAttr().Get()) for j in js)
+ 
+     def _geom(self, pose):
+         (pa, qa), (pb, qb) = pose(self.a), pose(self.b)
+@@ -320,6 +423,9 @@
+ 
+     def step(self, pose, t):
+         self._pose_of = pose
++        if getattr(self, "_t_prev", None) is not None and t > self._t_prev:
++            self._dt_rt = t - self._t_prev
++        self._t_prev = t
+         ax, lat, tilt, (pb, qb), (pa, qa) = self._geom(pose)
+         self.last = {"axial_m": round(ax, 6), "lateral_m": round(lat, 6), "tilt_deg": round(math.degrees(tilt), 3)}
+         ev = None
+@@ -368,7 +474,9 @@
+                 self.weld_broken = False
+                 self._ax_ref = None
+                 self.state, ev = "seated", "seat"
+-            elif ax >= self.t_unthread:
++            elif ax >= self.t_unthread or (self.servo and abs(twist) > self.SERVO_TURN_OK):
++                if ax < self.t_unthread:
++                    self.last["spun_out"] = True
+                 self._set(self.j_thread, False)
+                 self._ax_ref = None
+                 self.state, ev, self.armed = "loose", "unthread", False
+@@ -431,6 +539,8 @@
+                 self._reframe_thread(pb, qb)
+                 self._set(self.j_thread, True)
+                 self.state, ev = "threaded", "thread"
++        if self.servo and self._servo_on:
++            self._servo_step(pose, twist)
+         if ev:
+             self.events.append({"t": round(t, 4), "event": ev, **self.last})
+             if self.on_form and ev in ("seat", "thread"):
+diff -urN a/snap_hold.py b/snap_hold.py
+--- a/snap_hold.py	1969-12-31 19:00:00.000000000 -0500
++++ b/snap_hold.py	2026-11-29 15:53:17.156400656 -0500
+@@ -0,0 +1,178 @@
++"""Snap / join / plug welds held by a FORCE-CAPPED drive instead of a PhysX ``breakForce`` (load time, in memory).
++
++Why (root cause, 2026-11-29, snapdbg): the exporter writes a rigid-rigid snap as a ``PhysicsFixedJoint`` with
++``physics:breakForce`` = the snap's rated strength. PhysX tests that limit against the weld's constraint impulse of ONE
++solver step divided by dt. A rigid weld has no give, so any momentum the weld has to pass on in a step (a part landing
++on the table, a contact tick) reads as impulse / dt: at 500 Hz an 18 N snap breaks once its hanging side changes
++momentum by 18 N x 0.002 s = 0.036 N s in a step -- a 0.58 kg sub-assembly dropped 0.2 mm -- although the same joint
++holds a steady 17 N pull. The rating is a FORCE the snap holds over its release travel, not an impulse-per-step limit.
++
++Here, before PhysX parses the stage, each such weld becomes what the exporter already writes for a snap inside one
++articulation (usd_export._mechanisms, the CATCH law, 2026-11-13) and for a tape snap's shear axes: a D6 joint whose
++linear axes are free and driven to the mated place by a spring that saturates at the rated force within ``SAT_M``
++(1 mm), with no ``breakForce``. It holds any load under the rating (give <= 1 mm), absorbs an impact by slipping a
++fraction of a millimetre, and under a pull above the rating it slides off; the mechanism runtime
++(level2/mech_runtime._Unit) frees it once the parts are ``release_pos_tol_m`` apart, exactly as it frees a catch.
++Rotation: locked when the mechanism has no break torque (as the weld was), else driven and capped at the break torque.
++
++Nothing is written to disk: the released scene.usda is not edited. The manifest descriptor (in memory) gets
++``params.catch`` so the runtime releases it on rotation too when a break torque is set.
++"""
++from __future__ import annotations
++
++import math
++
++__version__ = "1.1.0"
++SAT_M = 0.001        # the linear hold saturates at the rated force within this give (usd_export's catch: 1 mm)
++SAT_DEG = 0.5        # the angular hold, when a break torque is set (usd_export's catch: 0.5 deg)
++DAMP = 0.05          # angular damping = DAMP x stiffness (usd_export's catch); linear fallback when no mass is known
++ZETA = 1.0           # linear damping ratio on the pair's reduced mass (critical). The catch's 0.05 k is ~8x critical on a
++                     # 0.2 kg part; with it a pull ramped past the rating separated late (18 N snap: at 32 N on a 10 N/s
++                     # ramp). Critical: the same snap carrying 5.7 N of parts let go at 24.8 N (rating + weight).
++TYPES = ("snap", "join", "plug")
++
++
++def _finite(v):
++    try:
++        return v is not None and math.isfinite(float(v)) and float(v) > 0.0
++    except (TypeError, ValueError):
++        return False
++
++
++def soften_snap_welds(stage, manifest: dict) -> dict:
++    """Convert every rigid snap / join / plug weld that PhysX would break at ``breakForce`` / ``breakTorque``.
++    Call after the start state (goal) is applied and BEFORE ``attach_stage``. -> {mechanism: what was done}."""
++    from pxr import UsdPhysics
++
++    out: dict = {}
++    for d in manifest.get("mechanisms") or []:
++        name = d.get("name")
++        if d.get("type") not in TYPES:
++            continue
++        params = d.get("params") or {}
++        if params.get("catch") or params.get("points") or params.get("soft") or params.get("attachments"):
++            continue  # already a catch; a seal's strips; a deformable's patch
++        brk = d.get("break") or {}
++        trig = next(iter((d.get("triggers") or {}).values()), {}) or {}
++        joined = brk.get("from_state") or trig.get("to_state")
++        joints = ((d.get("states") or {}).get(joined) or {}).get("joints") or []
++        if len(joints) != 1 or not trig:
++            continue  # nothing would free it again (no trigger tolerances): left as exported
++        prim = stage.GetPrimAtPath(joints[0])
++        if not prim or not prim.IsA(UsdPhysics.FixedJoint):
++            continue  # a tape snap's D6, a catch, a rod plug: left as exported
++        joint = UsdPhysics.Joint(prim)
++
++        def limit(attr, key, descr):
++            # the physical limit: customData when the exporter scaled the authored one for an articulation link
++            # (_articulation_break_limits), else the descriptor's, else the authored attribute
++            v = prim.GetCustomDataByKey(key)
++            if not _finite(v):
++                v = descr
++            if not _finite(v):
++                v = attr.Get() if attr and attr.HasAuthoredValue() else None
++            return float(v) if _finite(v) else None
++
++        f_cap = limit(joint.GetBreakForceAttr(), "rss:break_force_n", brk.get("force"))
++        t_cap = limit(joint.GetBreakTorqueAttr(), "rss:break_torque_nm", brk.get("torque"))
++        if f_cap is None:
++            continue  # no rated force: PhysX never breaks it on force; left as exported
++        def mass(rel):
++            t = rel.GetTargets()
++            bp = stage.GetPrimAtPath(t[0]) if t else None
++            if not bp or not bp.HasAPI(UsdPhysics.RigidBodyAPI):
++                return None  # the world
++            a = UsdPhysics.MassAPI(bp).GetMassAttr()
++            v = a.Get() if a and a.HasAuthoredValue() else None
++            return float(v) if _finite(v) else 0.0
++
++        m0, m1 = mass(joint.GetBody0Rel()), mass(joint.GetBody1Rel())
++        ms = [m for m in (m0, m1) if m is not None]
++        m_red = (1.0 / sum(1.0 / m for m in ms)) if ms and all(m > 0.0 for m in ms) else None
++        prim.SetTypeName("PhysicsJoint")  # a D6: every axis free unless limited below
++        inf = float("inf")
++        joint.CreateBreakForceAttr().Set(inf)
++        joint.CreateBreakTorqueAttr().Set(inf)
++        for axis in ("transX", "transY", "transZ"):
++            k = f_cap / SAT_M
++            dr = UsdPhysics.DriveAPI.Apply(prim, axis)
++            dr.CreateTypeAttr("force")
++            dr.CreateStiffnessAttr(float(k))
++            c_lin = 2.0 * ZETA * math.sqrt(k * m_red) if m_red else DAMP * k
++            dr.CreateDampingAttr(float(c_lin))
++            dr.CreateMaxForceAttr(float(f_cap))
++            dr.CreateTargetPositionAttr(0.0)
++        for axis in ("rotX", "rotY", "rotZ"):
++            if t_cap is None:
++                lim = UsdPhysics.LimitAPI.Apply(prim, axis)
++                lim.CreateLowAttr(1.0)
++                lim.CreateHighAttr(-1.0)  # low > high: locked, as the weld was
++                continue
++            k = t_cap / SAT_DEG  # angular stiffness is per degree
++            dr = UsdPhysics.DriveAPI.Apply(prim, axis)
++            dr.CreateTypeAttr("force")
++            dr.CreateStiffnessAttr(float(k))
++            dr.CreateDampingAttr(float(DAMP * k))
++            dr.CreateMaxForceAttr(float(t_cap))
++            dr.CreateTargetPositionAttr(0.0)
++        prim.SetCustomDataByKey("rss:catch", True)
++        prim.SetCustomDataByKey("rss:snap_hold", __version__)
++        if t_cap is not None:  # the runtime's cue to free it on rotation too (a catch gives way by turning)
++            rt = float(trig.get("rot_tol_rad") or 0.05)
++            d.setdefault("params", {})["catch"] = {
++                "kind": "d6_drive", "joint": joints[0], "break_force_n": f_cap, "break_torque_nm": t_cap,
++                "rot_release_rad": max(0.05, 2 * rt), "note": "snap weld held by a capped drive (snap_hold, load time)"}
++        out[name] = {"joint": joints[0], "hold_force_n": f_cap, "hold_torque_nm": t_cap,
++                     "stiffness_n_per_m": f_cap / SAT_M, "damping_n_s_per_m": round(c_lin, 4),
++                     "reduced_mass_kg": None if m_red is None else round(m_red, 6), "rotation": "locked" if t_cap is None else "capped drive"}
++    return out
++
++
++def coulomb_joint_friction(stage, manifest: dict) -> dict:
++    """A passive articulation joint's friction as a load-independent Coulomb effort (PhysxJointAxisAPI), not the legacy
++    ``physxJoint:jointFriction`` coefficient.
++
++    Why (2026-11-29, snapdbg, 019feb3f's drill direction_switch): the exporter turns a joint's MuJoCo ``frictionloss``
++    (a constant force / torque: 0.2 N on the 6 g switch) into ``physxJoint:jointFriction`` = frictionloss / (load mass x g)
++    (3.4), expecting PhysX to multiply it by the joint's load. Measured in Isaac Sim 6.2 the switch, kicked to 28 mm/s by
++    a landing, coasted 3.4 mm against its 0.05 N s/m damper alone (stopping distance v m / c = 3.36 mm): the friction it
++    got was < 0.001 N, not 0.2 N (the coefficient x 100 held it). With no detent spring either (drive stiffness 0),
++    nothing holds a switch, slider or lid where the goal put it.
++
++    Here, before PhysX parses the stage, every joint with a ``frictionloss`` in ``manifest.joint_friction_coefficients``
++    that is PASSIVE (no drive, or a drive with zero stiffness: a robot's position-held joints are left alone) gets
++    ``physxJointAxis:<linear|angular>:staticFrictionEffort`` = ``dynamicFrictionEffort`` = frictionloss (N or N m) and
++    its legacy coefficient is set to 0. In memory only. -> {joint path: effort}."""
++    from pxr import UsdPhysics
++
++    out: dict = {}
++    paths = manifest.get("joints") or {}
++    for key, rec in (manifest.get("joint_friction_coefficients") or {}).items():
++        loss = (rec or {}).get("frictionloss")
++        path = paths.get(key)
++        if not _finite(loss) or not path:
++            continue
++        prim = stage.GetPrimAtPath(path)
++        if not prim:
++            continue
++        if prim.IsA(UsdPhysics.PrismaticJoint):
++            inst = "linear"
++        elif prim.IsA(UsdPhysics.RevoluteJoint):
++            inst = "angular"
++        else:
++            continue
++        drv = UsdPhysics.DriveAPI.Get(prim, inst)
++        k = drv.GetStiffnessAttr().Get() if drv and drv.GetStiffnessAttr() else None
++        if _finite(k):
++            continue  # held by a position drive (a robot joint): left as exported
++        from pxr import Sdf
++        prim.AddAppliedSchema(f"PhysxJointAxisAPI:{inst}")
++        for name in ("staticFrictionEffort", "dynamicFrictionEffort"):
++            prim.CreateAttribute(f"physxJointAxis:{inst}:{name}", Sdf.ValueTypeNames.Float, custom=False).Set(float(loss))
++        legacy = prim.GetAttribute("physxJoint:jointFriction")
++        if legacy:
++            out[str(path)] = {"friction_effort": float(loss), "legacy_coefficient_was": legacy.Get()}
++            legacy.Set(0.0)
++        else:
++            out[str(path)] = {"friction_effort": float(loss), "legacy_coefficient_was": None}
++    return out

@@ -1,0 +1,322 @@
+diff -ruN --exclude __pycache__ /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/exporter_baseline/isaac_check.py stage1/rss_isaac_export/isaac_check.py
+--- /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/exporter_baseline/isaac_check.py	2026-11-03 18:07:38.869032800 -0500
++++ stage1/rss_isaac_export/isaac_check.py	2026-11-03 19:02:23.025531816 -0500
+@@ -44,7 +44,8 @@
+       other state's disabled -- a free initial state has no joints, so then none is enabled;
+     * every joint the descriptor names exists and is a physics joint;
+     * a break force is at least ``MECH_BREAK_MARGIN`` x the weight of the lighter held side (a static side is
+-      not held): below that the part's own weight, a nudge or PhysX's settling pops it.
++      not held): below that the part's own weight, a nudge or PhysX's settling pops it. A seal's bodies are its
++      first point's strips; a stick's break force is one bond's (its bonds are an attachment): not checked.
+     """
+     from pxr import UsdPhysics
+ 
+@@ -76,6 +77,9 @@
+                     masses.append(float(mass))
+         lighter = min(masses) if masses else None
+         force = (d.get("break") or {}).get("force")
++        if d.get("type") == "stick":
++            # a stick's break force is one bond's, and its bonds are an attachment (no joint carries a body)
++            force = None
+         r["lighter_held_mass_kg"] = lighter
+         r["break_force_n"] = force
+         if force is not None and lighter is not None:
+diff -ruN --exclude __pycache__ /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/exporter_baseline/roundtrip.py stage1/rss_isaac_export/roundtrip.py
+--- /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/exporter_baseline/roundtrip.py	2026-11-03 18:07:38.869032800 -0500
++++ stage1/rss_isaac_export/roundtrip.py	2026-11-03 19:11:06.308218214 -0500
+@@ -71,7 +71,24 @@
+         for d in manifest.get("mechanisms", []) or []
+     ]
+     ignore = [re.escape(c) + "($|/)" for c in carriers if c]
+-    builder.add_usd(str(stage_file), collapse_fixed_joints=False, **({"ignore_paths": ignore} if ignore else {}))
++    # Deformables are OmniPhysics deformable bodies, which Newton's importer reads as static mesh colliders -- and
++    # MuJoCo refuses a flat one (a label, a sheet: "planar mesh collider"). This gate is the rigid stage's; the
++    # deformables are isaac_check's. They are switched off in the session layer (the file is not touched), with the
++    # attachments that hold them; ``ignore_paths`` does not reach a collider that is on no body.
++    from pxr import Usd
++
++    stage = Usd.Stage.Open(str(stage_file))
++    stage.SetEditTarget(stage.GetSessionLayer())
++    deformables = []
++    for prim in list(stage.Traverse()):
++        listed = prim.GetMetadata("apiSchemas")
++        schemas = list(listed.GetAddedOrExplicitItems()) if listed else []
++        if "OmniPhysicsDeformableBodyAPI" in schemas or prim.GetTypeName().startswith("OmniPhysicsVtx"):
++            deformables.append(str(prim.GetPath()))
++    for path in deformables:
++        stage.GetPrimAtPath(path).SetActive(False)
++    source = stage if deformables else str(stage_file)
++    builder.add_usd(source, collapse_fixed_joints=False, **({"ignore_paths": ignore} if ignore else {}))
+     model = builder.finalize(device="cpu")
+ 
+     jlabels = list(getattr(model, "joint_label", None) or getattr(model, "joint_key", []))
+@@ -135,6 +152,7 @@
+     return {
+         "bodies": int(model.body_count),
+         "ignored_mechanism_carriers": [c for c in carriers if c],
++        "ignored_deformables_and_attachments": deformables,
+         "joints": int(model.joint_count),
+         "shapes": int(model.shape_count),
+         "joint_states_read": len(states),
+diff -ruN --exclude __pycache__ /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/exporter_baseline/usd_export.py stage1/rss_isaac_export/usd_export.py
+--- /tmp/claude-1001/-/c7cbb294-f4ea-48b2-8784-be09b3873a5b/scratchpad/exporter_baseline/usd_export.py	2026-11-03 18:07:38.869032800 -0500
++++ stage1/rss_isaac_export/usd_export.py	2026-11-03 19:17:14.807218455 -0500
+@@ -44,6 +44,7 @@
+ _JOINT = dict(PRISMATIC=0, REVOLUTE=1, BALL=2, FIXED=3, FREE=4, DISTANCE=5, D6=6, CABLE=7)
+ _VISIBLE, _COLLIDE, _SITE = 1, 2, 8
+ _INF_LIMIT = 1e5  # Newton writes +-1e6 (or inf) for "no limit".
++BAG_REST_OFFSET_M = 1.0e-3  # where SuperDex rests a bag on a collider: its penalty stand-off (see _surface_deformable)
+ 
+ 
+ def _check_newton_enums() -> None:
+@@ -404,6 +405,7 @@
+         self._mechanisms()
+         self._shapes()
+         self._deformables()
++        self._held_mechanisms()
+         self._cameras()
+         if self.opts.include_lights or self.opts.include_scenery:
+             self._look()
+@@ -753,6 +755,7 @@
+         if not items:
+             return
+         UsdGeom.Scope.Define(self.stage, f"{ROOT}/Mechanisms")
++        self.mechanism_scopes: dict[str, str] = {}
+         ident = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
+ 
+         def pose(b: int) -> np.ndarray:
+@@ -769,6 +772,9 @@
+             spec = m.spec
+             scope = self.names(f"{ROOT}/Mechanisms", spec.name, "mechanism")
+             UsdGeom.Scope.Define(self.stage, scope)
++            self.mechanism_scopes[spec.name] = scope
++            if getattr(spec, "type", "") in ("seal", "stick"):
++                continue  # they hold a deformable: exported once the deformables are (_held_mechanisms)
+             a, b = int(m.body_a), int(m.body_b)
+             rigid = {x: (x >= 0 and x in self.body_path and x not in self.static_bodies) for x in (a, b)}
+             if getattr(spec, "type", "") == "screw":
+@@ -969,6 +975,196 @@
+         self.counts["mechanism_joints"] += 4
+         self.counts["mechanism_carriers"] += 1
+ 
++    # .................................................. seals and sticks
++    SEAL_STRIP_MASS = 0.002
++    """A seal's strip in the stage [kg]: a zip track's few grams."""
++    SEAL_STRIP_HALF_THICKNESS = 7.5e-4
++    SEAL_ZIP_IN_S = 0.2
++
++    def _held_mechanisms(self) -> None:
++        """Seals and sticks (rss-mechanism/1 ``seal``, ``stick``): what holds a deformable, the PhysX way.
++
++        RoboSimStudio holds a seal's two lips together in SuperDex's own solve (node pairs tied across the
++        mouth) and a stick's sheet on its body by SuperDex node pins; PhysX has neither, so:
++
++        * a **seal**, per point across the mouth: two thin rigid strips (``top_<k>``, ``bottom_<k>``,
++          :data:`SEAL_STRIP_MASS` each, a box over the point's nodes, filtered against the bag and each other) each held to its
++          lip's nodes by an ``OmniPhysicsVtxXformAttachment`` (the bag's surface deformable to the strip, at the
++          nodes' exported places in the strip's frame), and a ``FixedJoint`` ``closed_<k>`` bottom -> top
++          (``breakForce`` = the seal's break force, enabled when the seal starts closed, frames from the
++          exported poses). The controller closes a point again (``triggers.close``) and opens the seal.
++        * a **stick**: one ``OmniPhysicsVtxXformAttachment`` from the sheet's bonded nodes to the body, at the
++          bonds' anchors in the body's frame. PhysX attachments have no strength: the bonds hold whatever
++          pulls, and a peel is the controller's to make (``set_state("peeled")`` disables it).
++        """
++        items = [m for m in self._mechanism_items() if getattr(m.spec, "type", "") in ("seal", "stick")]
++        if not items:
++            return
++        try:
++            pq = self.sim.pipeline.state_0.particle_q.numpy()
++        except Exception:  # noqa: BLE001
++            pq = self._np("particle_q")
++        paths = getattr(self, "deformable_paths", {})
++        for m in items:
++            spec = m.spec
++            got = paths.get(m.deformable)
++            if got is None or got[2] != "surface":
++                self.unsupported[f"{spec.type} {spec.name!r}: {m.deformable!r} was not exported as a surface deformable"] += 1
++                continue
++            path, parts, _ = got
++            local_of = {int(g): i for i, g in enumerate(np.asarray(parts).reshape(-1))}
++            scope = self.mechanism_scopes[spec.name]
++            if spec.type == "seal":
++                self._seal(m, scope, path, local_of, np.asarray(pq, float))
++            else:
++                self._stick(m, scope, path, local_of)
++            self.__dict__.setdefault("mechanism_states_at_export", {})[spec.name] = m.state
++            if m.state != spec.initial_state:
++                self.notes.append(f"mechanism {spec.name!r} was {m.state!r} at export; exported in its initial "
++                                  f"state {spec.initial_state!r}")
++
++    def _attachment(self, path: str, deformable: str, body: str, vtx: list[int], local: np.ndarray) -> str:
++        from pxr import Gf, Sdf
++
++        att = self.stage.DefinePrim(path, "OmniPhysicsVtxXformAttachment")
++        att.CreateRelationship("omniphysics:src0").SetTargets([Sdf.Path(deformable)])
++        att.CreateRelationship("omniphysics:src1").SetTargets([Sdf.Path(body)])
++        att.CreateAttribute("omniphysics:vtxIndicesSrc0", Sdf.ValueTypeNames.IntArray).Set([int(v) for v in vtx])
++        att.CreateAttribute("omniphysics:localPositionsSrc1", Sdf.ValueTypeNames.Point3fArray).Set(
++            [Gf.Vec3f(*map(float, p)) for p in local])
++        att.CreateAttribute("omniphysics:attachmentEnabled", Sdf.ValueTypeNames.Bool).Set(True)
++        self.counts["mechanism_attachments"] += 1
++        return path
++
++    def _seal(self, m, scope: str, bag: str, local_of: dict, pq: np.ndarray) -> None:
++        from pxr import Gf, Sdf, UsdGeom, UsdPhysics
++
++        spec = m.spec
++        points = list(m.points)
++        tops = [pq[np.asarray(p.a_nodes)] for p in points]
++        bots = [pq[np.asarray(p.b_nodes)] for p in points]
++        # the strips' frame: n from the bottom lip to the top, across the mouth, and along the bag
++        n = np.mean([t.mean(0) - b.mean(0) for t, b in zip(tops, bots)], axis=0)
++        n = n / max(np.linalg.norm(n), 1e-12)
++        spread = np.concatenate(tops) - np.concatenate(tops).mean(0)
++        spread = spread - np.outer(spread @ n, n)
++        across = np.linalg.svd(spread, full_matrices=False)[2][0]
++        if len(points) > 1 and float(np.dot(tops[-1].mean(0) - tops[0].mean(0), across)) < 0.0:
++            across = -across
++        along = np.cross(across, n)
++        rot = np.stack([along, across, n], axis=1)
++        q = _mat_to_quat_xyzw(rot)
++        closed = spec.initial_state == spec.joined_state
++        half_t = self.SEAL_STRIP_HALF_THICKNESS
++        UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(bag))
++        filtered = UsdPhysics.FilteredPairsAPI(self.stage.GetPrimAtPath(bag)).CreateFilteredPairsRel()
++        joints, point_params, attachments = [], [], []
++        body_paths: dict[tuple[int, str], str] = {}
++        poses: dict[tuple[int, str], np.ndarray] = {}
++        for k, (p, top, bot) in enumerate(zip(points, tops, bots)):
++            for side, nodes, x in (("bottom", p.b_nodes, bot), ("top", p.a_nodes, top)):
++                c = x.mean(axis=0)
++                local = (x - c) @ rot
++                half = np.abs(local).max(axis=0) + np.array([1.0e-3, 1.0e-3, 0.0])
++                half[2] = half_t
++                body = f"{scope}/{side}_{k}"
++                xf = UsdGeom.Xform.Define(self.stage, body)
++                xf.AddTranslateOp().Set(Gf.Vec3d(*map(float, c)))
++                xf.AddOrientOp().Set(_quat_xyzw_to_gf(q))
++                prim = xf.GetPrim()
++                UsdPhysics.RigidBodyAPI.Apply(prim)
++                mass = UsdPhysics.MassAPI.Apply(prim)
++                mass.CreateMassAttr(self.SEAL_STRIP_MASS)
++                prim.AddAppliedSchema("PhysxRigidBodyAPI")
++                prim.CreateAttribute("physxRigidBody:enableCCD", Sdf.ValueTypeNames.Bool).Set(False)
++                cube = UsdGeom.Cube.Define(self.stage, f"{body}/collider")
++                cube.CreateSizeAttr(2.0)
++                cube.AddScaleOp().Set(Gf.Vec3f(*map(float, half)))
++                cube.CreateDisplayColorAttr([Gf.Vec3f(0.22, 0.24, 0.27)])
++                UsdPhysics.CollisionAPI.Apply(cube.GetPrim())
++                filtered.AddTarget(Sdf.Path(body))
++                vtx = [local_of[int(g)] for g in nodes]
++                attachments.append(self._attachment(f"{body}_attachment", bag, body, vtx, local))
++                body_paths[(k, side)] = body
++                poses[(k, side)] = np.concatenate([c, q])
++                self.counts["seal_strips"] += 1
++            # a zip's two tracks interlock: the pair does not collide (the joint holds it), so a top strip pressed
++            # back askew is not caught on the edge of its bottom one
++            UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(body_paths[(k, "top")])).CreateFilteredPairsRel(
++            ).AddTarget(Sdf.Path(body_paths[(k, "bottom")]))
++            pb, pt = poses[(k, "bottom")], poses[(k, "top")]
++            qi = _quat_conj(pb[3:7])
++            rel = np.concatenate([_quat_rotate(qi, pt[:3] - pb[:3]), _quat_mul(qi, pt[3:7])])
++            joint = UsdPhysics.FixedJoint.Define(self.stage, f"{scope}/closed_{k}")
++            joint.CreateExcludeFromArticulationAttr(True)
++            joint.CreateJointEnabledAttr(bool(closed))
++            joint.CreateBody0Rel().SetTargets([Sdf.Path(body_paths[(k, "bottom")])])
++            joint.CreateBody1Rel().SetTargets([Sdf.Path(body_paths[(k, "top")])])
++            joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, rel[:3])))
++            joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(rel[3:7]))
++            joint.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0))
++            joint.CreateLocalRot1Attr(_quat_xyzw_to_gf([0.0, 0.0, 0.0, 1.0]))
++            joint.GetPrim().AddAppliedSchema("MjcEqualityWeldAPI")
++            if spec.break_force is not None:
++                joint.CreateBreakForceAttr(float(spec.break_force))
++            joints.append(str(joint.GetPath()))
++            point_params.append({
++                "bodies": [body_paths[(k, "bottom")], body_paths[(k, "top")]],
++                "joint": str(joint.GetPath()),
++                "rel_pose": {"p": [float(v) for v in rel[:3]], "q": [float(v) for v in rel[3:7]]},
++                "nodes": len(p.a_nodes),
++            })
++            self.counts["mechanism_joints"] += 1
++        extra = {
++            "bag": bag,
++            "points": point_params,
++            "attachments": attachments,
++            "strip": {"mass_kg": self.SEAL_STRIP_MASS, "half_thickness_m": half_t},
++            "zip_in_s": self.SEAL_ZIP_IN_S,
++        }
++        descriptor = spec.descriptor(
++            bodies=(body_paths[(0, "bottom")], body_paths[(0, "top")]),
++            joints={spec.joined_state: joints, spec.free_state: []},
++            rel_pose=None,
++            extra_params=extra,
++        )
++        descriptor["params"]["rel_pose"] = point_params[0]["rel_pose"]
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        self.notes.append(
++            f"seal {spec.name!r}: RoboSimStudio ties the bag's lips node to node; here {len(points)} pairs of "
++            f"{self.SEAL_STRIP_MASS * 1e3:g} g strips are attached to the lips, each pair a FixedJoint breaking at "
++            f"{spec.break_force} N (re-closed by the rss_mechanisms controller)")
++
++    def _stick(self, m, scope: str, sheet: str, local_of: dict) -> None:
++        spec = m.spec
++        body = int(m.body_b)
++        if body not in self.body_path:
++            self.unsupported[f"stick {spec.name!r}: its body {body} is not in the stage"] += 1
++            return
++        vtx, anchors = [], []
++        for pin in m.pins:
++            for k in np.flatnonzero(pin.alive):
++                g = int(pin.nodes[k])
++                if g in local_of:
++                    vtx.append(local_of[g])
++                    anchors.append(np.asarray(pin.local[k], float))
++        stuck = spec.initial_state == spec.joined_state
++        attachments = []
++        if vtx and stuck:
++            attachments.append(self._attachment(f"{scope}/bonds", sheet, self.body_path[body], vtx, np.asarray(anchors)))
++        elif stuck:
++            self.unsupported[f"stick {spec.name!r}: no bond to export (pins not made yet?)"] += 1
++        extra = {"sheet": sheet, "attachments": attachments, "bonds": len(vtx)}
++        descriptor = spec.descriptor(bodies=(sheet, self.body_path[body]), extra_params=extra)
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        self.notes.append(
++            f"stick {spec.name!r}: {len(vtx)} bonds as one PhysX attachment, which has no strength: the "
++            f"{spec.break_force} N a bond peels at in RoboSimStudio is not simulated (the controller peels it on request)")
++
+     def _joint(self, kind: str, ctx: dict, *, axis=None, dof: dict | None = None) -> str:
+         from pxr import Gf, Sdf, UsdPhysics
+ 
+@@ -1362,6 +1558,7 @@
+                 used[parts] = True
+                 simulated += 1
+                 self.counts[f"deformables_{kind}"] += 1
++                self.__dict__.setdefault("deformable_paths", {})[name] = (path, parts, kind)
+                 if kind in ("surface", "volume"):
+                     self._filter_undeclared_contacts(path, spec)
+             else:
+@@ -1543,8 +1740,17 @@
+             [Gf.Vec3i(*map(int, t)) for t in tri])
+         UsdPhysics.CollisionAPI.Apply(prim)
+         mat = getattr(spec, "material", None)
+-        self._deformable_offsets(prim, float(getattr(mat, "particle_radius", 0.0) or 0.0)
+-                                 or 0.5 * float(getattr(mat, "thickness", 0.002) or 0.002))
++        if type(spec).__name__ == "BagSpec":
++            # A bag's particle_radius is SuperDex's self-contact sampling radius (its two layers rest two radii
++            # apart), not where it rests on a collider: that is SuperDex's penalty stand-off, 1 mm (a canvas bag's
++            # bottom rests 0.94 mm over the table). At the 4 mm radius PhysX shoved a bag up 3 mm off the table and
++            # squeezed out what lay between its layers: a note inside was thrown 6.5 cm and the seal's strips
++            # drifted 4 cm at rest; at 1 mm they held within 2 mm (stage-4 test scene).
++            self._deformable_offsets(prim, BAG_REST_OFFSET_M)
++            self.counts["bag_rest_offset_1mm"] += 1
++        else:
++            self._deformable_offsets(prim, float(getattr(mat, "particle_radius", 0.0) or 0.0)
++                                     or 0.5 * float(getattr(mat, "thickness", 0.002) or 0.002))
+         ke = float(getattr(mat, "tri_ke", 1.0e4) or 1.0e4)
+         ka = float(getattr(mat, "tri_ka", ke) or ke)
+         h_m = float(getattr(mat, "thickness", 0.0) or 0.0) or 2.0 * float(getattr(mat, "particle_radius", 0.0005) or 0.0005)

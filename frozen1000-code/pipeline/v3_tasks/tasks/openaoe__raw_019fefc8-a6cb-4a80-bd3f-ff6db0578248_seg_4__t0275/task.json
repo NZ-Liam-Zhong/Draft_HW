@@ -1,0 +1,241 @@
+{
+ "scene_id": "openaoe__raw_019fefc8-a6cb-4a80-bd3f-ff6db0578248_seg_4__t0275",
+ "clip_id": "openaoe:raw_019fefc8-a6cb-4a80-bd3f-ff6db0578248_seg_4",
+ "instruction": "Adjust the right-hand keyboard switch with the screwdriver, then place and press the loose black keycap onto its empty well.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.0,
+   "action": "recover",
+   "description": "Recover or reposition the small loose part while the other hand steadies the stripped keyboard; recovery is from the dataset annotation and is partly occluded."
+  },
+  {
+   "t_start": 3.0,
+   "t_end": 15.8,
+   "action": "adjust",
+   "description": "Steady the keyboard with the left hand and use the screwdriver on the right-hand switch or key fitting."
+  },
+  {
+   "t_start": 15.8,
+   "t_end": 17.0,
+   "action": "grasp",
+   "description": "Pick up a small black keycap and orient it between the fingers."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 25.04,
+   "action": "press",
+   "description": "Align the keycap with the right-hand empty well and press or adjust it while supporting the keyboard."
+  }
+ ],
+ "objects": [
+  {
+   "name": "keyboard",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "keycap",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "accessory_case",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "spacebar",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "trim_left",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "trim_rear",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "worktable",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_00",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_01",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_02",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_03",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_04",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_05",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_06",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_07",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_08",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_09",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_10",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_11",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_12",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_13",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_14",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_keycap_15",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "usb_cable_0",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "usb_cable_1",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "green_curtain",
+   "role": "fixture",
+   "material": "cloth"
+  }
+ ],
+ "initial_state": [
+  "The keyboard lies flat on the white worktable with most keycaps removed.",
+  "The target right-hand key well is empty.",
+  "The manipulated keycap lies loose behind the keyboard.",
+  "The screwdriver lies beside the keyboard, supported by the table instead of the omitted human hand.",
+  "Other removed keycaps, spacebar and trim lie separately on the table; USB leads are looped behind the keyboard."
+ ],
+ "final_state": [
+  "The manipulated keycap is seated over the empty right-hand well.",
+  "The keyboard remains flat on the worktable."
+ ],
+ "success": {
+  "description": "The loose keycap is snapped onto the right-hand target well and remains seated for at least one second.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "keycap",
+     "b": "keyboard"
+    },
+    "op": "<=",
+    "value": 0.012,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "keycap_snap"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "match": "*"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "This segment is the adjustment and partial reassembly phase of a longer disassembly recording. No robot routine is supplied, as requested. The keyboard body origin is the target well: its local target centre is (0, 0.003, 0.0035) m. Thus the keycap-to-keyboard distance check measures placement near that well, not distance to the chassis centre. The single square keycap and target identity are inferred because fingers obscure the exact legend. The keycap_snap mechanism models press-fit retention at the target well, initially separate. Switch adjustment, electrical functionality and press travel remain unmodeled device states. Distance cannot establish a successful electrical repair or verify screwdriver torque. The final image still shows manual pressing; release and long-term mechanical retention are not visible. The dataset mentions a floor recovery at the beginning, but the visible contact sheet does not resolve its geometry. Camera intrinsics are provided; no per-frame poses exist in the supplied file. Hand-held tool and part positions are replaced by supported resting positions so the exported scene can stand still.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "switch_adjust"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

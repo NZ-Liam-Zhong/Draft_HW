@@ -1,0 +1,561 @@
+{
+  "scene_id": "egoinfinity__GX011309_2fd551aa6434",
+  "clip_id": "egoinfinity:GX011309_2fd551aa6434",
+  "instruction": "Open the beverage cooler door, retrieve the water bottle from the second shelf from the bottom, and close the door while holding the bottle.",
+  "phases": [
+    {
+      "t_start": 0,
+      "t_end": 2.5,
+      "action": "open",
+      "description": "Pull the left door edge outward about the right vertical hinge."
+    },
+    {
+      "t_start": 2.5,
+      "t_end": 5.4,
+      "action": "reach",
+      "description": "Reach to the third water bottle from the left on the second shelf from the bottom."
+    },
+    {
+      "t_start": 5.4,
+      "t_end": 6.6,
+      "action": "retrieve",
+      "description": "Grasp the bottle around its upper body and lift it over the shelf rail."
+    },
+    {
+      "t_start": 6.6,
+      "t_end": 9.0,
+      "action": "hold",
+      "description": "Hold the removed water bottle; visual inspection is excluded from the benchmark."
+    },
+    {
+      "t_start": 9.0,
+      "t_end": 11.0,
+      "action": "close",
+      "description": "Keep the bottle in one hand and push the cooler door closed with the other."
+    }
+  ],
+  "objects": [
+    {
+      "name": "beverage_cooler",
+      "role": "container",
+      "material": "jointed"
+    },
+    {
+      "name": "drink_0_0_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_0_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_0_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_0_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_0_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_0_5",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_0_6",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_0_7",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_1_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_1_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_1_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_1_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_1_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_1_5",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_1_6",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_0_1_7",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_0_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_0_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "water_bottle",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_0_5",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_0_6",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_0_7",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_1_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_1_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_1_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_1_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_1_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_1_5",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_1_6",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_1_1_7",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_0_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_0_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_0_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_0_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_0_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_0_5",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_0_6",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_0_7",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_1_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_1_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_1_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_1_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_1_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_1_5",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_1_6",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_2_1_7",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_0_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_0_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_0_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_0_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_0_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_0_5",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_0_6",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_0_7",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_1_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_1_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_1_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_1_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_1_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_1_5",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_1_6",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_3_1_7",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_0_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_0_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_0_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_0_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_0_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_0_5",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_0_6",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_0_7",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_1_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_1_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_1_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_1_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_1_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_1_5",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_1_6",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "drink_4_1_7",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "pavement",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "robot_pedestal",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "cream_glove",
+      "role": "fixture",
+      "material": "cloth"
+    },
+    {
+      "name": "bollard_band_0",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "bollard_band_1",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "bollard_band_2",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "bollard_band_3",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "bollard_band_4",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "shop_floor",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_pier",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "door_jamb",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "shop_rear_wall",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "threshold",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_control_box",
+      "role": "fixture",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "Cooler door closed at zero hinge angle.",
+    "Water bottle stands upright inside the second shelf from the bottom, third front position from the left.",
+    "Remaining drinks rest freely on five wire shelves."
+  ],
+  "final_state": [
+    "Target bottle is outside the cabinet and held by a robot gripper.",
+    "Cooler door fully closed."
+  ],
+  "success": {
+    "description": "The target bottle is outside the cooler, above the floor and held by either gripper, with the door closed.",
+    "checks": [
+      {
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "outside",
+        "args": {
+          "a": "water_bottle",
+          "b": "beverage_cooler"
+        },
+        "op": ">=",
+        "value": 1.0
+      },
+      {
+        "measure": "joint_position",
+        "args": {
+          "a": "beverage_cooler",
+          "joint": "door_hinge"
+        },
+        "op": "<=",
+        "value": 0.04,
+        "units": "rad",
+        "hold_s": 1.0,
+        "holds_at_start": true,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Corrected brief governs: cooler and water bottle are rigid in reality. The whole task is false at start because the bottle is inside. The door-closed conjunct necessarily holds initially; opening history and final finger contact must additionally be checked by the evaluator. The containment region alone does not prove a grasp. No scripted robot routine is included. Bottle caps and printed sleeves stay integrated because neither is operated. Dimensions and rear-stock count are inferred.",
+  "detail_checks": [],
+  "level2_checks_v3": [
+    {
+      "measure": "NEEDS_MEASURE:held_at_end",
+      "args": {
+        "a": "water_bottle"
+      },
+      "op": ">=",
+      "value": 1.0,
+      "tier": "PROCESS"
+    }
+  ],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

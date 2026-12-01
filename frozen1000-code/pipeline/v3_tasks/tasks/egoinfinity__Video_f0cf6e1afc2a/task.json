@@ -1,0 +1,311 @@
+{
+ "scene_id": "egoinfinity__Video_f0cf6e1afc2a",
+ "clip_id": "egoinfinity:Video_f0cf6e1afc2a",
+ "instruction": "Wake the printer and return it to sleep, load the blank paper from the side cabinet into drawer 1, and replace the leftmost toner cartridge with the spare before closing the printer.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 10.8,
+   "action": "approach",
+   "description": "Approach and inspect the sleeping printer."
+  },
+  {
+   "t_start": 10.8,
+   "t_end": 18.0,
+   "action": "press",
+   "description": "Press the wake key and wait for the screen."
+  },
+  {
+   "t_start": 18.0,
+   "t_end": 37.0,
+   "action": "press",
+   "description": "Inspect the display and press the sleep key again."
+  },
+  {
+   "t_start": 37.0,
+   "t_end": 48.0,
+   "action": "grasp",
+   "description": "Take blank paper from the side cabinet."
+  },
+  {
+   "t_start": 48.0,
+   "t_end": 54.0,
+   "action": "load",
+   "description": "Pull out the top paper drawer and place the paper flat inside."
+  },
+  {
+   "t_start": 54.0,
+   "t_end": 61.2,
+   "action": "close",
+   "description": "Align the paper and push drawer 1 closed."
+  },
+  {
+   "t_start": 61.2,
+   "t_end": 72.0,
+   "action": "remove",
+   "description": "Fold down the front cover and pull out the leftmost toner bottle."
+  },
+  {
+   "t_start": 72.0,
+   "t_end": 80.5,
+   "action": "replace",
+   "description": "Set the old bottle on the cabinet and insert the spare into the same bay."
+  },
+  {
+   "t_start": 80.5,
+   "t_end": 85.23,
+   "action": "close",
+   "description": "Close the front cover and look at the wall instructions."
+  }
+ ],
+ "objects": [
+  {
+   "name": "printer",
+   "role": "container",
+   "material": "jointed"
+  },
+  {
+   "name": "old_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "spare_toner",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "black_toner_socket",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "old_toner_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "replacement_seat",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "sleep_key",
+   "role": "manipulated",
+   "material": "jointed"
+  },
+  {
+   "name": "sleep_wake_key",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "sleep_wake",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "blank_paper",
+   "role": "manipulated",
+   "material": "paper"
+  },
+  {
+   "name": "output_document",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "cabinet_top",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "side_cabinet",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "control_console",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "telephone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_container",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Display asleep; sleep_wake off.",
+  "All printer drawers and the front cover closed.",
+  "Old toner snapped into the left bay; spare separate on cabinet.",
+  "Blank A4 paper on cabinet, outside drawer 1."
+ ],
+ "final_state": [
+  "Printer has been awakened and returned to sleep.",
+  "Blank paper lies inside closed drawer 1.",
+  "Replacement seated in the left bay; old toner removed and left on cabinet.",
+  "Front cover closed."
+ ],
+ "success": {
+  "description": "The spare replaces the original cartridge and blank paper is inside the top drawer; evaluator also verifies the wake/sleep transition history and final closed joints.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "spare_toner",
+     "b": {
+      "ranges": [
+       -0.262,
+       -0.145,
+       -0.182,
+       -0.065
+      ],
+      "z_range": [
+       0.717,
+       0.797
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "hold_s": 1.0,
+    "tier": "CORE",
+    "holds_at_start": false,
+    "note": "seated at the mated pose: origin within +-0.04 m of the mate point (-0.222,-0.105,0.757) = socket origin + snap mated rel_pose (world frame, cell void); the old check used the thin rear socket box, outside the mated pose"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "old_toner_seat"
+    },
+    "op": "==",
+    "value": "separate",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "blank_paper",
+     "b": {
+      "ranges": [
+       -0.26,
+       -0.29,
+       0.26,
+       0.26
+      ],
+      "z_range": [
+       0.438,
+       0.485
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.028
+     },
+     "statistic": "fraction",
+     "items": [
+      "bottle",
+      "bottle_2",
+      "sleep_key"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.028 m = floor z -0.002 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "World and work-surface frames coincide (void cell). Paper containment means the fraction of paper particles in the stated closed-drawer region. Joint names on printer are drawer_1_slide (0 closed, -0.34 m open) and cover_hinge (0 closed, 1.658 rad open). Require abs(drawer_1_slide)<0.005 m and cover_hinge<0.05 rad at completion; these already hold initially and are deliberately not claimed as progress checks. Require sleep_wake off->on->off in the trajectory; off alone also holds initially. The three progress checks are false by declared initial positions/states; explicit final readback is recorded in REPORT.md if available. No robot routine was requested. Screen graphics do not change with the physical key. Single sheets approximate a paper stack; toner internals are omitted. Mechanisms are 20 N snap seats, with spare initially separate and explicit mated pose. Old and replacement seats share a destination, so remove the old bottle before inserting the new one. Film moduli (2026-11-16 rollout, user-approved, sourced values; twin edit only): paper/card E 3.1e9 Pa: geometric mean of MD 4.4 / CD 2.2 GPa for ~70 g/m2 paper (Niskanen, Paper Physics).",
+ "detail_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "replacement_seat"
+   },
+   "op": "==",
+   "value": "snapped",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "sleep_wake",
+    "sequence": [
+     "awake",
+     "asleep"
+    ],
+    "min_presses": 2
+   },
+   "op": "==",
+   "value": "asleep",
+   "holds_at_start": false,
+   "tier": "PROCESS"
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "drawer_1_slide"
+   },
+   "op": "<=",
+   "value": 0.005,
+   "units": "m",
+   "hold_s": 1.0,
+   "note": "drawer 1 closed",
+   "tier": "CORE",
+   "holds_at_start": true
+  },
+  {
+   "measure": "joint_position",
+   "args": {
+    "a": "printer",
+    "joint": "cover_hinge"
+   },
+   "op": "<=",
+   "value": 0.1,
+   "units": "rad",
+   "hold_s": 1.0,
+   "note": "printer closed",
+   "tier": "CORE",
+   "holds_at_start": true
+  }
+ ],
+ "not_modelled": [
+  "printer_sleep_power_state"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

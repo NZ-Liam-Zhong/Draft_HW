@@ -1,0 +1,165 @@
+{
+  "scene_id": "egoinfinity__a76bc407851141188e385dbdc098d108",
+  "clip_id": "egoinfinity:a76bc407851141188e385dbdc098d108",
+  "instruction": "Pick up the white power adapter from the wooden floor and plug it into the left socket of the wall outlet.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 1.75,
+      "action": "reach",
+      "description": "charger_adapter lies on wooden_floor ~10 cm in front of wall_baseboard, prongs toward +y (image left), trailing_charging_cord looping toward the camera; the right hand reaches in"
+    },
+    {
+      "t_start": 1.75,
+      "t_end": 4.5,
+      "action": "grasp_lift",
+      "description": "the hand grasps the rigid housing of charger_adapter on wooden_floor and lifts it up toward wall_outlet, the cord trailing"
+    },
+    {
+      "t_start": 4.75,
+      "t_end": 10.25,
+      "action": "align_insert_release",
+      "description": "the hand aligns the prongs with the left (+y) socket of wall_outlet, presses charger_adapter in until seated and releases it; it stays plugged in"
+    },
+    {
+      "t_start": 10.25,
+      "t_end": 12.5,
+      "action": "hold",
+      "description": "charger_adapter stays plugged in the left socket on its own, the cord hanging down to the floor"
+    }
+  ],
+  "objects": [
+    {
+      "name": "charger_adapter",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "trailing_charging_cord",
+      "role": "manipulated",
+      "material": "cable"
+    },
+    {
+      "name": "wall_outlet",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "outlet_plate",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "coax_outlet_middle",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "coax_outlet_right",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_surface",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wall_baseboard",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "door_trim",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "wooden_floor",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "charger_adapter lies flat on wooden_floor in front of wall_baseboard, prongs toward +y (mechanism adapter_in_outlet: unplugged)",
+    "trailing_charging_cord is held in the adapter's USB-C port (mechanism cable_in_adapter: plugged) and lies in a loop on the floor"
+  ],
+  "final_state": [
+    "charger_adapter plugged into the LEFT (+y) socket of wall_outlet, supported by it alone (adapter_in_outlet: plugged)",
+    "trailing_charging_cord still in the adapter (cable_in_adapter: plugged), running down to the floor",
+    "the robot's grippers are clear of charger_adapter"
+  ],
+  "success": {
+    "description": "charger_adapter is plugged into the LEFT socket of wall_outlet (plug mechanism plugged; the right socket or resting against the plates does not count) and stays there after the robot releases it (hands_clear held 1 s together with plugged); it is no longer on wooden_floor (height, held); the white charging cable is still attached (cable_in_adapter plugged).",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "adapter_in_outlet"
+        },
+        "op": "==",
+        "value": "plugged",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      },
+      {
+        "measure": "distance",
+        "args": {
+          "a": "charger_adapter",
+          "b": "outlet_slot_left_0"
+        },
+        "op": "<=",
+        "value": 0.035,
+        "units": "m",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE"
+      }
+    ]
+  },
+  "notes": "Frame: cell void, floor top z = 0.003, +x toward the wall, wall face x = 0.098 facing -x, +y along the wall (LEFT in the clip image), +z up. adapter_in_outlet is an rss.plug (plug charger_adapter, socket wall_outlet) built unplugged with mated = the LEFT (+y, 19 mm off the receptacle centre) socket the person uses (t012.49), the adapter's back face 1.8 mm off the receptacle face (1.2 mm clear of the 0.6 mm slot / tape decals); insert_axis (-1,0,0) = out of the socket; it re-seats only lined up on that socket's axis (within 2 mm / 0.05 rad), so the right socket or the coax plates never read plugged. break_force 500 N on both plugs (far above a real plug's retention) because the Isaac mated self-check teleports only the adapter while the cable stays on the floor and would otherwise snap the cable joint (sister twins' finding). height >= 0.20 m = off the floor (start 0.0142 m, seated 0.293 m): 'no longer in contact with wooden_floor' and 'not fallen back'. distance to wall_outlet <= 35 mm. hands_clear held 1 s together with plugged = released and holds by itself; a partial insertion that drops fails plugged/height. trailing_charging_cord is an rss.rod on SuperDex held in the adapter's port by the soft rss.plug cable_in_adapter (its first two nodes): a pulled-out cord reads unplugged.",
+  "detail_checks": [
+    {
+      "measure": "height",
+      "args": {
+        "a": "charger_adapter"
+      },
+      "op": ">=",
+      "value": 0.2,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "mechanism_state",
+      "args": {
+        "a": "cable_in_adapter"
+      },
+      "op": "==",
+      "value": "plugged",
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "DETAIL"
+    },
+    {
+      "measure": "distance",
+      "args": {
+        "a": "charger_adapter",
+        "b": "wall_outlet"
+      },
+      "op": "<=",
+      "value": 0.035,
+      "units": "m",
+      "hold_s": 1.0,
+      "holds_at_start": false,
+      "tier": "DETAIL"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true
+}

@@ -1,0 +1,20 @@
+--- ../base/run_gap.py	2026-11-15 12:12:05.998563057 +0000
++++ run_gap.py	2026-11-15 12:12:06.033566673 +0000
+@@ -176,6 +176,9 @@
+         return res
+ 
+     twin, bundle, goal_f, l2a = PL.fetch_inputs(sid, work)
++    # the twin's run/ dir (its own output dir: some scene.py write run/build_stack.txt while building, 019fe71c) is
++    # empty in the bucket, so the rsync never creates it -> every Isaac start crashed with FileNotFoundError
++    (Path(twin) / "run").mkdir(parents=True, exist_ok=True)
+     if not a.no_task_sync:
+         res["task_sync"] = task_resync(sid, twin, work)
+     if not goal_f.exists():
+@@ -282,6 +285,7 @@
+     if not (tw / "task.json").exists():
+         shutil.copytree(twin, tw, symlinks=True, dirs_exist_ok=True,
+                         ignore=shutil.ignore_patterns("doability", "run", "*.mp4"))
++    (tw / "run").mkdir(parents=True, exist_ok=True)   # copied without the source run/ outputs; scene.py may write there
+     if _sha(tw / "task.json") != _sha(Path(twin) / "task.json"):   # an older gap twin keeps a stale task.json
+         shutil.copy(Path(twin) / "task.json", tw / "task.json")
+         res.setdefault("task_sync", {})["gap_twin_task_replaced"] = True

@@ -1,0 +1,341 @@
+--- a/robosimstudio/robosimstudio/specs/mechanism.py
++++ b/robosimstudio/robosimstudio/specs/mechanism.py
+@@ -1077,8 +1077,11 @@
+     * latching (``latch=True``, push-on push-off): every press (in past ``trigger``, after having come back
+       above ``release``) toggles ``off`` <-> ``on``; the cap still springs back.
+ 
+-    A task reads ``sim.mechanisms[name].state``. The device must not move (a static part, or ``on=None``: the
+-    world); a button on a free body is not supported. Needs ``physics=rss.MUJOCO_500HZ``.
++    A task reads ``sim.mechanisms[name].state``. The device may be static (a machine, a wall panel), the world
++    (``on=None``), or a part that moves: a free body (a hand-held drill, a phone turned over, a speaker held up)
++    or a link of an articulated asset (``"printer/panel"``, a hinged cabinet door). On a moving device the
++    button's slide hangs off the device's body and travels with it; the cap is built right after its device
++    (nothing may be declared to build between them). Needs ``physics=rss.MUJOCO_500HZ``, the device on MuJoCo too.
+ 
+     Args:
+         name: The button's name in the scene.
+@@ -1087,7 +1090,8 @@
+             mushroom button ~4-6 mm).
+         press_force: The push [N] it takes to press it to ``trigger`` (a tactile switch ~1.5-3 N, a printer key
+             ~3-5 N, an industrial push button ~5-15 N).
+-        on: The device it is in (static), or ``None`` for the world.
++        on: The device it is in (static or moving: an entity's name, or ``"entity/body"`` for a link), or
++            ``None`` for the world.
+         latch: Push-on push-off (``off`` / ``on``) rather than momentary (``released`` / ``pressed``).
+         axis: The direction it is pushed in, in the cap's own frame as built; ``(0, 0, -1)`` presses down.
+         trigger: How far in [m] it registers a press; ``None`` is 60 % of ``travel``.
+@@ -1135,15 +1139,17 @@
+     to the other stop. Its state is the side of centre it is on (flipping ``0.1 * throw`` past centre). Its
+     contacts with the device are off.
+ 
+-    A task reads ``sim.mechanisms[name].state``. The device must not move (a static part, or ``on=None``: the
+-    world). Needs ``physics=rss.MUJOCO_500HZ``.
++    A task reads ``sim.mechanisms[name].state``. The device may be static, the world (``on=None``), or a part
++    that moves (a free body -- a breaker flipped in the hand, a drill's direction slider -- or an articulated
++    asset's link): then the hinge hangs off the device's body and travels with it. Needs
++    ``physics=rss.MUJOCO_500HZ``.
+ 
+     Args:
+         name: The switch's name in the scene.
+         body: The lever (or rocker): an entity's name (a free body).
+         flip_torque: The torque [N m] about the axis that flips it (a panel toggle ~0.02-0.05 N m, a machine's
+             lever switch ~0.1-0.5 N m).
+-        on: The device it is on (static), or ``None`` for the world.
++        on: The device it is on (static or moving; ``"entity/body"`` for a link), or ``None`` for the world.
+         throw: The angle [rad] between its two stops.
+         axis: The hinge, in the lever's frame, pointing so that a right-handed turn about it goes off -> on.
+         pivot: A point on the hinge, in the lever's frame.
+--- a/robosimstudio/robosimstudio/core/mechanisms.py
++++ b/robosimstudio/robosimstudio/core/mechanisms.py
+@@ -90,7 +90,8 @@
+ row in motion is no steady load).
+ 
+ A **button** and a **switch** (``rss.button``, ``rss.switch``) are not welds:
+-their part is on a real joint to its (static) device, a prismatic one along the
++their part is on a real joint to its device (the world for a static one; the
++device's own body, as a link of its articulation, for one that moves), a prismatic one along the
+ button's push or a revolute one about the lever's hinge, with limits at its
+ stops and a spring that is MuJoCo's own passive joint spring
+ (``mujoco:dof_passive_stiffness`` about ``dof_springref``: a button's pushes it
+--- a/robosimstudio/robosimstudio/scene/mechanisms.py
++++ b/robosimstudio/robosimstudio/scene/mechanisms.py
+@@ -27,13 +27,18 @@
+ A button and a switch (``rss.button``, ``rss.switch``) have no row either: their
+ part is built on a real joint instead of a free one. While the part's entity
+ builds, :func:`mounting` stands in for ``builder.add_body`` and adds the link on
+-a prismatic (a button) or revolute (a switch) joint to the world at the pose it
+-is built at -- the device is static, so the world is where it stands -- with
+-its stops as joint limits and its spring as MuJoCo's passive joint spring
++a prismatic (a button) or revolute (a switch) joint at the pose it is built at,
++with its stops as joint limits and its spring as MuJoCo's passive joint spring
+ (``mujoco:dof_passive_stiffness`` about ``mujoco:dof_springref``); the
+ entity's own free-joint coordinates are then disowned (it has none to write
+-at a reset). :func:`add_mechanism_rows` checks the device is static and turns
+-off the part's contacts with it (it travels into its housing).
++at a reset). A static device (or none) is the world, so the joint's parent is
++the world where the part stands. A device that moves -- a hand-held drill, a
++phone turned over, a breaker carried in a batch, a link of an articulated
++printer or a hinged cabinet door -- is the joint's parent instead: the part is
++built right after its device (:func:`order_for_mounts`) and its joint appended
++to the device's articulation, so MuJoCo steps it as a child of the device's
++body and it travels with it. :func:`add_mechanism_rows` turns off the part's
++contacts with its device (it travels into its housing).
+ """
+ 
+ from __future__ import annotations
+@@ -54,6 +59,7 @@
+     "device_mounts",
+     "mounting",
+     "nearest_on_body",
++    "order_for_mounts",
+     "resolve_part",
+     "seal_ties",
+     "stick_pins",
+@@ -97,15 +103,87 @@
+     return out
+ 
+ 
++def order_for_mounts(specs: Sequence[Any], mounts: dict[str, Any]) -> list[Any]:
++    """``specs`` (things to build, each with a ``name``) with every button's or switch's part right after its device.
++
++    A part on a moving device is a link of the device's articulation, whose joints must be contiguous: nothing
++    may build between the device and its parts. A part whose device is not among ``specs`` (a static device,
++    built with the scenery, or the world) keeps its place.
++    """
++    specs = list(specs)
++    names = [str(getattr(s, "name", "")) for s in specs]
++    parts = {
++        part: str(spec.a).partition("/")[0]
++        for part, spec in mounts.items()
++        if spec.a and str(spec.a).partition("/")[0] in names and part in names
++    }
++    if not parts:
++        return specs
++    out = [s for s in specs if str(getattr(s, "name", "")) not in parts]
++    for part, device in parts.items():
++        if device in parts:
++            raise ValueError(f"{mounts[part].type} {mounts[part].name!r}: its device {device!r} is itself a mounted part")
++    for part, device in sorted(parts.items(), key=lambda kv: names.index(kv[0]), reverse=True):
++        at = next(i for i, s in enumerate(out) if str(getattr(s, "name", "")) == device)
++        out.insert(at + 1, specs[names.index(part)])
++    return out
++
++
++def _mount_parent(builder: newton.ModelBuilder, entities: Sequence[Any], spec: Any) -> int:
++    """The body a button's or switch's joint hangs off: its device's, if that moves; -1 (the world) if it does not.
++
++    Raises:
++        ValueError: The device moves but has not been built yet (it must build before its parts).
++    """
++    if not spec.a:
++        return -1
++    device_name = str(spec.a).partition("/")[0]
++    if not any(getattr(e, "name", None) == device_name for e in entities):
++        return -1  # not built in this loop: scenery, which is static
++    device = resolve_part(builder, entities, spec.a, spec.name)
++    return -1 if _is_static(builder, device) else int(device)
++
++
++def _append_to_articulation(builder: newton.ModelBuilder, spec: Any, parent: int, joint: int) -> int:
++    """Put ``joint`` (a part's, on ``parent``) in the articulation ``parent`` is a link of; returns its index."""
++    owner = next(
++        (j for j, c in enumerate(builder.joint_child) if int(c) == parent and int(builder.joint_articulation[j]) >= 0),
++        None,
++    )
++    if owner is None:
++        raise ValueError(
++            f"{spec.type} {spec.name!r}: its device {spec.a!r} is a body in no articulation, so its part cannot be "
++            "a link of it"
++        )
++    art = int(builder.joint_articulation[owner])
++    if int(builder.articulation_end[art]) != int(joint):
++        raise ValueError(
++            f"{spec.type} {spec.name!r}: something was built between its device {spec.a!r} and its part {spec.b!r}; "
++            "a part on a moving device must build right after it (its joint joins the device's articulation)"
++        )
++    builder.articulation_end[art] = int(joint) + 1
++    builder.joint_articulation[joint] = art
++    return art
++
++
+ @contextmanager
+ def mounting(
+-    builder: newton.ModelBuilder, entity: Any, mounts: dict[str, Any], mounted: dict[str, dict], *, sim_dt: float
++    builder: newton.ModelBuilder,
++    entity: Any,
++    mounts: dict[str, Any],
++    mounted: dict[str, dict],
++    *,
++    sim_dt: float,
++    entities: Sequence[Any] = (),
+ ) -> Iterator[None]:
+     """While ``entity`` builds, its first ``add_body`` is a link on the joint of the button or switch naming it.
+ 
+-    ``mounted[mechanism name]`` gets ``{"body", "joint", "articulation"}``. The entity's free-joint coordinates
+-    (``coord_start``/``dof_start``) are disowned once it has built: its part has none, and a reset writing
+-    seven of them over its one would corrupt every coordinate after it.
++    ``mounted[mechanism name]`` gets ``{"body", "joint", "articulation", "parent"}``. The entity's free-joint
++    coordinates (``coord_start``/``dof_start``) are disowned once it has built: its part has none, and a reset
++    writing seven of them over its one would corrupt every coordinate after it.
++
++    ``entities`` are the ones built so far. A device among them that moves is the joint's parent (the part
++    joins its articulation); a static one, or none, is the world.
+     """
+     spec = mounts.get(getattr(entity, "name", None))
+     if spec is None:
+@@ -119,11 +197,21 @@
+     def add_body(*, xform=None, label=None, **kwargs):
+         if made:
+             return original(xform=xform, label=label, **kwargs)
++        parent = _mount_parent(builder, entities, spec)
+         body = int(builder.add_link(xform=xform, label=label, **kwargs))
+         pose = wp.transform_identity() if xform is None else xform
+-        joint = _device_joint(builder, spec, body, pose, float(sim_dt), label or spec.name)
+-        builder.add_articulation([joint], label=f"{label or spec.name}_articulation")
+-        made.update(body=body, joint=int(joint), articulation=int(builder.articulation_count) - 1)
++        if parent >= 0:
++            # the part's rest pose in its device's frame: the joint rides the device
++            p = np.asarray(pose, dtype=np.float64).reshape(7)
++            rel = relative_pose(np.asarray(builder.body_q[parent], dtype=np.float64).reshape(7), p)
++            pose = wp.transform(wp.vec3(*map(float, rel[:3])), wp.quat(*map(float, rel[3:7])))
++        joint = _device_joint(builder, spec, body, pose, float(sim_dt), label or spec.name, parent=parent)
++        if parent >= 0:
++            art = _append_to_articulation(builder, spec, parent, joint)
++        else:
++            builder.add_articulation([joint], label=f"{label or spec.name}_articulation")
++            art = int(builder.articulation_count) - 1
++        made.update(body=body, joint=int(joint), articulation=art, parent=parent)
+         return body
+ 
+     def disown() -> None:
+@@ -152,8 +240,11 @@
+         disown()
+ 
+ 
+-def _device_joint(builder: newton.ModelBuilder, spec: Any, body: int, pose: Any, dt: float, label: str) -> int:
+-    """The button's prismatic or the switch's revolute joint from the world to ``body`` where it is built."""
++def _device_joint(
++    builder: newton.ModelBuilder, spec: Any, body: int, pose: Any, dt: float, label: str, *, parent: int = -1
++) -> int:
++    """The button's prismatic or the switch's revolute joint from ``parent`` (the world, or a moving device's
++    body) to ``body`` where it is built; ``pose`` is the part's rest pose in ``parent``'s frame."""
+     import warp as wp
+ 
+     stiffness, rest = spec.spring
+@@ -182,7 +273,7 @@
+     if spec.type == "button":
+         return int(
+             builder.add_joint_prismatic(
+-                parent=-1,
++                parent=int(parent),
+                 parent_xform=pose,
+                 child_xform=wp.transform_identity(),
+                 limit_lower=0.0,
+@@ -194,7 +285,7 @@
+     off, on = spec.ends
+     return int(
+         builder.add_joint_revolute(
+-            parent=-1,
++            parent=int(parent),
+             parent_xform=wp.transform_multiply(pose, pivot),
+             child_xform=pivot,
+             limit_lower=float(off),
+@@ -498,10 +589,13 @@
+     if resolve_part(builder, entities, spec.b, spec.name) != body:
+         raise ValueError(f"{kind} {spec.name!r}: name the part by its entity alone ({spec.b!r} names another body)")
+     device = resolve_part(builder, entities, spec.a, spec.name) if spec.a else -1
+-    if not _is_static(builder, device):
++    parent = int(made.get("parent", -1))
++    if parent >= 0 and parent != device:
++        raise ValueError(f"{kind} {spec.name!r}: its part was built on body {parent}, not its device {spec.a!r}")
++    if parent < 0 and not _is_static(builder, device):
+         raise ValueError(
+-            f"{kind} {spec.name!r}: its device {spec.a!r} is a free body; a {kind} on a moving device is not "
+-            "supported -- make the device static (a machine, a printer) or name on=None"
++            f"{kind} {spec.name!r}: its device {spec.a!r} moves but was not built before its part, so the part "
++            "could not be put on it; build the device in the same scene (a free or articulated part)"
+         )
+     if spec.a:
+         owner = _entity(entities, str(spec.a).partition("/")[0], spec.name)
+--- a/robosimstudio/robosimstudio/scene/compiler.py
++++ b/robosimstudio/robosimstudio/scene/compiler.py
+@@ -61,7 +61,7 @@
+ from .entity import Entity
+ from .frames import in_surface, surface_frame
+ from .handles import ArmHandle, RegionHandle, SceneHandles
+-from .mechanisms import add_mechanism_rows, device_mounts, mounting
++from .mechanisms import add_mechanism_rows, device_mounts, mounting, order_for_mounts
+ from .physics import PhysicsProgram, register_custom_attributes
+ from .physics import compose as _compose
+ from .registry import get_cell
+@@ -804,7 +804,8 @@
+     mounts = device_mounts(getattr(request, "mechanisms", ()) if dynamics else ())
+     mounted: dict[str, dict] = {}
+     sim_dt = 1.0 / (float(arrangement.control_hz) * int(arrangement.substeps))
+-    for spec in (s for s in ordered if build_stage(s) != "scenery") if dynamics else ():
++    # A part on a moving device builds right after it: its joint joins the device's articulation.
++    for spec in order_for_mounts([s for s in ordered if build_stage(s) != "scenery"], mounts) if dynamics else ():
+         entity = _make_entity(spec, arrangement, gripper_span=gripper_span)
+         entity.frame = frame
+         entity.embodiment = embodiment
+@@ -817,7 +818,7 @@
+         # for every other entity this is the no-op it was before.
+         if replicated and hasattr(entity, "replicated"):
+             entity.replicated = True
+-        with mounting(builder, entity, mounts, mounted, sim_dt=sim_dt):
++        with mounting(builder, entity, mounts, mounted, sim_dt=sim_dt, entities=entities):
+             entity.build_into(builder, episode)
+         entities.append(entity)
+ 
+--- a/rss_real2sim_pipeline/rss_isaac_export/usd_export.py
++++ b/rss_real2sim_pipeline/rss_isaac_export/usd_export.py
+@@ -566,7 +566,9 @@
+         self.articulation_roots: list[str] = []
+         for a, joints in art_joints.items():
+             real = [j for j in joints if int(jt[j]) != _JOINT["FREE"] and j not in self.device_joints]
+-            bodies = sorted({int(jc[j]) for j in joints if int(jc[j]) >= 0})
++            # A button's or switch's part on a moving device is a link of the device's articulation in RoboSimStudio;
++            # in the stage it is a plain rigid body on _device's maximal joint, so it is no link of the device's.
++            bodies = sorted({int(jc[j]) for j in joints if int(jc[j]) >= 0 and j not in self.device_joints})
+             # A rope (capsules on cable joints) is not an articulation in PhysX: its first capsule hangs off a
+             # free joint outside the group, and an articulation joined to an outside body blows up. Plain rigid
+             # bodies with maximal-coordinate joints are the standard PhysX rope.
+@@ -1107,7 +1109,8 @@
+ 
+         * ``joint``: a ``PrismaticJoint`` (a button, X along its push, 0 at rest, limits 0..travel) or a
+           ``RevoluteJoint`` (a switch, X along its hinge through the pivot, 0 as built, limits at its stops in
+-          degrees) from the device (a static device is the world: frame 0 in world) to the part, excluded from
++          degrees) from the device (a static device is the world: frame 0 in world; a moving one -- a free body or
++          an articulation's link -- is body0, frame 0 in its frame) to the part, excluded from
+           articulations, always enabled, frames at the part's rest pose, ``state:<linear|angular>:physics:position``
+           the coordinate it had at export.
+         * the spring, as the joint's drive: a button's linear drive is RoboSimStudio's passive spring (its
+@@ -1126,16 +1129,15 @@
+         if not rigid[b]:
+             self.unsupported[f"{spec.type} {spec.name!r}: its part is not a rigid body in the stage"] += 1
+             return
+-        if rigid[a]:
+-            self.unsupported[f"{spec.type} {spec.name!r}: its device is a moving body (not supported)"] += 1
+-            return
+         rest = np.asarray(m.rel_pose, float)
+         rest_w = compose(pose(a), rest)  # the part at rest (q = 0), in the world
+         axis_b = np.asarray(spec.axis, float)
+         align = _quat_from_two([1.0, 0.0, 0.0], axis_b)  # joint X -> the axis, in the part's frame
+         pivot = np.zeros(3) if spec.type == "button" else np.asarray(spec.pivot, float)
+         f1 = np.concatenate([pivot, align])
+-        f0 = compose(rest_w, f1)
++        # A moving device (a free body, an articulation's link) is the joint's body0, its frame the part's rest
++        # pose in the device's frame; a static one is the world, the frame in world.
++        f0 = compose(rest, f1) if rigid[a] else compose(rest_w, f1)
+         button = spec.type == "button"
+         kind = "Prismatic" if button else "Revolute"
+         path = f"{scope}/joint"
+@@ -1143,6 +1145,8 @@
+         joint.CreateAxisAttr("X")
+         joint.CreateExcludeFromArticulationAttr(True)
+         joint.CreateJointEnabledAttr(True)
++        if rigid[a]:
++            joint.CreateBody0Rel().SetTargets([Sdf.Path(self.body_path[a])])
+         joint.CreateBody1Rel().SetTargets([Sdf.Path(self.body_path[b])])
+         joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, f0[:3])))
+         joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(f0[3:7]))

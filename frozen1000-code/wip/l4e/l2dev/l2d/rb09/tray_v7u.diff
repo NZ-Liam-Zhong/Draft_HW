@@ -1,0 +1,133 @@
+--- ../rebase/planner_lib.v3r.py	2026-11-15 05:20:56.020999410 +0000
++++ ../work/planner_lib.v7.py	2026-11-15 07:23:55.175228987 +0000
+@@ -552,7 +552,7 @@
+     return (d + 180) % 360 - 180
+ 
+ 
+-def plan_transit(car, ps, qs, pg, qg):
++def plan_transit(car, ps, qs, pg, qg, rrt=True):
+     """Waypoints [(p, q)] for the object from its lifted start to above its goal: lift, rotate, transit at a safe
+     height, descend. RRT-Connect (positions, fixed orientation) when no straight transit height works."""
+     zs, zg = ps[2], pg[2]
+@@ -575,6 +575,8 @@
+         if car.rot_clear(b, qs, qg) and car.seg_clear(a, b, qs):
+             return [(a, qs), (b, qs), (b, qg)], "straight", H
+     log("planner: straight transit failed:", fails[:4], "...", fails[-2:], "last hit", car.last_hit)
++    if not rrt:
++        return None, "no_path", None
+     # RRT-Connect at the goal orientation, from above the start (rotation done there) to above the goal
+     for dz in (0.06, 0.12, 0.2, 0.3):
+         a = (ps[0], ps[1], zs + dz)
+@@ -681,9 +683,51 @@
+     return float(_np.linalg.norm(_np.asarray(p) - exp_p))
+ 
+ 
+-def pick_two_pair(cands, same_variant=None):
++def _com_pair(cands, com, same_variant=None):
++    """l2d: two grasps of one orientation whose pad-to-pad segment passes within 3 cm over the centre of mass
++    (0.2 <= t <= 0.8). Both pads fix a hinge line; a part held on a line far from its COM tips about it and does
++    not come up level (a tray held at two points of one rim). None if no such pair."""
++    by = {}
++    for c in cands:
++        by.setdefault(tuple(round(x, 3) for x in c["q"]), []).append(c)
++    best = None
++    for cs in by.values():
++        for i, a0 in enumerate(cs):
++            for b0 in cs[i + 1:]:
++                a, b = a0, b0
++                dx, dy = b["tcp"][0] - a["tcp"][0], b["tcp"][1] - a["tcp"][1]
++                L2 = dx * dx + dy * dy
++                if L2 < 0.01:
++                    continue
++                t = ((com[0] - a["tcp"][0]) * dx + (com[1] - a["tcp"][1]) * dy) / L2
++                perp = abs((com[0] - a["tcp"][0]) * dy - (com[1] - a["tcp"][1]) * dx) / math.sqrt(L2)
++                if not (0.2 <= t <= 0.8) or perp > 0.03:
++                    continue
++                if a.get("var") != b.get("var"):
++                    lo_, hi_ = (a, b) if a.get("var", 0) <= b.get("var", 0) else (b, a)
++                    if same_variant is None or not same_variant(hi_, lo_):
++                        continue
++                    keep = {k_: lo_.get(k_) for k_ in ("exact", "flip", "drop", "var")}
++                    if hi_ is b:
++                        b = dict(b, **keep)
++                    else:
++                        a = dict(a, **keep)
++                L = math.sqrt(L2)
++                s = -min(t, 1.0 - t) * L + 0.5 * abs(1.0 - 2.0 * t) * L + 3.0 * perp + a["score"] + b["score"] + \
++                    0.05 * (a.get("var") or 0)
++                if best is None or s < best[0]:
++                    best = (s, a, b)
++    return [best[1], best[2]] if best else None
++
++
++def pick_two_pair(cands, same_variant=None, com=None):
+     """Two grasps with the same gripper orientation on opposite sides of the centre of mass, valid for the same goal
+-    variant (same_variant(a, b) re-checks b under a's variant when they differ). Best: wide, balanced."""
++    variant (same_variant(a, b) re-checks b under a's variant when they differ). Best: wide, balanced.
++    l2d: with com given, pairs whose segment passes over the COM come first (_com_pair)."""
++    if com is not None:
++        pr = _com_pair(cands, com, same_variant)
++        if pr:
++            return pr
+     by = {}
+     for c in cands:
+         by.setdefault(tuple(round(x, 3) for x in c["q"]), []).append(c)
+@@ -1124,6 +1168,7 @@
+         if yo[3] >= 5.0:
+             gvar += [(False, fl, 0.0, goal_object_pose(name, q0, goal, exact=False, flip=fl)) for fl in (False, True)]
+         cands = grasp_candidates(name)
++        _com_now = world_points(name).mean(0)
+         if not cands:
+             status(object=name, status="no_grasp", detail=f"no parallel-jaw slice fits the 85 mm stroke: {_GDBG.get(name)}")
+             return False
+@@ -1149,7 +1194,9 @@
+                 valid.append(c)
+             nchk = nchk + 1
+             # enough: 40 valid grasps of which one reaches the exact goal orientation (or 600 checked)
+-            if (len(valid) >= 40 and any(v.get("exact") for v in valid)) or nchk >= 600:
++            # l2d: a two-gripper part also needs a pair over its COM among them (else keep checking, cap 600)
++            if (len(valid) >= 40 and any(v.get("exact") for v in valid) and
++                    (not need_two or _com_pair(valid, _com_now) is not None)) or nchk >= 600:
+                 break
+             else:
+                 why[r] = why.get(r, 0) + 1
+@@ -1173,7 +1220,18 @@
+                     gv_ = gvar[ref.get("var", 0)][3]
+                     _memo[key_] = grasp_ok(c_, ign, (gv_[0], gv_[1]), name)[0]
+                 return _memo[key_]
+-            pair = pick_two_pair(valid, _same)
++            pair = pick_two_pair(valid, _same, com=world_points(name).mean(0))
++            # l2d: a pair whose grippers cannot be carried to the goal (descent blocked by a neighbour at the goal) only
++            # fails after the lift; check the straight transit for the planned assembly first and try the next pairs.
++            # No pair with a straight transit -> keep the first pair (RRT may still find a path after the lift).
++            pk_, alt_ = pair, list(valid)
++            for _k in range(6):
++                if not pk_ or _pair_transit_ok(name, pk_, p0, q0, goal):
++                    pair = pk_ or pair
++                    break
++                drop_ = {(c_["kind"], round(c_["yaw"], 1), round(c_["tcp"][0], 3), round(c_["tcp"][1], 3)) for c_ in pk_}
++                alt_ = [v for v in alt_ if (v["kind"], round(v["yaw"], 1), round(v["tcp"][0], 3), round(v["tcp"][1], 3)) not in drop_]
++                pk_ = pick_two_pair(alt_, _same, com=world_points(name).mean(0))
+             if pair and len(grippers) < 2:
+                 status(object=name, status="need_two", detail=f"span {nhor:.3f} m, mass {m:.2f} kg")
+                 return False
+@@ -1315,6 +1373,19 @@
+     return False
+ 
+ 
++def _pair_transit_ok(name, pair, p0, q0, goal):
++    """l2d: straight transit (lift 3 cm, transit, descend) for the object held by `pair` as planned (TCPs relative to
++    its current pose, pads at the grasp width) to the pair's goal variant."""
++    rels = [(tuple(Rm(q0).T @ (_np.asarray(c["tcp"]) - _np.asarray(p0))), qn(qmul(qinv(q0), c["q"]))) for c in pair]
++    car = Carry(name, list(grippers[:len(pair)]), rels, [max(c["width"], 0.0) for c in pair])
++    car.riders(p0, q0)
++    p2, q2 = goal_object_pose(name, q0, goal, exact=bool(pair[0].get("exact")), flip=bool(pair[0].get("flip")),
++                              drop=pair[0].get("drop", 0.0))[:2]
++    wps = plan_transit(car, (p0[0], p0[1], p0[2] + 0.03), q0, (p2[0], p2[1], p2[2] + 0.008), q2, rrt=False)[0]
++    log(f"l2d: pair transit precheck {[[round(x, 3) for x in c['tcp']] for c in pair]} ok {wps is not None}")
++    return wps is not None
++
++
+ def _release(car):
+     for gr in car.gs:
+         gr.open(width=min(STROKE, gr.width() + 0.02), wait=False)

@@ -1,0 +1,12 @@
+# Job f7cfc20r (owner: fixer f7c, rss-fix-l4j) -- FINAL film-material exporter A/B on ONE scene, REBASED on tape deploy (old film pipe 68b518aa, new faeb6dd5): openaoe__raw_019ff5d7-e834-4e56-8401-5878b5e226b9_seg_2
+Runner: bash
+Timeout: 105
+Result: self
+Success: gsutil -q stat gs://rss-frozen1000-sync/jobpool/out/f7c/f7cfc20r/RESULT.md
+Est.: 1 Isaac slot (GPU), 2 robosimstudio exports + 2 isaac_check + 2 level1, 30-70 min, ~3 cores. Toolkit pinned: both exporter arms + isaac_check carried in fcpkg.tgz (md5-checked); level1/isaac/robosimstudio = live, md5s recorded in RESULT.md. Writes only ~/rss/pool/f7cfc20r/. Re-runnable from scratch.
+## Setup
+mkdir -p ~/rss/pool/f7cfc20r && gsutil -q cp gs://rss-frozen1000-sync/jobpool/inputs/f7c/fcjob2.sh ~/rss/pool/f7cfc20r/fcjob2.sh && echo "a1393d323cce2a944f23b4fe1b012bf0  /home/test/rss/pool/f7cfc20r/fcjob2.sh" | md5sum -c
+## Run
+bash ~/rss/pool/f7cfc20r/fcjob2.sh f7cfc20r openaoe__raw_019ff5d7-e834-4e56-8401-5878b5e226b9_seg_2 14c21ea66ad17d86e859b6ac9375a002 3 RSS_FR_REST_BEND=flat
+## Output
+Uploaded by the script to gs://rss-frozen1000-sync/jobpool/out/f7c/f7cfc20r/: RESULT.md (first line '# f7cfc20r DONE|FAILED'), out.tgz.

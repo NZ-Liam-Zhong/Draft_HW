@@ -1,0 +1,145 @@
+{
+ "scene_id": "egoinfinity__abb8f2c1d9e24f9bb2bcd75d8c76abfd",
+ "clip_id": "egoinfinity:abb8f2c1d9e24f9bb2bcd75d8c76abfd",
+ "instruction": "Pick up the green gum bottle from the table and place it upright on the white plate.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 2.4,
+   "action": "approach",
+   "description": "The right hand approaches the closed green bottle behind and right of the plate."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 3.4,
+   "action": "grasp",
+   "description": "The thumb contacts the front of the bottle and the fingers wrap around its far side."
+  },
+  {
+   "t_start": 3.4,
+   "t_end": 5.5,
+   "action": "transport",
+   "description": "The hand lifts the bottle and carries it forward and left over the plate."
+  },
+  {
+   "t_start": 5.5,
+   "t_end": 6.8,
+   "action": "place",
+   "description": "The hand lowers the upright bottle until its flat base rests in the plate's well."
+  },
+  {
+   "t_start": 6.8,
+   "t_end": 8.5,
+   "action": "release",
+   "description": "The fingers release the bottle and withdraw to the right."
+  },
+  {
+   "t_start": 8.5,
+   "t_end": 11.83,
+   "action": "rest",
+   "description": "The closed bottle remains upright and still on the plate."
+  }
+ ],
+ "objects": [
+  {
+   "name": "gum_bottle",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "plate",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "The closed green gum bottle stands upright on the glass tabletop behind and right of the empty white plate.",
+  "The white ceramic plate remains stationary on the table."
+ ],
+ "final_state": [
+  "The green gum bottle rests upright within the white plate's central well.",
+  "The hand is clear of the bottle and the cap is still closed."
+ ],
+ "success": {
+  "description": "The bottle is centered over the plate, supported at the height of its well, upright, stationary, and clear of the hands.",
+  "checks": [
+   {
+    "measure": "distance",
+    "args": {
+     "a": "gum_bottle",
+     "b": "plate"
+    },
+    "op": "<=",
+    "value": 0.065,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.038
+     },
+     "statistic": "fraction",
+     "items": [
+      "gum_bottle"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.038 m = floor z 0.008 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Fresh definition from the full 0-11.83 s clip. All checks must hold together. Measured initial bottle/plate distance is 0.197709 m, so the placement goal is false at the start; upright cosine is 0.999999999 and speed about 0.000014 m/s. The plate diameter of 0.265 m is an assumed scale anchor. The cap and permanent printed decoration are never operated, so the bottle is one free rigid closed assembly. No loose soft object is visible. The scene is the initial state and includes no task-performing routine, as requested. Distance <=0.065 m places the bottle within the central well; upright and speed reject a tipped or moving bottle. Exact commercial artwork and tabletop optics are approximate.",
+ "detail_checks": [
+  {
+   "measure": "upright",
+   "args": {
+    "a": "gum_bottle"
+   },
+   "op": ">=",
+   "value": 0.9,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": true
+  }
+ ],
+ "level2_checks_v3": [],
+ "settle_rule_folded": [
+  {
+   "measure": "speed",
+   "args": {
+    "a": "gum_bottle"
+   }
+  },
+  {
+   "measure": "hands_clear",
+   "args": {
+    "a": "gum_bottle"
+   }
+  }
+ ],
+ "not_modelled": [],
+ "not_modelled_checks": [],
+ "rubric": "v3",
+ "v3_notes": "On plate via distance (origin).",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

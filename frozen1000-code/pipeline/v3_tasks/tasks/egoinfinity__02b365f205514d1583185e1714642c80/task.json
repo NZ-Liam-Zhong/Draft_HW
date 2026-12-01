@@ -1,0 +1,313 @@
+{
+ "scene_id": "egoinfinity__02b365f205514d1583185e1714642c80",
+ "clip_id": "egoinfinity:02b365f205514d1583185e1714642c80",
+ "instruction": "Remove the foam inserts from both translucent phone shells, snap a white back-plate into each shell, put the first foam on the foam stack and the second on the table, and stack both assembled cases on the upper-left stack.",
+ "phases": [
+  {
+   "t_start": 0,
+   "t_end": 2.4,
+   "action": "remove",
+   "description": "Lift the first shell and pull its foam insert out."
+  },
+  {
+   "t_start": 2.4,
+   "t_end": 7.5,
+   "action": "place",
+   "description": "Temporarily set the first foam on the table and pick a white back-plate."
+  },
+  {
+   "t_start": 7.5,
+   "t_end": 27.5,
+   "action": "insert",
+   "description": "Align the first back-plate and press around the shell edges to snap it in."
+  },
+  {
+   "t_start": 27.5,
+   "t_end": 32.5,
+   "action": "stack",
+   "description": "Stack the first assembled case at upper left and move the first foam onto the foam stack."
+  },
+  {
+   "t_start": 32.5,
+   "t_end": 38.4,
+   "action": "remove",
+   "description": "Pick the second shell, remove its foam and leave the foam on the table."
+  },
+  {
+   "t_start": 38.4,
+   "t_end": 54.5,
+   "action": "insert",
+   "description": "Seat the second white back-plate and press its edges into the shell."
+  },
+  {
+   "t_start": 54.5,
+   "t_end": 56.83,
+   "action": "stack",
+   "description": "Place the second assembled case onto the upper-left completed stack."
+  }
+ ],
+ "objects": [
+  {
+   "name": "shell_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "backplate_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "foam_1",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "shell_2",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "backplate_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "foam_2",
+   "role": "manipulated",
+   "material": "soft"
+  },
+  {
+   "name": "foam_stack",
+   "role": "support",
+   "material": "soft"
+  },
+  {
+   "name": "finished_stock_2",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Both snap mechanisms are separate; neither task case is assembled.",
+  "Each foam insert sits within its own shell cavity, above the shell floor and below the rim.",
+  "Both white back-plates lie on the upper-center supply pile."
+ ],
+ "final_state": [
+  "Both back-plates are snapped into their respective shells.",
+  "Both completed cases lie on the upper-left stock stack.",
+  "First foam is on the foam stack; second foam remains on the table."
+ ],
+ "success": {
+  "description": "Both snap fits retain their plates, completed cases are stacked at upper left, and the two foam inserts are in their specified destinations.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "snap_case_1"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "snap_case_2"
+    },
+    "op": "==",
+    "value": "snapped",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "foam_1",
+     "b": {
+      "ranges": [
+       -0.286,
+       -0.126,
+       -0.196,
+       0.052
+      ],
+      "z_range": [
+       0.023,
+       0.045
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "foam_2",
+     "b": {
+      "ranges": [
+       -0.095,
+       -0.19,
+       0.075,
+       -0.012
+      ],
+      "z_range": [
+       0,
+       0.012
+      ]
+     }
+    },
+    "op": ">=",
+    "value": 0.95,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": {
+        "ranges": [
+         -0.207,
+         0.077,
+         -0.103,
+         0.262
+        ],
+        "z_range": [
+         0.03,
+         0.07
+        ]
+       }
+      },
+      "op": ">=",
+      "value": 0.95
+     },
+     "prefix": "shell_"
+    },
+    "op": ">=",
+    "value": 2,
+    "units": "items",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "backplate_1",
+      "backplate_2",
+      "shell_1",
+      "shell_2"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The flexible shell is approximated as a free rigid hollow body with a re-forming snap joint; local TPU wall bending is not resolved. Foam is SuperDex volumetric FEM. Regions are in bench work-surface coordinates. Initial holds_at_start values will be verified on the live page. No robot motion demonstration is part of this batch.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "foam_1",
+    "b": "shell_1"
+   },
+   "op": ">",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "foam_2",
+    "b": "shell_2"
+   },
+   "op": ">",
+   "value": 0.1,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "shell_1",
+    "b": {
+     "ranges": [
+      -0.207,
+      0.077,
+      -0.103,
+      0.262
+     ],
+     "z_range": [
+      0.03,
+      0.07
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "containment",
+   "args": {
+    "a": "shell_2",
+    "b": {
+     "ranges": [
+      -0.207,
+      0.077,
+      -0.103,
+      0.262
+     ],
+     "z_range": [
+      0.03,
+      0.07
+     ]
+    }
+   },
+   "op": ">=",
+   "value": 0.95,
+   "units": "fraction",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

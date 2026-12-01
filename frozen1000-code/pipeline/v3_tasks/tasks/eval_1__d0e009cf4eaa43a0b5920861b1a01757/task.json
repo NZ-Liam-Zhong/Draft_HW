@@ -1,0 +1,204 @@
+{
+ "scene_id": "egoinfinity__d0e009cf4eaa43a0b5920861b1a01757",
+ "clip_id": "egoinfinity:d0e009cf4eaa43a0b5920861b1a01757",
+ "instruction": "Pick up the unplugged white charger adapter from the white table and plug it into an available socket on the orange power strip.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.25,
+   "action": "approach",
+   "description": "charger_brick_1 rests unplugged on table_1 left of power_strip_1; hands move in"
+  },
+  {
+   "t_start": 3.25,
+   "t_end": 4.75,
+   "action": "grasp_lift",
+   "description": "the left hand grasps and lifts charger_brick_1 while the right hand stabilizes power_strip_1 on table_1"
+  },
+  {
+   "t_start": 4.75,
+   "t_end": 16.25,
+   "action": "align_insert",
+   "description": "charger_brick_1's prongs are aligned with the second outlet from the top of power_strip_1 and pressed fully in"
+  },
+  {
+   "t_start": 16.25,
+   "t_end": 19.25,
+   "action": "release_retract",
+   "description": "both hands release charger_brick_1 and power_strip_1 and retract"
+  },
+  {
+   "t_start": 19.25,
+   "t_end": 20.06,
+   "action": "hold",
+   "description": "charger_brick_1 stays plugged; power_strip_1 and its two pre-existing adapters undisturbed"
+  }
+ ],
+ "objects": [
+  {
+   "name": "charger_brick_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "charger_brick_1_cord",
+   "role": "manipulated",
+   "material": "cable"
+  },
+  {
+   "name": "power_strip_1",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "table_1",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "plugged_white_usb_adapter",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "plugged_black_adapter",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_charging_cable_1_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "remote_control_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "unplugged_black_cord_1_0",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "wifi_router_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "folded_cloth_1",
+   "role": "fixture",
+   "material": "cloth"
+  },
+  {
+   "name": "room_floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "room_walls",
+   "role": "support",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "charger_brick_1 lies unplugged on table_1 left of power_strip_1, prongs toward the far end of the table (charger_plug: unplugged)",
+  "power_strip_1 rests on table_1; plugged_white_usb_adapter is in its top outlet (usb_adapter_plug: plugged) and plugged_black_adapter in its bottom outlet (black_adapter_plug: plugged); the two middle outlets are open",
+  "charger_brick_1_cord (white cable) runs from the charger's port in a loop to the near-left of table_1"
+ ],
+ "final_state": [
+  "charger_brick_1 is seated prongs-down in the second outlet from the top of power_strip_1 (charger_plug: plugged) with nothing holding it",
+  "power_strip_1 still rests upright on table_1 with plugged_white_usb_adapter and plugged_black_adapter still plugged in",
+  "the robot has released charger_brick_1 and power_strip_1"
+ ],
+ "success": {
+  "description": "charger_brick_1 is firmly plugged into an open outlet on power_strip_1 (charger_plug plugged; not left on table_1, dropped, or resting loosely on the strip); power_strip_1 remains upright on table_1 with its two pre-existing adapters still plugged in (usb_adapter_plug, black_adapter_plug); the robot has released charger_brick_1 and power_strip_1 and they are stationary.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "charger_plug"
+    },
+    "op": "==",
+    "value": "plugged",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "charger_brick_1",
+     "b": "power_strip_1"
+    },
+    "op": "<=",
+    "value": 0.06,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "note": "2026-11-13: 0.05 -> 0.06 m: origin-to-origin at the plug's own mated pose is 0.0538 m, so no plugged goal could pass 0.05; 0.06 keeps 'within ~5 cm of the strip' (start 0.072 still fails)",
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "charger_brick_1",
+      "charger_brick_1_cord_edge_body_0",
+      "charger_brick_1_cord_edge_body_1",
+      "charger_brick_1_cord_edge_body_2",
+      "charger_brick_1_cord_edge_body_3",
+      "charger_brick_1_cord_edge_body_4",
+      "charger_brick_1_cord_edge_body_5",
+      "charger_brick_1_cord_edge_body_6",
+      "plugged_black_adapter",
+      "plugged_white_usb_adapter",
+      "power_strip_1"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The plug mechanism is rss.plug 'charger_plug' (charger_brick_1 -> power_strip_1, insert_axis +z of the strip, built unplugged; mated = prongs down in the SECOND outlet from the top (the one used in the clip), shell 1.5 mm above the strip face). Any open outlet is acceptable to the task, but the mechanism re-seats only at `mated` (the clip's outlet). break_force 500 N on all three plugs (raised for the delivery mated self-check, which moves only the adapter and leaves its attached cable behind). Pre-existing adapters are rss.plug 'usb_adapter_plug' and 'black_adapter_plug', built plugged. Outlet holes and prongs are visual-only; the outlet is not a modelled hole. charger_brick_1_cord is a MuJoCo rss.rod attached to the charger's port end; the rest of its loop is static capsules (charger_brick_1_cord_loop_*, _tail_*). 'Remains on table' = power_strip_1 height >= 0.755 m (table top 0.75 m), upright and slow; 'not dropped' = charger_brick_1 height >= 0.78 m and within 5 cm of the strip. Failure conditions map to: charger_plug unplugged (left on table / loosely on strip); usb_adapter_plug or black_adapter_plug not plugged; power_strip_1 low or tipped (knocked off).",
+ "detail_checks": [
+  {
+   "measure": "height",
+   "args": {
+    "a": "charger_brick_1"
+   },
+   "op": ">=",
+   "value": 0.78,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false,
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

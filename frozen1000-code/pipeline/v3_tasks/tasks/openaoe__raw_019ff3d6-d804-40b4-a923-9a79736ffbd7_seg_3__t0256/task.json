@@ -1,0 +1,215 @@
+{
+ "scene_id": "openaoe__raw_019ff3d6-d804-40b4-a923-9a79736ffbd7_seg_3__t0256",
+ "clip_id": "openaoe:raw_019ff3d6-d804-40b4-a923-9a79736ffbd7_seg_3",
+ "instruction": "Wipe the gray back cover with the white wipe, set the cover down, then lift, wipe, rotate and inspect the metal frame and discard the wipe.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 14.0,
+   "action": "wipe",
+   "description": "Support and flip the detached gray back cover while rubbing its exterior, mounting slots and edges with the white wipe."
+  },
+  {
+   "t_start": 14.0,
+   "t_end": 16.0,
+   "action": "place",
+   "description": "Set the cleaned back cover on the worktop, to the left of the exposed electronic device, with its black interior facing up."
+  },
+  {
+   "t_start": 16.0,
+   "t_end": 20.0,
+   "action": "lift",
+   "description": "Grasp the removable metal perimeter frame and lift it away from the device base."
+  },
+  {
+   "t_start": 20.0,
+   "t_end": 27.0,
+   "action": "wipe",
+   "description": "Support the frame with one hand and rub the inner and outer metal surfaces and corners with the white wipe."
+  },
+  {
+   "t_start": 27.0,
+   "t_end": 31.0,
+   "action": "inspect",
+   "description": "Rotate the cleaned frame and inspect it from different angles while keeping it clear of the circuit board."
+  },
+  {
+   "t_start": 31.0,
+   "t_end": 33.0,
+   "action": "discard",
+   "description": "Keep holding the frame beside the blue stool and release the used wipe onto the floor."
+  }
+ ],
+ "objects": [
+  {
+   "name": "back_cover",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "metal_frame",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "white_wipe",
+   "role": "tool",
+   "material": "cloth"
+  },
+  {
+   "name": "device_base",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "worktop",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "wipe_packet",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "phone",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_set",
+   "role": "container",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_2",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_screw_3",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "blue_stool",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "parquet_floor",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "window_sash",
+   "role": "fixture",
+   "material": "jointed"
+  },
+  {
+   "name": "black_bag",
+   "role": "fixture",
+   "material": "bag"
+  },
+  {
+   "name": "bag_strap",
+   "role": "fixture",
+   "material": "cloth"
+  }
+ ],
+ "initial_state": [
+  "The device is already disassembled, with the circuit board exposed and three screws beside its base.",
+  "The free metal frame surrounds the device base with clearance and rests on the worktop.",
+  "The detached back cover rests exterior-up to the left of the device; the clip instead starts with it held in the left hand.",
+  "The white cloth wipe rests on the worktop to the right; the clip instead starts with it held in the right hand.",
+  "The phone and pink wipe packet are on the left, and the screwdriver and bit tray are behind the device."
+ ],
+ "final_state": [
+  "The cleaned back cover rests left of the device, black interior facing upward.",
+  "The metal frame has been wiped, rotated and inspected and is held clear of the device beside the stool.",
+  "The used white wipe lies on the floor near the stool.",
+  "The exposed electronic device and remaining bench tools stay in place."
+ ],
+ "success": {
+  "description": "Both detached parts have been wiped and inspected, the cover is set down, the frame is held clear of the electronics, and the used wipe is on the floor.",
+  "checks": [
+   {
+    "measure": "height",
+    "args": {
+     "a": "white_wipe",
+     "b": "parquet_floor"
+    },
+    "op": "<=",
+    "value": 0.08,
+    "units": "m",
+    "hold_s": 1.0
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "Window",
+      "back_cover",
+      "bit_set",
+      "device_base",
+      "loose_screw_1",
+      "loose_screw_2",
+      "loose_screw_3",
+      "phone",
+      "screwdriver",
+      "wipe_packet"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "Scene-only reconstruction: no robot routine or demonstrated outcome is supplied. The unsupported human-held cover and wipe start on the bench to satisfy unattended stability. The PCB and soldered components form one rigid assembly; the removable frame is a separate free body. Height is the wipe's lowest particle above the top of parquet_floor; distance is between rigid-body origins. These two checks are end-state proxies only: there is no dirt-transfer or cleanliness state, and wiping coverage, inspection, cover inversion and correct finger contact require trajectory/contact review. Absolute dimensions and camera pose are estimates anchored to a nominal 159 by 78 mm phone; the supplied camera file contains intrinsics only. Live eval of the start checks is pending behind a long-running comparison; holds_at_start follows the declared geometry (frame/base origin distance 0 m and wipe roughly 0.738 m above the floor), rather than a completed live measurement. At the 08:57 UTC cutoff, the final scene save was still pending behind the page comparison, so final live build and stability validation were not completed.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "metal_frame",
+    "b": "device_base"
+   },
+   "op": ">=",
+   "value": 0.3,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [
+  "wipe"
+ ],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

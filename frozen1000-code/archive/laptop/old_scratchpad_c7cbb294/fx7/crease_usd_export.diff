@@ -1,0 +1,34 @@
+--- dep/usd_export.py	2026-11-13 19:04:25.178094066 -0500
++++ usd_export.py	2026-11-13 23:13:24.035053274 -0500
+@@ -39,6 +39,12 @@
+ SCHEMA = "rss-isaac-export/1"
+ ROOT = "/root"
+ 
++
++def _spec_is(spec, cls_name: str) -> bool:
++    """Whether a spec is (a subclass of) the RoboSimStudio spec class named cls_name (PaperSpec, TapeSpec): by
++    type, since twins rename entity (rss.paper(entity="card_paper") with an EntityPaper subclass)."""
++    return any(c.__name__ == cls_name for c in type(spec).__mro__)
++
+ # newton.GeoType / JointType / ShapeFlags values (checked against newton 1.7 at import).
+ _GEO = dict(PLANE=1, HFIELD=2, SPHERE=3, CAPSULE=4, ELLIPSOID=5, CYLINDER=6, BOX=7, MESH=8, CONE=9, CONVEX_MESH=10, GAUSSIAN=11)
+ _JOINT = dict(PRISMATIC=0, REVOLUTE=1, BALL=2, FIXED=3, FREE=4, DISTANCE=5, D6=6, CABLE=7)
+@@ -3016,6 +3022,18 @@
+             rest_mode = "flat" if bool(getattr(getattr(spec, "material", None), "zero_rest_angle", True)) else "rest"
+         if rest_mode == "rest":
+             prim.CreateAttribute("omniphysics:restBendAnglesDefault", Sdf.ValueTypeNames.Token).Set("restShapeDefault")
++        # Crease (2026-11-14): a RoboSimStudio paper / cardboard sheet's hinges yield (paper.py _crease_kernel). PhysX
++        # has no plastic hinge, so the material's crease values go on the simulation mesh and the Isaac side applies
++        # the rule as a new rest shape (rss_isaac_export/crease.py, crease_runtime.apply_before_attach).
++        cmat = getattr(spec, "material", None)
++        y_crease = float(getattr(cmat, "yield_angle", 0.0) or 0.0)
++        if _spec_is(spec, "PaperSpec") and y_crease > 0.0:  # paper entities (any entity name) run _crease_kernel
++            from .crease import ATTR_FLAT, ATTR_RATE, ATTR_RECOVERY, ATTR_YIELD
++            for attr, val in ((ATTR_YIELD, y_crease), (ATTR_RATE, float(getattr(cmat, "plastic_rate", 1.0) or 0.0)),
++                              (ATTR_RECOVERY, float(getattr(cmat, "plastic_recovery", 0.0) or 0.0))):
++                prim.CreateAttribute(attr, Sdf.ValueTypeNames.Float).Set(val)
++            prim.CreateAttribute(ATTR_FLAT, Sdf.ValueTypeNames.Bool).Set(rest_mode != "rest")
++            self.counts["creasing_sheets"] += 1
+         if render == "subdiv":
+             mesh.GetSubdivisionSchemeAttr().Set(UsdGeom.Tokens.loop)
+             mesh.CreateInterpolateBoundaryAttr(UsdGeom.Tokens.edgeAndCorner)

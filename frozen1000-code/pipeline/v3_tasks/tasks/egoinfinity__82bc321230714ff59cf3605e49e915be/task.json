@@ -1,0 +1,370 @@
+{
+  "scene_id": "egoinfinity__82bc321230714ff59cf3605e49e915be",
+  "clip_id": "egoinfinity:82bc321230714ff59cf3605e49e915be",
+  "instruction": "Pick molded foam pads from the green woven sack, inspect them, and sort them by color into separate stacks inside the blue plastic crate.",
+  "phases": [
+    {
+      "t_start": 0.25,
+      "t_end": 1.5,
+      "action": "grasp",
+      "description": "left hand grasps pad_1 inside sack_1, right hand steadies crate_1"
+    },
+    {
+      "t_start": 1.5,
+      "t_end": 2.25,
+      "action": "inspect",
+      "description": "both hands hold pad_1, inspecting its black contoured face"
+    },
+    {
+      "t_start": 2.25,
+      "t_end": 4.25,
+      "action": "place",
+      "description": "pad_1 placed black side up in the bottom-left section of crate_1"
+    },
+    {
+      "t_start": 4.25,
+      "t_end": 5.5,
+      "action": "lift",
+      "description": "pad_2 and pad_3 lifted together from sack_1"
+    },
+    {
+      "t_start": 5.5,
+      "t_end": 6.5,
+      "action": "inspect",
+      "description": "pad_2 and pad_3 separated into left and right hands and inspected"
+    },
+    {
+      "t_start": 6.5,
+      "t_end": 7.5,
+      "action": "transport",
+      "description": "pad_2 and pad_3 aligned and moved over crate_1"
+    },
+    {
+      "t_start": 7.5,
+      "t_end": 9.5,
+      "action": "stack",
+      "description": "pad_2 and pad_3 stacked onto pad_1"
+    },
+    {
+      "t_start": 9.5,
+      "t_end": 11.5,
+      "action": "inspect",
+      "description": "pad_4 picked from sack_1 and turned over to show its grey textured face"
+    },
+    {
+      "t_start": 11.5,
+      "t_end": 15.5,
+      "action": "place",
+      "description": "pad_4 placed grey side up in the upper-right section of crate_1, apart from the black stack"
+    },
+    {
+      "t_start": 15.5,
+      "t_end": 17.75,
+      "action": "inspect",
+      "description": "pad_5 lifted, white underside then black face inspected"
+    },
+    {
+      "t_start": 17.75,
+      "t_end": 19.5,
+      "action": "stack",
+      "description": "pad_5 placed on the black stack"
+    },
+    {
+      "t_start": 19.5,
+      "t_end": 21.75,
+      "action": "regrasp",
+      "description": "pad_6 lifted, flipped on the rim of sack_1 to re-orient, picked up again"
+    },
+    {
+      "t_start": 21.75,
+      "t_end": 24.75,
+      "action": "stack",
+      "description": "pad_6 placed on the black stack"
+    },
+    {
+      "t_start": 24.75,
+      "t_end": 27.46,
+      "action": "stack",
+      "description": "pad_7 lifted, black and white sides inspected, flipped and placed on the black stack"
+    }
+  ],
+  "objects": [
+    {
+      "name": "sack_1",
+      "role": "container",
+      "material": "cloth"
+    },
+    {
+      "name": "crate_1",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "pad_1",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pad_2",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pad_3",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pad_4",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pad_5",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pad_6",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "pad_7",
+      "role": "manipulated",
+      "material": "soft"
+    },
+    {
+      "name": "sack_extra_pad_1",
+      "role": "fixture",
+      "material": "soft"
+    },
+    {
+      "name": "floor_1",
+      "role": "support",
+      "material": "rigid"
+    }
+  ],
+  "initial_state": [
+    "pads pad_1..pad_7 and sack_extra_pad_1 lie in one loose layer on the bottom of the opened sack_1",
+    "crate_1 is empty, to the right of sack_1"
+  ],
+  "final_state": [
+    "pad_1, pad_2, pad_3, pad_5, pad_6, pad_7 form one stack of black pads in the bottom-left section of crate_1, in that order",
+    "pad_4 (grey) lies grey side up in the upper-right section of crate_1, apart from the black stack",
+    "sack_extra_pad_1 stays in sack_1"
+  ],
+  "success": {
+    "description": "All seven pads are inside crate_1; the six black pads are stacked pad_1 < pad_2 < pad_3 < pad_5 < pad_6 < pad_7; the grey pad_4 lies in a separate place in the crate, at least 15 cm from pad_1; all held at rest for 1.5 s.",
+    "checks": [
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "containment",
+            "args": {
+              "b": "crate_1_inside"
+            },
+            "op": ">=",
+            "value": 0.9
+          },
+          "items": [
+            "pad_1",
+            "pad_2",
+            "pad_3",
+            "pad_4",
+            "pad_5",
+            "pad_6",
+            "pad_7"
+          ]
+        },
+        "op": ">=",
+        "value": 7,
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "distance",
+        "args": {
+          "a": "pad_2",
+          "b": "pad_1",
+          "axes": [
+            "x",
+            "y"
+          ]
+        },
+        "op": "<=",
+        "value": 0.06,
+        "note": "per-pair (fixed assignment)"
+      },
+      {
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "distance",
+        "args": {
+          "a": "pad_3",
+          "b": "pad_2",
+          "axes": [
+            "x",
+            "y"
+          ]
+        },
+        "op": "<=",
+        "value": 0.06,
+        "note": "per-pair (fixed assignment)"
+      },
+      {
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "distance",
+        "args": {
+          "a": "pad_5",
+          "b": "pad_3",
+          "axes": [
+            "x",
+            "y"
+          ]
+        },
+        "op": "<=",
+        "value": 0.06,
+        "note": "per-pair (fixed assignment)"
+      },
+      {
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "distance",
+        "args": {
+          "a": "pad_6",
+          "b": "pad_5",
+          "axes": [
+            "x",
+            "y"
+          ]
+        },
+        "op": "<=",
+        "value": 0.06,
+        "note": "per-pair (fixed assignment)"
+      },
+      {
+        "units": "count",
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "distance",
+        "args": {
+          "a": "pad_7",
+          "b": "pad_6",
+          "axes": [
+            "x",
+            "y"
+          ]
+        },
+        "op": "<=",
+        "value": 0.06,
+        "note": "per-pair (fixed assignment)"
+      }
+    ]
+  },
+  "notes": "Soft pads are SuperDex soft bodies: a pad's position is the centroid of its nodes, containment is the fraction of its nodes inside the region crate_1_inside (world frame, the crate's inner floor-to-rim box, x 0.248..0.652, y 0.198..0.802, z 0.008..0.31). 'stacked_on a b' is measured as two checks: xy distance between node centroids <= 6 cm AND height(a, b) >= -10 mm. 'height' with a deformable b is the node centroid z of a minus the TOP (max node z) of b; pads are 12 mm foam with cups domed 16 mm (27.7 mm tall), so a nested pad resting on b reads about -6 mm (centroids ~12 mm apart), a pad draped over b's domes +1..+2 mm, and a pad lying beside b at the same level about -18.7 mm. 'separated_from' is xy centroid distance >= 15 cm (the crate is 40 x 60 cm inside; the clip puts pad_4 in the opposite corner). crate_1 is the crate's floor slab; crate_1_wall_*/rim_* are its walls. Colours: one colour per pad mesh (black or grey face); the white foam back is not rendered separately. No robot routine in this scene-only batch. Measured at the start with ./ctl eval: containment 0.0 for pad_1..pad_7; stacked pairs xy 0.23-0.48 m apart with dz 0.0; pad_4-pad_1 xy 0.291 m (that one check holds at start; the task as a whole does not).",
+  "detail_checks": [
+    {
+      "measure": "distance",
+      "args": {
+        "a": "pad_4",
+        "b": "pad_1",
+        "axes": "xy"
+      },
+      "op": ">=",
+      "value": 0.15,
+      "units": "m",
+      "hold_s": 1.5,
+      "holds_at_start": true,
+      "note": "pad_4 separated_from pad_1 (grey pad apart from the black stack). Measured 0.291 m at the start (both in the sack), so this check alone holds at the start; the containment checks do not (measured 0.0 for every pad)."
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "pad_2",
+        "b": "pad_1"
+      },
+      "op": ">=",
+      "value": -0.01,
+      "units": "m",
+      "hold_s": 1.5,
+      "holds_at_start": false,
+      "note": "pad_2 stacked_on pad_1: node centroid of a minus the TOP of b (toolkit b_ref top for a deformable b). A pad is 27.7 mm tall (centroid ~9 mm above its bottom, ~18.7 mm below its dome tops): a nested resting pad reads about -6 mm, one draped over the domes +1..+2 mm, one lying beside b on the same level about -18.7 mm, so >= -10 mm means on top of b"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "pad_3",
+        "b": "pad_2"
+      },
+      "op": ">=",
+      "value": -0.01,
+      "units": "m",
+      "hold_s": 1.5,
+      "holds_at_start": false,
+      "note": "pad_3 stacked_on pad_2: node centroid of a minus the TOP of b (toolkit b_ref top for a deformable b). A pad is 27.7 mm tall (centroid ~9 mm above its bottom, ~18.7 mm below its dome tops): a nested resting pad reads about -6 mm, one draped over the domes +1..+2 mm, one lying beside b on the same level about -18.7 mm, so >= -10 mm means on top of b"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "pad_5",
+        "b": "pad_3"
+      },
+      "op": ">=",
+      "value": -0.01,
+      "units": "m",
+      "hold_s": 1.5,
+      "holds_at_start": false,
+      "note": "pad_5 stacked_on pad_3: node centroid of a minus the TOP of b (toolkit b_ref top for a deformable b). A pad is 27.7 mm tall (centroid ~9 mm above its bottom, ~18.7 mm below its dome tops): a nested resting pad reads about -6 mm, one draped over the domes +1..+2 mm, one lying beside b on the same level about -18.7 mm, so >= -10 mm means on top of b"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "pad_6",
+        "b": "pad_5"
+      },
+      "op": ">=",
+      "value": -0.01,
+      "units": "m",
+      "hold_s": 1.5,
+      "holds_at_start": false,
+      "note": "pad_6 stacked_on pad_5: node centroid of a minus the TOP of b (toolkit b_ref top for a deformable b). A pad is 27.7 mm tall (centroid ~9 mm above its bottom, ~18.7 mm below its dome tops): a nested resting pad reads about -6 mm, one draped over the domes +1..+2 mm, one lying beside b on the same level about -18.7 mm, so >= -10 mm means on top of b"
+    },
+    {
+      "measure": "height",
+      "args": {
+        "a": "pad_7",
+        "b": "pad_6"
+      },
+      "op": ">=",
+      "value": -0.01,
+      "units": "m",
+      "hold_s": 1.5,
+      "holds_at_start": false,
+      "note": "pad_7 stacked_on pad_6: node centroid of a minus the TOP of b (toolkit b_ref top for a deformable b). A pad is 27.7 mm tall (centroid ~9 mm above its bottom, ~18.7 mm below its dome tops): a nested resting pad reads about -6 mm, one draped over the domes +1..+2 mm, one lying beside b on the same level about -18.7 mm, so >= -10 mm means on top of b"
+    }
+  ],
+  "level2_checks_v3": [],
+  "settle_rule_folded": [],
+  "not_modelled": [],
+  "not_modelled_checks": [],
+  "rubric": "v3",
+  "v3_notes": "All 7 pads in crate; same-color pads form stacks (chain proximity count k5); pad_4 separation holds at start -> DETAIL.",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

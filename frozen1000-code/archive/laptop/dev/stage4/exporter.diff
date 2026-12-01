@@ -1,0 +1,792 @@
+diff -ruN --exclude __pycache__ /home/test/rss_real2sim_pipeline/rss_isaac_export/isaac_check.py stage1/rss_isaac_export/isaac_check.py
+--- /home/test/rss_real2sim_pipeline/rss_isaac_export/isaac_check.py	2026-11-02 19:42:36.761863279 -0500
++++ stage1/rss_isaac_export/isaac_check.py	2026-11-03 19:02:23.025531816 -0500
+@@ -31,6 +31,83 @@
+ # (strict_ok False) so it can be told apart. Anything further off fails.
+ RELAX = 1.5
+ NEAR = 0.8  # "near the bar": at least this share of the relaxed tolerance (reported, never failed on)
++MECH_REL_TOL_M = 2e-3  # a joined mechanism's two bodies may move this far relative to each other at rest
++MECH_REL_TOL_RAD = 0.02
++MECH_BREAK_MARGIN = 3.0  # a break force must be at least this many times the lighter held side's weight
++G = 9.81
++
++
++def mechanism_static_checks(stage, manifest: dict) -> list[dict]:
++    """Per rss-mechanism/1 descriptor, what the stage says at t=0 (no simulation).
++
++    * exactly the initial state's joints are enabled (``physics:jointEnabled``; unauthored is enabled), every
++      other state's disabled -- a free initial state has no joints, so then none is enabled;
++    * every joint the descriptor names exists and is a physics joint;
++    * a break force is at least ``MECH_BREAK_MARGIN`` x the weight of the lighter held side (a static side is
++      not held): below that the part's own weight, a nudge or PhysX's settling pops it. A seal's bodies are its
++      first point's strips; a stick's break force is one bond's (its bonds are an attachment): not checked.
++    """
++    from pxr import UsdPhysics
++
++    out = []
++    for d in manifest.get("mechanisms", []) or []:
++        r = {"name": d.get("name"), "type": d.get("type"), "initial_state": d.get("initial_state"), "errors": []}
++        enabled_states = set()
++        for state, info in (d.get("states") or {}).items():
++            for j in info.get("joints", []):
++                prim = stage.GetPrimAtPath(j)
++                if not prim or not prim.IsA(UsdPhysics.Joint):
++                    r["errors"].append(f"{j}: not a physics joint in the stage")
++                    continue
++                attr = UsdPhysics.Joint(prim).GetJointEnabledAttr()
++                if attr.Get() if attr and attr.HasAuthoredValue() else True:
++                    enabled_states.add(state)
++        init = d.get("initial_state")
++        want = {init} if (d.get("states") or {}).get(init, {}).get("joints") else set()
++        r["enabled_states_t0"] = sorted(enabled_states)
++        r["initial_state_only_enabled"] = enabled_states == want
++        if enabled_states != want:
++            r["errors"].append(f"states enabled at t=0: {sorted(enabled_states)}; want {sorted(want)}")
++        masses = []
++        for b in d.get("bodies") or []:
++            prim = stage.GetPrimAtPath(b) if b else None
++            if prim and prim.HasAPI(UsdPhysics.RigidBodyAPI) and not UsdPhysics.RigidBodyAPI(prim).GetKinematicEnabledAttr().Get():
++                mass = UsdPhysics.MassAPI(prim).GetMassAttr().Get() if prim.HasAPI(UsdPhysics.MassAPI) else None
++                if mass:
++                    masses.append(float(mass))
++        lighter = min(masses) if masses else None
++        force = (d.get("break") or {}).get("force")
++        if d.get("type") == "stick":
++            # a stick's break force is one bond's, and its bonds are an attachment (no joint carries a body)
++            force = None
++        r["lighter_held_mass_kg"] = lighter
++        r["break_force_n"] = force
++        if force is not None and lighter is not None:
++            r["break_force_over_weight"] = round(float(force) / (lighter * G), 3)
++            r["break_force_ok"] = float(force) >= MECH_BREAK_MARGIN * lighter * G
++            if not r["break_force_ok"]:
++                r["errors"].append(f"break force {force} N < {MECH_BREAK_MARGIN} x {lighter * G:.3f} N "
++                                   "(the lighter held side's weight)")
++        else:
++            r["break_force_ok"] = True
++        out.append(r)
++    return out
++
++
++def _conj(q):
++    return [-q[0], -q[1], -q[2], q[3]]
++
++
++def _qmul(a, b):
++    ax, ay, az, aw = a
++    bx, by, bz, bw = b
++    return [aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
++            aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz]
++
++
++def _rotate(q, v):
++    p = _qmul(_qmul(q, [v[0], v[1], v[2], 0.0]), _conj(q))
++    return p[:3]
+ 
+ 
+ def score(report: dict, rigid_ok, deform_ok, anything: bool) -> dict:
+@@ -60,7 +137,10 @@
+         return all(d["finite"] and (d["simulated"] or d.get("fully_pinned")) and d["lowest_point_drop_m"] < DEFORM_DROP_TOL_M * k
+                    for d in deform)
+ 
+-    return {**report, **score(report, rigid_ok, deform_ok, bool(n_b or deform))}
++    out = {**report, **score(report, rigid_ok, deform_ok, bool(n_b or deform))}
++    if report.get("mechanisms_ok") is False:
++        out.update(ok=False, strict_ok=False, tolerance="fail")
++    return out
+ 
+ 
+ def main(argv=None) -> int:
+@@ -100,6 +180,45 @@
+ 
+         deform_start = deformable_points()
+         roots = [str(p.GetPath()) for p in stage.Traverse() if p.HasAPI(UsdPhysics.ArticulationRootAPI)]
++        mechanisms = mechanism_static_checks(stage, manifest)
++        # PhysX reports a joint that exceeded its break force/torque as a JOINT_BREAK simulation event; listened to
++        # where this Isaac build offers the stream (best effort), and judged in any case by the bodies' relative pose.
++        joint_breaks: list[str] = []
++        _subs = []
++        if mechanisms:
++            try:
++                from omni.physx.bindings._physx import SimulationEvent
++
++                def _on_event(event):
++                    if event.type == int(SimulationEvent.JOINT_BREAK):
++                        joint_breaks.append(str(dict(event.payload)))
++
++                _subs.append(physx.get_simulation_event_stream_v2().create_subscription_to_pop(_on_event))
++            except Exception as exc:  # noqa: BLE001
++                report["joint_break_events_unavailable"] = f"{type(exc).__name__}: {exc}"
++
++        def mech_rel() -> dict:
++            """Each joined-at-start mechanism's relative pose (position of b in a's frame, b's quat in a's)."""
++            out = {}
++            for d in manifest.get("mechanisms", []) or []:
++                tf = []
++                for b in d.get("bodies") or []:
++                    got = physx.get_rigidbody_transformation(b) if b else None
++                    if got and got.get("ret_val"):
++                        tf.append((list(got["position"]), list(got["rotation"])))
++                    else:  # a static side (the world, or a collider without RigidBodyAPI): where the stage put it
++                        if b and stage.GetPrimAtPath(b):
++                            from pxr import UsdGeom
++
++                            m = UsdGeom.Xformable(stage.GetPrimAtPath(b)).ComputeLocalToWorldTransform(0)
++                            t, q = m.ExtractTranslation(), m.ExtractRotationQuat()
++                            tf.append((list(t), [*q.GetImaginary(), q.GetReal()]))
++                        else:
++                            tf.append(([0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]))
++                (pa, qa), (pb, qb) = tf
++                out[d["name"]] = (_rotate(_conj(qa), [pb[i] - pa[i] for i in range(3)]), _qmul(_conj(qa), qb))
++            return out
++
+         stage_id = UsdUtils.StageCache.Get().Insert(stage).ToLongInt()
+         sim.attach_stage(stage_id)
+ 
+@@ -117,6 +236,7 @@
+         sim.fetch_results()
+         t += dt
+         start = poses()
++        mech_start = mech_rel() if mechanisms else {}
+         want = manifest.get("body_poses_xyz_xyzw", {})
+         pose_err = sorted(
+             ((math.dist(start[b], want[b][:3]), b) for b in start if b in want), reverse=True
+@@ -126,6 +246,30 @@
+             sim.fetch_results()
+             t += dt
+         end = poses()
++        mech_end = mech_rel() if mechanisms else {}
++        for sub in _subs:
++            try:
++                sub.unsubscribe()
++            except Exception:  # noqa: BLE001
++                pass
++        for r in mechanisms:
++            p0, q0 = mech_start.get(r["name"], ([0, 0, 0], [0, 0, 0, 1]))
++            p1, q1 = mech_end.get(r["name"], (p0, q0))
++            moved = math.dist(p0, p1)
++            dot = min(1.0, abs(sum(a * b for a, b in zip(q0, q1))))
++            turned = 2.0 * math.acos(dot)
++            r["rest_relative_motion_m"] = round(moved, 6)
++            r["rest_relative_rotation_rad"] = round(turned, 6)
++            starts_joined = bool(r["enabled_states_t0"])
++            r["held_at_rest"] = (not starts_joined) or (moved < MECH_REL_TOL_M and turned < MECH_REL_TOL_RAD)
++            if not r["held_at_rest"]:
++                r["errors"].append(f"joined at t=0 but the parts moved {moved * 1e3:.2f} mm / {turned:.4f} rad "
++                                   f"apart in {a.seconds} s at rest (broke or slipped)")
++            r["ok"] = not r["errors"]
++        report["mechanisms"] = mechanisms
++        report["joint_break_events"] = joint_breaks
++        mechanisms_ok = all(r["ok"] for r in mechanisms) and not joint_breaks
++        report["mechanisms_ok"] = mechanisms_ok
+         # Deformables: PhysX writes simulated points back to the stage. One that fell through its support or
+         # blew up shows as a big drop of its lowest point or non-finite points; one PhysX ignored never moves.
+         deform_end = deformable_points()
+@@ -189,6 +333,10 @@
+                     and max_drift < REST_TOL_M * k and max_rope < ROPE_REST_TOL_M * k) if bodies else True
+ 
+         report.update(score(report, _rigid_ok, _deform_ok, bool(bodies or deform_report)))
++        if not mechanisms_ok:
++            # A mechanism that is mis-enabled, too weak to hold its own part, or broke at rest fails the gate
++            # outright: no relaxed tier for it.
++            report.update(ok=False, strict_ok=False, tolerance="fail")
+     except Exception as exc:  # noqa: BLE001 - the report is the product
+         report.update(ok=False, error=f"{type(exc).__name__}: {exc}")
+     (out_dir / "isaac_check.json").write_text(json.dumps(report, indent=2))
+diff -ruN --exclude __pycache__ /home/test/rss_real2sim_pipeline/rss_isaac_export/roundtrip.py stage1/rss_isaac_export/roundtrip.py
+--- /home/test/rss_real2sim_pipeline/rss_isaac_export/roundtrip.py	2026-10-31 16:27:54.690673192 -0400
++++ stage1/rss_isaac_export/roundtrip.py	2026-11-03 19:11:06.308218214 -0500
+@@ -17,6 +17,7 @@
+ import argparse
+ import json
+ import math
++import re
+ import sys
+ from pathlib import Path
+ 
+@@ -62,7 +63,32 @@
+     builder = newton.ModelBuilder(up_axis=newton.Axis.Z)
+     # So the model carries MuJoCo's per-body gravcomp for the gravity switches below.
+     newton.solvers.SolverMuJoCo.register_custom_attributes(builder)
+-    builder.add_usd(str(stage_file), collapse_fixed_joints=False)
++    # A screw's threaded joints in the stage are PhysX's (a carrier body on a prismatic, a revolute, a
++    # rack-and-pinion): no Newton tree has them, and RoboSimStudio holds a screw with weld rows instead. The
++    # carrier is skipped, and with it every joint on it; the screw's seated weld is read like any join's.
++    carriers = [
++        str(((d.get("params") or {}).get("carrier") or {}).get("body") or "")
++        for d in manifest.get("mechanisms", []) or []
++    ]
++    ignore = [re.escape(c) + "($|/)" for c in carriers if c]
++    # Deformables are OmniPhysics deformable bodies, which Newton's importer reads as static mesh colliders -- and
++    # MuJoCo refuses a flat one (a label, a sheet: "planar mesh collider"). This gate is the rigid stage's; the
++    # deformables are isaac_check's. They are switched off in the session layer (the file is not touched), with the
++    # attachments that hold them; ``ignore_paths`` does not reach a collider that is on no body.
++    from pxr import Usd
++
++    stage = Usd.Stage.Open(str(stage_file))
++    stage.SetEditTarget(stage.GetSessionLayer())
++    deformables = []
++    for prim in list(stage.Traverse()):
++        listed = prim.GetMetadata("apiSchemas")
++        schemas = list(listed.GetAddedOrExplicitItems()) if listed else []
++        if "OmniPhysicsDeformableBodyAPI" in schemas or prim.GetTypeName().startswith("OmniPhysicsVtx"):
++            deformables.append(str(prim.GetPath()))
++    for path in deformables:
++        stage.GetPrimAtPath(path).SetActive(False)
++    source = stage if deformables else str(stage_file)
++    builder.add_usd(source, collapse_fixed_joints=False, **({"ignore_paths": ignore} if ignore else {}))
+     model = builder.finalize(device="cpu")
+ 
+     jlabels = list(getattr(model, "joint_label", None) or getattr(model, "joint_key", []))
+@@ -125,6 +151,8 @@
+     max_drift = float(drift.max()) if len(drift) else 0.0
+     return {
+         "bodies": int(model.body_count),
++        "ignored_mechanism_carriers": [c for c in carriers if c],
++        "ignored_deformables_and_attachments": deformables,
+         "joints": int(model.joint_count),
+         "shapes": int(model.shape_count),
+         "joint_states_read": len(states),
+diff -ruN --exclude __pycache__ /home/test/rss_real2sim_pipeline/rss_isaac_export/usd_export.py stage1/rss_isaac_export/usd_export.py
+--- /home/test/rss_real2sim_pipeline/rss_isaac_export/usd_export.py	2026-11-01 19:52:40.483474119 -0500
++++ stage1/rss_isaac_export/usd_export.py	2026-11-03 19:17:14.807218455 -0500
+@@ -44,6 +44,7 @@
+ _JOINT = dict(PRISMATIC=0, REVOLUTE=1, BALL=2, FIXED=3, FREE=4, DISTANCE=5, D6=6, CABLE=7)
+ _VISIBLE, _COLLIDE, _SITE = 1, 2, 8
+ _INF_LIMIT = 1e5  # Newton writes +-1e6 (or inf) for "no limit".
++BAG_REST_OFFSET_M = 1.0e-3  # where SuperDex rests a bag on a collider: its penalty stand-off (see _surface_deformable)
+ 
+ 
+ def _check_newton_enums() -> None:
+@@ -57,6 +58,12 @@
+             raise RuntimeError(f"newton.JointType.{name} changed; update rss_isaac_export")
+ 
+ 
++SCREW_MIN_DAMPING = 2e-4
++"""The least angular damping [N m s/rad] a threaded screw's turn joint gets: PhysX's rack-and-pinion creeps
++without one (an undamped 20 g screw on a 2 mm pitch wound itself 7 mm out in 0.5 s at rest; at 5.7e-4 it
++crept 0.02 mm)."""
++
++
+ # ----------------------------------------------------------------- small math
+ def _quat_xyzw_to_gf(q) -> Any:
+     from pxr import Gf
+@@ -395,8 +402,10 @@
+             UsdGeom.Scope.Define(self.stage, f"{ROOT}/{group}")
+         self._bodies_and_joints()
+         self._equality_constraints()
++        self._mechanisms()
+         self._shapes()
+         self._deformables()
++        self._held_mechanisms()
+         self._cameras()
+         if self.opts.include_lights or self.opts.include_scenery:
+             self._look()
+@@ -638,7 +647,10 @@
+         eq_world = mj.equality_constraint_world.numpy() if hasattr(mj, "equality_constraint_world") else None
+         ke, kd = self._np("joint_target_ke"), self._np("joint_target_kd")
+         qd_start = self._np("joint_qd_start")
++        mechanism_rows = {r for m in self._mechanism_items() for r in getattr(m, "all_rows", (m.row,))}
+         for e, t in enumerate(types):
++            if e in mechanism_rows:
++                continue  # a mechanism's weld: exported by _mechanisms, with its states and break values
+             if not enabled[e] or (eq_world is not None and int(eq_world[e]) not in (-1, self.opts.world)):
+                 continue
+             t = int(t)
+@@ -720,6 +732,439 @@
+             else:
+                 self.unsupported[f"MuJoCo equality type {t}"] += 1
+ 
++    def _mechanism_items(self) -> list:
++        """The scene's mechanisms (``rss.join`` / ``rss.snap``) as RoboSimStudio built and stepped them."""
++        mechanisms = getattr(getattr(self.sim, "scene", None), "mechanisms", None)
++        return list(mechanisms) if mechanisms is not None else []
++
++    def _mechanisms(self) -> None:
++        """Each mechanism as rss-mechanism/1: a Scope with the descriptor, one FixedJoint per joined state.
++
++        ``/root/Mechanisms/<name>`` carries customData ``rss:mechanism`` (the descriptor, a JSON string); its
++        joined state's weld is ``/root/Mechanisms/<name>/<state>_0``, a ``UsdPhysics.FixedJoint`` between the two
++        bodies, ``physics:jointEnabled`` only when that state is the initial one, ``physics:breakForce`` /
++        ``breakTorque`` where the mechanism breaks. The free state has no joints. Frames: an enabled joint's from
++        the two bodies' exported start poses, so nothing jumps; a disabled one's from the mated pose
++        (``params.rel_pose``), so enabling it pulls the parts home. A static side (a slab, a static body: no
++        RigidBodyAPI) is the world.
++        """
++        from pxr import Gf, Sdf, UsdGeom, UsdPhysics
++
++        items = self._mechanism_items()
++        self.mechanism_descriptors: list[dict] = []
++        if not items:
++            return
++        UsdGeom.Scope.Define(self.stage, f"{ROOT}/Mechanisms")
++        self.mechanism_scopes: dict[str, str] = {}
++        ident = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
++
++        def pose(b: int) -> np.ndarray:
++            return np.asarray(self.body_q[b], float) if b >= 0 else ident
++
++        def compose(a: np.ndarray, b: np.ndarray) -> np.ndarray:
++            return np.concatenate([a[:3] + _quat_rotate(a[3:7], b[:3]), _quat_mul(a[3:7], b[3:7])])
++
++        def inverse(a: np.ndarray) -> np.ndarray:
++            qi = _quat_conj(a[3:7])
++            return np.concatenate([-_quat_rotate(qi, a[:3]), qi])
++
++        for m in items:
++            spec = m.spec
++            scope = self.names(f"{ROOT}/Mechanisms", spec.name, "mechanism")
++            UsdGeom.Scope.Define(self.stage, scope)
++            self.mechanism_scopes[spec.name] = scope
++            if getattr(spec, "type", "") in ("seal", "stick"):
++                continue  # they hold a deformable: exported once the deformables are (_held_mechanisms)
++            a, b = int(m.body_a), int(m.body_b)
++            rigid = {x: (x >= 0 and x in self.body_path and x not in self.static_bodies) for x in (a, b)}
++            if getattr(spec, "type", "") == "screw":
++                self._screw(m, scope, a, b, rigid, pose, compose, inverse)
++                continue
++            joined, free = spec.states[0], spec.states[-1]
++            enabled = spec.initial_state == joined
++            # b in a's frame: as exported when the joint starts on (nothing jumps), else the mated pose
++            rel = compose(inverse(pose(a)), pose(b)) if enabled else np.asarray(m.rel_pose, float)
++            path = f"{scope}/{joined}_0"
++            joint = UsdPhysics.FixedJoint.Define(self.stage, path)
++            joint.CreateExcludeFromArticulationAttr(True)
++            joint.CreateJointEnabledAttr(bool(enabled))
++            if rigid[a] and rigid[b]:
++                # joint frame at b's origin: rel in a, identity in b
++                b0, f0, b1, f1 = a, rel, b, ident
++            elif rigid[b]:
++                # a is the world: the frame is b's origin in world (a's static pose composed with rel)
++                b0, f0, b1, f1 = None, compose(pose(a), rel), b, ident
++            elif rigid[a]:
++                # b is the world: the frame at a's origin, b's static pose composed with rel^-1
++                b0, f0, b1, f1 = None, compose(pose(b), inverse(rel)), a, ident
++            else:
++                self.unsupported[f"mechanism {spec.name!r}: neither part is a rigid body in the stage"] += 1
++                continue
++            if b0 is not None:
++                joint.CreateBody0Rel().SetTargets([Sdf.Path(self.body_path[b0])])
++            joint.CreateBody1Rel().SetTargets([Sdf.Path(self.body_path[b1])])
++            joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, f0[:3])))
++            joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(f0[3:7]))
++            joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, f1[:3])))
++            joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(f1[3:7]))
++            # Read by MuJoCo-side importers (Newton's add_usd) as the weld equality RoboSimStudio built, rather than
++            # as a tree joint outside every articulation (which Newton refuses); PhysX ignores the schema name.
++            joint.GetPrim().AddAppliedSchema("MjcEqualityWeldAPI")
++            if spec.break_force is not None:
++                joint.CreateBreakForceAttr(float(spec.break_force))
++            if spec.break_torque is not None:
++                joint.CreateBreakTorqueAttr(float(spec.break_torque))
++            # A part with no body of its own (a slab: shapes on the world) is named by the stage root, which is no
++            # rigid body: the world. A static body exported as a collider keeps its own prim path.
++            bodies = tuple(self.body_path.get(x, ROOT) if x >= 0 else ROOT for x in (a, b))
++            descriptor = spec.descriptor(bodies=bodies, joints={joined: [path], free: []}, rel_pose=m.rel_pose)
++            self.__dict__.setdefault("mechanism_states_at_export", {})[spec.name] = m.state
++            if m.state != spec.initial_state:
++                self.notes.append(f"mechanism {spec.name!r} was {m.state!r} at export; exported in its initial "
++                                  f"state {spec.initial_state!r}")
++            prim = self.stage.GetPrimAtPath(scope)
++            prim.SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++            self.mechanism_descriptors.append(descriptor)
++            self.counts["mechanisms"] += 1
++            self.counts["mechanism_joints"] += 1
++
++    def _screw(self, m, scope: str, a: int, b: int, rigid: dict, pose, compose, inverse) -> None:
++        """A screw (rss-mechanism/1 ``type: screw``): its seated weld, and its threaded joints on a carrier body.
++
++        * ``seated_0``: a ``FixedJoint`` hole -> screw, ``breakTorque`` = the crack torque (PhysX breaks it on
++          the torque's magnitude, any axis), ``breakForce`` = the pull that rips it out (if any).
++        * ``carrier``: a small rigid body on the hole's axis (the screw's mass, no collider, no gravity).
++          ``threaded_slide`` is a ``PrismaticJoint`` hole -> carrier along the axis, always enabled (not part of
++          any state: it keeps the carrier on the axis; the controller re-anchors it where the carrier is when
++          the screw engages, ``params.carrier``).
++        * ``threaded_turn``: a ``RevoluteJoint`` carrier -> screw about the axis, with an angular damping drive
++          (the thread friction, and what keeps PhysX's gear from creeping: undamped, a geared screw at rest
++          winds itself out under gravity). The damping is 0 while the joint is disabled -- PhysX keeps a
++          disabled joint that has a drive acting -- and its value is in customData ``rss:drive_damping``.
++        * ``threaded_gear``: a ``PhysxPhysicsRackAndPinionJoint`` (hinge = turn, prismatic = slide) with
++          ``ratio`` = -360 / pitch [deg/m]: a right-handed thread, a turn about the axis (out of the hole)
++          moves the screw out by ``pitch``. Measured in Isaac Sim 6.2: 1.98 mm a turn for a 2 mm pitch.
++        * the screw body's ``physxRigidBody:maxAngularVelocity`` is raised: PhysX integrates an external
++          torque into the body's angular velocity and clamps that (100 rad/s by default) before the joints are
++          solved, so on a light screw the seated joint never sees more than ``I * 100 / dt`` (0.013 N m on a
++          20 g bolt) and no crack torque above that ever breaks it. Raised, a 0.05 N m breakTorque held at
++          0.045 N m and broke at 0.055 N m.
++
++        The threaded state's joints are the turn and the gear; enabled only when the screw starts threaded.
++        """
++        from pxr import Gf, Sdf, UsdGeom, UsdPhysics
++
++        spec = m.spec
++        if not rigid[b]:
++            self.unsupported[f"screw {spec.name!r}: the screw is not a rigid body in the stage"] += 1
++            return
++        ident = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
++        wa = pose(a)  # the world (identity) when the hole is the world
++        wb = pose(b)
++        seat = np.asarray(m.rel_pose, float)
++        axis = np.asarray(m.axis, float)
++        rel_now = compose(inverse(wa), wb)
++        travel = float(np.dot(rel_now[:3] - seat[:3], axis))
++        q_axis = _quat_from_two([1.0, 0.0, 0.0], axis)  # joint X axis -> the screw axis, in a's frame
++        axis_frame = np.concatenate([seat[:3] + travel * axis, q_axis])  # on the axis, at the screw now
++        initial = spec.initial_state
++        body_a_path = self.body_path[a] if rigid[a] else None
++        mass_b = float(self._np("body_mass")[b])
++        inertia_b = np.asarray(self._np("body_inertia")[b], float).reshape(3, 3)
++        i_axis = float(np.asarray(m.axis_b) @ inertia_b @ np.asarray(m.axis_b))
++
++        # what the crack torque adds to the screw's spin in one step, 20 times over, and at least 1e6 deg/s
++        dt = 1.0 / float(self.physics_hz or 500)
++        spin = 20.0 * float(spec.crack_torque or 0.0) * dt / max(i_axis, 1e-12)
++        bprim = self.stage.GetPrimAtPath(self.body_path[b])
++        bprim.AddAppliedSchema("PhysxRigidBodyAPI")
++        bprim.CreateAttribute("physxRigidBody:maxAngularVelocity", Sdf.ValueTypeNames.Float).Set(
++            float(max(1.0e6, math.degrees(spin))))
++
++        def frame0(local_in_a: np.ndarray) -> np.ndarray:
++            # a joint frame given in a's frame, as body0's frame (a static a is the world)
++            return local_in_a if rigid[a] else compose(wa, local_in_a)
++
++        def joint_common(joint, body0, f0, body1, f1, enabled: bool) -> None:
++            joint.CreateExcludeFromArticulationAttr(True)
++            joint.CreateJointEnabledAttr(bool(enabled))
++            if body0 is not None:
++                joint.CreateBody0Rel().SetTargets([Sdf.Path(body0)])
++            joint.CreateBody1Rel().SetTargets([Sdf.Path(body1)])
++            joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, f0[:3])))
++            joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(f0[3:7]))
++            joint.CreateLocalPos1Attr(Gf.Vec3f(*map(float, f1[:3])))
++            joint.CreateLocalRot1Attr(_quat_xyzw_to_gf(f1[3:7]))
++
++        # seated: the weld, frames from the exported poses when it starts on (nothing jumps), else the seat
++        seated_on = initial == "seated"
++        rel = rel_now if seated_on else seat
++        seated = UsdPhysics.FixedJoint.Define(self.stage, f"{scope}/seated_0")
++        joint_common(seated, body_a_path, frame0(rel), self.body_path[b], ident, seated_on)
++        seated.GetPrim().AddAppliedSchema("MjcEqualityWeldAPI")
++        if spec.crack_torque is not None:
++            seated.CreateBreakTorqueAttr(float(spec.crack_torque))
++        if spec.break_force is not None:
++            seated.CreateBreakForceAttr(float(spec.break_force))
++
++        # the carrier: on the axis where the screw is, oriented with the joints' X along the axis
++        carrier_path = f"{scope}/carrier"
++        carrier_w = compose(wa, axis_frame)
++        cx = UsdGeom.Xform.Define(self.stage, carrier_path)
++        cx.AddTranslateOp().Set(Gf.Vec3d(*map(float, carrier_w[:3])))
++        cx.AddOrientOp().Set(_quat_xyzw_to_gf(carrier_w[3:7]))
++        cprim = cx.GetPrim()
++        UsdPhysics.RigidBodyAPI.Apply(cprim)
++        cm = UsdPhysics.MassAPI.Apply(cprim)
++        cm.CreateMassAttr(max(mass_b, 1e-3))
++        cm.CreateDiagonalInertiaAttr(Gf.Vec3f(*([max(i_axis, 1e-9)] * 3)))
++        cprim.AddAppliedSchema("PhysxRigidBodyAPI")
++        cprim.CreateAttribute("physxRigidBody:disableGravity", Sdf.ValueTypeNames.Bool).Set(True)
++        UsdGeom.Imageable(cprim).CreateVisibilityAttr("invisible")
++
++        # the slide: hole -> carrier, along the axis; always on
++        slide = UsdPhysics.PrismaticJoint.Define(self.stage, f"{scope}/threaded_slide")
++        slide.CreateAxisAttr("X")
++        joint_common(slide, body_a_path, frame0(axis_frame), carrier_path, ident, True)
++        # the turn: carrier -> screw about the axis; frame1 is the carrier's frame in the screw's
++        threaded_on = initial == "threaded"
++        turn = UsdPhysics.RevoluteJoint.Define(self.stage, f"{scope}/threaded_turn")
++        turn.CreateAxisAttr("X")
++        joint_common(turn, carrier_path, ident, self.body_path[b], compose(inverse(wb), carrier_w), threaded_on)
++        if spec.break_force is not None:
++            turn.CreateBreakForceAttr(float(spec.break_force))
++        # thread friction as a viscous drive: the Coulomb torque at 1 rev/s, with a floor (stability)
++        damping_rad = max(float(spec.thread_friction or 0.0) / (2.0 * math.pi), SCREW_MIN_DAMPING)
++        damping_deg = damping_rad * math.pi / 180.0
++        drive = UsdPhysics.DriveAPI.Apply(turn.GetPrim(), "angular")
++        drive.CreateTypeAttr("force")
++        drive.CreateStiffnessAttr(0.0)
++        drive.CreateTargetVelocityAttr(0.0)
++        drive.CreateDampingAttr(damping_deg if threaded_on else 0.0)
++        turn.GetPrim().SetCustomDataByKey("rss:drive_damping", float(damping_deg))
++        # the gear: a turn of the screw about the axis moves the carrier (and the screw) pitch along it
++        # authored by type name: the exporter runs on usd-core, which has no PhysxSchema (Isaac's does)
++        gear = self.stage.DefinePrim(f"{scope}/threaded_gear", "PhysxPhysicsRackAndPinionJoint")
++        gear.CreateAttribute("physics:excludeFromArticulation", Sdf.ValueTypeNames.Bool, custom=False).Set(True)
++        gear.CreateAttribute("physics:jointEnabled", Sdf.ValueTypeNames.Bool, custom=False).Set(bool(threaded_on))
++        gear.CreateRelationship("physics:body0", custom=False).SetTargets([Sdf.Path(self.body_path[b])])
++        gear.CreateRelationship("physics:body1", custom=False).SetTargets([Sdf.Path(carrier_path)])
++        gear.CreateRelationship("physics:hinge", custom=False).SetTargets([turn.GetPath()])
++        gear.CreateRelationship("physics:prismatic", custom=False).SetTargets([slide.GetPath()])
++        ratio = -360.0 / float(spec.pitch)
++        gear.CreateAttribute("physics:ratio", Sdf.ValueTypeNames.Float, custom=False).Set(float(ratio))
++
++        bodies = tuple(self.body_path.get(x, ROOT) if x >= 0 else ROOT for x in (a, b))
++        joints = {
++            "seated": [str(seated.GetPath())],
++            "threaded": [str(turn.GetPath()), str(gear.GetPath())],
++            "loose": [],
++        }
++        extra = {
++            "carrier": {"body": carrier_path, "joints": [str(slide.GetPath())]},
++            "isaac": {"gear_ratio_deg_per_m": ratio, "turn_damping_nm_s_per_deg": damping_deg},
++        }
++        descriptor = spec.descriptor(bodies=bodies, joints=joints, rel_pose=seat, axis=axis, extra_params=extra)
++        self.__dict__.setdefault("mechanism_states_at_export", {})[spec.name] = m.state
++        if m.state != spec.initial_state:
++            self.notes.append(f"mechanism {spec.name!r} was {m.state!r} at export; exported in its initial "
++                              f"state {spec.initial_state!r}")
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        self.counts["mechanism_joints"] += 4
++        self.counts["mechanism_carriers"] += 1
++
++    # .................................................. seals and sticks
++    SEAL_STRIP_MASS = 0.002
++    """A seal's strip in the stage [kg]: a zip track's few grams."""
++    SEAL_STRIP_HALF_THICKNESS = 7.5e-4
++    SEAL_ZIP_IN_S = 0.2
++
++    def _held_mechanisms(self) -> None:
++        """Seals and sticks (rss-mechanism/1 ``seal``, ``stick``): what holds a deformable, the PhysX way.
++
++        RoboSimStudio holds a seal's two lips together in SuperDex's own solve (node pairs tied across the
++        mouth) and a stick's sheet on its body by SuperDex node pins; PhysX has neither, so:
++
++        * a **seal**, per point across the mouth: two thin rigid strips (``top_<k>``, ``bottom_<k>``,
++          :data:`SEAL_STRIP_MASS` each, a box over the point's nodes, filtered against the bag and each other) each held to its
++          lip's nodes by an ``OmniPhysicsVtxXformAttachment`` (the bag's surface deformable to the strip, at the
++          nodes' exported places in the strip's frame), and a ``FixedJoint`` ``closed_<k>`` bottom -> top
++          (``breakForce`` = the seal's break force, enabled when the seal starts closed, frames from the
++          exported poses). The controller closes a point again (``triggers.close``) and opens the seal.
++        * a **stick**: one ``OmniPhysicsVtxXformAttachment`` from the sheet's bonded nodes to the body, at the
++          bonds' anchors in the body's frame. PhysX attachments have no strength: the bonds hold whatever
++          pulls, and a peel is the controller's to make (``set_state("peeled")`` disables it).
++        """
++        items = [m for m in self._mechanism_items() if getattr(m.spec, "type", "") in ("seal", "stick")]
++        if not items:
++            return
++        try:
++            pq = self.sim.pipeline.state_0.particle_q.numpy()
++        except Exception:  # noqa: BLE001
++            pq = self._np("particle_q")
++        paths = getattr(self, "deformable_paths", {})
++        for m in items:
++            spec = m.spec
++            got = paths.get(m.deformable)
++            if got is None or got[2] != "surface":
++                self.unsupported[f"{spec.type} {spec.name!r}: {m.deformable!r} was not exported as a surface deformable"] += 1
++                continue
++            path, parts, _ = got
++            local_of = {int(g): i for i, g in enumerate(np.asarray(parts).reshape(-1))}
++            scope = self.mechanism_scopes[spec.name]
++            if spec.type == "seal":
++                self._seal(m, scope, path, local_of, np.asarray(pq, float))
++            else:
++                self._stick(m, scope, path, local_of)
++            self.__dict__.setdefault("mechanism_states_at_export", {})[spec.name] = m.state
++            if m.state != spec.initial_state:
++                self.notes.append(f"mechanism {spec.name!r} was {m.state!r} at export; exported in its initial "
++                                  f"state {spec.initial_state!r}")
++
++    def _attachment(self, path: str, deformable: str, body: str, vtx: list[int], local: np.ndarray) -> str:
++        from pxr import Gf, Sdf
++
++        att = self.stage.DefinePrim(path, "OmniPhysicsVtxXformAttachment")
++        att.CreateRelationship("omniphysics:src0").SetTargets([Sdf.Path(deformable)])
++        att.CreateRelationship("omniphysics:src1").SetTargets([Sdf.Path(body)])
++        att.CreateAttribute("omniphysics:vtxIndicesSrc0", Sdf.ValueTypeNames.IntArray).Set([int(v) for v in vtx])
++        att.CreateAttribute("omniphysics:localPositionsSrc1", Sdf.ValueTypeNames.Point3fArray).Set(
++            [Gf.Vec3f(*map(float, p)) for p in local])
++        att.CreateAttribute("omniphysics:attachmentEnabled", Sdf.ValueTypeNames.Bool).Set(True)
++        self.counts["mechanism_attachments"] += 1
++        return path
++
++    def _seal(self, m, scope: str, bag: str, local_of: dict, pq: np.ndarray) -> None:
++        from pxr import Gf, Sdf, UsdGeom, UsdPhysics
++
++        spec = m.spec
++        points = list(m.points)
++        tops = [pq[np.asarray(p.a_nodes)] for p in points]
++        bots = [pq[np.asarray(p.b_nodes)] for p in points]
++        # the strips' frame: n from the bottom lip to the top, across the mouth, and along the bag
++        n = np.mean([t.mean(0) - b.mean(0) for t, b in zip(tops, bots)], axis=0)
++        n = n / max(np.linalg.norm(n), 1e-12)
++        spread = np.concatenate(tops) - np.concatenate(tops).mean(0)
++        spread = spread - np.outer(spread @ n, n)
++        across = np.linalg.svd(spread, full_matrices=False)[2][0]
++        if len(points) > 1 and float(np.dot(tops[-1].mean(0) - tops[0].mean(0), across)) < 0.0:
++            across = -across
++        along = np.cross(across, n)
++        rot = np.stack([along, across, n], axis=1)
++        q = _mat_to_quat_xyzw(rot)
++        closed = spec.initial_state == spec.joined_state
++        half_t = self.SEAL_STRIP_HALF_THICKNESS
++        UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(bag))
++        filtered = UsdPhysics.FilteredPairsAPI(self.stage.GetPrimAtPath(bag)).CreateFilteredPairsRel()
++        joints, point_params, attachments = [], [], []
++        body_paths: dict[tuple[int, str], str] = {}
++        poses: dict[tuple[int, str], np.ndarray] = {}
++        for k, (p, top, bot) in enumerate(zip(points, tops, bots)):
++            for side, nodes, x in (("bottom", p.b_nodes, bot), ("top", p.a_nodes, top)):
++                c = x.mean(axis=0)
++                local = (x - c) @ rot
++                half = np.abs(local).max(axis=0) + np.array([1.0e-3, 1.0e-3, 0.0])
++                half[2] = half_t
++                body = f"{scope}/{side}_{k}"
++                xf = UsdGeom.Xform.Define(self.stage, body)
++                xf.AddTranslateOp().Set(Gf.Vec3d(*map(float, c)))
++                xf.AddOrientOp().Set(_quat_xyzw_to_gf(q))
++                prim = xf.GetPrim()
++                UsdPhysics.RigidBodyAPI.Apply(prim)
++                mass = UsdPhysics.MassAPI.Apply(prim)
++                mass.CreateMassAttr(self.SEAL_STRIP_MASS)
++                prim.AddAppliedSchema("PhysxRigidBodyAPI")
++                prim.CreateAttribute("physxRigidBody:enableCCD", Sdf.ValueTypeNames.Bool).Set(False)
++                cube = UsdGeom.Cube.Define(self.stage, f"{body}/collider")
++                cube.CreateSizeAttr(2.0)
++                cube.AddScaleOp().Set(Gf.Vec3f(*map(float, half)))
++                cube.CreateDisplayColorAttr([Gf.Vec3f(0.22, 0.24, 0.27)])
++                UsdPhysics.CollisionAPI.Apply(cube.GetPrim())
++                filtered.AddTarget(Sdf.Path(body))
++                vtx = [local_of[int(g)] for g in nodes]
++                attachments.append(self._attachment(f"{body}_attachment", bag, body, vtx, local))
++                body_paths[(k, side)] = body
++                poses[(k, side)] = np.concatenate([c, q])
++                self.counts["seal_strips"] += 1
++            # a zip's two tracks interlock: the pair does not collide (the joint holds it), so a top strip pressed
++            # back askew is not caught on the edge of its bottom one
++            UsdPhysics.FilteredPairsAPI.Apply(self.stage.GetPrimAtPath(body_paths[(k, "top")])).CreateFilteredPairsRel(
++            ).AddTarget(Sdf.Path(body_paths[(k, "bottom")]))
++            pb, pt = poses[(k, "bottom")], poses[(k, "top")]
++            qi = _quat_conj(pb[3:7])
++            rel = np.concatenate([_quat_rotate(qi, pt[:3] - pb[:3]), _quat_mul(qi, pt[3:7])])
++            joint = UsdPhysics.FixedJoint.Define(self.stage, f"{scope}/closed_{k}")
++            joint.CreateExcludeFromArticulationAttr(True)
++            joint.CreateJointEnabledAttr(bool(closed))
++            joint.CreateBody0Rel().SetTargets([Sdf.Path(body_paths[(k, "bottom")])])
++            joint.CreateBody1Rel().SetTargets([Sdf.Path(body_paths[(k, "top")])])
++            joint.CreateLocalPos0Attr(Gf.Vec3f(*map(float, rel[:3])))
++            joint.CreateLocalRot0Attr(_quat_xyzw_to_gf(rel[3:7]))
++            joint.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0))
++            joint.CreateLocalRot1Attr(_quat_xyzw_to_gf([0.0, 0.0, 0.0, 1.0]))
++            joint.GetPrim().AddAppliedSchema("MjcEqualityWeldAPI")
++            if spec.break_force is not None:
++                joint.CreateBreakForceAttr(float(spec.break_force))
++            joints.append(str(joint.GetPath()))
++            point_params.append({
++                "bodies": [body_paths[(k, "bottom")], body_paths[(k, "top")]],
++                "joint": str(joint.GetPath()),
++                "rel_pose": {"p": [float(v) for v in rel[:3]], "q": [float(v) for v in rel[3:7]]},
++                "nodes": len(p.a_nodes),
++            })
++            self.counts["mechanism_joints"] += 1
++        extra = {
++            "bag": bag,
++            "points": point_params,
++            "attachments": attachments,
++            "strip": {"mass_kg": self.SEAL_STRIP_MASS, "half_thickness_m": half_t},
++            "zip_in_s": self.SEAL_ZIP_IN_S,
++        }
++        descriptor = spec.descriptor(
++            bodies=(body_paths[(0, "bottom")], body_paths[(0, "top")]),
++            joints={spec.joined_state: joints, spec.free_state: []},
++            rel_pose=None,
++            extra_params=extra,
++        )
++        descriptor["params"]["rel_pose"] = point_params[0]["rel_pose"]
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        self.notes.append(
++            f"seal {spec.name!r}: RoboSimStudio ties the bag's lips node to node; here {len(points)} pairs of "
++            f"{self.SEAL_STRIP_MASS * 1e3:g} g strips are attached to the lips, each pair a FixedJoint breaking at "
++            f"{spec.break_force} N (re-closed by the rss_mechanisms controller)")
++
++    def _stick(self, m, scope: str, sheet: str, local_of: dict) -> None:
++        spec = m.spec
++        body = int(m.body_b)
++        if body not in self.body_path:
++            self.unsupported[f"stick {spec.name!r}: its body {body} is not in the stage"] += 1
++            return
++        vtx, anchors = [], []
++        for pin in m.pins:
++            for k in np.flatnonzero(pin.alive):
++                g = int(pin.nodes[k])
++                if g in local_of:
++                    vtx.append(local_of[g])
++                    anchors.append(np.asarray(pin.local[k], float))
++        stuck = spec.initial_state == spec.joined_state
++        attachments = []
++        if vtx and stuck:
++            attachments.append(self._attachment(f"{scope}/bonds", sheet, self.body_path[body], vtx, np.asarray(anchors)))
++        elif stuck:
++            self.unsupported[f"stick {spec.name!r}: no bond to export (pins not made yet?)"] += 1
++        extra = {"sheet": sheet, "attachments": attachments, "bonds": len(vtx)}
++        descriptor = spec.descriptor(bodies=(sheet, self.body_path[body]), extra_params=extra)
++        self.stage.GetPrimAtPath(scope).SetCustomDataByKey("rss:mechanism", json.dumps(descriptor))
++        self.mechanism_descriptors.append(descriptor)
++        self.counts["mechanisms"] += 1
++        self.notes.append(
++            f"stick {spec.name!r}: {len(vtx)} bonds as one PhysX attachment, which has no strength: the "
++            f"{spec.break_force} N a bond peels at in RoboSimStudio is not simulated (the controller peels it on request)")
++
+     def _joint(self, kind: str, ctx: dict, *, axis=None, dof: dict | None = None) -> str:
+         from pxr import Gf, Sdf, UsdPhysics
+ 
+@@ -1113,6 +1558,7 @@
+                 used[parts] = True
+                 simulated += 1
+                 self.counts[f"deformables_{kind}"] += 1
++                self.__dict__.setdefault("deformable_paths", {})[name] = (path, parts, kind)
+                 if kind in ("surface", "volume"):
+                     self._filter_undeclared_contacts(path, spec)
+             else:
+@@ -1294,8 +1740,17 @@
+             [Gf.Vec3i(*map(int, t)) for t in tri])
+         UsdPhysics.CollisionAPI.Apply(prim)
+         mat = getattr(spec, "material", None)
+-        self._deformable_offsets(prim, float(getattr(mat, "particle_radius", 0.0) or 0.0)
+-                                 or 0.5 * float(getattr(mat, "thickness", 0.002) or 0.002))
++        if type(spec).__name__ == "BagSpec":
++            # A bag's particle_radius is SuperDex's self-contact sampling radius (its two layers rest two radii
++            # apart), not where it rests on a collider: that is SuperDex's penalty stand-off, 1 mm (a canvas bag's
++            # bottom rests 0.94 mm over the table). At the 4 mm radius PhysX shoved a bag up 3 mm off the table and
++            # squeezed out what lay between its layers: a note inside was thrown 6.5 cm and the seal's strips
++            # drifted 4 cm at rest; at 1 mm they held within 2 mm (stage-4 test scene).
++            self._deformable_offsets(prim, BAG_REST_OFFSET_M)
++            self.counts["bag_rest_offset_1mm"] += 1
++        else:
++            self._deformable_offsets(prim, float(getattr(mat, "particle_radius", 0.0) or 0.0)
++                                     or 0.5 * float(getattr(mat, "thickness", 0.002) or 0.002))
+         ke = float(getattr(mat, "tri_ke", 1.0e4) or 1.0e4)
+         ka = float(getattr(mat, "tri_ka", ke) or ke)
+         h_m = float(getattr(mat, "thickness", 0.0) or 0.0) or 2.0 * float(getattr(mat, "particle_radius", 0.0005) or 0.0005)
+@@ -1675,6 +2130,12 @@
+             "cameras": getattr(self, "camera_names", []),
+             "objects": names,
+             "body_poses_xyz_xyzw": self.body_poses,
++            # rss-mechanism/1 descriptors: joins and snaps between two parts (/root/Mechanisms/<name>)
++            "mechanisms": getattr(self, "mechanism_descriptors", []),
++            # the rss_mechanisms runtime controller version the descriptors target
++            "mechanisms_runtime": _mechanisms_runtime_version(),
++            # what RoboSimStudio's runtime had each one in when the stage was written (the stage starts it initial)
++            "mechanism_states_at_export": getattr(self, "mechanism_states_at_export", {}),
+             "unsupported": dict(self.unsupported),
+             "notes": self.notes,
+             "options": dataclasses.asdict(self.opts),
+@@ -1683,6 +2144,15 @@
+         return manifest
+ 
+ 
++def _mechanisms_runtime_version() -> str:
++    try:
++        import rss_mechanisms
++
++        return str(rss_mechanisms.__version__)
++    except Exception:  # noqa: BLE001 - the controller package is optional here
++        return "0.2.0"
++
++
+ def export_sim(sim, out_dir: str | Path, options: ExportOptions | None = None) -> dict[str, Any]:
+     """Write ``sim``'s current state to ``out_dir`` as an Isaac-loadable USD stage plus ``manifest.json``."""
+     return _Exporter(sim, Path(out_dir), options or ExportOptions()).run()

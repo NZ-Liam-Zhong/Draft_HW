@@ -1,0 +1,246 @@
+{
+ "scene_id": "egoinfinity__Video_d2a9bf69354a",
+ "clip_id": "egoinfinity:Video_d2a9bf69354a",
+ "instruction": "Turn the white stool upside down, unscrew its four seat fasteners and central frame bolt using the screwdriver and wrench, and separate the seat and both metal leg frames on the desk.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 6.0,
+   "action": "reorient",
+   "description": "Lift and invert the stool to expose its underside."
+  },
+  {
+   "t_start": 6.0,
+   "t_end": 24.0,
+   "action": "unscrew",
+   "description": "Hold a leg and loosen the first seat fastener with the screwdriver; set the removed fastener on the desk."
+  },
+  {
+   "t_start": 24.0,
+   "t_end": 41.0,
+   "action": "unscrew",
+   "description": "Remove the second seat fastener."
+  },
+  {
+   "t_start": 41.0,
+   "t_end": 58.0,
+   "action": "unscrew",
+   "description": "Remove the third seat fastener."
+  },
+  {
+   "t_start": 58.0,
+   "t_end": 75.0,
+   "action": "unscrew",
+   "description": "Remove the fourth seat fastener and group the loose fasteners on the desk."
+  },
+  {
+   "t_start": 75.0,
+   "t_end": 80.26,
+   "action": "unscrew",
+   "description": "Work on the centre cross-frame bolt with the wrench; the clip ends before complete separation is visible."
+  }
+ ],
+ "objects": [
+  {
+   "name": "seat",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "leg_frame_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_bolt_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_bolt_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_bolt_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "seat_bolt_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "cross_bolt",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "wrench",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "desk",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "monitor_1",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "monitor_2",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "Stool upright on four feet on the desk.",
+  "Four seat_bolt threads and cross_bolt_thread seated; fasteners retain both leg frames.",
+  "Screwdriver and wrench lie on the desk to the right."
+ ],
+ "final_state": [
+  "All five threaded fasteners loose and on the desk.",
+  "Seat and both leg frames separated on the desk; this completes the dataset task beyond the visibly truncated clip."
+ ],
+ "success": {
+  "description": "All five screw mechanisms are loose and both leg frames have been separated from the seat.",
+  "checks": [
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_bolt_1_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_bolt_2_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_bolt_3_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "seat_bolt_4_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "mechanism_state",
+    "args": {
+     "a": "cross_bolt_thread"
+    },
+    "op": "==",
+    "value": "loose",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_1",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "distance",
+    "args": {
+     "a": "leg_frame_2",
+     "b": "seat"
+    },
+    "op": ">",
+    "value": 0.2,
+    "units": "m",
+    "hold_s": 1.0,
+    "holds_at_start": false,
+    "tier": "CORE"
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": 0.03
+     },
+     "statistic": "fraction",
+     "items": [
+      "cross_bolt",
+      "leg_frame_1",
+      "leg_frame_2",
+      "screwdriver",
+      "seat",
+      "seat_bolt_1",
+      "seat_bolt_2",
+      "seat_bolt_3",
+      "seat_bolt_4",
+      "wrench"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z 0.03 m = floor z 0.0 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The 80.26 s clip visibly removes four white seat fasteners and begins loosening the central cross-frame fastener; complete separation is a dataset-intent completion, not observed in the last frame. Dimensions and thread parameters inferred: seat diameter 324 mm, height 456 mm, tube OD 18 mm, M5-like 0.8 mm pitch, 8 mm engagement, crack torques 0.25/0.30 Nm. All components rigid. The two welded U frames are individual free bodies. Their bored rails are contact-retained by the screw heads, without extra welds or snaps. No robot routine authored. Live measurements: all five threads seated; each frame origin 0.0040001 m from the seat origin, so every success predicate is false at start. All five torque-driven thread probes passed; measured pitch 0.800 mm/turn and release at approximately 8 mm.",
+ "detail_checks": [],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,77 @@
+--- base_f285.py	2026-11-15 16:01:54.267462751 +0000
++++ planner_lib.py	2026-11-15 16:02:01.728371051 +0000
+@@ -239,17 +239,21 @@
+ _M = list(MARGINS[0])
+ 
+ 
+-def hits_gripper(tp, tq, w, ignore, infl=None):
++def hits_gripper(tp, tq, w, ignore, infl=None, pin=False):
+     """Scene colliders hit by the palm (inflated) or the pads. Pads may graze loose (dynamic) neighbours by up to
+-    3 mm -- finger contact is the legitimate channel -- but no static body."""
++    3 mm -- finger contact is the legitimate channel -- but no static body.
++    pin=True (grasp pose / final descent of a downward approach): the graze is only lateral; a pad whose tip sinks
++    into a neighbour's top would press it onto the support (pinned, it cannot be pushed aside) and jam the close."""
+     infl = _M[0] if infl is None else infl
++    down = pin and float(Rm(tq)[2, 2]) > 0.7  # gripper +z = up: fingers point down
+     hs = set()
+     for i, (c, h, q) in enumerate(gripper_boxes(tp, tq, w)):
+         hit = world.overlap(c, tuple(x + infl for x in h), q, ignore=ignore)
+         if i and hit:
+             dyn = [x for x in hit if world.is_dynamic_collider(x)]
+             if dyn:
+-                deep = set(world.overlap(c, tuple(max(1e-3, x - 0.003) for x in h), q, ignore=ignore))
++                hd = (max(1e-3, h[0] - 0.003), max(1e-3, h[1] - 0.003), h[2] if down else max(1e-3, h[2] - 0.003))
++                deep = set(world.overlap(c, hd, q, ignore=ignore))
+                 hit = [x for x in hit if x not in dyn or x in deep]
+         hs.update(hit)
+     return sorted(hs)
+@@ -1031,11 +1035,14 @@
+     """Gripper bodies clear of the scene at the grasp, along the approach (and the drop to the pre-grasp), and at
+     the goal pose with the same grasp."""
+     tq, tp, ap = c["q"], _np.asarray(c["tcp"]), _np.asarray(c["approach"])
++    pinned = False
+     for k in range(0, 5):
+         x = tp + ap * 0.02 * k
+         h = hits_gripper(tuple(x), tq, c["w_open"], ign)
+         if h:
+             return False, "start:" + h[0]
++        if k == 0:  # l2d: a pad tip sunk into a loose neighbour's top pins it -> ranked after unpinned grasps
++            pinned = bool(hits_gripper(tuple(x), tq, c["w_open"], ign, pin=True))
+         h = _inside_self(tuple(x), tq, c["w_open"], name)
+         if h:
+             return False, "self:" + h[0]
+@@ -1058,7 +1065,7 @@
+         h = hits_gripper(tuple(_np.asarray(gtp) + gap * 0.02 * k), gtq, min(STROKE, c["w_open"]), ign)
+         if h:
+             return False, "goal_retreat:" + h[0]
+-    return True, ""
++    return True, ("pinned" if pinned else "")
+ 
+ 
+ def attachments(name):
+@@ -1376,7 +1383,8 @@
+                     wv = _VDBG.setdefault(vi, {})
+                     wv[r0] = wv.get(r0, 0) + 1
+                 if ok:
+-                    c = dict(c, exact=exf, flip=flf, drop=drf, var=vi, score=c["score"] + 0.05 * vi)
++                    c = dict(c, exact=exf, flip=flf, drop=drf, var=vi, score=c["score"] + 0.05 * vi,
++                             pinned=(r0 == "pinned"))
+                     break
+             if not ok and c["kind"] == "side" and len(_SIDE_DBG) < 6:
+                 _SIDE_DBG.append((round(c["yaw"]), round(c.get("depth", 0), 3), [round(x, 3) for x in c["tcp"]],
+@@ -1387,11 +1395,14 @@
+             # enough: 40 valid grasps of which one reaches the exact goal orientation (or 600 checked)
+             # l2d: a two-gripper part also needs a pair over its COM among them (else keep checking, cap 600)
+             if (len(valid) >= 40 and any(v.get("exact") for v in valid) and
++                    any(not v.get("pinned") for v in valid) and
+                     (not need_two or _com_pair(valid, _com_now) is not None)) or nchk >= 600:
+                 break
+             else:
+                 why[r] = why.get(r, 0) + 1
+-        valid.sort(key=lambda c: c["score"])
++        valid.sort(key=lambda c: (bool(c.get("pinned")), c["score"]))
++        if valid:
++            log(f"l2d: pinned grasps {sum(1 for v in valid if v.get('pinned'))}/{len(valid)}, chosen pinned={bool(valid[0].get('pinned'))}")
+         if not valid and MARGINS.index(tuple(_M)) + 1 < len(MARGINS):
+             _M[:] = MARGINS[MARGINS.index(tuple(_M)) + 1]
+             log(f"planner: no collision-free grasp; margins shrunk to inflate {_M[0]} m, pad clearance {_M[1]} m")

@@ -1,0 +1,214 @@
+{
+  "scene_id": "openaoe__raw_019fe71c-d6fc-4148-98ae-1f582975c3eb_seg_1__t0021",
+  "clip_id": "openaoe:raw_019fe71c-d6fc-4148-98ae-1f582975c3eb_seg_1",
+  "instruction": "Place the spindle motor assembly into the optical drive chassis and tighten its two mounting screws with the precision screwdriver.",
+  "phases": [
+    {
+      "t_start": 0.0,
+      "t_end": 3.0,
+      "action": "grasp",
+      "description": "Pick up the separate spindle motor carrier with the left hand while holding the precision screwdriver in the right."
+    },
+    {
+      "t_start": 3.0,
+      "t_end": 6.0,
+      "action": "insert",
+      "description": "Align and seat the spindle motor carrier in the optical drive chassis."
+    },
+    {
+      "t_start": 6.0,
+      "t_end": 16.0,
+      "action": "screw",
+      "description": "Steady the chassis and tighten the first motor mounting screw."
+    },
+    {
+      "t_start": 16.0,
+      "t_end": 24.5,
+      "action": "screw",
+      "description": "Tighten the other mounting screw and inspect the secured motor."
+    }
+  ],
+  "objects": [
+    {
+      "name": "spindle_motor",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "drive_chassis",
+      "role": "container",
+      "material": "rigid"
+    },
+    {
+      "name": "motor_screw_0",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "motor_screw_1",
+      "role": "manipulated",
+      "material": "rigid"
+    },
+    {
+      "name": "precision_screwdriver",
+      "role": "tool",
+      "material": "rigid"
+    },
+    {
+      "name": "logic_board",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "front_bezel",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "steel_cover",
+      "role": "fixture",
+      "material": "rigid"
+    },
+    {
+      "name": "repair_bench",
+      "role": "support",
+      "material": "rigid"
+    },
+    {
+      "name": "motor_ribbon",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "board_ribbon",
+      "role": "fixture",
+      "material": "cable"
+    },
+    {
+      "name": "internal_ribbon",
+      "role": "fixture",
+      "material": "cable"
+    }
+  ],
+  "initial_state": [
+    "The motor carrier is separate on the desk to the left of the open drive.",
+    "Two mounting screws are loose on the desk.",
+    "The screwdriver rests beside the drive, substituting for the absent human hand.",
+    "The removed logic board, front bezel and steel cover lie around the drive."
+  ],
+  "final_state": [
+    "The spindle motor is seated in the drive chassis.",
+    "Both mounting screws are seated in the motor carrier."
+  ],
+  "success": {
+    "description": "The spindle carrier is seated in the chassis and both mounting screws are screwed home.",
+    "checks": [
+      {
+        "measure": "mechanism_state",
+        "args": {
+          "a": "motor_seating"
+        },
+        "op": "==",
+        "value": "snapped",
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "distance",
+        "args": {
+          "a": "/root/Objects/spindle_motor",
+          "b": "/root/Objects/drive_chassis",
+          "b_offset": [
+            0.0,
+            0.004,
+            0.019
+          ]
+        },
+        "op": "<=",
+        "value": 0.005,
+        "note": "mated pose of motor_seating: part origin at the mate point (rel_pose from manifest mechanism)"
+      },
+      {
+        "measure": "count",
+        "args": {
+          "check": {
+            "measure": "mechanism_state",
+            "args": {},
+            "op": "==",
+            "value": "seated"
+          },
+          "items": [
+            "motor_thread_0",
+            "motor_thread_1"
+          ]
+        },
+        "op": ">=",
+        "value": 2,
+        "hold_s": 1.0,
+        "holds_at_start": false
+      },
+      {
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "distance",
+        "args": {
+          "a": "/root/Objects/motor_screw_0",
+          "b": "/root/Objects/spindle_motor",
+          "b_offset": [
+            -0.021,
+            0.008,
+            0.0056
+          ]
+        },
+        "op": "<=",
+        "value": 0.005,
+        "note": "mated pose of motor_thread_0: part origin at the mate point (rel_pose from manifest mechanism)"
+      },
+      {
+        "hold_s": 1.0,
+        "holds_at_start": false,
+        "tier": "CORE",
+        "measure": "distance",
+        "args": {
+          "a": "/root/Objects/motor_screw_1",
+          "b": "/root/Objects/spindle_motor",
+          "b_offset": [
+            0.021,
+            0.008,
+            0.0056
+          ]
+        },
+        "op": "<=",
+        "value": 0.005,
+        "note": "mated pose of motor_thread_1: part origin at the mate point (rel_pose from manifest mechanism)"
+      }
+    ]
+  },
+  "notes": "No action routine is supplied, per the batch brief. Screw count and M2.5-like dimensions are inferred from occluded hand movements. Motor seating is represented by a 12 N detachable seating joint; screws have 0.5 mm pitch, 4 mm engagement and 0.2 Nm release torque. Intrinsics are supplied but camera poses are absent. Dimensions use a nominal 146 x 200 mm desktop optical-drive chassis. The steel cover is remeasured at 142 x 162 mm and offset right; peripheral packets are spaced out for contact clearance. The three ribbon leads use cable chains with flat render skins. Initial mechanism readings were measured as separate, loose, loose. No success check holds at the start. Final export passes strict Isaac rest and USD validation. Native 100-step rest remains FAIL for snack_packet (33.11 mm) and purple_pouch (13.62 mm); all task rigid bodies are stable. These background soft objects require further contact/settling repair. No robot routine is supplied.",
+  "detail_checks": [
+    {
+      "hold_s": 1.0,
+      "holds_at_start": true,
+      "tier": "CORE",
+      "measure": "upright",
+      "args": {
+        "a": "/root/Objects/spindle_motor",
+        "b": "/root/Objects/drive_chassis"
+      },
+      "units": "deg",
+      "op": "<=",
+      "value": 10.0,
+      "note": "mated orientation of motor_seating (z axes aligned)"
+    }
+  ],
+  "level2_checks_v3": [],
+  "not_modelled": [],
+  "rubric": "v3",
+  "settle_s": 4.0,
+  "respell_v3": true,
+  "respell2": true
+}

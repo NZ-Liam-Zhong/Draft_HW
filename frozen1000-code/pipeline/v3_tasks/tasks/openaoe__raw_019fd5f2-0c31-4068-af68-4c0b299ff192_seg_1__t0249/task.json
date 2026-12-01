@@ -1,0 +1,410 @@
+{
+ "scene_id": "openaoe__raw_019fd5f2-0c31-4068-af68-4c0b299ff192_seg_1__t0249",
+ "clip_id": "openaoe:raw_019fd5f2-0c31-4068-af68-4c0b299ff192_seg_1",
+ "instruction": "Remove the battery from the open phone, set it on the desk, flip the casing over and back, and loosen the seven connector-bracket and frame screws with the precision screwdriver.",
+ "phases": [
+  {
+   "t_start": 0.0,
+   "t_end": 3.2,
+   "action": "remove",
+   "description": "Both hands lift the black battery out of the open phone casing."
+  },
+  {
+   "t_start": 3.2,
+   "t_end": 5.0,
+   "action": "place",
+   "description": "Place the removed battery on the desk behind the casing."
+  },
+  {
+   "t_start": 5.0,
+   "t_end": 9.5,
+   "action": "inspect",
+   "description": "Lift and flip the casing to expose its rose-gold back, then return it internal face up."
+  },
+  {
+   "t_start": 9.5,
+   "t_end": 17.0,
+   "action": "unscrew",
+   "description": "The left hand steadies the phone while the right hand loosens screw_1 on the upper connector bracket."
+  },
+  {
+   "t_start": 17.0,
+   "t_end": 22.0,
+   "action": "unscrew",
+   "description": "Loosen screw_2 on the upper connector bracket with the precision screwdriver."
+  },
+  {
+   "t_start": 22.0,
+   "t_end": 27.0,
+   "action": "unscrew",
+   "description": "Move to the lower connector bracket and loosen screw_3."
+  },
+  {
+   "t_start": 27.0,
+   "t_end": 32.0,
+   "action": "unscrew",
+   "description": "Loosen screw_4 on the lower connector bracket."
+  },
+  {
+   "t_start": 32.0,
+   "t_end": 37.0,
+   "action": "unscrew",
+   "description": "Rotate the casing toward portrait orientation and loosen screw_5 near the lower-left frame corner."
+  },
+  {
+   "t_start": 37.0,
+   "t_end": 42.0,
+   "action": "unscrew",
+   "description": "Loosen screw_6 near the lower-center frame edge."
+  },
+  {
+   "t_start": 42.0,
+   "t_end": 50.55,
+   "action": "unscrew",
+   "description": "Loosen screw_7 near the lower-right frame edge while steadying the casing."
+  }
+ ],
+ "objects": [
+  {
+   "name": "phone_shell",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "battery",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screwdriver",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_1",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_2",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_3",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_4",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_5",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_6",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "screw_7",
+   "role": "manipulated",
+   "material": "rigid"
+  },
+  {
+   "name": "workbench",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "desk_return",
+   "role": "support",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "keyboard_cable",
+   "role": "fixture",
+   "material": "cable"
+  },
+  {
+   "name": "tissue_0",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "tissue_1",
+   "role": "fixture",
+   "material": "paper"
+  },
+  {
+   "name": "phone_upper",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_right",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_messaging",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "phone_left_partial",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "white_display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "dark_display",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "bit_tray",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "optical_drive",
+   "role": "fixture",
+   "material": "rigid"
+  },
+  {
+   "name": "loose_bracket",
+   "role": "tool",
+   "material": "rigid"
+  },
+  {
+   "name": "sim_card",
+   "role": "fixture",
+   "material": "rigid"
+  }
+ ],
+ "initial_state": [
+  "phone_shell rests internal face up in landscape orientation on workbench",
+  "battery is a separate rigid body seated in the phone cavity; the reference is already beginning its lift",
+  "screw_1 through screw_7 are seated in open counterbores without modeled thread engagement",
+  "screwdriver rests to the right of the phone because the human holding it is omitted"
+ ],
+ "final_state": [
+  "battery rests on the desk behind the phone, inside battery_rest_region and separate from phone_shell",
+  "phone_shell is internal face up after being flipped and inspected, approximately in portrait orientation",
+  "the seven annotated bracket and frame screws have been loosened; their exact final destinations are occluded"
+ ],
+ "success": {
+  "description": "Leave the battery on the desk behind the phone after inspecting the casing and loosening the seven annotated screws.",
+  "checks": [
+   {
+    "measure": "containment",
+    "args": {
+     "a": "battery",
+     "b": "battery_rest_region"
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "mechanism_state",
+      "args": {},
+      "op": "==",
+      "value": "loose"
+     },
+     "items": [
+      "screw_1_joint",
+      "screw_2_joint",
+      "screw_3_joint",
+      "screw_4_joint",
+      "screw_5_joint",
+      "screw_6_joint",
+      "screw_7_joint"
+     ]
+    },
+    "op": ">=",
+    "value": 7,
+    "hold_s": 1.0,
+    "holds_at_start": false
+   },
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "height",
+      "args": {
+       "frame": "world"
+      },
+      "op": ">=",
+      "value": -0.719
+     },
+     "statistic": "fraction",
+     "items": [
+      "battery",
+      "bit_tray",
+      "keyboard_cable_edge_body_0",
+      "keyboard_cable_edge_body_1",
+      "keyboard_cable_edge_body_10",
+      "keyboard_cable_edge_body_11",
+      "keyboard_cable_edge_body_12",
+      "keyboard_cable_edge_body_13",
+      "keyboard_cable_edge_body_14",
+      "keyboard_cable_edge_body_15",
+      "keyboard_cable_edge_body_16",
+      "keyboard_cable_edge_body_17",
+      "keyboard_cable_edge_body_18",
+      "keyboard_cable_edge_body_19",
+      "keyboard_cable_edge_body_2",
+      "keyboard_cable_edge_body_20",
+      "keyboard_cable_edge_body_21",
+      "keyboard_cable_edge_body_22",
+      "keyboard_cable_edge_body_3",
+      "keyboard_cable_edge_body_4",
+      "keyboard_cable_edge_body_5",
+      "keyboard_cable_edge_body_6",
+      "keyboard_cable_edge_body_7",
+      "keyboard_cable_edge_body_8",
+      "keyboard_cable_edge_body_9",
+      "loose_bracket",
+      "loose_fragment_0",
+      "loose_fragment_1",
+      "loose_fragment_2",
+      "loose_fragment_3",
+      "phone_right",
+      "phone_shell",
+      "phone_upper",
+      "screw_1",
+      "screw_2",
+      "screw_3",
+      "screw_4",
+      "screw_5",
+      "screw_6",
+      "screw_7",
+      "screwdriver",
+      "sim_card"
+     ]
+    },
+    "op": ">=",
+    "value": 1.0,
+    "units": "fraction",
+    "hold_s": 1.0,
+    "holds_at_start": true,
+    "name": "no_object_off_surface",
+    "note": "generic (user 2026-11-28, v2): fraction of scene objects whose origin is still above the floor (world z -0.719 m = floor z -0.749 + 0.03) == 1.0; nothing ended up on the floor. Excludes objects that start on/near the floor or that a CORE check places on/near the floor or in a floor-resting container.",
+    "tier": "CORE"
+   }
+  ]
+ },
+ "notes": "The delivered scene is the clip start, with no robot routine or take. Rigid containment uses the body position. battery_rest_region is a scene region in the work-surface frame: x=-0.075..0.045 m, y=0.042..0.105 m, z=-0.002..0.008 m. Initial distance and containment were measured through ctl eval; both success checks are false. The observed battery set-down center is approximately (-0.014,0.069,0.002) m. The seven unscrewing actions and the flip sequence require visual/event evaluation: screw threads, torque and adhesive are not modeled, and final screw positions cannot be resolved from the clip. Screw seating rims are enlarged to 3.8 mm outside diameter for stable free contact. Intrinsics are provided; the camera file explicitly contains no per-frame poses, so a fixed first-frame pose was fitted. Phase boundaries are visual estimates rather than exact synchronization with the coarse dataset annotations.",
+ "detail_checks": [
+  {
+   "measure": "distance",
+   "args": {
+    "a": "battery",
+    "b": "phone_shell"
+   },
+   "op": ">",
+   "value": 0.055,
+   "units": "m",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "level2_checks_v3": [],
+ "count_interim_checks": [
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_1_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_2_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_3_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_4_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_5_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_6_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  },
+  {
+   "measure": "mechanism_state",
+   "args": {
+    "a": "screw_7_joint"
+   },
+   "op": "==",
+   "value": "loose",
+   "hold_s": 1.0,
+   "holds_at_start": false
+  }
+ ],
+ "not_modelled": [],
+ "rubric": "v3",
+ "v3_notes": "flip casing = PROCESS (no check) | MISSING: count loose screws",
+ "settle_s": 4.0,
+ "respell_v3": true
+}

@@ -1,0 +1,147 @@
+{
+ "task": "Use the hand broom to sweep the three crumpled white tissues from the black marble table into the white dustpan, then place the hand broom back on the table next to the dustpan.",
+ "source": "task_definition.json success_conditions.all_scene_predicates (conjunction ALL)",
+ "success": {
+  "checks": [
+   {
+    "measure": "count",
+    "args": {
+     "check": {
+      "measure": "containment",
+      "args": {
+       "b": "dustpan_1"
+      },
+      "op": ">=",
+      "value": 1.0
+     },
+     "items": [
+      "/World/asset_0000/authored/base_link/softbody_mesh",
+      "/World/asset_0001/authored/base_link/softbody_mesh",
+      "/World/asset_0002/authored/base_link/softbody_mesh"
+     ]
+    },
+    "op": ">=",
+    "value": 3,
+    "hold_s": 1.0,
+    "tier": "CORE"
+   },
+   {
+    "measure": "containment",
+    "args": {
+     "a": "/World/asset_0004/authored/base_link",
+     "b": {
+      "frame": "/World/asset_0006/authored/base_link",
+      "xy_ranges": [
+       -0.31,
+       -0.58,
+       0.31,
+       0.58
+      ],
+      "z_range": [
+       0.2115,
+       0.2415
+      ],
+      "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+     }
+    },
+    "op": ">=",
+    "value": 1.0,
+    "hold_s": 1.0,
+    "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+    "predicate": "OnTop",
+    "pred_args": [
+     "hand_broom_1",
+     "table_1"
+    ],
+    "tier": "CORE"
+   }
+  ]
+ },
+ "not_converted": [
+  "robot not touching/supporting subject (retained_source_final_clause; embodiment-dependent)",
+  "eval requires positive upward contact impulse subject->recipient (native_goal_state.py:426-429)"
+ ],
+ "instruction": "Use the hand broom to sweep the three crumpled white tissues from the black marble table into the white dustpan, then place the hand broom back on the table next to the dustpan.",
+ "scene_id": "eval_1__6a56e9ab28b14b029c57a17ddff77969",
+ "detail_checks": [
+  {
+   "measure": "containment",
+   "args": {
+    "a": "/World/asset_0003/authored/base_link",
+    "b": {
+     "frame": "/World/asset_0006/authored/base_link",
+     "xy_ranges": [
+      -0.31,
+      -0.58,
+      0.31,
+      0.58
+     ],
+     "z_range": [
+      0.219,
+      0.249
+     ],
+     "convention": "world-axis offsets [x0,y0,x1,y1] / [z0,z1] from frame body origin (RSS region_bounds)"
+    }
+   },
+   "op": ">=",
+   "value": 1.0,
+   "hold_s": 1.0,
+   "source": "native_goal_state.py:428-429 (hull-in-hull, |base-surface|<=0.003, upward contact); band tol templates.py:13",
+   "predicate": "OnTop",
+   "pred_args": [
+    "dustpan_1",
+    "table_1"
+   ],
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0003/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.429,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "dustpan_1",
+    "table_1"
+   ],
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "height",
+   "args": {
+    "a": "/World/asset_0004/authored/base_link"
+   },
+   "op": ">=",
+   "value": 0.4215,
+   "hold_s": 1.0,
+   "source": "OnTop base not below support surface (absolute world z at authored support pose)",
+   "predicate": "OnTop",
+   "pred_args": [
+    "hand_broom_1",
+    "table_1"
+   ],
+   "tier": "DETAIL"
+  },
+  {
+   "measure": "distance",
+   "args": {
+    "a": "hand_broom_1",
+    "b": "dustpan_1"
+   },
+   "op": "<=",
+   "value": 0.35,
+   "hold_s": 1.0,
+   "note": "broom beside dustpan: ~one dustpan width (0.35 m); goal broom pose == start (0.289 m) so it cannot discriminate -> DETAIL",
+   "tier": "DETAIL"
+  }
+ ],
+ "level2_checks_v3": [],
+ "not_modelled": [],
+ "rubric": "v3",
+ "settle_s": 4.0,
+ "respell_v3": true
+}
